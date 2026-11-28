@@ -52,7 +52,7 @@
     "@conpaws/config": "workspace:*",
     "expo-doctor": "1.21.5",
     "turbo": "^2.11.10",
-    "typescript": "~6.0.3"
+    "typescript": "~7.0.2"
   },
   "trustedDependencies": [
     "@sentry/cli",
