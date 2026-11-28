@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-28T21:21:53.149Z",
+  "generatedAt": "2026-11-28T21:22:40.362Z",
   "packages": [
     {
       "name": "@babel/code-frame",
@@ -875,19 +875,11 @@
     },
     {
       "name": "@formatjs/bigdecimal",
-      "version": "0.2.7",
+      "version": "0.2.12",
       "license": "MIT",
       "repository": "https://github.com/formatjs/formatjs",
       "homepage": "https://github.com/formatjs/formatjs#readme",
       "textId": "f6b99d2c16728116"
-    },
-    {
-      "name": "@formatjs/fast-memoize",
-      "version": "3.1.7",
-      "license": "MIT",
-      "repository": "https://github.com/formatjs/formatjs",
-      "homepage": "https://github.com/formatjs/formatjs#readme",
-      "textId": "e632b7c5b70a3d48"
     },
     {
       "name": "@formatjs/fast-memoize",
@@ -899,7 +891,7 @@
     },
     {
       "name": "@formatjs/intl-datetimeformat",
-      "version": "7.9.0",
+      "version": "8.2.2",
       "license": "MIT",
       "repository": "https://github.com/formatjs/formatjs",
       "homepage": "https://github.com/formatjs/formatjs#readme",
@@ -923,7 +915,7 @@
     },
     {
       "name": "@formatjs/intl-localematcher",
-      "version": "0.10.0",
+      "version": "0.10.3",
       "license": "MIT",
       "repository": "https://github.com/formatjs/formatjs",
       "homepage": "https://github.com/formatjs/formatjs#readme",
@@ -931,19 +923,11 @@
     },
     {
       "name": "@formatjs/intl-pluralrules",
-      "version": "6.4.0",
+      "version": "7.1.2",
       "license": "MIT",
       "repository": "https://github.com/formatjs/formatjs",
       "homepage": "https://github.com/formatjs/formatjs",
       "textId": "e632b7c5b70a3d48"
-    },
-    {
-      "name": "@formatjs/intl-supportedvaluesof",
-      "version": "2.3.11",
-      "license": "MIT",
-      "repository": "https://github.com/formatjs/formatjs",
-      "homepage": "https://github.com/formatjs/formatjs#readme",
-      "textId": "1f892c59d43fb101"
     },
     {
       "name": "@formatjs/intl-supportedvaluesof",
@@ -2971,7 +2955,7 @@
     },
     {
       "name": "i18next",
-      "version": "26.7.2",
+      "version": "27.2.10",
       "license": "MIT",
       "repository": "https://github.com/i18next/i18next",
       "homepage": "https://www.i18next.com",
@@ -3907,7 +3891,7 @@
     },
     {
       "name": "react-i18next",
-      "version": "17.1.13",
+      "version": "18.0.3",
       "license": "MIT",
       "repository": "https://github.com/i18next/react-i18next",
       "homepage": "https://github.com/i18next/react-i18next",
@@ -4640,14 +4624,6 @@
       "repository": "https://github.com/satya164/use-latest-callback",
       "homepage": "",
       "textId": "13807529fe338608"
-    },
-    {
-      "name": "use-sync-external-store",
-      "version": "1.7.0",
-      "license": "MIT",
-      "repository": "https://github.com/react/react",
-      "homepage": "",
-      "textId": "cf9b17822d1fcd4f"
     },
     {
       "name": "utils-merge",
