@@ -71,3 +71,83 @@ describe("activity visibility", () => {
     );
   });
 });
+
+it("lists five ongoing or future published conventions using each local end date", async () => {
+  const catalog = createTestCatalog();
+  try {
+    const db = drizzle(catalog.database, { schema: catalogSchema });
+    vi.mocked(getCatalogDb).mockResolvedValue(db);
+    const makeConvention = (
+      id: string,
+      startsOn: string,
+      endsOn: string,
+      timezone = "UTC",
+      status: "draft" | "published" | "archived" = "published",
+    ) => ({
+      id,
+      slug: id,
+      name: id,
+      startsOn,
+      endsOn,
+      timezone,
+      status,
+      city: "Sample City",
+      country: "US",
+      officialUrl: "https://example.test",
+      createdBy: "fixture",
+      updatedBy: "fixture",
+      createdAt: 1,
+      updatedAt: 1,
+    });
+    await db
+      .insert(catalogSchema.conventions)
+      .values([
+        ...Array.from({ length: 6 }, (_, i) =>
+          makeConvention(`past-${i}`, "2026-10-01", "2026-10-02"),
+        ),
+        makeConvention(
+          "ended-in-tokyo",
+          "2026-11-26",
+          "2026-11-28",
+          "Asia/Tokyo",
+        ),
+        makeConvention(
+          "ongoing-in-hawaii",
+          "2026-11-26",
+          "2026-11-28",
+          "Pacific/Honolulu",
+        ),
+        makeConvention(
+          "unpublished",
+          "2026-11-27",
+          "2026-12-01",
+          "UTC",
+          "draft",
+        ),
+        makeConvention(
+          "archived",
+          "2026-11-27",
+          "2026-12-01",
+          "UTC",
+          "archived",
+        ),
+        ...["05", "04", "03", "02", "01"].map((day) =>
+          makeConvention(`next-${day}`, `2026-12-${day}`, `2026-12-${day}`),
+        ),
+      ]);
+    const { upcoming, published } = await getDashboardData(
+      "editor",
+      new Date("2026-11-29T05:00:00Z"),
+    );
+    expect(published).toBe(13);
+    expect(upcoming.map((row) => row.id)).toEqual([
+      "ongoing-in-hawaii",
+      "next-01",
+      "next-02",
+      "next-03",
+      "next-04",
+    ]);
+  } finally {
+    catalog.sqlite.close();
+  }
+});

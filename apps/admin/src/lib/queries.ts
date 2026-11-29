@@ -5,6 +5,7 @@ import {
   desc,
   eq,
   getTableColumns,
+  gte,
   like,
   ne,
   or,
@@ -19,11 +20,11 @@ import {
   type ScheduleEvent,
   scheduleEvents,
 } from "../db/schema";
-import { toPublicConvention } from "./catalog";
+import { todayInTimezone, toPublicConvention } from "./catalog";
 import { getCatalogDb } from "./db";
 import type { AdminRole } from "./sign-in";
 
-export async function getDashboardData(role: AdminRole) {
+export async function getDashboardData(role: AdminRole, now = new Date()) {
   const db = await getCatalogDb();
   const [published, drafts, sessions, members, recent, draftItems] =
     await Promise.all([
@@ -49,12 +50,40 @@ export async function getDashboardData(role: AdminRole) {
         .limit(3),
     ]);
 
-  const upcoming = await db
-    .select()
+  // UTC−12 is the last time zone to reach a new date. Anything earlier
+  // has ended everywhere; the remaining editions need their local end dates.
+  const earliestToday = todayInTimezone("Etc/GMT+12", now);
+  const candidates = await db
+    .select({
+      id: conventions.id,
+      name: conventions.name,
+      startsOn: conventions.startsOn,
+      endsOn: conventions.endsOn,
+      timezone: conventions.timezone,
+      city: conventions.city,
+      region: conventions.region,
+      country: conventions.country,
+      status: conventions.status,
+    })
     .from(conventions)
-    .where(eq(conventions.status, "published"))
-    .orderBy(asc(conventions.startsOn))
-    .limit(5);
+    .where(
+      and(
+        eq(conventions.status, "published"),
+        gte(conventions.endsOn, earliestToday),
+      ),
+    )
+    .orderBy(
+      asc(conventions.startsOn),
+      asc(conventions.name),
+      asc(conventions.id),
+    );
+  const upcoming = [];
+  for (const convention of candidates) {
+    if (convention.endsOn >= todayInTimezone(convention.timezone, now)) {
+      upcoming.push(convention);
+      if (upcoming.length === 5) break;
+    }
+  }
 
   return {
     published: published[0]?.total ?? 0,
