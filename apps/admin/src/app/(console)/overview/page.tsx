@@ -147,12 +147,12 @@ export default async function OverviewPage() {
                 <h2 className="font-display text-base font-bold text-[#091533]">
                   {data.upcoming.length === 0 && data.draftItems.length > 0
                     ? "Drafts to finish"
-                    : "Upcoming conventions"}
+                    : "Current and upcoming conventions"}
                 </h2>
                 <p className="mt-1 text-xs text-slate-500">
                   {data.upcoming.length === 0 && data.draftItems.length > 0
                     ? "Finish the details and review before publishing."
-                    : "Published catalog records, ordered by start date."}
+                    : "Up to five published conventions, ordered by start date."}
                 </p>
               </div>
               <a
@@ -194,8 +194,8 @@ export default async function OverviewPage() {
                 </ul>
               ) : (
                 <EmptyState
-                  title="No published editions yet"
-                  description="Add an organizer-verified convention listing, then create its first schedule."
+                  title="No current or upcoming conventions"
+                  description="Published conventions appear here through their last local day."
                   action={
                     <Button href="/conventions/new">Set up a convention</Button>
                   }
