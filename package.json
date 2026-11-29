@@ -48,11 +48,11 @@
     "native:web": "turbo -F @conpaws/native web"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.4",
+    "@biomejs/biome": "2.6.9",
     "@conpaws/config": "workspace:*",
     "expo-doctor": "1.21.9",
-    "turbo": "^2.11.10",
-    "typescript": "~6.0.3"
+    "turbo": "^2.11.13",
+    "typescript": "~7.0.2"
   },
   "trustedDependencies": [
     "@sentry/cli",
