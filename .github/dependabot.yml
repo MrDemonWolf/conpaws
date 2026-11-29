@@ -14,7 +14,7 @@ updates:
       interval: monthly
     ignore:
       # Upgrade the shared control plane through its migration runbook.
-      - dependency-name: "ghcr.io/mercuretechnologies/xprem"
+      - dependency-name: "mercuretechnologies/xprem"
       - dependency-name: redis
         update-types: ["version-update:semver-major"]
 

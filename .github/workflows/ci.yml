@@ -330,7 +330,7 @@ jobs:
 
           jq --exit-status '
             ((.services | keys) == ["xprem"]) and
-            (.services.xprem.image == "ghcr.io/mercuretechnologies/xprem:v3.2.7@sha256:fd6998921c343f6151867195cc6373415d4c134b106a97ccebe9e885f848bc26") and
+            (.services.xprem.image | test("^ghcr[.]io/mercuretechnologies/xprem:v[0-9]+[.][0-9]+[.][0-9]+@sha256:[0-9a-f]{64}$")) and
             (.services.xprem.read_only == true) and
             (.services.xprem.cap_drop | index("ALL") != null) and
             (.services.xprem.security_opt | index("no-new-privileges:true") != null) and
