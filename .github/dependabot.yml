@@ -44,7 +44,8 @@ updates:
       - dependency-name: next
       - dependency-name: "@opennextjs/cloudflare"
       - dependency-name: "lightningcss"
-      # Keep TypeScript 6 until Next/MDX supports the TypeScript 7 compiler API.
+      # Major compiler changes are coordinated manually. Expo SDK 58 still
+      # expects TypeScript 6 in apps/native.
       - dependency-name: "typescript"
         update-types: ["version-update:semver-major"]
       - dependency-name: "@types/node"
