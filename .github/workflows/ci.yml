@@ -203,20 +203,22 @@ jobs:
           bunx playwright-core install --with-deps chromium-headless-shell
           bun scripts/overflow.ts http://127.0.0.1:8787
 
-      - name: Smoke-test admin Worker
+      - name: Test admin Worker sign-in, catalog and access
         working-directory: apps/admin
         run: |
-          cp .dev.vars.example .dev.vars
+          umask 077
+          echo ADMIN_RUNTIME_ENV=local > .dev.vars
           bun run db:migrate:local
           bun run db:seed:local
 
-          admin_log="${RUNNER_TEMP}/admin-preview.log"
+          admin_log="$(mktemp "${RUNNER_TEMP}/admin-preview.XXXXXX")"
           admin_pid=""
 
           cleanup() {
             if [[ -n "$admin_pid" ]]; then
               kill "$admin_pid" 2>/dev/null || true
             fi
+            rm -f "$admin_log"
           }
           trap cleanup EXIT
 
@@ -230,19 +232,18 @@ jobs:
               break
             fi
             if ! kill -0 "$admin_pid" 2>/dev/null; then
-              cat "$admin_log"
+              echo "::error::Local admin Worker exited before readiness."
               exit 1
             fi
             sleep 1
           done
 
           if [[ "$ready" != "true" ]]; then
-            cat "$admin_log"
             echo "::error title=Admin smoke test failed::Local admin Worker did not become ready."
             exit 1
           fi
 
-          bun run test:e2e -- http://127.0.0.1:8788
+          bun run test:e2e -- http://127.0.0.1:8788 "$admin_log"
 
       # The API Worker is plain Hono on workerd, so wrangler dev is the real
       # runtime. Without a migrated catalog the list route must fail closed as

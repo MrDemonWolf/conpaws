@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { workerJourney } from "./worker-journey";
 
 const origin = new URL(process.argv[2] ?? "http://127.0.0.1:8788");
 assert(
@@ -6,8 +7,16 @@ assert(
   "Run the admin smoke test against a local preview only.",
 );
 
+const privateLog = process.argv[3];
+const ownerCookie = privateLog ? await workerJourney(origin, privateLog) : "";
+
 async function get(path: string) {
-  const response = await fetch(new URL(path, origin));
+  const response = await fetch(new URL(path, origin), {
+    headers:
+      ownerCookie && !path.startsWith("/sign-in")
+        ? { cookie: ownerCookie }
+        : {},
+  });
   assert.equal(response.status, 200, path);
   return { response, body: await response.text() };
 }
@@ -58,12 +67,17 @@ for (const [path, expectedText] of Object.entries(routes)) {
   assertSecurityHeaders(response, path);
 }
 
-const landing = await fetch(new URL("/", origin), { redirect: "manual" });
+const landing = await fetch(new URL("/", origin), {
+  headers: { cookie: ownerCookie },
+  redirect: "manual",
+});
 assert.equal(landing.status, 307);
 assert.equal(landing.headers.get("location"), "/conventions");
-assert.match(
-  (await get("/conventions")).body,
-  /<title>Conventions · ConPaws Admin<\/title>/,
+assert(
+  (await get("/conventions")).body.includes(
+    "<title>Conventions · ConPaws Admin</title>",
+  ),
+  "Conventions page title",
 );
 assert.match((await get("/robots.txt")).body, /Allow:\s*\//);
 
