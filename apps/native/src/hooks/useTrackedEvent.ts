@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import type { TFunction } from "i18next";
 import { useCallback, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { AccessibilityInfo, Alert } from "react-native";
@@ -41,7 +42,7 @@ function trackedEventQueryKey(selection: TrackedEventSelection) {
 }
 
 function confirmReplace(
-  t: (key: string, options?: Record<string, unknown>) => string,
+  t: TFunction,
   current: string,
   next: string,
 ): Promise<boolean> {
