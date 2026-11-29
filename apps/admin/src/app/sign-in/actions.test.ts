@@ -443,6 +443,20 @@ describe("signing out", () => {
     );
   });
 
+  it.each([
+    [signOut, "/sign-in?error=sign-out"],
+    [signOutEverywhere, "/sign-in?error=sign-out-all"],
+  ] as const)(
+    "reports failed revocation if the database binding is unavailable",
+    async (action, destination) => {
+      addMember(catalog, "member@example.com");
+      await signIn("member@example.com");
+      delete state.env.CATALOG_DB;
+      await expect(redirectOf(action)).resolves.toBe(destination);
+      expect(state.jar.has(SESSION)).toBe(false);
+    },
+  );
+
   it("ends every session for the address", async () => {
     addMember(catalog, "member@example.com");
     const first = await signIn("member@example.com");

@@ -40,6 +40,36 @@ describe("convention catalog validation", () => {
     ).toBe(false);
   });
 
+  it("treats a malformed organizer website as a field error", () => {
+    const result = conventionInputSchema.safeParse({
+      ...validConvention,
+      officialUrl: "not a URL",
+    });
+    expect(result.error?.issues.map((issue) => issue.path)).toEqual([
+      ["officialUrl"],
+    ]);
+  });
+
+  it.each([
+    ["2028-02-29T10:00", true],
+    ["2027-02-29T10:00", false],
+    ["2028-02-29T10:00Z", false],
+    ["2028-02-29T10:00+02:00", false],
+    ["2028-02-29T10:00:00", false],
+    ["2028-02-29T24:00", false],
+  ])(
+    "accepts only valid local minutes for session starts: %s",
+    (startsAt, valid) => {
+      expect(
+        scheduleEventInputSchema.safeParse({
+          title: "Opening ceremony",
+          startsAt,
+          endsAt: "2028-03-01T11:00",
+        }).success,
+      ).toBe(valid);
+    },
+  );
+
   it("rejects malformed local schedule date-times and reversed sessions", () => {
     expect(
       scheduleEventInputSchema.safeParse({

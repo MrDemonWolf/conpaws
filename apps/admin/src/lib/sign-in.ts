@@ -8,7 +8,6 @@
  * browser attempt that asked for them; sessions as the SHA-256 of a random
  * cookie token.
  */
-import { z } from "zod";
 import type { AdminBindings } from "./db";
 import {
   generateSignInCode,
@@ -47,12 +46,6 @@ export const SIGN_IN_POLICY = {
   /** Sent codes outlive their expiry so the daily limits can count them. */
   codeRetentionMs: 2 * DAY,
 } as const;
-
-/** Input is already trimmed by `formString`. */
-export const signInEmailSchema = z
-  .email()
-  .max(254)
-  .transform((value) => value.toLowerCase());
 
 const LOCAL_ONLY_SECRET = "local-development-only-conpaws-admin-sign-in-key";
 

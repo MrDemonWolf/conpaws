@@ -1,0 +1,105 @@
+import { drizzle } from "drizzle-orm/d1";
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { catalogSchema } from "../../../../db/schema";
+import { getCatalogDb } from "../../../../lib/db";
+import {
+  createTestCatalog,
+  type TestCatalog,
+} from "../../../../test/d1-sqlite";
+import { form, redirectOf } from "../../../../test/next-request";
+import { createScheduleEvent, updateScheduleEvent } from "../../actions";
+import ConventionWorkspacePage from "./page";
+
+vi.mock("../../../../lib/auth", () => ({
+  requireAdmin: vi.fn(async () => ({ role: "editor" })),
+}));
+vi.mock("../../../../lib/db", () => ({ getCatalogDb: vi.fn() }));
+vi.mock("next/navigation", async () => ({
+  redirect: (await import("../../../../test/next-request")).redirectMock,
+}));
+
+describe("schedule validation feedback", () => {
+  let catalog: TestCatalog;
+  beforeEach(() => {
+    catalog = createTestCatalog();
+    vi.mocked(getCatalogDb).mockResolvedValue(
+      drizzle(catalog.database, { schema: catalogSchema }),
+    );
+    catalog.exec(`INSERT INTO conventions
+      (id, slug, name, city, country, starts_on, ends_on, timezone, official_url, created_by, updated_by, created_at, updated_at)
+      VALUES ('con', 'demo', 'Demo', 'York', 'UK', '2026-11-01', '2026-11-02', 'UTC', 'https://example.org', 'editor', 'editor', 0, 0)`);
+    for (let index = 0; index < 12; index++) {
+      const hour = String(index).padStart(2, "0");
+      catalog.exec(
+        `INSERT INTO schedule_events (id, convention_id, title, starts_at, ends_at, updated_by, updated_at)
+        VALUES (?, 'con', ?, ?, ?, 'editor', 0)`,
+        String(index),
+        `Talk ${index}`,
+        `2026-11-01T${hour}:00`,
+        `2026-11-01T${hour}:30`,
+      );
+    }
+  });
+  afterEach(() => catalog.sqlite.close());
+
+  const values = {
+    conventionId: "con",
+    title: "Talk 11",
+    startsAt: "2026-11-01T11:00",
+    endsAt: "2026-11-01T10:00",
+  };
+  async function render(searchParams: Record<string, string>) {
+    return renderToStaticMarkup(
+      await ConventionWorkspacePage({
+        params: Promise.resolve({ id: "con" }),
+        searchParams: Promise.resolve(searchParams),
+      }),
+    );
+  }
+
+  it("reopens the edited session on its page, including edits started from search results", async () => {
+    const filtered = await render({ sessionSearch: "Talk 11" });
+    expect(filtered).toContain('id="session-11"');
+    expect(filtered).not.toContain('id="session-10"');
+    const url = await redirectOf(() =>
+      updateScheduleEvent(form({ ...values, eventId: "11" })),
+    );
+    expect(url).toBe(
+      "/conventions/con?error=invalid-event&field=endsAt&session=11#session-11",
+    );
+    const html = await render(
+      Object.fromEntries(new URL(url, "https://example.test").searchParams),
+    );
+    expect(html).toMatch(/<details id="session-11"[^>]* open=""/);
+    expect(html).toContain("Showing 11–12 of 12 matching sessions");
+    expect(html.match(/aria-invalid="true"/g)).toHaveLength(1);
+    const target = html.split('id="session-11"')[1]?.split("</details>")[0];
+    expect(target).toContain(
+      "Enter a valid local end time after the start time.",
+    );
+  });
+
+  it("marks only the new-session form when adding a session outside convention dates", async () => {
+    const url = await redirectOf(() =>
+      createScheduleEvent(form({ ...values, endsAt: "2026-11-03T01:00" })),
+    );
+    expect(url).toBe(
+      "/conventions/con?error=event-date&field=endsAt#add-session",
+    );
+    const html = await render(
+      Object.fromEntries(new URL(url, "https://example.test").searchParams),
+    );
+    expect(html.match(/aria-invalid="true"/g)).toHaveLength(1);
+    const formHtml = html.split('id="add-session"')[1]?.split("</form>")[0];
+    expect(formHtml).toContain("Choose a date within the convention dates.");
+  });
+
+  it("returns to the catalog when the edited session no longer belongs to the convention", async () => {
+    expect(
+      await redirectOf(() =>
+        updateScheduleEvent(form({ ...values, eventId: "gone" })),
+      ),
+    ).toBe("/conventions?error=missing");
+  });
+});

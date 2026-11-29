@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { AuthScreen } from "../../components/auth-screen";
 import { EmailFromLink } from "../../components/email-from-link";
 import { Banner, Button, Field } from "../../components/ui";
+import { messageForKey } from "../../lib/admin-error-message";
 import { getAdminGate } from "../../lib/auth";
 import { getAdminBindings } from "../../lib/db";
 import { isOwnerSetupOpen } from "../../lib/sign-in";
@@ -49,7 +50,7 @@ export default async function SignInPage({
     }
   }
   const error =
-    errors[param(params.error)] ??
+    messageForKey(errors, params.error) ??
     (setupUnavailable ? errors.unavailable : undefined);
   // A signed-in owner comes here to confirm it's them before a team change,
   // or to read why that failed. Anyone else already signed in has nothing to
@@ -60,7 +61,7 @@ export default async function SignInPage({
   // Never read the address from the query string: URLs end up in request
   // logs. Invite links put it after `#`, which EmailFromLink reads instead.
   const email = gate.status === "authorized" ? gate.session.email : "";
-  const signedOut = param(params["signed-out"]);
+  const signedOut = params["signed-out"];
 
   return (
     <AuthScreen
@@ -80,7 +81,7 @@ export default async function SignInPage({
       }
     >
       {error ? <Banner tone="error">{error}</Banner> : null}
-      {signedOut && !error ? (
+      {(signedOut === "1" || signedOut === "all") && !error ? (
         <Banner tone="success">
           {signedOut === "all"
             ? "You're signed out on every device."

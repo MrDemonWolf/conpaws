@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { ConventionFields } from "../../../../components/convention-fields";
 import { Icon } from "../../../../components/icons";
 import {
   Banner,
@@ -12,18 +13,18 @@ import {
   Surface,
   TextAreaField,
 } from "../../../../components/ui";
-import { adminErrorMessage } from "../../../../lib/admin-error-message";
+import {
+  adminErrorMessage,
+  messageForKey,
+} from "../../../../lib/admin-error-message";
 import { requireAdmin } from "../../../../lib/auth";
 import {
-  availabilityLabels,
-  availabilityOptions,
   getPublicationIssues,
   getSnapshotChanges,
   publicConventionSchema,
-  scheduleStatusLabels,
-  scheduleStatusOptions,
   todayInTimezone,
 } from "../../../../lib/catalog";
+import { catalogFieldError } from "../../../../lib/catalog-field-error";
 import {
   buildPublicSnapshot,
   getConventionWorkspace,
@@ -101,10 +102,21 @@ export default async function ConventionWorkspacePage({
     Math.ceil(filteredSessions.length / sessionPageSize),
   );
   const requestedSessionPage = Number(query.sessionsPage ?? 1);
+  const isSessionError =
+    query.error === "invalid-event" || query.error === "event-date";
+  const activeSessionId =
+    isSessionError && typeof query.session === "string"
+      ? query.session
+      : undefined;
+  const activeIndex = activeSessionId
+    ? filteredSessions.findIndex((session) => session.id === activeSessionId)
+    : -1;
   const sessionPage =
-    Number.isInteger(requestedSessionPage) && requestedSessionPage > 0
-      ? Math.min(requestedSessionPage, sessionPageCount)
-      : 1;
+    activeIndex >= 0
+      ? Math.floor(activeIndex / sessionPageSize) + 1
+      : Number.isInteger(requestedSessionPage) && requestedSessionPage > 0
+        ? Math.min(requestedSessionPage, sessionPageCount)
+        : 1;
   const sessionOffset = (sessionPage - 1) * sessionPageSize;
   const visibleSessions = filteredSessions.slice(
     sessionOffset,
@@ -153,14 +165,17 @@ export default async function ConventionWorkspacePage({
     today: todayInTimezone(convention.timezone),
   });
   const errorKey = typeof query.error === "string" ? query.error : "";
-  const invalidField = typeof query.field === "string" ? query.field : "";
-  const invalidMessage =
-    typeof query.message === "string" ? query.message : "Check this value.";
-  const fieldError = (name: string) =>
-    invalidField === name ? invalidMessage : undefined;
-  const published =
-    typeof query.published === "string" ? query.published : null;
-  const saved = typeof query.saved === "string" ? query.saved : null;
+  const fieldError = (name: string) => catalogFieldError(query, name);
+  const sessionFieldError = (name: string, eventId?: string) =>
+    isSessionError && query.session === eventId ? fieldError(name) : undefined;
+  const pageError =
+    messageForKey(errorMessages, errorKey) ?? adminErrorMessage(errorKey);
+  const showLiveRevision =
+    Boolean(liveRevision) &&
+    (query.published === String(currentRevision) ||
+      query.restored === String(currentRevision));
+  const saved =
+    query.saved === "session" || query.saved === "details" ? query.saved : null;
   const sourceCheckComplete =
     Boolean(convention.sourceVerifiedAt) &&
     !publicationIssues.some((issue) => issue.toLowerCase().includes("source"));
@@ -178,21 +193,10 @@ export default async function ConventionWorkspacePage({
         description={`${convention.city}, ${convention.region || convention.country} · ${formatDate(convention.startsOn)}–${formatDate(convention.endsOn)} · ${convention.timezone}`}
         action={<StatusPill status={convention.status} />}
       />
-      {(errorMessages[errorKey] ?? adminErrorMessage(errorKey)) ? (
-        <Banner tone="error">
-          {errorMessages[errorKey] ?? adminErrorMessage(errorKey)}
-        </Banner>
-      ) : null}
-      {published ? (
+      {pageError ? <Banner tone="error">{pageError}</Banner> : null}
+      {showLiveRevision ? (
         <Banner tone="success">
-          Revision v{published} was saved to the catalog. The public attendee
-          API serves published revisions; native downloads and alerts are not
-          connected yet.
-        </Banner>
-      ) : null}
-      {typeof query.restored === "string" ? (
-        <Banner tone="success">
-          Revision v{query.restored} was restored as a new publication.
+          Revision v{currentRevision} is the current published revision.
         </Banner>
       ) : null}
       {saved ? (
@@ -255,7 +259,7 @@ export default async function ConventionWorkspacePage({
             <details
               open={
                 !convention.sourceVerifiedAt ||
-                Boolean(errorMessages[errorKey]) ||
+                (!isSessionError && Boolean(pageError)) ||
                 saved === "details"
               }
               className="group/details"
@@ -285,157 +289,11 @@ export default async function ConventionWorkspacePage({
                   name="updatedAt"
                   value={convention.updatedAt}
                 />
-                <div className="grid gap-7 p-5 sm:p-7">
-                  <fieldset className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
-                    <legend className="mb-1 w-full border-b border-slate-100 pb-3 font-display text-sm font-semibold text-[#091533]">
-                      1. Convention
-                    </legend>
-                    <Field
-                      name="name"
-                      error={fieldError("name")}
-                      minLength={2}
-                      label="Convention name"
-                      defaultValue={convention.name}
-                      required
-                      maxLength={120}
-                      className="sm:col-span-2"
-                    />
-                    <Field
-                      name="acronym"
-                      error={fieldError("acronym")}
-                      label="Short name"
-                      defaultValue={convention.acronym}
-                      maxLength={16}
-                    />
-                    <Field
-                      name="slug"
-                      error={
-                        fieldError("slug") ??
-                        (errorKey === "slug"
-                          ? (adminErrorMessage("slug") ?? undefined)
-                          : undefined)
-                      }
-                      minLength={2}
-                      pattern="[a-z0-9]+(-[a-z0-9]+)*"
-                      label="Public URL key"
-                      defaultValue={convention.slug}
-                      required
-                      maxLength={96}
-                    />
-                  </fieldset>
-
-                  <fieldset className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
-                    <legend className="mb-1 w-full border-b border-slate-100 pb-3 font-display text-sm font-semibold text-[#091533]">
-                      2. Dates and location
-                    </legend>
-                    <Field
-                      name="startsOn"
-                      error={fieldError("startsOn")}
-                      label="Start date"
-                      type="date"
-                      defaultValue={convention.startsOn}
-                      required
-                    />
-                    <Field
-                      name="endsOn"
-                      error={fieldError("endsOn")}
-                      label="End date"
-                      type="date"
-                      defaultValue={convention.endsOn}
-                      required
-                    />
-                    <Field
-                      name="timezone"
-                      error={fieldError("timezone")}
-                      label="IANA time zone"
-                      defaultValue={convention.timezone}
-                      required
-                    />
-                    <Field
-                      name="venue"
-                      error={fieldError("venue")}
-                      label="Venue"
-                      defaultValue={convention.venue}
-                      maxLength={160}
-                    />
-                    <Field
-                      name="city"
-                      error={fieldError("city")}
-                      minLength={1}
-                      label="City"
-                      defaultValue={convention.city}
-                      required
-                      maxLength={80}
-                    />
-                    <Field
-                      name="region"
-                      error={fieldError("region")}
-                      label="State / region"
-                      defaultValue={convention.region}
-                      maxLength={80}
-                    />
-                    <Field
-                      name="country"
-                      error={fieldError("country")}
-                      minLength={2}
-                      label="Country"
-                      defaultValue={convention.country}
-                      required
-                      maxLength={80}
-                      className="sm:col-span-2"
-                    />
-                  </fieldset>
-
-                  <fieldset
-                    id="organizer-source"
-                    className="scroll-mt-36 grid gap-x-5 gap-y-4 sm:grid-cols-2"
-                  >
-                    <legend className="mb-1 w-full border-b border-slate-100 pb-3 font-display text-sm font-semibold text-[#091533]">
-                      3. Organizer and program
-                    </legend>
-                    <Field
-                      name="officialUrl"
-                      error={fieldError("officialUrl")}
-                      pattern="https://.+"
-                      label="Organizer website"
-                      type="url"
-                      defaultValue={convention.officialUrl}
-                      required
-                      className="sm:col-span-2"
-                    />
-                    <Field
-                      name="sourceVerifiedAt"
-                      error={fieldError("sourceVerifiedAt")}
-                      label="Organizer source checked"
-                      type="date"
-                      defaultValue={convention.sourceVerifiedAt ?? ""}
-                      hint="Required before publishing."
-                      className="sm:col-span-2"
-                    />
-                    <SelectField
-                      name="availability"
-                      label="Registration availability"
-                      defaultValue={convention.availability}
-                    >
-                      {availabilityOptions.map((value) => (
-                        <option key={value} value={value}>
-                          {availabilityLabels[value]}
-                        </option>
-                      ))}
-                    </SelectField>
-                    <SelectField
-                      name="scheduleStatus"
-                      label="Program schedule"
-                      defaultValue={convention.scheduleStatus}
-                    >
-                      {scheduleStatusOptions.map((value) => (
-                        <option key={value} value={value}>
-                          {scheduleStatusLabels[value]}
-                        </option>
-                      ))}
-                    </SelectField>
-                  </fieldset>
-                </div>
+                <ConventionFields
+                  convention={convention}
+                  fieldError={fieldError}
+                  slugConflict={errorKey === "slug"}
+                />
                 <div className="flex justify-end border-t border-slate-100 bg-slate-50/60 px-5 py-4 sm:px-7">
                   <Button type="submit" variant="secondary">
                     Save details
@@ -511,8 +369,10 @@ export default async function ConventionWorkspacePage({
                 {visibleSessions.map((event) => (
                   <details
                     key={event.id}
+                    id={`session-${event.id}`}
+                    open={event.id === activeSessionId}
                     name={`schedule-${convention.id}`}
-                    className="group px-4 py-3 sm:px-7 sm:py-4"
+                    className="group scroll-mt-36 px-4 py-3 sm:px-7 sm:py-4"
                   >
                     <summary className="flex min-h-12 cursor-pointer list-none flex-wrap items-center justify-between gap-3 rounded-xl py-2 outline-none focus-visible:ring-4 focus-visible:ring-sky-200 [&::-webkit-details-marker]:hidden">
                       <span className="grid min-w-0 flex-1 gap-1">
@@ -569,7 +429,7 @@ export default async function ConventionWorkspacePage({
                         <Field
                           name="title"
                           label="Session title"
-                          error={fieldError("title")}
+                          error={sessionFieldError("title", event.id)}
                           defaultValue={event.title}
                           required
                           minLength={2}
@@ -578,14 +438,14 @@ export default async function ConventionWorkspacePage({
                         <Field
                           name="room"
                           label="Room"
-                          error={fieldError("room")}
+                          error={sessionFieldError("room", event.id)}
                           defaultValue={event.room}
                           maxLength={100}
                         />
                         <Field
                           name="startsAt"
                           label="Starts (local time)"
-                          error={fieldError("startsAt")}
+                          error={sessionFieldError("startsAt", event.id)}
                           type="datetime-local"
                           defaultValue={event.startsAt}
                           required
@@ -593,7 +453,7 @@ export default async function ConventionWorkspacePage({
                         <Field
                           name="endsAt"
                           label="Ends (local time)"
-                          error={fieldError("endsAt")}
+                          error={sessionFieldError("endsAt", event.id)}
                           type="datetime-local"
                           defaultValue={event.endsAt}
                           required
@@ -602,7 +462,7 @@ export default async function ConventionWorkspacePage({
                       <TextAreaField
                         name="description"
                         label="Description"
-                        error={fieldError("description")}
+                        error={sessionFieldError("description", event.id)}
                         defaultValue={event.description}
                         maxLength={1000}
                         rows={2}
@@ -612,6 +472,7 @@ export default async function ConventionWorkspacePage({
                           name="status"
                           label="Session status"
                           defaultValue={event.status}
+                          error={sessionFieldError("status", event.id)}
                           className="sm:max-w-56"
                         >
                           <option value="scheduled">Scheduled</option>
@@ -666,7 +527,8 @@ export default async function ConventionWorkspacePage({
             ) : null}
             <form
               action={createScheduleEvent}
-              className="grid gap-4 bg-[#f8fafc] p-5 sm:p-7"
+              id="add-session"
+              className="scroll-mt-36 grid gap-4 bg-[#f8fafc] p-5 sm:p-7"
             >
               <input type="hidden" name="conventionId" value={convention.id} />
               <input
@@ -686,7 +548,7 @@ export default async function ConventionWorkspacePage({
                 <Field
                   name="title"
                   label="Session title"
-                  error={fieldError("title")}
+                  error={sessionFieldError("title")}
                   placeholder="Opening ceremony"
                   required
                   minLength={2}
@@ -695,21 +557,21 @@ export default async function ConventionWorkspacePage({
                 <Field
                   name="room"
                   label="Room"
-                  error={fieldError("room")}
+                  error={sessionFieldError("room")}
                   placeholder="Main stage"
                   maxLength={100}
                 />
                 <Field
                   name="startsAt"
                   label="Starts (local time)"
-                  error={fieldError("startsAt")}
+                  error={sessionFieldError("startsAt")}
                   type="datetime-local"
                   required
                 />
                 <Field
                   name="endsAt"
                   label="Ends (local time)"
-                  error={fieldError("endsAt")}
+                  error={sessionFieldError("endsAt")}
                   type="datetime-local"
                   required
                 />
@@ -717,7 +579,7 @@ export default async function ConventionWorkspacePage({
               <TextAreaField
                 name="description"
                 label="Description"
-                error={fieldError("description")}
+                error={sessionFieldError("description")}
                 placeholder="What attendees need to know"
                 maxLength={1000}
                 rows={2}
