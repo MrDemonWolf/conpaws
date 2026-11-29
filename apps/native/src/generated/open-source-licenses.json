@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T04:55:04.426Z",
+  "generatedAt": "2026-11-29T06:02:42.876Z",
   "packages": [
     {
       "name": "@babel/code-frame",
@@ -3771,7 +3771,7 @@
     },
     {
       "name": "postcss",
-      "version": "8.5.32",
+      "version": "8.5.34",
       "license": "MIT",
       "repository": "https://github.com/postcss/postcss",
       "homepage": "https://postcss.org/",
@@ -4291,7 +4291,7 @@
     },
     {
       "name": "source-map-js",
-      "version": "1.2.2",
+      "version": "1.2.4",
       "license": "BSD-3-Clause",
       "repository": "https://github.com/7rulnik/source-map-js",
       "homepage": "https://github.com/7rulnik/source-map-js",
