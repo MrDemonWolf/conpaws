@@ -62,6 +62,9 @@
     "workerd"
   ],
   "overrides": {
+    "@expo/plist@0.0.18": {
+      "@xmldom/xmldom": "0.8.15"
+    },
     "@node-minify/core": {
       "glob": "10.5.0"
     },
