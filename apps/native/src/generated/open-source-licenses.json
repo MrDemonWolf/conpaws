@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T04:53:30.162Z",
+  "generatedAt": "2026-11-29T04:54:36.355Z",
   "packages": [
     {
       "name": "@babel/code-frame",
@@ -1467,7 +1467,7 @@
     },
     {
       "name": "@types/node",
-      "version": "22.20.7",
+      "version": "26.6.5",
       "license": "MIT",
       "repository": "https://github.com/DefinitelyTyped/DefinitelyTyped",
       "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/node",
@@ -4563,7 +4563,7 @@
     },
     {
       "name": "undici-types",
-      "version": "6.21.0",
+      "version": "8.9.0",
       "license": "MIT",
       "repository": "https://github.com/nodejs/undici",
       "homepage": "https://undici.nodejs.org",
