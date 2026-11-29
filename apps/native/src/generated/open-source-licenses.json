@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T04:53:31.619Z",
+  "generatedAt": "2026-11-29T04:54:36.355Z",
   "packages": [
     {
       "name": "@babel/code-frame",
@@ -875,7 +875,7 @@
     },
     {
       "name": "@formatjs/bigdecimal",
-      "version": "0.2.7",
+      "version": "0.2.12",
       "license": "MIT",
       "repository": "https://github.com/formatjs/formatjs",
       "homepage": "https://github.com/formatjs/formatjs#readme",
@@ -883,7 +883,7 @@
     },
     {
       "name": "@formatjs/fast-memoize",
-      "version": "3.1.7",
+      "version": "3.1.8",
       "license": "MIT",
       "repository": "https://github.com/formatjs/formatjs",
       "homepage": "https://github.com/formatjs/formatjs#readme",
@@ -891,7 +891,7 @@
     },
     {
       "name": "@formatjs/intl-datetimeformat",
-      "version": "7.8.2",
+      "version": "8.2.2",
       "license": "MIT",
       "repository": "https://github.com/formatjs/formatjs",
       "homepage": "https://github.com/formatjs/formatjs#readme",
@@ -899,7 +899,7 @@
     },
     {
       "name": "@formatjs/intl-getcanonicallocales",
-      "version": "3.2.12",
+      "version": "3.4.2",
       "license": "MIT",
       "repository": "https://github.com/formatjs/formatjs",
       "homepage": "https://github.com/formatjs/formatjs#readme",
@@ -907,7 +907,7 @@
     },
     {
       "name": "@formatjs/intl-locale",
-      "version": "5.3.12",
+      "version": "5.5.2",
       "license": "MIT",
       "repository": "https://github.com/formatjs/formatjs",
       "homepage": "https://github.com/formatjs/formatjs#readme",
@@ -915,7 +915,7 @@
     },
     {
       "name": "@formatjs/intl-localematcher",
-      "version": "0.9.0",
+      "version": "0.10.3",
       "license": "MIT",
       "repository": "https://github.com/formatjs/formatjs",
       "homepage": "https://github.com/formatjs/formatjs#readme",
@@ -923,7 +923,7 @@
     },
     {
       "name": "@formatjs/intl-pluralrules",
-      "version": "6.3.16",
+      "version": "7.1.2",
       "license": "MIT",
       "repository": "https://github.com/formatjs/formatjs",
       "homepage": "https://github.com/formatjs/formatjs",
@@ -931,7 +931,7 @@
     },
     {
       "name": "@formatjs/intl-supportedvaluesof",
-      "version": "2.3.11",
+      "version": "3.1.2",
       "license": "MIT",
       "repository": "https://github.com/formatjs/formatjs",
       "homepage": "https://github.com/formatjs/formatjs#readme",
@@ -1411,7 +1411,7 @@
     },
     {
       "name": "@tanstack/query-core",
-      "version": "5.105.0",
+      "version": "5.108.4",
       "license": "MIT",
       "repository": "https://github.com/TanStack/query",
       "homepage": "https://tanstack.com/query",
@@ -1419,7 +1419,7 @@
     },
     {
       "name": "@tanstack/react-query",
-      "version": "5.105.0",
+      "version": "5.108.4",
       "license": "MIT",
       "repository": "https://github.com/TanStack/query",
       "homepage": "https://tanstack.com/query",
@@ -1475,7 +1475,7 @@
     },
     {
       "name": "@types/react",
-      "version": "19.3.0",
+      "version": "19.3.3",
       "license": "MIT",
       "repository": "https://github.com/DefinitelyTyped/DefinitelyTyped",
       "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react",
@@ -2955,7 +2955,7 @@
     },
     {
       "name": "i18next",
-      "version": "26.5.11",
+      "version": "27.2.10",
       "license": "MIT",
       "repository": "https://github.com/i18next/i18next",
       "homepage": "https://www.i18next.com",
@@ -3235,7 +3235,7 @@
     },
     {
       "name": "lucide-react-native",
-      "version": "1.64.0",
+      "version": "1.83.0",
       "license": "ISC",
       "repository": "https://github.com/lucide-icons/lucide",
       "homepage": "https://lucide.dev",
@@ -3891,7 +3891,7 @@
     },
     {
       "name": "react-i18next",
-      "version": "17.1.9",
+      "version": "18.0.3",
       "license": "MIT",
       "repository": "https://github.com/i18next/react-i18next",
       "homepage": "https://github.com/i18next/react-i18next",
@@ -4624,14 +4624,6 @@
       "repository": "https://github.com/satya164/use-latest-callback",
       "homepage": "",
       "textId": "13807529fe338608"
-    },
-    {
-      "name": "use-sync-external-store",
-      "version": "1.7.0",
-      "license": "MIT",
-      "repository": "https://github.com/react/react",
-      "homepage": "",
-      "textId": "cf9b17822d1fcd4f"
     },
     {
       "name": "utils-merge",
