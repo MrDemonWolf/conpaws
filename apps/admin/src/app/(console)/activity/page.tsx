@@ -10,14 +10,18 @@ import { getRecentActivity } from "../../../lib/queries";
 export const metadata = { title: "Activity history" };
 
 export default async function ActivityPage() {
-  await requireAdmin();
-  const entries = await getRecentActivity();
+  const actor = await requireAdmin();
+  const entries = await getRecentActivity(actor.role);
   return (
     <>
       <PageHeading
         eyebrow="Accountability"
         title="Activity history"
-        description="A durable record of catalog edits, publications, sign-ins, invites and role changes."
+        description={
+          actor.role === "owner"
+            ? "Catalog edits, publications, sign-ins, invites and role changes."
+            : "Catalog edits and publications."
+        }
       />
       <Surface className="overflow-hidden">
         {entries.length === 0 ? (

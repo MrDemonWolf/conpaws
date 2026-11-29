@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { AuthScreen } from "../../../components/auth-screen";
 import { Banner, Button, Field } from "../../../components/ui";
+import { messageForKey } from "../../../lib/admin-error-message";
 import { getAdminBindings } from "../../../lib/db";
 import { attemptCookieName, decodeAttempt } from "../../../lib/sign-in-cookies";
 import { requestSignInCode, verifySignInCode } from "../actions";
@@ -29,8 +30,7 @@ export default async function SignInCodePage({
   if (!attempt) redirect("/sign-in?error=expired");
 
   const params = await searchParams;
-  const error =
-    typeof params.error === "string" ? errors[params.error] : undefined;
+  const error = messageForKey(errors, params.error);
   const resent = params.resent === "1";
 
   return (

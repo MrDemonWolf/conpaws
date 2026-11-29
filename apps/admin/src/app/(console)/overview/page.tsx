@@ -15,8 +15,8 @@ import { getDashboardData } from "../../../lib/queries";
 export const metadata = { title: "Overview" };
 
 export default async function OverviewPage() {
-  await requireAdmin();
-  const data = await getDashboardData();
+  const actor = await requireAdmin();
+  const data = await getDashboardData(actor.role);
   const hasConventions = data.published + data.drafts > 0;
   const currentDraft = data.draftItems[0];
 

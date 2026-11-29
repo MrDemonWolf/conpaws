@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { inviteEmail, sendAdminEmail } from "../../lib/admin-email";
+import { adminEmailAddress } from "../../lib/admin-email-address";
 import { auditStatement } from "../../lib/audit";
 import { requireAdmin } from "../../lib/auth";
 import {
@@ -49,6 +50,26 @@ function eventValues(formData: FormData) {
   });
 }
 
+function validationQuery(
+  error: "invalid" | "invalid-event" | "event-date",
+  field: PropertyKey | undefined,
+  sessionId?: string,
+) {
+  const params = new URLSearchParams({ error });
+  if (typeof field === "string") params.set("field", field);
+  if (sessionId) params.set("session", sessionId);
+  return params.toString();
+}
+
+function outsideConventionDates(
+  { startsAt, endsAt }: { startsAt: string; endsAt: string },
+  { startsOn, endsOn }: { startsOn: string; endsOn: string },
+) {
+  const start = startsAt.slice(0, 10);
+  if (start < startsOn || start > endsOn) return "startsAt";
+  if (endsAt.slice(0, 10) > endsOn) return "endsAt";
+}
+
 function nextTimestamp(expected: number) {
   return Math.max(Date.now(), expected + 1);
 }
@@ -57,11 +78,8 @@ export async function createConvention(formData: FormData) {
   const actor = await requireAdmin();
   const parsed = conventionValues(formData);
   if (!parsed.success) {
-    const field = String(parsed.error.issues[0]?.path[0] ?? "");
-    const message = parsed.error.issues[0]?.message ?? "Check this value.";
-    redirect(
-      `/conventions/new?error=invalid${field ? `&field=${field}&message=${encodeURIComponent(message)}` : ""}`,
-    );
+    const query = validationQuery("invalid", parsed.error.issues[0]?.path[0]);
+    redirect(`/conventions/new?${query}`);
   }
 
   const values = parsed.data;
@@ -129,15 +147,11 @@ export async function updateConvention(formData: FormData) {
   const expectedUpdatedAt = Number(formString(formData, "updatedAt"));
   const parsed = conventionValues(formData);
   if (!parsed.success || !Number.isFinite(expectedUpdatedAt)) {
-    const field = parsed.success
-      ? ""
-      : String(parsed.error.issues[0]?.path[0] ?? "");
-    const message = parsed.success
-      ? ""
-      : (parsed.error.issues[0]?.message ?? "Check this value.");
-    redirect(
-      `/conventions/${id}?error=invalid${field ? `&field=${field}&message=${encodeURIComponent(message)}` : ""}`,
+    const query = validationQuery(
+      "invalid",
+      parsed.success ? undefined : parsed.error.issues[0]?.path[0],
     );
+    redirect(`/conventions/${id}?${query}`);
   }
 
   const values = parsed.data;
@@ -209,27 +223,19 @@ export async function createScheduleEvent(formData: FormData) {
   const expectedUpdatedAt = Number(formString(formData, "updatedAt"));
   const parsed = eventValues(formData);
   if (!parsed.success || !Number.isFinite(expectedUpdatedAt)) {
-    const field = parsed.success
-      ? ""
-      : String(parsed.error.issues[0]?.path[0] ?? "");
-    const message = parsed.success
-      ? ""
-      : (parsed.error.issues[0]?.message ?? "Check this value.");
-    redirect(
-      `/conventions/${conventionId}?error=invalid-event${field ? `&field=${field}&message=${encodeURIComponent(message)}` : ""}`,
+    const query = validationQuery(
+      "invalid-event",
+      parsed.success ? undefined : parsed.error.issues[0]?.path[0],
     );
+    redirect(`/conventions/${conventionId}?${query}#add-session`);
   }
 
   const workspace = await getConventionWorkspace(conventionId);
   if (!workspace) redirect("/conventions?error=missing");
-  const eventDay = parsed.data.startsAt.slice(0, 10);
-  const lastEventDay = parsed.data.endsAt.slice(0, 10);
-  if (
-    eventDay < workspace.convention.startsOn ||
-    eventDay > workspace.convention.endsOn ||
-    lastEventDay > workspace.convention.endsOn
-  ) {
-    redirect(`/conventions/${conventionId}?error=event-date`);
+  const outside = outsideConventionDates(parsed.data, workspace.convention);
+  if (outside) {
+    const query = validationQuery("event-date", outside);
+    redirect(`/conventions/${conventionId}?${query}#add-session`);
   }
 
   const database = await getCatalogDatabase();
@@ -297,33 +303,29 @@ export async function updateScheduleEvent(formData: FormData) {
   const expectedConventionUpdatedAt = Number(
     formString(formData, "conventionUpdatedAt"),
   );
+  const workspace = await getConventionWorkspace(conventionId);
+  if (!workspace) redirect("/conventions?error=missing");
+  const session = workspace.sessions.find((event) => event.id === eventId);
+  if (!session) redirect("/conventions?error=missing");
+  const anchor = `#session-${encodeURIComponent(session.id)}`;
   const parsed = eventValues(formData);
   if (
     !parsed.success ||
     !Number.isFinite(expectedEventUpdatedAt) ||
     !Number.isFinite(expectedConventionUpdatedAt)
   ) {
-    const field = parsed.success
-      ? ""
-      : String(parsed.error.issues[0]?.path[0] ?? "");
-    const message = parsed.success
-      ? ""
-      : (parsed.error.issues[0]?.message ?? "Check this value.");
-    redirect(
-      `/conventions/${conventionId}?error=invalid-event${field ? `&field=${field}&message=${encodeURIComponent(message)}` : ""}`,
+    const query = validationQuery(
+      "invalid-event",
+      parsed.success ? undefined : parsed.error.issues[0]?.path[0],
+      session.id,
     );
+    redirect(`/conventions/${conventionId}?${query}${anchor}`);
   }
 
-  const workspace = await getConventionWorkspace(conventionId);
-  if (!workspace) redirect("/conventions?error=missing");
-  const eventDay = parsed.data.startsAt.slice(0, 10);
-  const lastEventDay = parsed.data.endsAt.slice(0, 10);
-  if (
-    eventDay < workspace.convention.startsOn ||
-    eventDay > workspace.convention.endsOn ||
-    lastEventDay > workspace.convention.endsOn
-  ) {
-    redirect(`/conventions/${conventionId}?error=event-date`);
+  const outside = outsideConventionDates(parsed.data, workspace.convention);
+  if (outside) {
+    const query = validationQuery("event-date", outside, session.id);
+    redirect(`/conventions/${conventionId}?${query}${anchor}`);
   }
 
   const database = await getCatalogDatabase();
@@ -878,8 +880,9 @@ export async function inviteAdmin(formData: FormData) {
 /** Renews an invite for another seven days and emails it again. */
 export async function resendAdminInvite(formData: FormData) {
   const actor = await requireAdmin("owner", { confirmAt: "/team" });
-  const email = formString(formData, "email").toLowerCase();
-  if (!email) redirect("/team?error=invalid");
+  const parsed = adminEmailAddress.safeParse(formString(formData, "email"));
+  if (!parsed.success) redirect("/team?error=invalid");
+  const email = parsed.data;
 
   const database = await getCatalogDatabase();
   const now = Date.now();
@@ -996,6 +999,13 @@ export async function updateAdminRole(formData: FormData) {
            AND EXISTS (SELECT 1 FROM admin_members WHERE email = ?1 AND status = 'disabled')`,
       )
       .bind(email),
+    database
+      .prepare(
+        `UPDATE admin_sign_in_codes SET consumed_at = ?2
+         WHERE email = ?1 AND consumed_at IS NULL
+           AND EXISTS (SELECT 1 FROM admin_members WHERE email = ?1 AND status = 'disabled')`,
+      )
+      .bind(email, Date.now()),
   ]);
   if (result[0]?.meta.changes !== 1) redirect("/team?error=last-owner");
   revalidatePath("/team");

@@ -115,31 +115,49 @@ export function Surface({
   );
 }
 
-export function Field({
-  label,
-  hint,
-  error,
-  className = "",
-  ...props
-}: InputHTMLAttributes<HTMLInputElement> & {
+interface FieldDetails {
   label: string;
   hint?: string;
   error?: string;
+  className?: string;
+}
+
+function LabeledControl({
+  label,
+  hint,
+  error,
+  className,
+  id,
+  describedBy,
+  children,
+}: FieldDetails & {
+  id?: string;
+  describedBy?: string;
+  children: (attributes: {
+    id: string;
+    "aria-describedby"?: string;
+    "aria-invalid"?: true;
+  }) => ReactNode;
 }) {
   const fallbackId = useId();
-  const inputId = props.id ?? fallbackId;
-  const errorId = `${inputId}-error`;
+  const controlId = id ?? fallbackId;
+  const errorId = error ? `${controlId}-error` : undefined;
+  const hintId = hint ? `${controlId}-hint` : undefined;
+  const descriptions = [errorId, hintId, describedBy].filter(Boolean).join(" ");
+
   return (
-    <label htmlFor={inputId} className={cn("block", className)}>
-      <span className="mb-1.5 block text-sm font-semibold text-slate-800">
+    <div className={cn("block", className)}>
+      <label
+        htmlFor={controlId}
+        className="mb-1.5 block text-sm font-semibold text-slate-800"
+      >
         {label}
-      </span>
-      <Input
-        {...props}
-        id={inputId}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? errorId : props["aria-describedby"]}
-      />
+      </label>
+      {children({
+        id: controlId,
+        "aria-describedby": descriptions || undefined,
+        ...(error ? { "aria-invalid": true } : {}),
+      })}
       {error ? (
         <span
           id={errorId}
@@ -150,71 +168,86 @@ export function Field({
         </span>
       ) : null}
       {hint ? (
-        <span className="mt-1.5 block text-xs leading-5 text-slate-500">
+        <span
+          id={hintId}
+          className="mt-1.5 block text-xs leading-5 text-slate-500"
+        >
           {hint}
         </span>
       ) : null}
-    </label>
+    </div>
+  );
+}
+
+export function Field({
+  label,
+  hint,
+  error,
+  className,
+  ...props
+}: InputHTMLAttributes<HTMLInputElement> & FieldDetails) {
+  return (
+    <LabeledControl
+      label={label}
+      hint={hint}
+      error={error}
+      className={className}
+      id={props.id}
+      describedBy={props["aria-describedby"]}
+    >
+      {(attributes) => <Input {...props} {...attributes} />}
+    </LabeledControl>
   );
 }
 
 export function SelectField({
   label,
+  hint,
+  error,
+  className,
   children,
-  className = "",
   ...props
-}: SelectHTMLAttributes<HTMLSelectElement> & {
-  label: string;
-  children: ReactNode;
-}) {
+}: SelectHTMLAttributes<HTMLSelectElement> & FieldDetails) {
   return (
-    <label className={cn("block", className)}>
-      <span className="mb-1.5 block text-sm font-semibold text-slate-800">
-        {label}
-      </span>
-      <select
-        {...props}
-        className="min-h-11 w-full rounded-md border border-input bg-background px-3 text-base text-foreground shadow-sm outline-none transition focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/25 md:text-sm"
-      >
-        {children}
-      </select>
-    </label>
+    <LabeledControl
+      label={label}
+      hint={hint}
+      error={error}
+      className={className}
+      id={props.id}
+      describedBy={props["aria-describedby"]}
+    >
+      {(attributes) => (
+        <select
+          {...props}
+          {...attributes}
+          className="min-h-11 w-full rounded-md border border-input bg-background px-3 text-base text-foreground shadow-sm outline-none transition focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/25 md:text-sm"
+        >
+          {children}
+        </select>
+      )}
+    </LabeledControl>
   );
 }
 
 export function TextAreaField({
   label,
+  hint,
   error,
-  className = "",
+  className,
   ...props
-}: TextareaHTMLAttributes<HTMLTextAreaElement> & {
-  label: string;
-  error?: string;
-}) {
-  const fallbackId = useId();
-  const textareaId = props.id ?? fallbackId;
-  const errorId = `${textareaId}-error`;
+}: TextareaHTMLAttributes<HTMLTextAreaElement> & FieldDetails) {
   return (
-    <label htmlFor={textareaId} className={cn("block", className)}>
-      <span className="mb-1.5 block text-sm font-semibold text-slate-800">
-        {label}
-      </span>
-      <Textarea
-        {...props}
-        id={textareaId}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? errorId : props["aria-describedby"]}
-      />
-      {error ? (
-        <span
-          id={errorId}
-          role="alert"
-          className="mt-1.5 block text-sm font-medium text-rose-700"
-        >
-          {error}
-        </span>
-      ) : null}
-    </label>
+    <LabeledControl
+      label={label}
+      hint={hint}
+      error={error}
+      className={className}
+      id={props.id}
+      describedBy={props["aria-describedby"]}
+    >
+      {(attributes) => <Textarea {...props} {...attributes} />}
+    </LabeledControl>
   );
 }
 

@@ -1,14 +1,17 @@
 import { z } from "zod";
+import { adminEmailAddress } from "./admin-email-address";
 
-const isoDate = z
-  .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, "Use a YYYY-MM-DD date.")
-  .refine((value) => {
-    const date = new Date(`${value}T00:00:00.000Z`);
-    return (
-      !Number.isNaN(date.valueOf()) && date.toISOString().slice(0, 10) === value
-    );
-  }, "Enter a real calendar date.");
+const isoDate = z.iso.date({
+  error: "Enter a real date in YYYY-MM-DD format.",
+});
+// Convention sessions use wall-clock minutes. Zod's local mode also accepts UTC.
+const localMinute = z.iso
+  .datetime({
+    local: true,
+    precision: -1,
+    error: "Enter a valid local date and time.",
+  })
+  .refine((value) => !value.endsWith("Z"), "Use the convention's local time.");
 
 const slug = z
   .string()
@@ -32,11 +35,10 @@ const timezone = z
     }
   }, "Choose a valid IANA time zone.");
 
-const httpsUrl = z
-  .url()
-  .refine((value) => new URL(value).protocol === "https:", {
-    message: "Use an HTTPS organizer website.",
-  });
+const httpsUrl = z.url({
+  protocol: /^https$/,
+  error: "Use an HTTPS organizer website.",
+});
 
 export const availabilityOptions = [
   "unknown",
@@ -95,14 +97,8 @@ export const scheduleEventInputSchema = z
     title: z.string().trim().min(2).max(140),
     description: z.string().trim().max(1000).default(""),
     room: z.string().trim().max(100).default(""),
-    startsAt: z
-      .string()
-      .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/)
-      .refine(isValidLocalDateTime, "Enter a valid local date and time."),
-    endsAt: z
-      .string()
-      .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/)
-      .refine(isValidLocalDateTime, "Enter a valid local date and time."),
+    startsAt: localMinute,
+    endsAt: localMinute,
     status: z.enum(["scheduled", "cancelled"]).default("scheduled"),
   })
   .refine((value) => value.endsAt > value.startsAt, {
@@ -111,7 +107,7 @@ export const scheduleEventInputSchema = z
   });
 
 export const memberInputSchema = z.object({
-  email: z.email().transform((value) => value.trim().toLowerCase()),
+  email: adminEmailAddress,
   role: z.enum(["owner", "editor"]),
 });
 
@@ -187,8 +183,8 @@ export const publicConventionSchema = z.object({
       title: z.string().min(2).max(140),
       description: z.string().max(1000),
       room: z.string().max(100),
-      startsAt: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/),
-      endsAt: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/),
+      startsAt: localMinute,
+      endsAt: localMinute,
       status: z.enum(["scheduled", "cancelled"]),
     }),
   ),
@@ -376,15 +372,8 @@ export function formString(formData: FormData, key: string) {
   return typeof value === "string" ? value.trim() : "";
 }
 
-function isValidLocalDateTime(value: string) {
-  const date = new Date(`${value}:00.000Z`);
-  return (
-    !Number.isNaN(date.valueOf()) && date.toISOString().slice(0, 16) === value
-  );
-}
-
 function isValidZonedDateTime(value: string, clock: Intl.DateTimeFormat) {
-  if (!isValidLocalDateTime(value)) return false;
+  if (!localMinute.safeParse(value).success) return false;
   const wallTime = Date.parse(`${value}:00.000Z`);
   const wallClockAt = (instant: number) => {
     const parts = Object.fromEntries(

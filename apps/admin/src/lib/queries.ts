@@ -21,8 +21,9 @@ import {
 } from "../db/schema";
 import { toPublicConvention } from "./catalog";
 import { getCatalogDb } from "./db";
+import type { AdminRole } from "./sign-in";
 
-export async function getDashboardData() {
+export async function getDashboardData(role: AdminRole) {
   const db = await getCatalogDb();
   const [published, drafts, sessions, members, recent, draftItems] =
     await Promise.all([
@@ -39,17 +40,7 @@ export async function getDashboardData() {
         .select({ total: count() })
         .from(adminMembers)
         .where(eq(adminMembers.status, "active")),
-      // Overview lists changes; sign-ins stay on the Activity screen.
-      db
-        .select({
-          ...getTableColumns(auditLog),
-          actorDisplayName: adminMembers.displayName,
-        })
-        .from(auditLog)
-        .leftJoin(adminMembers, eq(auditLog.actorEmail, adminMembers.email))
-        .where(ne(auditLog.action, "admin.signed-in"))
-        .orderBy(desc(auditLog.createdAt))
-        .limit(6),
+      activityQuery(db, role, "overview"),
       db
         .select()
         .from(conventions)
@@ -148,16 +139,33 @@ export async function getInvites() {
     .orderBy(desc(adminInvites.createdAt));
 }
 
-export async function getRecentActivity() {
-  return (await getCatalogDb())
+function activityQuery(
+  db: Awaited<ReturnType<typeof getCatalogDb>>,
+  role: AdminRole,
+  view: "overview" | "activity",
+) {
+  return db
     .select({
       ...getTableColumns(auditLog),
       actorDisplayName: adminMembers.displayName,
     })
     .from(auditLog)
     .leftJoin(adminMembers, eq(auditLog.actorEmail, adminMembers.email))
+    .where(
+      and(
+        // Schedule edits also use the convention as their audit resource.
+        role === "owner" ? undefined : eq(auditLog.resourceType, "convention"),
+        view === "overview"
+          ? ne(auditLog.action, "admin.signed-in")
+          : undefined,
+      ),
+    )
     .orderBy(desc(auditLog.createdAt))
-    .limit(100);
+    .limit(view === "overview" ? 6 : 100);
+}
+
+export async function getRecentActivity(role: AdminRole) {
+  return activityQuery(await getCatalogDb(), role, "activity");
 }
 
 export function buildPublicSnapshot(input: {

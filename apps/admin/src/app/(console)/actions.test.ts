@@ -76,6 +76,8 @@ describe("server action authorization", () => {
 });
 
 describe("team changes", () => {
+  const longDomain = Array(3).fill("d".repeat(63)).join(".");
+  const overlongEmail = `${"a".repeat(64)}@${longDomain}.org`;
   let catalog: TestCatalog;
   let send: ReturnType<typeof vi.fn>;
 
@@ -151,12 +153,16 @@ describe("team changes", () => {
   it("rejects a bad address or role", async () => {
     for (const values of [
       { email: "nope", role: "editor" },
+      { email: overlongEmail, role: "editor" },
       { email: "a@example.com", role: "admin" },
     ]) {
       await expect(
         redirectOf(() => actions.inviteAdmin(form(values))),
       ).resolves.toBe("/team?error=invalid");
     }
+    expect(catalog.rows("SELECT * FROM admin_invites")).toEqual([]);
+    expect(catalog.rows("SELECT * FROM audit_log")).toEqual([]);
+    expect(send).not.toHaveBeenCalled();
   });
 
   it("renews an invite when resending it", async () => {
@@ -177,6 +183,22 @@ describe("team changes", () => {
         actions.resendAdminInvite(form({ email: "gone@example.com" })),
       ),
     ).resolves.toBe("/team?error=invite-missing");
+  });
+
+  it("can withdraw an old unusable address but cannot renew it", async () => {
+    addInvite(catalog, overlongEmail, { role: "editor", expiresAt: 1 });
+    const inviteForm = form({ email: overlongEmail });
+    await expect(
+      redirectOf(() => actions.resendAdminInvite(inviteForm)),
+    ).resolves.toBe("/team?error=invalid");
+    expect(catalog.rows("SELECT expires_at FROM admin_invites")).toEqual([
+      { expires_at: 1 },
+    ]);
+    expect(send).not.toHaveBeenCalled();
+    await expect(
+      redirectOf(() => actions.revokeAdminInvite(inviteForm)),
+    ).resolves.toBe("/team?saved=revoked");
+    expect(catalog.rows("SELECT * FROM admin_invites")).toEqual([]);
   });
 
   it("withdraws an invite and the codes already sent for it", async () => {
@@ -220,6 +242,35 @@ describe("team changes", () => {
     ).resolves.toBe("/team?saved=role");
     expect(catalog.rows("SELECT email FROM admin_sessions")).toEqual([
       { email: "owner@example.com" },
+    ]);
+  });
+
+  it("retires outstanding codes on disable and keeps other members' codes usable", async () => {
+    addMember(catalog, "editor@example.com", "editor");
+    for (const id of ["editor", "owner"]) {
+      catalog.exec(
+        "INSERT INTO admin_sign_in_codes (id, attempt_id, email, code_hash, created_at, expires_at) VALUES (?, ?, ?, 'x', ?, ?)",
+        id,
+        id,
+        `${id}@example.com`,
+        Date.now(),
+        Date.now() + 60_000,
+      );
+    }
+    for (const status of ["disabled", "active"]) {
+      await redirectOf(() =>
+        actions.updateAdminRole(
+          form({ email: "editor@example.com", role: "editor", status }),
+        ),
+      );
+    }
+    expect(
+      catalog.rows(
+        "SELECT id, consumed_at FROM admin_sign_in_codes ORDER BY id",
+      ),
+    ).toEqual([
+      { id: "editor", consumed_at: expect.any(Number) },
+      { id: "owner", consumed_at: null },
     ]);
   });
 

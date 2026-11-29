@@ -4,6 +4,7 @@ import type { Route } from "next";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { sendAdminEmail, signInCodeEmail } from "../../lib/admin-email";
+import { adminEmailAddress } from "../../lib/admin-email-address";
 import { formString } from "../../lib/catalog";
 import { type AdminBindings, getAdminContext } from "../../lib/db";
 import {
@@ -14,7 +15,6 @@ import {
   issueSignInCode,
   readSession,
   SIGN_IN_POLICY,
-  signInEmailSchema,
   signInSecret,
   startSession,
 } from "../../lib/sign-in";
@@ -83,7 +83,7 @@ export async function requestSignInCode(formData: FormData) {
   const { env, ctx } = await getAdminContext();
   const resend = formString(formData, "resend") === "1";
   const next = safeNextPath(formString(formData, "next"));
-  const parsed = signInEmailSchema.safeParse(formString(formData, "email"));
+  const parsed = adminEmailAddress.safeParse(formString(formData, "email"));
   if (!parsed.success) redirect(signInError("email", next, resend));
   const database = env.CATALOG_DB;
   const secret = signInSecret(env);
@@ -205,7 +205,7 @@ export async function signOut() {
   const { env } = await getAdminContext();
   const jar = await cookies();
   const token = jar.get(sessionCookieName(env))?.value;
-  let ended = true;
+  let ended = !token || Boolean(env.CATALOG_DB);
   if (token && env.CATALOG_DB) {
     try {
       await endSession(env.CATALOG_DB, token);
@@ -227,7 +227,8 @@ export async function signOutEverywhere() {
   const { env } = await getAdminContext();
   const jar = await cookies();
   const token = jar.get(sessionCookieName(env))?.value;
-  let outcome: "all" | "here" | "failed" = "here";
+  let outcome: "all" | "here" | "failed" =
+    token && !env.CATALOG_DB ? "failed" : "here";
   if (token && env.CATALOG_DB) {
     try {
       const ended = await endEverySession(env.CATALOG_DB, token, Date.now());

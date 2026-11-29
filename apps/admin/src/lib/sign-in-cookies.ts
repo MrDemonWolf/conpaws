@@ -1,5 +1,5 @@
+import { adminEmailAddress } from "./admin-email-address";
 import type { AdminBindings } from "./db";
-import { signInEmailSchema } from "./sign-in";
 import { fromBase64Url, isRandomToken, toBase64Url } from "./sign-in-crypto";
 
 export function isLocalRuntime(env: AdminBindings) {
@@ -92,7 +92,7 @@ export function decodeAttempt(
       e?: unknown;
       n?: unknown;
     };
-    const email = signInEmailSchema.safeParse(data?.e);
+    const email = adminEmailAddress.safeParse(data?.e);
     if (!email.success) return null;
     return {
       attemptId,

@@ -8,6 +8,7 @@ import {
   StatusPill,
   Surface,
 } from "../../../components/ui";
+import { messageForKey } from "../../../lib/admin-error-message";
 import { requireAdmin } from "../../../lib/auth";
 import { adminPublicUrl } from "../../../lib/public-url";
 import { getInvites, getMembers } from "../../../lib/queries";
@@ -64,8 +65,8 @@ export default async function TeamPage({
     ? await Promise.all([getMembers(), getInvites(), adminPublicUrl()])
     : [[], [], null];
   const params = await searchParams;
-  const error = typeof params.error === "string" ? errors[params.error] : null;
-  const saved = typeof params.saved === "string" ? saves[params.saved] : null;
+  const error = messageForKey(errors, params.error);
+  const saved = messageForKey(saves, params.saved);
   const now = currentTime();
   const fresh = isFreshSession(actor, now);
 
