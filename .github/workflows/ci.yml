@@ -411,7 +411,24 @@ jobs:
         working-directory: apps/native
 
       - name: Check widget logic and compile Android arm64 debug app
-        run: ./gradlew :conpaws-widgets:widgetModelCheck :app:assembleDebug -PreactNativeArchitectures=arm64-v8a --no-daemon --console=plain
+        shell: bash
+        run: |
+          gradle_args=(:conpaws-widgets:widgetModelCheck :app:assembleDebug -PreactNativeArchitectures=arm64-v8a --no-daemon --console=plain)
+          log="$RUNNER_TEMP/android-gradle.log"
+          if ./gradlew "${gradle_args[@]}" 2>&1 | tee "$log"; then
+            exit 0
+          else
+            status=$?
+          fi
+
+          plugin=org.gradle.toolchains.foojay-resolver-convention
+          if ! grep -Fxq -- "- Plugin Repositories (could not resolve plugin artifact '$plugin:$plugin.gradle.plugin:1.0.0')" "$log" ||
+             ! grep -Fxq '    Gradle Central Plugin Repository' "$log"; then
+            exit "$status"
+          fi
+          echo "::warning::Gradle could not resolve the Foojay plugin. Retrying once in 10 seconds."
+          sleep 10
+          ./gradlew "${gradle_args[@]}" --refresh-dependencies
         working-directory: apps/native/android
         env:
           SENTRY_DISABLE_AUTO_UPLOAD: "true"
