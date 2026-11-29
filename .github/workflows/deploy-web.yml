@@ -1,4 +1,5 @@
 name: Deploy web
+run-name: Deploy web at ${{ inputs.sha || github.event.workflow_run.head_sha }}
 
 # Production deploy for conpaws.com.
 #
@@ -20,6 +21,7 @@ on:
   workflow_run:
     workflows: [CI]
     types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       sha:
@@ -33,11 +35,14 @@ permissions:
 jobs:
   deploy:
     name: Deploy stack
+    # On workflow_run, github.sha is the default branch tip at trigger time.
+    # CI may already have been overtaken. Recheck main after approval below.
     if: >-
       (github.event_name == 'workflow_dispatch' || (
         github.event.workflow_run.conclusion == 'success' &&
         github.event.workflow_run.event == 'push' &&
         github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.head_sha == github.sha &&
         github.event.workflow_run.head_repository.full_name == github.repository
       )) &&
       vars.PRODUCTION_DEPLOY_ENABLED == 'true'
