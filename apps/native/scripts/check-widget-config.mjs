@@ -44,6 +44,19 @@ for (const [name, suffix] of [
     name,
     `${suffix} target identity changed`,
   );
+  // Read the generated project's plists through the same parser as apple-targets.
+  for (const config of matching[0].props.buildConfigurationList.props
+    .buildConfigurations) {
+    const info = config.getInfoPlist();
+    if (name === "ConPawsWatch") {
+      assert.equal(info.WKApplication, true);
+    } else {
+      assert.equal(
+        info.NSExtension.NSExtensionPointIdentifier,
+        "com.apple.widgetkit-extension",
+      );
+    }
+  }
   if (name === "ExpoWidgetsTarget") {
     assert.equal(
       matching[0].getDefaultBuildSetting("IPHONEOS_DEPLOYMENT_TARGET"),
