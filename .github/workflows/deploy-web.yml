@@ -30,10 +30,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: web-production
-  cancel-in-progress: false
-
 jobs:
   deploy:
     name: Deploy stack
@@ -45,6 +41,10 @@ jobs:
         github.event.workflow_run.head_repository.full_name == github.repository
       )) &&
       vars.PRODUCTION_DEPLOY_ENABLED == 'true'
+    # Skipped workflow_run events must never occupy the production queue.
+    concurrency:
+      group: web-production
+      cancel-in-progress: false
     runs-on: ubuntu-26.04
     timeout-minutes: 25
     environment:
