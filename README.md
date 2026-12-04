@@ -39,18 +39,20 @@ ConPaws is source-available under the **Business Source License 1.1** (see
 
 - You may read, copy, modify and redistribute the code, and use it for
   non-production work such as testing and development.
-- Production use is reserved to MrDemonWolf, Inc. The one exception is personal,
-  non-commercial use on your own devices (the Additional Use Grant). Running
-  ConPaws for other people, as a hosted service or a published app, is not
-  licensed.
+- Production use needs a licence from MrDemonWolf, Inc. The one exception is
+  the Additional Use Grant: your own personal, non-commercial use, such as
+  running a copy on your own devices. It does not cover running ConPaws for
+  anyone else, for example as a hosted service or as part of a commercial
+  product.
 - Each version converts to the **Apache License 2.0** four years after it is
-  published.
+  first publicly distributed under the BSL.
 
-Versions published before December 4, 2026 were released under MIT (until
-August 24, 2026) and then GPL-3.0-or-later. Anyone who received one of those
-versions keeps those rights for that version.
+Versions published before this change keep the licence in their own LICENSE
+file, and anyone may still use them under it: MIT (October 19 to November 25,
+2025, and March 14 to August 24, 2026), then GPL-3.0-or-later. Commits from
+November 26, 2025 to March 13, 2026 have no LICENSE file.
 
-**Trademarks and brand art are not licensed.** The names "ConPaws" and
-"MrDemonWolf", the wolf mark and all logos and brand artwork belong to
-MrDemonWolf, Inc. and are not covered by the LICENSE. Forks must use a
-different name and logo.
+**Names, logos and brand art are not licensed.** The LICENSE covers the code,
+not the project's identity. The names "ConPaws" and "MrDemonWolf", the wolf
+mark, and all logos and brand artwork are excluded from it. Forks must use a
+different name and logo; you may say your build is "based on ConPaws".
