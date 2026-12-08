@@ -28,7 +28,6 @@ import {
   Text,
 } from "@/components/ui";
 import * as conventionsRepo from "@/db/repositories/conventions";
-import * as eventsRepo from "@/db/repositories/events";
 import type { Convention } from "@/db/schema";
 import { useDelayedLoading } from "@/hooks/useDelayedLoading";
 import { ACTIONS_MAX } from "@/lib/content-width";
@@ -54,8 +53,11 @@ import {
 } from "@/lib/presentation-lock";
 import { addPreviewConventions } from "@/lib/preview-convention";
 import { clearScheduleRefreshState } from "@/lib/schedule-refresh-storage";
-import { unarchiveConvention } from "@/services/convention-archive";
-import { cancelConventionReminders } from "@/services/notifications";
+import {
+  archiveConvention,
+  removeConvention,
+  unarchiveConvention,
+} from "@/services/convention-archive";
 import { stopTrackingIfAffected } from "@/services/tracked-event";
 
 const EMPTY_ICON = Icon.select({
@@ -202,17 +204,13 @@ export default function HomeScreen() {
     }, [conventions, sort, nameCollator, now]);
 
   const deleteMutation = useMutation({
-    mutationFn: async ({ id }: Pick<Convention, "id" | "name">) => {
-      const events = await eventsRepo.getByConventionId(id);
-      await conventionsRepo.remove(id);
-      return events.map((event) => event.id);
-    },
-    onSuccess: async (eventIds, { id, name }) => {
+    mutationFn: ({ id }: Pick<Convention, "id" | "name">) =>
+      removeConvention(id),
+    onSuccess: async (_, { id, name }) => {
       queryClient.removeQueries({ queryKey: ["events", id] });
       await queryClient
         .invalidateQueries({ queryKey: ["conventions"] })
         .catch(() => undefined);
-      await cancelConventionReminders(eventIds);
       // The convention is already gone, so a failure here must not skip the
       // bookkeeping below; the next reconcile finds no row and stops it.
       await stopTrackingIfAffected({ conventionId: id }, "deleted").catch(
@@ -233,9 +231,7 @@ export default function HomeScreen() {
 
   const archiveMutation = useMutation({
     mutationFn: async (id: string) => {
-      const eventIds = await eventsRepo.getIdsByConventionId(id);
-      await conventionsRepo.archive(id);
-      await cancelConventionReminders(eventIds);
+      await archiveConvention(id);
       // Archived already succeeded; reporting rather than throwing keeps the
       // "could not archive" alert honest. The next reconcile sees archivedAt.
       await stopTrackingIfAffected({ conventionId: id }, "archived").catch(

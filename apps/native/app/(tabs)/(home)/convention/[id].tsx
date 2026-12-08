@@ -311,7 +311,10 @@ export default function ConventionDetailScreen() {
   const addManualEventMutation = useMutation({
     mutationFn: async (event: ManualEventDraft) => {
       if (!id) throw new Error("Convention is missing");
-      await eventsRepo.batchInsert([
+      // Four hours or more is a drop-in. Saving it with no visit makes the
+      // row look starred while My Plan and the Schedule tab both hide it.
+      const dropIn = isDropInEvent(event);
+      const [eventId] = await eventsRepo.batchInsert([
         {
           conventionId: id,
           title: event.title,
@@ -322,7 +325,7 @@ export default function ConventionDetailScreen() {
           room: event.room,
           category: null,
           type: null,
-          isInSchedule: true,
+          isInSchedule: !dropIn,
           reminderMinutes: null,
           sourceUid: null,
           sourceUrl: null,
@@ -330,12 +333,22 @@ export default function ConventionDetailScreen() {
           contentWarning: false,
         },
       ]);
+      return { eventId, dropIn, title: event.title };
     },
-    onSuccess: async (_, event) => {
+    onSuccess: async ({ eventId, dropIn, title }) => {
       hapticSuccess();
       await queryClient.invalidateQueries({ queryKey: ["events", id] });
+      if (dropIn && eventId && id) {
+        if (tryAcquirePresentationLock(presentationLock)) {
+          router.push({
+            pathname: "/convention/[id]/event/[eventId]/visit",
+            params: { id, eventId },
+          });
+        }
+        return;
+      }
       AccessibilityInfo.announceForAccessibility(
-        t("convention.manualEvent.savedAnnouncement", { event: event.title }),
+        t("convention.manualEvent.savedAnnouncement", { event: title }),
       );
     },
   });
@@ -1509,7 +1522,9 @@ export default function ConventionDetailScreen() {
         maximumDate={convention.endDate}
         timeZone={conventionTimeZone}
         onClose={() => setManualEventVisible(false)}
-        onSave={(event) => addManualEventMutation.mutateAsync(event)}
+        onSave={async (event) => {
+          await addManualEventMutation.mutateAsync(event);
+        }}
       />
     </View>
   );

@@ -1,8 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ConventionEvent } from "@/db/schema";
 
-const update = vi.fn(async () => undefined);
-const removeDropInVisit = vi.fn(async () => undefined);
+const stored = { current: null as ConventionEvent | null };
+const writeStamp = "2026-01-02T00:00:00.000Z";
+const update = vi.fn(
+  async (_id: string, _patch: Partial<ConventionEvent>, expected?: string) =>
+    expected !== undefined && stored.current?.updatedAt !== expected
+      ? null
+      : { updatedAt: writeStamp },
+);
+const getById = vi.fn(async (id: string) =>
+  stored.current?.id === id ? stored.current : undefined,
+);
+const removeDropInVisit = vi.fn(async () => ({ updatedAt: writeStamp }));
 const cancelEventReminder = vi.fn(async () => true);
 const scheduleEventReminder = vi.fn(
   async (
@@ -15,7 +25,7 @@ const lockedWork = vi.fn();
 const stopTrackingIfAffected = vi.fn(async () => undefined);
 const reportError = vi.fn();
 
-vi.mock("@/db/repositories/events", () => ({ update }));
+vi.mock("@/db/repositories/events", () => ({ update, getById }));
 vi.mock("./drop-in-visit", () => ({ removeDropInVisit }));
 vi.mock("./notifications", () => ({
   cancelEventReminder,
@@ -59,20 +69,29 @@ function event(overrides: Partial<ConventionEvent> = {}): ConventionEvent {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  stored.current = null;
   scheduleEventReminder.mockResolvedValue("reminder-evt");
 });
 
 describe("event plan changes shared by the star and the Watch", () => {
   it("saves without touching reminders or tracking", async () => {
     await saveEventToPlan(event());
-    expect(update).toHaveBeenCalledWith("evt", { isInSchedule: true });
+    expect(update).toHaveBeenCalledWith(
+      "evt",
+      { isInSchedule: true },
+      undefined,
+    );
     expect(cancelEventReminder).not.toHaveBeenCalled();
     expect(stopTrackingIfAffected).not.toHaveBeenCalled();
   });
 
   it("unsaves a panel with no reminder and stops tracking it", async () => {
     await removeEventFromPlan(event({ isInSchedule: true }));
-    expect(update).toHaveBeenCalledWith("evt", { isInSchedule: false });
+    expect(update).toHaveBeenCalledWith(
+      "evt",
+      { isInSchedule: false },
+      undefined,
+    );
     expect(cancelEventReminder).not.toHaveBeenCalled();
     expect(stopTrackingIfAffected).toHaveBeenCalledWith(
       { eventIds: ["evt"] },
@@ -80,15 +99,46 @@ describe("event plan changes shared by the star and the Watch", () => {
     );
   });
 
+  it("does not clear a reminder the phone replaced while the old one was cancelling", async () => {
+    const original = event({
+      isInSchedule: true,
+      reminderMinutes: 15,
+      updatedAt: "2026-01-01T00:00:00.000Z",
+    });
+    stored.current = original;
+    cancelEventReminder.mockImplementationOnce(async () => {
+      stored.current = {
+        ...original,
+        reminderMinutes: 30,
+        updatedAt: "2026-01-01T00:00:05.000Z",
+      };
+      return true;
+    });
+
+    await expect(
+      removeEventFromPlan(original, { onlyIfUpdatedAt: original.updatedAt }),
+    ).resolves.toBeNull();
+    expect(update).toHaveBeenCalledWith(
+      "evt",
+      expect.any(Object),
+      original.updatedAt,
+    );
+    expect(stopTrackingIfAffected).not.toHaveBeenCalled();
+  });
+
   it("cancels the reminder before clearing it with the star", async () => {
     await removeEventFromPlan(
       event({ isInSchedule: true, reminderMinutes: 15 }),
     );
     expect(cancelEventReminder).toHaveBeenCalledWith("evt");
-    expect(update).toHaveBeenCalledWith("evt", {
-      isInSchedule: false,
-      reminderMinutes: null,
-    });
+    expect(update).toHaveBeenCalledWith(
+      "evt",
+      {
+        isInSchedule: false,
+        reminderMinutes: null,
+      },
+      undefined,
+    );
     expect(cancelEventReminder.mock.invocationCallOrder[0]).toBeLessThan(
       update.mock.invocationCallOrder[0] ?? 0,
     );
@@ -102,7 +152,9 @@ describe("event plan changes shared by the star and the Watch", () => {
       visitEndTime: "2026-09-04T15:30:00.000Z",
     });
     await removeEventFromPlan(dropIn);
-    expect(removeDropInVisit).toHaveBeenCalledWith(dropIn);
+    expect(removeDropInVisit).toHaveBeenCalledWith(dropIn, {
+      onlyIfUpdatedAt: undefined,
+    });
     expect(update).not.toHaveBeenCalled();
     expect(stopTrackingIfAffected).toHaveBeenCalledTimes(1);
   });
@@ -111,7 +163,7 @@ describe("event plan changes shared by the star and the Watch", () => {
     stopTrackingIfAffected.mockRejectedValueOnce(new Error("storage"));
     await expect(
       removeEventFromPlan(event({ isInSchedule: true })),
-    ).resolves.toBeUndefined();
+    ).resolves.toEqual({ updatedAt: writeStamp });
     expect(reportError).toHaveBeenCalledWith(expect.any(Error), {
       scope: "trackedEvent.unsaved",
     });
@@ -119,9 +171,17 @@ describe("event plan changes shared by the star and the Watch", () => {
 
   it("toggles from the row's state before the tap", async () => {
     await toggleEventInPlan(event());
-    expect(update).toHaveBeenLastCalledWith("evt", { isInSchedule: true });
+    expect(update).toHaveBeenLastCalledWith(
+      "evt",
+      { isInSchedule: true },
+      undefined,
+    );
     await toggleEventInPlan(event({ isInSchedule: true }));
-    expect(update).toHaveBeenLastCalledWith("evt", { isInSchedule: false });
+    expect(update).toHaveBeenLastCalledWith(
+      "evt",
+      { isInSchedule: false },
+      undefined,
+    );
   });
 });
 
@@ -146,10 +206,14 @@ describe("saving with a default reminder", () => {
       { requestPermission: false },
     );
     expect(update).toHaveBeenCalledTimes(1);
-    expect(update).toHaveBeenCalledWith("evt", {
-      isInSchedule: true,
-      reminderMinutes: 15,
-    });
+    expect(update).toHaveBeenCalledWith(
+      "evt",
+      {
+        isInSchedule: true,
+        reminderMinutes: 15,
+      },
+      undefined,
+    );
     expect(scheduleEventReminder.mock.invocationCallOrder[0]).toBeLessThan(
       update.mock.invocationCallOrder[0] ?? 0,
     );
@@ -163,13 +227,21 @@ describe("saving with a default reminder", () => {
     scheduleEventReminder.mockResolvedValueOnce(null);
     await saveEventToPlan(event(), { reminderMinutes: 15 });
     expect(update).toHaveBeenCalledTimes(1);
-    expect(update).toHaveBeenCalledWith("evt", { isInSchedule: true });
+    expect(update).toHaveBeenCalledWith(
+      "evt",
+      { isInSchedule: true },
+      undefined,
+    );
   });
 
   it("still saves, without a reminder, when arming it throws", async () => {
     scheduleEventReminder.mockRejectedValueOnce(new Error("notifications"));
     await saveEventToPlan(event(), { reminderMinutes: 15 });
-    expect(update).toHaveBeenCalledWith("evt", { isInSchedule: true });
+    expect(update).toHaveBeenCalledWith(
+      "evt",
+      { isInSchedule: true },
+      undefined,
+    );
     expect(reportError).toHaveBeenCalledWith(expect.any(Error), {
       scope: "eventSchedule.defaultReminder",
     });
@@ -188,7 +260,37 @@ describe("saving with a default reminder", () => {
       reminderMinutes: 15,
     });
     expect(scheduleEventReminder).not.toHaveBeenCalled();
-    expect(update).toHaveBeenCalledWith("evt", { isInSchedule: true });
+    expect(update).toHaveBeenCalledWith(
+      "evt",
+      { isInSchedule: true },
+      undefined,
+    );
+  });
+
+  it("does not save over a row the phone changed while the reminder was arming", async () => {
+    const original = event({ updatedAt: "2026-01-01T00:00:00.000Z" });
+    stored.current = original;
+    scheduleEventReminder.mockImplementationOnce(async () => {
+      stored.current = {
+        ...original,
+        updatedAt: "2026-01-01T00:00:05.000Z",
+        reminderMinutes: 5,
+      };
+      return "reminder-evt";
+    });
+
+    await expect(
+      saveEventToPlan(original, {
+        reminderMinutes: 15,
+        onlyIfUpdatedAt: original.updatedAt,
+      }),
+    ).resolves.toBeNull();
+    expect(update).toHaveBeenCalledWith(
+      "evt",
+      expect.any(Object),
+      original.updatedAt,
+    );
+    expect(cancelEventReminder).toHaveBeenCalledWith("evt");
   });
 
   it("leaves the star's save alone when there is no default", async () => {
@@ -197,8 +299,8 @@ describe("saving with a default reminder", () => {
     expect(scheduleEventReminder).not.toHaveBeenCalled();
     expect(lockedWork).not.toHaveBeenCalled();
     expect(update.mock.calls).toEqual([
-      ["evt", { isInSchedule: true }],
-      ["evt", { isInSchedule: true }],
+      ["evt", { isInSchedule: true }, undefined],
+      ["evt", { isInSchedule: true }, undefined],
     ]);
   });
 });

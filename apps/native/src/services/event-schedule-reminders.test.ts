@@ -19,6 +19,7 @@ const native = vi.hoisted(() => {
     permissionRequests: 0,
     /** While set, the OS's list of pending requests waits for it. */
     scheduledListGate: null as Promise<void> | null,
+    archived: false,
   };
 });
 
@@ -72,22 +73,54 @@ vi.mock("@/db/repositories/events", () => ({
       : [],
   getById: async (id: string) =>
     native.row?.id === id ? { ...native.row } : undefined,
+  getIdsByConventionId: async () => (native.row ? [native.row.id] : []),
   update: async (id: string, patch: Partial<ConventionEvent>) => {
-    if (native.row?.id === id) native.row = { ...native.row, ...patch };
+    if (native.row?.id !== id) return null;
+    native.row = { ...native.row, ...patch };
+    return { updatedAt: native.row.updatedAt };
   },
   clearPassedReminder: async (id: string) => {
     if (native.row?.id === id)
       native.row = { ...native.row, reminderMinutes: null };
   },
+  setScheduleMembership: async (
+    changes: readonly { id: string; isInSchedule: boolean }[],
+  ) => {
+    for (const change of changes) {
+      if (native.row?.id !== change.id) continue;
+      native.row = change.isInSchedule
+        ? { ...native.row, isInSchedule: true }
+        : {
+            ...native.row,
+            isInSchedule: false,
+            reminderMinutes: null,
+            visitStartTime: null,
+            visitEndTime: null,
+          };
+    }
+  },
 }));
-vi.mock("@/db/repositories/conventions", () => ({ getAll: async () => [] }));
+vi.mock("@/db/repositories/conventions", () => ({
+  getAll: async () =>
+    native.archived
+      ? [{ id: "convention-1", archivedAt: "2026-08-01T00:00:00.000Z" }]
+      : [],
+  archive: async (id: string) => {
+    if (id === "convention-1") native.archived = true;
+  },
+  remove: async () => {
+    native.row = null;
+  },
+}));
 vi.mock("./tracked-event", () => ({
   stopTrackingIfAffected: async () => undefined,
 }));
 vi.mock("@/lib/error-reporting", () => ({ reportError: () => undefined }));
 
-const { removeEventFromPlan, saveEventToPlan } = await import(
-  "./event-schedule"
+const { removeEventFromPlan, replaceEventsInPlan, saveEventToPlan } =
+  await import("./event-schedule");
+const { archiveConvention, removeConvention } = await import(
+  "./convention-archive"
 );
 const { reconcileEventReminders } = await import("./notifications");
 
@@ -137,6 +170,7 @@ beforeEach(() => {
   native.permission = "granted";
   native.permissionRequests = 0;
   native.scheduledListGate = null;
+  native.archived = false;
 });
 
 describe.each([
@@ -270,5 +304,56 @@ describe("a Watch save with the default reminder", () => {
       reminderMinutes: 15,
     });
     expect(native.pending.has("reminder-event-1")).toBe(true);
+  });
+});
+
+/**
+ * The reconcile is parked inside the OS notification list, which is where a
+ * compare, archive or delete used to slip in, cancel, and then lose: the
+ * reconcile resumed from the rows it had already read and filed the request
+ * again.
+ */
+async function raceWhileListing(change: () => Promise<unknown>): Promise<void> {
+  native.row = savedRow();
+  native.pending.add("reminder-event-1");
+  let release: () => void = () => undefined;
+  native.scheduledListGate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const reconciling = reconcileEventReminders();
+  for (let step = 0; step < 5; step += 1) await native.tick();
+  const changing = change();
+  for (let step = 0; step < 5; step += 1) await native.tick();
+  release();
+  await Promise.all([reconciling, changing]);
+}
+
+describe("a compare that drops a reminded panel", () => {
+  it("does not re-file the reminder when reconcile is already reading", async () => {
+    await raceWhileListing(() =>
+      replaceEventsInPlan([], [{ id: "event-1", reminderMinutes: 15 }]),
+    );
+    expect(native.row).toMatchObject({
+      isInSchedule: false,
+      reminderMinutes: null,
+    });
+    expect(native.pending.has("reminder-event-1")).toBe(false);
+  });
+});
+
+describe("archiving a convention that still has a reminder", () => {
+  it("does not re-file the reminder when reconcile is already reading", async () => {
+    await raceWhileListing(() => archiveConvention("convention-1"));
+    expect(native.archived).toBe(true);
+    expect(native.row?.reminderMinutes).toBe(15);
+    expect(native.pending.has("reminder-event-1")).toBe(false);
+  });
+});
+
+describe("deleting a convention that still has a reminder", () => {
+  it("does not re-file the reminder when reconcile is already reading", async () => {
+    await raceWhileListing(() => removeConvention("convention-1"));
+    expect(native.row).toBeNull();
+    expect(native.pending.has("reminder-event-1")).toBe(false);
   });
 });

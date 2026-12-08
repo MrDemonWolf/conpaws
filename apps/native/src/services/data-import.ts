@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import * as DocumentPicker from "expo-document-picker";
 import { File } from "expo-file-system";
 import { db } from "@/db";
+import { nextEventUpdatedAt } from "@/db/repositories/events";
 import {
   type Convention,
   type ConventionEvent,
@@ -786,7 +787,7 @@ export async function importData(
       // older than the restore no longer overrides it.
       for (const { id, ...patch } of plan.eventUpdates) {
         tx.update(conventionEvents)
-          .set({ ...patch, updatedAt: now })
+          .set({ ...patch, updatedAt: nextEventUpdatedAt(now) })
           .where(eq(conventionEvents.id, id))
           .run();
       }

@@ -11,6 +11,7 @@ import {
 import { isDropInEvent } from "@/lib/schedule-browse";
 import { removeDropInVisit } from "@/services/drop-in-visit";
 import {
+  replaceEventsInPlan,
   stopTrackingUnsaved,
   toggleEventInPlan,
 } from "@/services/event-schedule";
@@ -20,6 +21,7 @@ import {
   getNotificationPermissionStatus,
   reminderBodyKey,
   scheduleEventReminder,
+  withReminderLock,
 } from "@/services/notifications";
 import { publishWidgetSnapshot } from "@/services/widget-snapshot";
 
@@ -169,50 +171,65 @@ export function useEventScheduleMutations({
           if (!proceed) throw new ReminderError("permission-declined");
         }
 
-        let notificationId: string | null = null;
-        try {
-          notificationId = await scheduleEventReminder(reminderEvent, minutes, {
-            notificationContent: {
-              title: t("reminders.notificationTitle", { event: event.title }),
-              body: t(reminderBodyKey(minutes, reminderEvent.room), {
-                minutes,
-                room: reminderEvent.room,
-              }),
-            },
-          });
-        } catch {
-          // `reminderMinutes` is the only record that the user ever asked for
-          // a reminder. A failed attempt at a new lead time must not wipe the
-          // one they already had, so the row is left exactly as it was.
-          await restorePreviousReminder();
-          throw new ReminderError("unknown");
-        }
-        if (!notificationId) {
-          // Two very different causes, and the OS reports both the same way.
-          const permission = await getNotificationPermissionStatus();
-          if (permission === "granted") await restorePreviousReminder();
-          throw new ReminderError(
-            permission === "granted" ? "too-late" : "permission",
-          );
-        }
+        // Same lock as the launch reconcile. Held only after the permission
+        // prompt: the prompt waits on the user, and the reconcile must not
+        // sit behind that. Inside the lock, a reconcile that already listed
+        // this row cannot cancel the new request as stale, or re-file the
+        // one the user just cleared.
+        await withReminderLock(async () => {
+          let notificationId: string | null = null;
+          try {
+            notificationId = await scheduleEventReminder(
+              reminderEvent,
+              minutes,
+              {
+                notificationContent: {
+                  title: t("reminders.notificationTitle", {
+                    event: event.title,
+                  }),
+                  body: t(reminderBodyKey(minutes, reminderEvent.room), {
+                    minutes,
+                    room: reminderEvent.room,
+                  }),
+                },
+              },
+            );
+          } catch {
+            // `reminderMinutes` is the only record that the user ever asked for
+            // a reminder. A failed attempt at a new lead time must not wipe the
+            // one they already had, so the row is left exactly as it was.
+            await restorePreviousReminder();
+            throw new ReminderError("unknown");
+          }
+          if (!notificationId) {
+            // Two very different causes, and the OS reports both the same way.
+            const permission = await getNotificationPermissionStatus();
+            if (permission === "granted") await restorePreviousReminder();
+            throw new ReminderError(
+              permission === "granted" ? "too-late" : "permission",
+            );
+          }
 
-        try {
-          await eventsRepo.update(event.id, { reminderMinutes: minutes });
-        } catch (error) {
-          await cancelEventReminder(event.id);
-          await restorePreviousReminder();
-          throw error;
-        }
+          try {
+            await eventsRepo.update(event.id, { reminderMinutes: minutes });
+          } catch (error) {
+            await cancelEventReminder(event.id);
+            await restorePreviousReminder();
+            throw error;
+          }
+        });
       } else {
-        if (!(await cancelEventReminder(event.id))) {
-          throw new ReminderError("cancel-failed");
-        }
-        try {
-          await eventsRepo.update(event.id, { reminderMinutes: null });
-        } catch (error) {
-          await restorePreviousReminder();
-          throw error;
-        }
+        await withReminderLock(async () => {
+          if (!(await cancelEventReminder(event.id))) {
+            throw new ReminderError("cancel-failed");
+          }
+          try {
+            await eventsRepo.update(event.id, { reminderMinutes: null });
+          } catch (error) {
+            await restorePreviousReminder();
+            throw error;
+          }
+        });
       }
     },
     onSuccess: (_, { event, minutes }) => {
@@ -266,24 +283,13 @@ export function useEventScheduleMutations({
    * choice can never be observed.
    */
   const replaceInScheduleMutation = useMutation({
-    mutationFn: async ({
+    mutationFn: ({
       add,
       remove,
     }: {
       add: ConventionEvent[];
       remove: ConventionEvent[];
-    }) => {
-      await Promise.all(
-        remove
-          .filter((event) => event.reminderMinutes !== null)
-          .map((event) => cancelEventReminder(event.id)),
-      );
-      await eventsRepo.setScheduleMembership([
-        ...add.map((event) => ({ id: event.id, isInSchedule: true })),
-        ...remove.map((event) => ({ id: event.id, isInSchedule: false })),
-      ]);
-      await stopTrackingUnsaved(remove.map((event) => event.id));
-    },
+    }) => replaceEventsInPlan(add, remove),
     onSuccess: (_, { add, remove }) => {
       queryClient.invalidateQueries({ queryKey: ["events", conventionId] });
       queryClient.invalidateQueries({ queryKey: ["schedule"] });
