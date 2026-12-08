@@ -6,10 +6,9 @@
  * the branch tip. `CONPAWS_RELEASE_SHA` is set from `git rev-parse HEAD`
  * after that checkout, so `/api/health` names the commit that was built.
  */
-export function releaseSha(env: {
-  CONPAWS_RELEASE_SHA?: string;
-  GITHUB_SHA?: string;
-}): string {
+export function releaseSha(
+  env: Readonly<Record<string, string | undefined>>,
+): string {
   const stamped = env.CONPAWS_RELEASE_SHA?.trim();
   if (stamped) return stamped;
   const github = env.GITHUB_SHA?.trim();
