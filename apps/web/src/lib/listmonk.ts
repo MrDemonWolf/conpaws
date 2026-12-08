@@ -60,8 +60,15 @@ export function readListmonkConfig(env: ListmonkEnv): ListmonkConfig | null {
 }
 
 export type ListmonkResult =
-  | { ok: true }
+  | { ok: true; existing?: boolean }
   | { ok: false; status: number; detail: string };
+
+/**
+ * Stored on `sync_error` when listmonk created nothing on our list. A later
+ * 409 only means the address exists somewhere, so this marker must stay in
+ * the error text or the retry will mark the row sent.
+ */
+export const LIST_NOT_ATTACHED_MARKER = "was not attached";
 
 function headers(config: ListmonkConfig): HeadersInit {
   return {
@@ -216,24 +223,21 @@ export async function sendDoubleOptIn(
     return {
       ok: false,
       status: response.status,
-      detail: `configured list ${config.listId} was not attached`,
+      detail: `configured list ${config.listId} ${LIST_NOT_ATTACHED_MARKER}`,
     };
   }
 
-  // 409 is "listmonk already has this address", which is success for our
-  // purposes: the only way to get here is a create that already happened, and
-  // that create is what sent the opt-in email. The six subscribers imported
-  // from the old WordPress waitlist hit this the moment they use the form
-  // again. Reporting it as a failure would retry them hourly to the attempt
-  // ceiling and leave a permanent sync_error on a row that is perfectly fine.
+  // 409 means the address already exists in listmonk, on any list. It does
+  // not add list 3 and it does not send opt-in. Callers may treat a first 409
+  // as already handled (the imported WordPress subscribers). A 409 that
+  // follows "list was not attached" must not: that earlier 200 created the
+  // subscriber with no list, and this retry would otherwise stamp synced_at
+  // and stop trying.
   //
-  // The tempting alternative — look the subscriber up and re-send the opt-in —
-  // is deliberately not implemented. listmonk has no lookup-by-email route, so
-  // it would go through the `query=` SQL expression parameter, and that needs
-  // the `subscribers:sql_query` permission: arbitrary read SQL that supersedes
-  // every list and subscriber permission. This token lives in a Worker at the
-  // edge. A nudge email is not worth putting that in it.
-  if (response.status === 409) return { ok: true };
+  // Looking the subscriber up to tell those cases apart needs listmonk's
+  // `query=` SQL parameter, and that needs `subscribers:sql_query`: arbitrary
+  // read SQL. This token lives in a Worker at the edge.
+  if (response.status === 409) return { ok: true, existing: true };
 
   return {
     ok: false,

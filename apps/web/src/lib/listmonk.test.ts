@@ -187,7 +187,7 @@ describe("sendDoubleOptIn", () => {
 
     await expect(
       sendDoubleOptIn(CONFIG, { email: "person@example.com", name: "" }),
-    ).resolves.toEqual({ ok: true });
+    ).resolves.toEqual({ ok: true, existing: true });
 
     // No lookup follow-up: resolving the subscriber would need listmonk's
     // `subscribers:sql_query` permission, which is arbitrary read SQL.

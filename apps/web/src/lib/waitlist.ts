@@ -1,9 +1,10 @@
-import { and, asc, eq, gte, isNull, lt, sql } from "drizzle-orm";
+import { and, asc, eq, gte, isNull, like, lt, not, or, sql } from "drizzle-orm";
 
 import type { Db } from "../db";
 import { type WaitlistRow, waitlist } from "../db/schema";
 import {
   fetchListSubscribers,
+  LIST_NOT_ATTACHED_MARKER,
   type ListmonkConfig,
   sendDoubleOptIn,
 } from "./listmonk";
@@ -44,6 +45,13 @@ export const SIGNUP_WINDOW_MS = 60 * 60 * 1000;
 export const RECONCILE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 export const UNCONFIRMED_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
 
+/**
+ * Leave a signup alone this long after its send was claimed. The request
+ * path stamps the attempt and then sends in `waitUntil`, without a second
+ * claim. An hourly run that starts during that send would POST again.
+ */
+export const RECONCILE_IN_FLIGHT_MS = 2 * 60 * 1000;
+
 /** Apply listmonk-owned state to local records; D1 remains the suppression log. */
 export async function syncSubscriptionStatuses(db: Db, config: ListmonkConfig) {
   let updated = 0;
@@ -79,15 +87,20 @@ export async function syncSubscriptionStatuses(db: Db, config: ListmonkConfig) {
       updated += 1;
     }
   }
-  await db
-    .delete(waitlist)
-    .where(
-      and(
-        eq(waitlist.status, "pending"),
-        isNull(waitlist.confirmedAt),
-        lt(waitlist.createdAt, new Date(Date.now() - UNCONFIRMED_RETENTION_MS)),
+  await db.delete(waitlist).where(
+    and(
+      eq(waitlist.status, "pending"),
+      isNull(waitlist.confirmedAt),
+      // A row listmonk already accepted must stay. Deleting it lets the
+      // next signup insert a new id, get 409, and look sent.
+      isNull(waitlist.syncedAt),
+      or(
+        isNull(waitlist.syncError),
+        not(like(waitlist.syncError, `%${LIST_NOT_ATTACHED_MARKER}%`)),
       ),
-    );
+      lt(waitlist.createdAt, new Date(Date.now() - UNCONFIRMED_RETENTION_MS)),
+    ),
+  );
   return { updated };
 }
 
@@ -168,7 +181,9 @@ export function resendAllowed(
 export async function syncRow(
   db: Db,
   config: ListmonkConfig,
-  row: Pick<WaitlistRow, "id" | "email" | "name" | "syncAttempts">,
+  row: Pick<WaitlistRow, "id" | "email" | "name" | "syncAttempts"> & {
+    syncError?: string | null;
+  },
 ): Promise<boolean> {
   const result = await sendDoubleOptIn(config, {
     email: row.email,
@@ -176,6 +191,19 @@ export async function syncRow(
   });
 
   if (result.ok) {
+    if (result.existing && row.syncError?.includes(LIST_NOT_ATTACHED_MARKER)) {
+      // The address exists, and the previous create did not put it on our
+      // list. Marking this synced would stop the retries without an opt-in.
+      await settle(
+        db
+          .update(waitlist)
+          .set({
+            syncError: `409: address exists but the configured list ${LIST_NOT_ATTACHED_MARKER}`,
+          })
+          .where(eq(waitlist.id, row.id)),
+      );
+      return false;
+    }
     // A D1 failure here is the bad case: listmonk already has the subscriber,
     // but the row keeps synced_at NULL, so a later pass sends a second
     // confirmation.
@@ -271,6 +299,7 @@ export async function reconcile(
       email: waitlist.email,
       name: waitlist.name,
       syncAttempts: waitlist.syncAttempts,
+      syncError: waitlist.syncError,
     })
     .from(waitlist)
     .where(
@@ -280,6 +309,13 @@ export async function reconcile(
         eq(waitlist.status, "pending"),
         isNull(waitlist.erasedAt),
         gte(waitlist.createdAt, new Date(Date.now() - RECONCILE_MAX_AGE_MS)),
+        or(
+          isNull(waitlist.syncAttemptedAt),
+          lt(
+            waitlist.syncAttemptedAt,
+            new Date(Date.now() - RECONCILE_IN_FLIGHT_MS),
+          ),
+        ),
       ),
     )
     .orderBy(asc(waitlist.syncAttemptedAt))
