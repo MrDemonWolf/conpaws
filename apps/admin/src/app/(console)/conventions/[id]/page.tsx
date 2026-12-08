@@ -714,7 +714,8 @@ export default async function ConventionWorkspacePage({
                       <span className="font-mono text-sm font-bold tabular-nums text-[#091533]">
                         v{revision.revision}
                       </span>
-                      {revision.revision === convention.publishedRevision ? (
+                      {convention.status === "published" &&
+                      revision.revision === convention.publishedRevision ? (
                         <span className="text-[11px] font-bold text-emerald-700">
                           LIVE
                         </span>
