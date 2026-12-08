@@ -4,6 +4,7 @@ import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 import "@conpaws/env/web";
 import type { NextConfig } from "next";
 import { securityHeaders } from "./src/lib/csp";
+import { releaseSha } from "./src/lib/release-sha";
 
 const nextConfig: NextConfig = {
   typedRoutes: true,
@@ -26,7 +27,10 @@ const nextConfig: NextConfig = {
     globalNotFound: true,
   },
   env: {
-    CONPAWS_RELEASE_SHA: process.env.GITHUB_SHA ?? "local",
+    // Baked at build time. CI leaves this unset and the stamp is GITHUB_SHA,
+    // which matches that checkout. A rollback sets CONPAWS_RELEASE_SHA from
+    // the checked-out ancestor before this file runs.
+    CONPAWS_RELEASE_SHA: releaseSha(process.env),
   },
 
   async headers() {

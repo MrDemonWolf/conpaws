@@ -81,6 +81,19 @@ jobs:
             echo "::notice title=Superseded deploy skipped::A newer main commit exists."
           fi
 
+      - name: Record checked-out release
+        if: steps.stale.outputs.skip != 'true'
+        run: |
+          # GITHUB_SHA stays the branch tip on workflow_dispatch. The site
+          # build stamps health from CONPAWS_RELEASE_SHA, so this has to be
+          # the commit that was checked out or a rollback reports the tip.
+          head="$(git rev-parse HEAD)"
+          if [[ "$head" != "$RELEASE_SHA" ]]; then
+            echo "::error title=Release checkout mismatch::Checked out $head, expected $RELEASE_SHA."
+            exit 1
+          fi
+          echo "CONPAWS_RELEASE_SHA=$head" >> "$GITHUB_ENV"
+
       - name: Set up Node
         if: steps.stale.outputs.skip != 'true'
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -126,7 +139,9 @@ jobs:
         # other MrDemonWolf Alchemy project. Not `bun`: Bun segfaults executing
         # an Alchemy program. Not the `alchemy` CLI: the program owns its own
         # phase and shared state store.
-        run: bun run deploy
+        # Older rollback targets read only GITHUB_SHA when building /api/health.
+        # Give the build process the verified checkout SHA for those versions.
+        run: GITHUB_SHA="${CONPAWS_RELEASE_SHA:?missing verified checkout SHA}" bun run deploy
 
       # This step used to be gated on PRODUCTION_ROUTES_ENABLED, which meant that
       # while routes were off — the entire pre-cutover period — nothing checked a
