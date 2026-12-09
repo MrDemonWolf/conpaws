@@ -33,7 +33,7 @@ Use the agent's built-in browser for localhost viewers and browser-based test su
 
 ConPaws is a furry convention companion app — an Expo/React Native mobile app plus a Next.js website, in a bun/Turborepo monorepo. The app is **local-first** (all core features work offline). Premium features ("ConPaws+") will be powered by RevenueCat. The cloud backend target is **Cloudflare Workers + D1 + R2 with Hono, tRPC, and Better-Auth** — no Supabase, no VPS, no Docker.
 
-**Repo reality check:** the native MVP is in active development. It has Expo Router screens, a SQLite/Drizzle schema and repositories, ICS/Sched import, convention-timezone handling, local reminders, backup import/export, a catalog download from the public API, and Vitest coverage. `apps/api` exists as the public API Worker (Hono, api.conpaws.com) and serves the read-only catalog today; the premium/cloud backend (tRPC, Better-Auth, sync) and RevenueCat integration grow out of it and remain planned. Do not reference planned backend files as if they exist.
+**Repo reality check:** the native MVP is in active development. It has Expo Router screens, a SQLite/Drizzle schema and repositories, ICS/Sched import, convention-timezone handling, local reminders, backup import/export, a catalog download from the public API, and Vitest coverage. `apps/api` exists as the public API Worker (Hono, api.conpaws.com) and serves the read-only catalog today; the account/social backend (tRPC, Better-Auth) and RevenueCat integration grow out of it and remain planned; free device cloud sync will use the user's own iCloud or Google Drive, not this backend. Do not reference planned backend files as if they exist.
 
 ## Development Commands
 

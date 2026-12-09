@@ -15,7 +15,7 @@ export const metadata = {
 
 ## The Short Version
 
-ConPaws is built with privacy at its core. The website's waitlist is open: if you join it, we keep your email address, and what you were shown when you agreed, so we can email you about the launch. If you use the app without an account, your schedules, choices, and settings stay on your device and are not sent to us. If you choose to import from a Sched link, your device contacts Sched to download that public calendar. A production build may send crash and diagnostic reports to Sentry when crash reporting is configured; the app disables Sentry's default collection of personally identifiable information. Account and ConPaws+ features are planned; if you choose them once they are available, we will collect only what's needed to provide them. We don't run ads, sell your data, or use behavioral analytics.
+ConPaws is built with privacy at its core. The website's waitlist is open: if you join it, we keep your email address, and what you were shown when you agreed, so we can email you about the launch. If you use the app without an account, your schedules, choices, and settings stay on your device and are not sent to us. If you choose to import from a Sched link, your device contacts Sched to download that public calendar. A production build may send crash and diagnostic reports to Sentry when crash reporting is configured; the app disables Sentry's default collection of personally identifiable information. Consumer accounts and ConPaws+ social features are planned. ConPaws v1.0 is free with no account or paywall; interactive maps, the Dealers Den, and device cloud sync through your own iCloud or Google Drive account are free when available. We will describe and collect the data needed for planned features when they launch. We don't run ads, sell your data, or use behavioral analytics.
 
 ---
 
@@ -23,13 +23,13 @@ ConPaws is built with privacy at its core. The website's waitlist is open: if yo
 
 ConPaws ("we", "our", "us") is operated by MrDemonWolf, Inc., located at 645 3rd St, Beloit, WI, USA. Contact us at [legal@conpaws.com](mailto:legal@conpaws.com).
 
-This Privacy Policy explains how we collect, use, and protect your information when you use the ConPaws mobile application ("the App") and the conpaws.com website.
+This Privacy Policy explains how we collect, use, and protect your information when you use the ConPaws mobile application ("the App"), the conpaws.com website, and the organizer console at admin.conpaws.com.
 
 ## 2. What We Collect
 
 ### Pre-Release Waitlist (conpaws.com)
 
-The app isn't out yet, but the waitlist is open. When you submit the signup form we record:
+The waitlist is open. When you submit the signup form we record:
 
 - **Email address** — so we can email you
 - **Name** — optional; only if you fill it in
@@ -62,37 +62,35 @@ If you join a ConPaws beta:
 
 When you use ConPaws without creating an account:
 
-- Your conventions, events, reminders, choices, and settings are stored locally on your device and are not sent to us.
+- Your conventions, events, reminders, choices, and settings are stored locally on your device and are not sent to us when you use local features.
 - A production build may send crash, performance, and other diagnostic reports to Sentry when crash reporting is configured. Reports include an installation identifier so reports from one installation can be grouped; Sentry's default collection of personally identifiable information is disabled. We use these reports only to find and fix app problems.
-- When you enter a convention location, the app may send that location text to Apple's geocoding service on Apple platforms or Google's geocoding service on Android to infer its time zone. This is a platform service; ConPaws does not receive the geocoding result unless you save the convention in the app, where it stays on your device.
+- When you save a convention with a location and have not picked a time zone yourself, the app on iOS may send that location text to Apple's geocoding service to infer its time zone. Android currently skips geocoding and keeps the typed location on your device. ConPaws servers do not receive the location or the geocoding result; saved convention data stays on your device.
 - If you choose **Import from Sched**, your device requests the public calendar directly from Sched. Sched receives ordinary network request information under its [privacy policy](https://sched.com/privacy/); ConPaws does not send Sched your saved schedule choices or reminders.
+- When the app downloads or refreshes the convention directory, it contacts our API at api.conpaws.com. Like any web request, this shows your IP address and basic request details to Cloudflare; they may appear in operational logs. Your saved schedule, choices, and reminders are not sent.
+- If you import a calendar link from a convention website, your device downloads it directly from that site, which receives ordinary network request information.
+- Schedule-change push alerts are planned. If they ship and you allow notifications, the app will send an anonymous push token to our backend and push provider, with or without an account, so alerts can reach your device. Local reminders available today need no server token.
 - No behavioral analytics, tracking, advertising cookies, or device fingerprinting.
 
-### Free Account
+### Planned Consumer Accounts and Social Features
 
-Accounts and ConPaws+ are planned features and are not currently available.
+Consumer accounts and ConPaws+ are not currently available. Account creation will require age 13 or older, or a higher age where local law requires it. Room party features will require age 18 or older. Under-18 accounts will have no public profile. Adult profiles will be public by default, with a setting to turn that off.
 
-If you create an account once the feature is available, we plan to collect:
+| Data | Purpose | Planned location or recipient |
+|------|---------|-------------------------------|
+| Email, Apple or Google sign-in subject ID, and sessions | Sign-in and account security | Cloudflare D1; Apple or Google for authentication |
+| Birth date or age-check result | Account and room party eligibility; suppress public profiles for minors | Cloudflare D1 |
+| Display name, username, optional pronouns and bio, next con | Profile and social features when available | Cloudflare D1; public profile only for adults who leave visibility on |
+| Built-in emoji avatar and background choice | Free account avatar; no image upload | Account preference in D1 |
+| Custom uploaded avatar | ConPaws+ profile image, subject to moderation, when available | Cloudflare R2; moderation processing |
+| Friends, meetups, shared schedules, and room party posts | Optional ConPaws+ social features | Cloudflare D1/R2 as needed; shared content shown to intended viewers |
+| Reports, blocks, moderation decisions, and safety records | User safety and enforcement | Cloudflare D1/R2; authorized moderators |
+| Subscription status and store identifier | Entitlement and trial/lapse handling | Apple or Google, RevenueCat, and account record |
 
-| Data | Purpose | Stored Where |
-|------|---------|-------------|
-| Email address | Account identification (via Apple/Google OAuth) | Cloudflare D1 |
-| Display name | Shown on your profile | Cloudflare D1 |
-| Username | Unique identifier (@username) | Cloudflare D1 |
-| Pronouns | Shown on your profile (optional) | Cloudflare D1 |
-| Bio | Shown on your profile (optional) | Cloudflare D1 |
-| Profile avatar | Shown on your profile (optional) | Cloudflare R2 |
+Device cloud sync, when available, uses your own iCloud or Google Drive account and that provider's controls, not ConPaws D1 or ConPaws servers. It is free and separate from hosted social sharing. Interactive maps and the Dealers Den will be free when available.
 
-### ConPaws+ Subscribers
+### Organizer Console
 
-Once ConPaws+ is available, subscriber data is planned to include:
-
-| Data | Purpose | Stored Where |
-|------|---------|-------------|
-| Convention names and dates | Cloud sync and sharing | Cloudflare D1 |
-| Event schedules | Cloud sync and sharing | Cloudflare D1 |
-| Subscription status | Feature access | RevenueCat |
-| Name effect preference | Display name styling | Cloudflare D1 |
+Organizer staff access is separate from consumer accounts. The existing private console processes staff email addresses and display names, invitations, sign-in codes stored as hashes, a keyed hash of the network address used to request a code for rate limiting, essential sign-in and session cookies, and activity records to authenticate staff, manage access, and audit catalog changes. Staff records are stored in Cloudflare D1, sign-in codes are emailed through Cloudflare Email Service, and the cookies are stored in the browser. Console sessions last up to 7 days. Removing a staff member turns off their access; their staff record and activity history are kept as an audit trail of catalog changes until we remove them on request.
 
 ## 3. How We Use Your Data
 
@@ -101,7 +99,7 @@ We use data only for these purposes:
 - **Crash diagnostics:** When enabled in a production build, identify and fix crashes and performance problems
 - **Waitlist:** Send the confirmation email, let you know when ConPaws launches, and keep evidence of what you agreed to
 - **Account features:** Display your profile to other users
-- **ConPaws+ features:** Sync your convention data to the cloud, share your schedule publicly
+- **ConPaws+ features, when available:** Provide optional social features, hosted sharing, moderation, and account safety
 - **Subscription management:** Verify your ConPaws+ subscription status
 
 ### Legal bases (GDPR Article 6)
@@ -112,6 +110,8 @@ We use data only for these purposes:
 | Prevent abuse and protect the waitlist | Signup IP and limited request metadata | Legitimate interests (Article 6(1)(f)): keeping the public signup available and preventing automated or abusive submissions |
 | Diagnose app crashes and performance issues | Diagnostic reports and installation identifier, when Sentry is configured | Legitimate interests (Article 6(1)(f)): maintaining and improving app reliability |
 | Provide locally stored app features | Convention and schedule data on your device | Necessary to provide the features you choose to use (Article 6(1)(b), where applicable); this data is not sent to us |
+| Planned account, subscription and social features | Sign-in, age, profile, subscription and shared content | Contract (Article 6(1)(b)) when you choose these features; legitimate interests (Article 6(1)(f)) for safety and abuse prevention; legal obligation (Article 6(1)(c)) where applicable |
+| Organizer console | Staff sign-in, session and activity records | Contract (Article 6(1)(b)) and legitimate interests (Article 6(1)(f)) in access control and audit |
 
 We do not rely on consent for processing that is necessary to prevent abuse or diagnose app problems. You may object to processing based on legitimate interests (Article 21); we will stop unless we demonstrate compelling legitimate grounds or need the data for legal claims.
 
@@ -124,15 +124,15 @@ We do **not** use your data for:
 
 ## 4. Third-Party Services
 
-Cloudflare hosts this website, stores waitlist records, and runs the bot check on the signup form. Amazon SES delivers the waitlist emails. Sched is contacted only when you choose its link-import option. When configured in a production build, Sentry processes crash and diagnostic reports on our behalf. The remaining integrations are planned for features that are not live yet.
+Cloudflare hosts this website, the public convention API, and the organizer console, stores waitlist and organizer-console records, delivers organizer sign-in codes, and runs the bot check on the signup form. Workers request metadata may appear in operational logs. Amazon SES delivers the waitlist emails. Sched is contacted only when you choose its link-import option. When configured in a production build, Sentry processes crash and diagnostic reports on our behalf. The remaining integrations are planned for features that are not live yet.
 
 | Service | Purpose | Their Privacy Policy |
 |---------|---------|---------------------|
-| Cloudflare Workers | Website hosting | [cloudflare.com/privacypolicy](https://www.cloudflare.com/privacypolicy/) |
-| Cloudflare D1 | Waitlist storage (US-hosted database) | [cloudflare.com/privacypolicy](https://www.cloudflare.com/privacypolicy/) |
+| Cloudflare Workers | Hosts the website, public convention API, and organizer console; operational request logs | [cloudflare.com/privacypolicy](https://www.cloudflare.com/privacypolicy/) |
+| Cloudflare D1 | Waitlist and organizer-console storage (US-hosted database) | [cloudflare.com/privacypolicy](https://www.cloudflare.com/privacypolicy/) |
+| Cloudflare Email Service | Delivers organizer-console sign-in codes | [cloudflare.com/privacypolicy](https://www.cloudflare.com/privacypolicy/) |
 | Cloudflare Turnstile | Bot check on the signup form | [cloudflare.com/privacypolicy](https://www.cloudflare.com/privacypolicy/) |
-| Apple geocoding | Resolves a convention location when you save it on Apple platforms | [apple.com/legal/privacy](https://www.apple.com/legal/privacy/) |
-| Google geocoding | Resolves a convention location when you save it on Android | [policies.google.com/privacy](https://policies.google.com/privacy) |
+| Apple geocoding | Resolves a convention location when you save it on iOS | [apple.com/legal/privacy](https://www.apple.com/legal/privacy/) |
 | Amazon SES | Delivers waitlist confirmation and launch emails | [aws.amazon.com/privacy](https://aws.amazon.com/privacy/) |
 | Sched | Optional public-calendar download you request | [sched.com/privacy](https://sched.com/privacy/) |
 | Sentry | Production crash and diagnostic processing, only when configured | [sentry.io/privacy](https://sentry.io/privacy/) |
@@ -152,8 +152,9 @@ Our controller is in the United States, and waitlist records are stored in Cloud
 
 Current processing is limited to:
 
-- **Cloudflare Workers:** Hosts this website.
-- **Cloudflare D1:** Stores your waitlist record, including the consent evidence described in section 2.
+- **Cloudflare Workers:** Hosts this website, the public API, and the organizer console; operational logs may include request metadata.
+- **Cloudflare D1:** Stores waitlist records, including the consent evidence described in section 2, and organizer-console staff records.
+- **Cloudflare Email Service:** Delivers organizer-console sign-in codes to staff email addresses.
 - **Cloudflare Turnstile:** Checks that the signup form was submitted by a person.
 - **Amazon SES:** Receives your email address in order to deliver the confirmation email and launch updates. It does not receive your consent record, IP address, or campaign tags.
 - **Sched:** Downloads a public calendar only when you request a link import.
@@ -163,8 +164,8 @@ Current processing is limited to:
 If the planned account and ConPaws+ features launch, processing would also include:
 
 - **Apple/Google:** Authentication (OAuth sign-in) and subscription billing
-- **RevenueCat:** Subscription management (receives your anonymous user ID and subscription status only)
-- **Cloudflare D1/R2:** Account records and avatar file storage
+- **RevenueCat:** Subscription management (receives your account app user ID, store purchase identifiers, and subscription status)
+- **Cloudflare D1/R2:** Planned account, social, moderation, and custom avatar storage; device cloud sync uses your own iCloud or Google Drive instead
 
 We do **not** sell, rent, or trade your personal information. Ever.
 
@@ -172,22 +173,26 @@ We do **not** sell, rent, or trade your personal information. Ever.
 
 | Scenario | What Happens |
 |----------|-------------|
-| **Free (no account)** | Your schedules, reminders, and settings stay on your device. When crash reporting is configured, diagnostics are kept only as long as needed to identify and prevent app problems, subject to the Sentry project's configured retention. |
-| **Unconfirmed waitlist signup** | Deleted from D1 30 days after signup. We do not delete listmonk subscribers through the reconciler; their separate cleanup is pending a permission decision. |
-| **Confirmed waitlist signup** | Kept until launch or until you unsubscribe, whichever comes first. On unsubscribe, D1 status and consent evidence remain, while IP, browser, referrer, country, and campaign details are anonymised at the next hourly status sync. |
-| **Account exists** | Profile data kept until you delete your account. |
-| **ConPaws+ cancelled** | Cloud data retained for 30 days, then permanently deleted. Local data stays on your device. |
-| **Account deleted** | All cloud data (profile, conventions, events, avatar) permanently deleted immediately. |
+| **Free (no account)** | Schedules, reminders, and settings stay on your device until you remove them or the app. Device cloud copies, when available and enabled, follow your iCloud or Google Drive controls. |
+| **Unconfirmed waitlist signup** | If listmonk never accepted the signup, the D1 record is deleted 30 days after signup. If listmonk accepted it but you never confirmed, the D1 record, including IP, browser, country, referrer, and campaign details, has no automatic deletion yet; email [legal@conpaws.com](mailto:legal@conpaws.com) to have it erased. A cleanup fix is planned. The separate listmonk entry is not deleted automatically; contact us to request its deletion. |
+| **Confirmed waitlist signup** | Kept until you unsubscribe or ask us to delete it. We plan to remove remaining waitlist records after launch, but that cleanup is not automated yet. On unsubscribe, the next hourly sync removes optional name and request/campaign details from D1; email and consent wording stay as suppression evidence for as long as we operate the mailing list, so the address is not added again by mistake. Contact us to request deletion. |
+| **Sentry diagnostics, when configured** | Retained for up to 90 days under Sentry's published data-retention policy, then removed. We use them only to diagnose app problems. |
+| **Cloudflare Workers Logs** | Request metadata, such as IP address, URL, and time, is retained for up to 7 days under Cloudflare's Workers Logs limit. |
+| **Organizer staff** | Sessions last up to 7 days; the sign-in attempt cookie lasts up to 30 minutes. Sign-in codes expire after 10 minutes; code rows older than 2 days are deleted at the next successful sign-in. Staff accounts and activity logs are kept while the console is in use, including after access is disabled, and removed on request. |
+| **Active account, when accounts are available** | Kept while the account is active, including during a trial or paid subscription, until a row below applies or you delete it. |
+| **Trial ends without payment, when ConPaws+ is available** | Account and data stored for it on ConPaws servers are deleted 7 days after the trial ends. |
+| **Paid subscription expires, when ConPaws+ is available** | Account and data stored for it on ConPaws servers are kept for up to 1 year after expiry, then deleted. Cancelling alone does not delete the account. |
+| **You delete your account, when accounts are available** | You can do this in the app at any time. We begin deletion promptly, subject to backup and safety records and records the law requires us to retain. If an account is banned, we keep a one-way hash of its Apple or Google sign-in ID for as long as the ban lasts to stop re-registration. Local device data and your own cloud-provider copies follow your device/provider controls. |
 
 ## 7. Your Rights
 
-Over any data we hold about you — today, that means a waitlist record if you have one — you have the right to:
+Over any data we hold about you — today, that can include a waitlist record, organizer-console staff records, beta-tester details, and diagnostic reports or operational logs linked to you — you have the right to:
 
 - **Access** your data — Request a copy of the information we hold about you
 - **Correct** your data — Ask us to correct inaccurate information
 - **Delete** your data — Ask us to delete it; self-service account deletion is planned
-- **Export** your data — Download your cloud data once account sync is available
-- **Withdraw consent** — Use the unsubscribe link in any email we send, or email us; for future accounts, sign out or delete the account at any time
+- **Export** your data — Ask for a copy of the account data we store once consumer accounts are available; device cloud copies are in your own iCloud or Google Drive
+- **Withdraw consent** — Use the unsubscribe link in any email we send, or email us; for future accounts, delete the account in the app at any time
 - **Object** to processing based on legitimate interests or for direct marketing (GDPR Article 21)
 - **Restrict** processing in the circumstances set out in GDPR Article 18
 - **Complain** to your local supervisory authority if you believe we have handled your data unlawfully (GDPR Article 77)
@@ -203,7 +208,7 @@ These rights apply to all users, regardless of location. We comply with:
 ## 8. Data Security
 
 - Traffic to the current website is encrypted via TLS/HTTPS
-- The planned Worker API will verify ownership before every D1 query; D1 does not provide Row Level Security
+- The planned account API will verify ownership before every D1 query; D1 does not provide Row Level Security
 - Authentication will be handled by OAuth providers (Apple and Google)
 - Avatar storage will use signed URLs with limited validity
 - Cloudflare hosts the website and the D1 database holding waitlist records, and will host the planned R2 storage
@@ -211,7 +216,7 @@ These rights apply to all users, regardless of location. We comply with:
 
 ## 9. Children's Privacy
 
-ConPaws is not directed at children under 13 (or under 16 in the EU). We do not knowingly collect personal information from children. If you believe a child has provided us with personal information, please contact us at [legal@conpaws.com](mailto:legal@conpaws.com) and we will delete it.
+The no-account app can be used without creating a profile and does not ask for your name, email address, or age. When crash reporting is configured, it can still send diagnostic reports with an installation identifier, and requests to our convention catalog reach Cloudflare like any web request (section 2). Consumer accounts, when available, require age 13 or older, or a higher age where local law requires it. Room party features require age 18 or older. Under-18 accounts have no public profile. Adult profiles are public by default, with a setting to turn that off. We do not knowingly allow accounts for children below the applicable age. If you believe a child has provided us with personal information, please contact us at [legal@conpaws.com](mailto:legal@conpaws.com) and we will delete it.
 
 ## 10. Changes to This Policy
 
@@ -220,7 +225,7 @@ We may update this Privacy Policy from time to time. We will notify you of signi
 - Displaying a notice in the app
 - Updating the "Last updated" date above
 
-Continued use of the app after changes constitutes acceptance of the updated policy.
+We will tell you before material changes take effect when the law requires it; mandatory local law controls.
 
 ## 11. Contact Us
 

@@ -40,8 +40,9 @@ ${PUBLIC_ROUTES.map((r) => `- [${r.title}](${absoluteUrl(r.path)}): ${r.summary}
 
 - There is no public web app. The website is marketing, release notes, support,
   legal pages, and ${LAUNCH.mode === "live" ? "app download links" : "the waitlist"}.
-- Premium ("ConPaws+") and cloud sync are planned, not shipped. Do not describe
-  them as available.
+- ConPaws v1.0 is free with no paywall. Free device cloud sync, interactive maps
+  and the Dealers Den are planned, not shipped; so is the optional paid
+  ConPaws+ social tier. Do not describe any of them as available.
 - The source is public at https://github.com/MrDemonWolf/conpaws
 `;
 
