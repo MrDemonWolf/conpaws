@@ -411,6 +411,32 @@ describe("refreshConventionSchedule outcomes", () => {
     expect(storage.setScheduleCheckedAt).not.toHaveBeenCalled();
   });
 
+  it("rejects a schedule revision that differs from the shared index", async () => {
+    catalogList.mockResolvedValueOnce([
+      { id: "catalog-con", slug: "sample-con", revision: 5 },
+    ]);
+    catalogSchedule.mockResolvedValueOnce({
+      version: 1,
+      conventionId: "catalog-con",
+      slug: "sample-con",
+      revision: 4,
+      timezone: "America/Chicago",
+      status: "complete",
+      sessions: [],
+    });
+    const result = await refreshConventionSchedule(
+      convention({
+        icalUrl: null,
+        catalogSlug: "sample-con",
+        catalogRevision: 4,
+      }),
+      deps,
+      { now: NOW },
+    );
+    expect(result).toEqual({ status: "failed" });
+    expect(runScheduleImport).not.toHaveBeenCalled();
+  });
+
   it("applies a newer catalog revision and updates the saved revision", async () => {
     catalogList.mockResolvedValueOnce([
       { id: "catalog-con", slug: "sample-con", revision: 5 },

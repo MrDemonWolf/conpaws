@@ -166,11 +166,23 @@ describe("published convention data", () => {
         await getPublishedRevisionSnapshot(catalog.database, "draft-id", 2),
       ).toBeNull();
       catalog.exec(
-        `UPDATE conventions SET status = 'draft', published_slug = NULL WHERE id = 'demo-id'`,
+        `UPDATE conventions SET status = 'draft', published_slug = NULL, slug = 'old-demo-con' WHERE id = 'demo-id'`,
       );
       expect(
         await getPublishedRevisionSnapshot(catalog.database, "demo-id", 2),
       ).toBeNull();
+      catalog.exec(`INSERT INTO conventions (id, slug, name, city, country, starts_on, ends_on, timezone, official_url, status, published_slug, published_revision, created_by, updated_by, created_at, updated_at)
+        VALUES ('new-id', 'demo-con', 'New', 'City', 'US', '2030-10-12', '2030-10-14', 'UTC', 'https://example.test', 'published', 'demo-con', 1, 'fixture', 'fixture', 0, 0)`);
+      catalog.exec(
+        `INSERT INTO convention_revisions (id, convention_id, revision, snapshot_json, summary, actor_email) VALUES ('new-id-1', 'new-id', 1, ?, 'New owner', 'fixture')`,
+        JSON.stringify({ ...snapshot, id: "new-id", revision: 1 }),
+      );
+      expect(
+        await getPublishedRevisionSnapshot(catalog.database, "demo-id", 2),
+      ).toBeNull();
+      expect(
+        (await getPublishedRevisionSnapshot(catalog.database, "new-id", 1))?.id,
+      ).toBe("new-id");
     } finally {
       catalog.sqlite.close();
     }
