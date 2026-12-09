@@ -1,3 +1,22 @@
+diff --git a/build/universal/ListItem/ListItem.ios.js b/build/universal/ListItem/ListItem.ios.js
+index efba1c4..c48c360 100644
+--- a/build/universal/ListItem/ListItem.ios.js
++++ b/build/universal/ListItem/ListItem.ios.js
+@@ -17,9 +17,12 @@ function renderSupporting(node) {
+     if (typeof node === 'string' || typeof node === 'number') {
+         return /*#__PURE__*/ _jsx(Text, {
+             modifiers: [
++                // ConPaws patch: 'secondaryLabel' is not a colour Expo's converter
++                // knows, so the style was dropped and subtitles drew in the
++                // primary colour.
+                 foregroundStyle({
+-                    type: 'color',
+-                    color: 'secondaryLabel'
++                    type: 'hierarchical',
++                    style: 'secondary'
+                 })
+             ],
+             children: node
 diff --git a/src/universal/ListItem/ListItem.ios.tsx b/src/universal/ListItem/ListItem.ios.tsx
 index 1c7695de3b1da6cff1d59508de52afb295dbcc17..0addb90ef841f0765ed1651b382e299ea8ee9184 100644
 --- a/src/universal/ListItem/ListItem.ios.tsx
