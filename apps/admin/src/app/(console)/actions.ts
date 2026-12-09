@@ -12,6 +12,7 @@ import {
   getPublicationIssues,
   memberInputSchema,
   publicConventionSchema,
+  samePublishedRevision,
   scheduleEventInputSchema,
   todayInTimezone,
 } from "../../lib/catalog";
@@ -518,14 +519,20 @@ export async function publishConvention(formData: FormData) {
   );
   if (
     previousRevision &&
-    previousRevision.snapshotJson ===
-      JSON.stringify(
+    samePublishedRevision({
+      snapshotJson: previousRevision.snapshotJson,
+      sourceUrl: previousRevision.sourceUrl,
+      sourceVerifiedAt: previousRevision.sourceVerifiedAt,
+      nextSnapshotJson: JSON.stringify(
         buildPublicSnapshot({
           convention: workspace.convention,
           sessions: workspace.sessions,
           revision: expectedRevision,
         }),
-      )
+      ),
+      nextSourceUrl: workspace.convention.officialUrl,
+      nextSourceVerifiedAt: workspace.convention.sourceVerifiedAt,
+    })
   ) {
     redirect(`/conventions/${id}?error=no-changes`);
   }

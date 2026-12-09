@@ -22,6 +22,7 @@ import {
   getPublicationIssues,
   getSnapshotChanges,
   publicConventionSchema,
+  samePublishedRevision,
   todayInTimezone,
 } from "../../../../lib/catalog";
 import { catalogFieldError } from "../../../../lib/catalog-field-error";
@@ -139,11 +140,29 @@ export default async function ConventionWorkspacePage({
   });
   const hasUnpublishedChanges =
     !liveRevision ||
-    liveRevision.snapshotJson !== JSON.stringify(currentSnapshot);
+    !samePublishedRevision({
+      snapshotJson: liveRevision.snapshotJson,
+      sourceUrl: liveRevision.sourceUrl,
+      sourceVerifiedAt: liveRevision.sourceVerifiedAt,
+      nextSnapshotJson: JSON.stringify(currentSnapshot),
+      nextSourceUrl: convention.officialUrl,
+      nextSourceVerifiedAt: convention.sourceVerifiedAt,
+    });
   const parsedLiveSnapshot = liveRevision
     ? parseRevisionSnapshot(liveRevision.snapshotJson)
     : null;
-  const changes = getSnapshotChanges(parsedLiveSnapshot, currentSnapshot);
+  const changes = getSnapshotChanges(
+    parsedLiveSnapshot,
+    currentSnapshot,
+    liveRevision
+      ? {
+          previousSourceUrl: liveRevision.sourceUrl,
+          previousSourceVerifiedAt: liveRevision.sourceVerifiedAt,
+          sourceUrl: convention.officialUrl,
+          sourceVerifiedAt: convention.sourceVerifiedAt,
+        }
+      : undefined,
+  );
   const publicationIssues = getPublicationIssues({
     convention: {
       name: convention.name,

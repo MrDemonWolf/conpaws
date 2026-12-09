@@ -415,6 +415,48 @@ describe("public slug ownership", () => {
     ).toEqual([{ resource_id: "a" }]);
   });
 
+  it("publishes a correction that only updates the organizer source", async () => {
+    insertDraft({ id: "a", slug: "pawcon", name: "Paw Con" });
+    await redirectOf(() =>
+      actions.publishConvention(
+        form({
+          id: "a",
+          updatedAt: "1000",
+          publishedRevision: "0",
+          summary: "First public edition",
+        }),
+      ),
+    );
+    const published = convention("a");
+    catalog.exec(
+      "UPDATE conventions SET official_url = 'https://organizer.example', source_verified_at = '2026-12-01' WHERE id = 'a'",
+    );
+
+    await expect(
+      redirectOf(() =>
+        actions.publishConvention(
+          form({
+            id: "a",
+            updatedAt: String(published?.updated_at),
+            publishedRevision: "1",
+            summary: "Checked the organizer site again",
+          }),
+        ),
+      ),
+    ).resolves.toMatch(/\/conventions\/a\?published=2/);
+
+    expect(
+      catalog.rows<{ source_url: string; source_verified_at: string }>(
+        "SELECT source_url, source_verified_at FROM convention_revisions WHERE convention_id = 'a' AND revision = 2",
+      ),
+    ).toEqual([
+      {
+        source_url: "https://organizer.example",
+        source_verified_at: "2026-12-01",
+      },
+    ]);
+  });
+
   it("refuses a restore that would reuse another convention's slug", async () => {
     insertDraft({ id: "a", slug: "pawcon", name: "Paw Con" });
     await redirectOf(() =>
