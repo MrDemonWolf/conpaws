@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import type { Bindings } from "./bindings";
 import {
+  getPublicPublishedRevisionSnapshot,
   getPublicPublishedSnapshot,
   listPublicPublishedSnapshots,
   publicConventionSlugSchema,
@@ -72,7 +73,13 @@ export function createApp() {
     if (new URL(c.req.url).search) return catalogError(400);
     try {
       const conventions = await listPublicPublishedSnapshots(c.env);
-      return catalogJson({ version: 1, conventions });
+      return catalogJson({
+        version: 1,
+        conventions: conventions.map((convention) => ({
+          ...convention,
+          sessions: [],
+        })),
+      });
     } catch {
       return catalogError(503);
     }
@@ -107,6 +114,44 @@ export function createApp() {
         status: convention.scheduleStatus,
         sessions: convention.sessions,
       });
+    } catch {
+      return catalogError(503);
+    }
+  });
+
+  app.get("/v1/conventions/:slug/schedule/:revision", async (c) => {
+    if (new URL(c.req.url).search) return catalogError(400);
+    const slug = publicConventionSlugSchema.safeParse(c.req.param("slug"));
+    const revisionText = c.req.param("revision");
+    if (!slug.success || !/^[1-9]\d*$/.test(revisionText))
+      return catalogError(404);
+    const revision = Number(revisionText);
+    if (!Number.isSafeInteger(revision)) return catalogError(404);
+    try {
+      const convention = await getPublicPublishedRevisionSnapshot(
+        c.env,
+        slug.data,
+        revision,
+      );
+      if (!convention) return catalogError(404);
+      return Response.json(
+        {
+          version: 1,
+          conventionId: convention.id,
+          slug: convention.slug,
+          revision: convention.revision,
+          timezone: convention.timezone,
+          status: convention.scheduleStatus,
+          sessions: convention.sessions,
+        },
+        {
+          headers: {
+            "Cache-Control":
+              "public, max-age=31536000, s-maxage=31536000, immutable",
+            "X-Content-Type-Options": "nosniff",
+          },
+        },
+      );
     } catch {
       return catalogError(503);
     }

@@ -53,18 +53,11 @@ export async function downloadCatalogEdition(
   }
 
   try {
-    const schedule: CatalogSchedule =
-      edition.sessions.length > 0
-        ? {
-            version: 1,
-            conventionId: edition.id,
-            slug: edition.slug,
-            revision: edition.revision,
-            timezone: edition.timezone,
-            status: edition.scheduleStatus,
-            sessions: edition.sessions,
-          }
-        : await source.schedule(edition.slug, signal);
+    const schedule: CatalogSchedule = await source.schedule(
+      edition.slug,
+      signal,
+      edition.revision,
+    );
     if (signal?.aborted) throw new ScheduleFetchCancelledError();
     if (
       schedule.slug !== edition.slug ||
@@ -80,10 +73,10 @@ export async function downloadCatalogEdition(
       revision: schedule.revision,
       scheduleStatus: schedule.status,
       timezone: schedule.timezone,
-      sessions: schedule.sessions,
+      sessionCount: schedule.sessions.length,
     };
     const scheduleUrl = catalogScheduleUrl(edition.slug);
-    const { parsedEvents, sourceSnapshot } = sessionsToImport(currentEdition, {
+    const { parsedEvents, sourceSnapshot } = sessionsToImport(schedule, {
       scheduleUrl,
     });
     const existing = await deps.getByCatalogSlug(edition.slug);

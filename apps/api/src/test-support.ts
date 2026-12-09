@@ -36,7 +36,7 @@ export const snapshot = {
 };
 
 export function fakeD1(
-  rows: Array<{ snapshot_json: string }>,
+  rows: Array<{ snapshot_json: string; index_json?: string }>,
   first?: { snapshot_json: string },
 ) {
   const calls: { sql: string; values: unknown[] }[] = [];
@@ -51,7 +51,21 @@ export function fakeD1(
             first: async () => first ?? null,
           };
         },
-        all: async () => ({ results: rows }),
+        all: async () => ({
+          results: rows.map((row) => ({
+            ...row,
+            index_json:
+              row.index_json ??
+              JSON.stringify(
+                (() => {
+                  const { sessions, ...metadata } = JSON.parse(
+                    row.snapshot_json,
+                  );
+                  return { ...metadata, sessionCount: sessions.length };
+                })(),
+              ),
+          })),
+        }),
       };
     },
   } as unknown as PublishedCatalogDatabase;

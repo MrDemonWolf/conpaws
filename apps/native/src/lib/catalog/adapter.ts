@@ -48,7 +48,7 @@ function sourceOccurrence(
 }
 
 export function sessionsToImport(
-  edition: CatalogEdition | CatalogSchedule,
+  edition: Pick<CatalogSchedule, "timezone" | "sessions">,
   options: { scheduleUrl: string },
 ): { parsedEvents: ParsedEvent[]; sourceSnapshot: SourceSnapshot } {
   const parsedEvents: ParsedEvent[] = [];
@@ -121,6 +121,6 @@ export function catalogEditionSummary(
   return {
     isPast: edition.endsOn < conventionDayKey(now, edition.timezone),
     scheduleReady: edition.scheduleStatus !== "not-released",
-    sessionCount: edition.sessions.length,
+    sessionCount: edition.sessionCount,
   };
 }

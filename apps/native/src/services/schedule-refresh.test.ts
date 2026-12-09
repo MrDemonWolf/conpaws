@@ -6,6 +6,7 @@ const {
   parseIcs,
   getByConventionId,
   catalogSchedule,
+  catalogList,
   updateConvention,
   runScheduleImport,
   publishWidgetSnapshot,
@@ -15,6 +16,7 @@ const {
   parseIcs: vi.fn(),
   getByConventionId: vi.fn(),
   catalogSchedule: vi.fn(),
+  catalogList: vi.fn(),
   updateConvention: vi.fn(),
   runScheduleImport: vi.fn(),
   publishWidgetSnapshot: vi.fn(),
@@ -39,7 +41,7 @@ vi.mock("@/db/repositories/conventions", () => ({ update: updateConvention }));
 vi.mock("@/lib/catalog/source-preference", () => ({
   resolveCatalogSource: () => ({
     kind: "http",
-    list: vi.fn(),
+    list: catalogList,
     schedule: catalogSchedule,
   }),
 }));
@@ -178,6 +180,7 @@ beforeEach(() => {
     remindersCleared: 0,
     remindersPaused: 0,
   });
+  catalogList.mockResolvedValue([{ slug: "sample-con", revision: 4 }]);
   catalogSchedule.mockResolvedValue({
     version: 1,
     conventionId: "catalog-con",
@@ -357,12 +360,14 @@ describe("refreshConventionSchedule outcomes", () => {
     );
 
     expect(result).toEqual({ status: "unchanged", checkedAt: NOW });
-    expect(catalogSchedule).toHaveBeenCalledWith("sample-con", undefined);
+    expect(catalogSchedule).not.toHaveBeenCalled();
+    expect(catalogList).toHaveBeenCalledTimes(1);
     expect(runScheduleImport).not.toHaveBeenCalled();
     expect(updateConvention).not.toHaveBeenCalled();
   });
 
   it("applies a newer catalog revision and updates the saved revision", async () => {
+    catalogList.mockResolvedValueOnce([{ slug: "sample-con", revision: 5 }]);
     catalogSchedule.mockResolvedValueOnce({
       version: 1,
       conventionId: "catalog-con",
@@ -393,6 +398,7 @@ describe("refreshConventionSchedule outcomes", () => {
       { now: NOW },
     );
 
+    expect(catalogSchedule).toHaveBeenCalledWith("sample-con", undefined, 5);
     expect(result).toEqual({
       status: "applied",
       checkedAt: NOW,

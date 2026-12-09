@@ -45,7 +45,7 @@ export interface CatalogEdition {
   availability: (typeof CATALOG_AVAILABILITIES)[number];
   scheduleStatus: (typeof CATALOG_SCHEDULE_STATUSES)[number];
   revision: number;
-  sessions: CatalogSession[];
+  sessionCount: number;
 }
 
 export interface CatalogListResponse {
@@ -152,7 +152,10 @@ export function isCatalogEdition(value: unknown): value is CatalogEdition {
     isScheduleStatus(value.scheduleStatus) &&
     Number.isInteger(value.revision) &&
     (value.revision as number) > 0 &&
-    isSessionList(value.sessions, value.timezone)
+    (value.sessionCount === undefined
+      ? isSessionList(value.sessions, value.timezone)
+      : Number.isInteger(value.sessionCount) &&
+        (value.sessionCount as number) >= 0)
   );
 }
 

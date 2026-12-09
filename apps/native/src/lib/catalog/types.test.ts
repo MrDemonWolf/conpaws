@@ -30,6 +30,7 @@ const edition = {
   availability: "unknown",
   scheduleStatus: "complete",
   revision: 1,
+  sessionCount: 1,
   sessions: [session],
 };
 
@@ -56,17 +57,7 @@ describe("catalog response guards", () => {
     { ...edition, revision: 0 },
     { ...edition, startsOn: "2026-02-30" },
     { ...edition, timezone: "Mars/Olympus_Mons" },
-    { ...edition, sessions: [{ ...session, startsAt: "not-a-time" }] },
-    {
-      ...edition,
-      sessions: [
-        {
-          ...session,
-          startsAt: "2026-03-08T02:30",
-          endsAt: "2026-03-08T03:30",
-        },
-      ],
-    },
+    { ...edition, sessionCount: -1 },
   ])("rejects malformed edition data", (value) => {
     expect(isCatalogEdition(value)).toBe(false);
   });

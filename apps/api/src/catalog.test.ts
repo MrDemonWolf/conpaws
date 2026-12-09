@@ -18,14 +18,15 @@ describe("published convention data", () => {
     expect(result).toHaveLength(1);
     expect(result[0]).not.toHaveProperty("officialUrl");
     expect(result[0]).not.toHaveProperty("sourceVerifiedAt");
-    expect(result[0]?.sessions[0]).not.toHaveProperty("privateStaffNote");
+    expect(result[0]).not.toHaveProperty("sessions");
     expect(calls[0]?.sql).toContain("c.published_revision = r.revision");
     expect(calls[0]?.sql).toContain("c.status = 'published'");
     expect(calls[0]?.sql).toContain("c.published_slug IS NOT NULL");
     expect(calls[0]?.sql).toContain(
-      "c.published_slug = json_extract(r.snapshot_json, '$.slug')",
+      "c.published_slug = json_extract(r.index_json, '$.slug')",
     );
-    expect(calls[0]?.sql).toContain("r.snapshot_json");
+    expect(calls[0]?.sql).toContain("r.index_json");
+    expect(calls[0]?.sql).not.toContain("r.snapshot_json");
     expect(calls[0]?.sql).not.toContain("c.official_url");
   });
 
@@ -96,11 +97,19 @@ describe("published convention data", () => {
           slug,
         );
         catalog.exec(
-          `INSERT INTO convention_revisions (id, convention_id, revision, snapshot_json, summary, actor_email)
-           VALUES (?, ?, 2, ?, 'Fixture', 'fixture')`,
+          `INSERT INTO convention_revisions (id, convention_id, revision, snapshot_json, index_json, summary, actor_email)
+           VALUES (?, ?, 2, ?, ?, 'Fixture', 'fixture')`,
           slug,
           slug,
           snapshotJson,
+          slug === "demo-con"
+            ? JSON.stringify(
+                (({ sessions, ...fields }) => ({
+                  ...fields,
+                  sessionCount: sessions.length,
+                }))(snapshot),
+              )
+            : null,
         );
       }
       const result = await listPublishedSnapshots(catalog.database);

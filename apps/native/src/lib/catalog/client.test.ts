@@ -34,6 +34,7 @@ const edition = {
   availability: "unknown",
   scheduleStatus: "complete",
   revision: 1,
+  sessionCount: 0,
   sessions: [],
 };
 

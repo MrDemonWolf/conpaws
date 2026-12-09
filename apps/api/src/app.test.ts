@@ -36,6 +36,67 @@ describe("api.conpaws.com", () => {
     expect(response.headers.get("x-content-type-options")).toBe("nosniff");
   });
 
+  it("keeps 139 conventions with 600 sessions under 256 KB", async () => {
+    const rows = Array.from({ length: 139 }, (_, number) => {
+      const large = {
+        ...snapshot,
+        id: `id-${number}`,
+        slug: `con-${number}`,
+        sessions: Array.from({ length: 600 }, (_, session) => ({
+          ...snapshot.sessions[0],
+          id: `session-${session}`,
+        })),
+      };
+      const { sessions, ...metadata } = large;
+      return {
+        snapshot_json: JSON.stringify(large),
+        index_json: JSON.stringify({
+          ...metadata,
+          sessionCount: sessions.length,
+        }),
+      };
+    });
+    const { database } = fakeD1(rows);
+    const response = await app.request(
+      "/v1/conventions",
+      {},
+      env({ CATALOG_DB: database as unknown as D1Database }),
+    );
+    const body = await response.text();
+    expect(new TextEncoder().encode(body).length).toBeLessThan(256 * 1024);
+    expect(JSON.parse(body).conventions).toHaveLength(139);
+    expect(
+      JSON.parse(body).conventions.every(
+        (item: { sessions: unknown[]; sessionCount: number }) =>
+          item.sessions.length === 0 && item.sessionCount === 600,
+      ),
+    ).toBe(true);
+  });
+
+  it("serves revision-keyed schedules with immutable caching", async () => {
+    const { database } = fakeD1([], {
+      snapshot_json: JSON.stringify(snapshot),
+    });
+    const bindings = env({ CATALOG_DB: database as unknown as D1Database });
+    const response = await app.request(
+      "/v1/conventions/demo-con/schedule/2",
+      {},
+      bindings,
+    );
+    expect(response.status).toBe(200);
+    expect(((await response.json()) as { revision: number }).revision).toBe(2);
+    expect(response.headers.get("cache-control")).toContain("immutable");
+    expect(
+      (
+        await app.request(
+          "/v1/conventions/demo-con/schedule/2?x=1",
+          {},
+          bindings,
+        )
+      ).status,
+    ).toBe(400);
+  });
+
   it("serves one edition and its schedule by published slug", async () => {
     const { database } = fakeD1([], {
       snapshot_json: JSON.stringify(snapshot),

@@ -32,8 +32,8 @@ export class CatalogNotFoundError extends Error {
   }
 }
 
-export function catalogScheduleUrl(slug: string): string {
-  return `${catalogBaseUrl()}/v1/conventions/${encodeURIComponent(slug)}/schedule`;
+export function catalogScheduleUrl(slug: string, revision?: number): string {
+  return `${catalogBaseUrl()}/v1/conventions/${encodeURIComponent(slug)}/schedule${revision === undefined ? "" : `/${revision}`}`;
 }
 
 async function fetchCatalogJson<T>(
@@ -118,15 +118,21 @@ export async function fetchCatalogList(
     isCatalogListResponse,
     options.signal,
   );
-  return response.conventions;
+  return response.conventions.map((edition) => ({
+    ...edition,
+    sessionCount:
+      edition.sessionCount ??
+      (edition as CatalogEdition & { sessions?: unknown[] }).sessions?.length ??
+      0,
+  }));
 }
 
 export function fetchCatalogSchedule(
   slug: string,
-  options: { signal?: AbortSignal } = {},
+  options: { signal?: AbortSignal; revision?: number } = {},
 ): Promise<CatalogSchedule> {
   return fetchCatalogJson(
-    catalogScheduleUrl(slug),
+    catalogScheduleUrl(slug, options.revision),
     isCatalogScheduleResponse,
     options.signal,
   );

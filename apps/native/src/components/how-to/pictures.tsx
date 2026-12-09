@@ -135,7 +135,7 @@ function CatalogDetailPicture({ surface, density }: PictureProps) {
       <Fact
         label={t("catalog.confirm.schedule")}
         value={t("catalog.confirm.scheduleReady", {
-          count: edition.sessions.length,
+          count: edition.sessionCount,
         })}
       />
     </Spotlight>

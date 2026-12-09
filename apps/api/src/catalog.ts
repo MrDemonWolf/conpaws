@@ -135,7 +135,7 @@ export type PublicConvention = z.infer<typeof publicConventionSchema>;
 /** The slice of D1 the read queries use, so tests can hand in a fake. */
 export interface PublishedCatalogDatabase {
   prepare(query: string): {
-    bind(value: string): {
+    bind(...values: (string | number)[]): {
       first<T>(): Promise<T | null>;
     };
     all<T>(): Promise<{ results?: T[] }>;
@@ -171,34 +171,47 @@ export function parsePublicSnapshot(json: string): PublicConvention {
   return parsed.data;
 }
 
+export type PublicConventionIndex = Omit<PublicConvention, "sessions"> & {
+  sessionCount: number;
+};
+
 export async function listPublishedSnapshots(
   database: PublishedCatalogDatabase,
 ) {
   const result = await database
     .prepare(
-      `SELECT r.snapshot_json
-         FROM convention_revisions r
-         JOIN conventions c
-           ON c.id = r.convention_id
-          AND c.published_revision = r.revision
-        WHERE c.status = 'published'
-          AND c.published_slug IS NOT NULL
-          AND CASE WHEN json_valid(r.snapshot_json)
-                   THEN c.published_slug = json_extract(r.snapshot_json, '$.slug')
-                   ELSE 0 END
-        ORDER BY json_extract(r.snapshot_json, '$.startsOn'),
-                 json_extract(r.snapshot_json, '$.name')`,
+      `SELECT r.index_json
+       FROM convention_revisions r
+       JOIN conventions c ON c.id = r.convention_id AND c.published_revision = r.revision
+      WHERE c.status = 'published' AND c.published_slug IS NOT NULL
+        AND c.published_slug = json_extract(r.index_json, '$.slug')
+      ORDER BY json_extract(r.index_json, '$.startsOn'), json_extract(r.index_json, '$.name')`,
     )
-    .all<{ snapshot_json: string }>();
-  const conventions: PublicConvention[] = [];
+    .all<{ index_json: string }>();
+  const conventions: PublicConventionIndex[] = [];
   for (const row of result.results ?? []) {
     try {
-      conventions.push(parsePublicSnapshot(row.snapshot_json));
-    } catch (error) {
-      console.error(
-        "catalog: skipped a published snapshot",
-        error instanceof Error ? error.message : "invalid",
-      );
+      const value: unknown = JSON.parse(row.index_json);
+      if (typeof value !== "object" || value === null || Array.isArray(value))
+        continue;
+      const index = value as Record<string, unknown>;
+      const parsed = publicConventionSchema.safeParse({
+        ...index,
+        sessions: [],
+      });
+      if (
+        parsed.success &&
+        Number.isInteger(index.sessionCount) &&
+        (index.sessionCount as number) >= 0
+      ) {
+        const { sessions: _sessions, ...metadata } = parsed.data;
+        conventions.push({
+          ...metadata,
+          sessionCount: index.sessionCount as number,
+        });
+      }
+    } catch {
+      /* Ignore an invalid stored index. */
     }
   }
   return conventions;
@@ -233,6 +246,42 @@ export async function getPublishedSnapshot(
     );
     return null;
   }
+}
+
+export async function getPublishedRevisionSnapshot(
+  database: PublishedCatalogDatabase,
+  slug: string,
+  revision: number,
+) {
+  const row = await database
+    .prepare(
+      `SELECT r.snapshot_json FROM convention_revisions r
+       JOIN conventions c ON c.id = r.convention_id
+      WHERE c.status = 'published' AND c.published_slug = ? AND r.revision = ? LIMIT 1`,
+    )
+    .bind(slug, revision)
+    .first<{ snapshot_json: string }>();
+  if (!row) return null;
+  try {
+    const snapshot = parsePublicSnapshot(row.snapshot_json);
+    return snapshot.slug === slug && snapshot.revision === revision
+      ? snapshot
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+export function getPublicPublishedRevisionSnapshot(
+  env: Bindings,
+  slug: string,
+  revision: number,
+) {
+  return getPublishedRevisionSnapshot(
+    requireCatalogDatabase(env),
+    slug,
+    revision,
+  );
 }
 
 /**

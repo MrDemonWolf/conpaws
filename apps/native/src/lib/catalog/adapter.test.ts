@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { editionToDraft, sessionsToImport } from "./adapter";
 import type { CatalogEdition } from "./types";
 
-const baseEdition: CatalogEdition = {
+const baseEdition: CatalogEdition & { sessions: never[] } = {
   id: "edition-1",
   slug: "sample-con",
   name: "Sample Con",
@@ -17,6 +17,7 @@ const baseEdition: CatalogEdition = {
   availability: "unknown",
   scheduleStatus: "complete",
   revision: 4,
+  sessionCount: 0,
   sessions: [],
 };
 
