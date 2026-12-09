@@ -12,6 +12,7 @@ import {
   getPublicationIssues,
   memberInputSchema,
   publicConventionSchema,
+  samePublishedRevision,
   scheduleEventInputSchema,
   todayInTimezone,
 } from "../../lib/catalog";
@@ -72,6 +73,55 @@ function outsideConventionDates(
 
 function nextTimestamp(expected: number) {
   return Math.max(Date.now(), expected + 1);
+}
+
+function isUniqueConstraintError(error: unknown) {
+  return (
+    error instanceof Error && /UNIQUE constraint failed/i.test(error.message)
+  );
+}
+
+/**
+ * The convention that still owns this public URL goes back to draft.
+ * Leaving it `published` with a null slug kept its old snapshot in the
+ * public list beside the convention that took the URL.
+ */
+function releasePublicSlug(
+  database: D1Database,
+  input: {
+    slug: string;
+    conventionId: string;
+    revisionId: string;
+    actorEmail: string;
+    now: number;
+  },
+) {
+  const auditId = crypto.randomUUID();
+  return [
+    database
+      .prepare(
+        `INSERT INTO audit_log (id, actor_email, action, resource_type, resource_id, summary)
+         SELECT ?, ?, 'convention.unpublished', 'convention', id,
+           'Returned to draft because another convention took its public URL'
+         FROM conventions
+         WHERE published_slug = ? AND id <> ?
+           AND EXISTS (SELECT 1 FROM convention_revisions WHERE id = ?)`,
+      )
+      .bind(
+        auditId,
+        input.actorEmail,
+        input.slug,
+        input.conventionId,
+        input.revisionId,
+      ),
+    database
+      .prepare(
+        `UPDATE conventions
+         SET status = 'draft', published_slug = NULL, updated_by = ?, updated_at = MAX(updated_at + 1, ?)
+         WHERE id = (SELECT resource_id FROM audit_log WHERE id = ?)`,
+      )
+      .bind(input.actorEmail, input.now, auditId),
+  ] as const;
 }
 
 export async function createConvention(formData: FormData) {
@@ -172,43 +222,51 @@ export async function updateConvention(formData: FormData) {
     .first();
   if (duplicate) redirect(`/conventions/${id}?error=slug`);
 
-  const result = await database.batch([
-    database
-      .prepare(
-        `UPDATE conventions SET
+  let result: Awaited<ReturnType<D1Database["batch"]>>;
+  try {
+    result = await database.batch([
+      database
+        .prepare(
+          `UPDATE conventions SET
             slug = ?, name = ?, acronym = ?, city = ?, region = ?, country = ?,
             starts_on = ?, ends_on = ?, timezone = ?, venue = ?, official_url = ?,
             availability = ?, schedule_status = ?, source_verified_at = ?,
             updated_by = ?, updated_at = ?
            WHERE id = ? AND updated_at = ?`,
-      )
-      .bind(
-        values.slug,
-        values.name,
-        values.acronym,
-        values.city,
-        values.region,
-        values.country,
-        values.startsOn,
-        values.endsOn,
-        values.timezone,
-        values.venue,
-        values.officialUrl,
-        values.availability,
-        values.scheduleStatus,
-        values.sourceVerifiedAt,
-        actor.email,
-        nextTimestamp(expectedUpdatedAt),
-        id,
-        expectedUpdatedAt,
-      ),
-    database
-      .prepare(
-        `INSERT INTO audit_log (id, actor_email, action, resource_type, resource_id, summary)
+        )
+        .bind(
+          values.slug,
+          values.name,
+          values.acronym,
+          values.city,
+          values.region,
+          values.country,
+          values.startsOn,
+          values.endsOn,
+          values.timezone,
+          values.venue,
+          values.officialUrl,
+          values.availability,
+          values.scheduleStatus,
+          values.sourceVerifiedAt,
+          actor.email,
+          nextTimestamp(expectedUpdatedAt),
+          id,
+          expectedUpdatedAt,
+        ),
+      database
+        .prepare(
+          `INSERT INTO audit_log (id, actor_email, action, resource_type, resource_id, summary)
            SELECT ?, ?, 'convention.updated', 'convention', ?, ? WHERE changes() = 1`,
-      )
-      .bind(crypto.randomUUID(), actor.email, id, `Updated ${values.name}`),
-  ]);
+        )
+        .bind(crypto.randomUUID(), actor.email, id, `Updated ${values.name}`),
+    ]);
+  } catch (error) {
+    if (isUniqueConstraintError(error)) {
+      redirect(`/conventions/${id}?error=slug`);
+    }
+    throw error;
+  }
   if (result[0]?.meta.changes !== 1)
     redirect(`/conventions/${id}?error=conflict`);
   revalidatePath("/overview");
@@ -461,14 +519,20 @@ export async function publishConvention(formData: FormData) {
   );
   if (
     previousRevision &&
-    previousRevision.snapshotJson ===
-      JSON.stringify(
+    samePublishedRevision({
+      snapshotJson: previousRevision.snapshotJson,
+      sourceUrl: previousRevision.sourceUrl,
+      sourceVerifiedAt: previousRevision.sourceVerifiedAt,
+      nextSnapshotJson: JSON.stringify(
         buildPublicSnapshot({
           convention: workspace.convention,
           sessions: workspace.sessions,
           revision: expectedRevision,
         }),
-      )
+      ),
+      nextSourceUrl: workspace.convention.officialUrl,
+      nextSourceVerifiedAt: workspace.convention.sourceVerifiedAt,
+    })
   ) {
     redirect(`/conventions/${id}?error=no-changes`);
   }
@@ -481,10 +545,19 @@ export async function publishConvention(formData: FormData) {
   const database = await getCatalogDatabase();
   const revisionId = crypto.randomUUID();
   const now = nextTimestamp(expectedUpdatedAt);
-  const results = await database.batch([
-    database
-      .prepare(
-        `INSERT INTO convention_revisions (
+  const releaseSlug = releasePublicSlug(database, {
+    slug: snapshot.slug,
+    conventionId: id,
+    revisionId,
+    actorEmail: actor.email,
+    now,
+  });
+  let results: Awaited<ReturnType<D1Database["batch"]>>;
+  try {
+    results = await database.batch([
+      database
+        .prepare(
+          `INSERT INTO convention_revisions (
           id, convention_id, revision, snapshot_json, source_url,
           source_verified_at, summary, actor_email, created_at
         ) SELECT ?, c.id, ?, ?, c.official_url, c.source_verified_at, ?, ?, ?
@@ -495,73 +568,64 @@ export async function publishConvention(formData: FormData) {
              (SELECT MAX(revision) FROM convention_revisions WHERE convention_id = c.id),
              0
            )`,
-      )
-      .bind(
-        revisionId,
-        nextRevision,
-        JSON.stringify(snapshot),
-        summary,
-        actor.email,
-        now,
-        id,
-        expectedUpdatedAt,
-        expectedRevision,
-        expectedRevision,
-      ),
-    database
-      .prepare(
-        `UPDATE conventions SET published_slug = NULL
-         WHERE published_slug = ? AND id <> ?
-           AND EXISTS (SELECT 1 FROM conventions
-             WHERE id = ? AND updated_at = ? AND COALESCE(published_revision, 0) = ?
-               AND EXISTS (SELECT 1 FROM convention_revisions WHERE id = ?))`,
-      )
-      .bind(
-        snapshot.slug,
-        id,
-        id,
-        expectedUpdatedAt,
-        expectedRevision,
-        revisionId,
-      ),
-    database
-      .prepare(
-        `UPDATE conventions
+        )
+        .bind(
+          revisionId,
+          nextRevision,
+          JSON.stringify(snapshot),
+          summary,
+          actor.email,
+          now,
+          id,
+          expectedUpdatedAt,
+          expectedRevision,
+          expectedRevision,
+        ),
+      ...releaseSlug,
+      database
+        .prepare(
+          `UPDATE conventions
          SET status = 'published', published_revision = ?, published_slug = ?, updated_by = ?, updated_at = ?
          WHERE id = ? AND updated_at = ? AND COALESCE(published_revision, 0) = ?
            AND EXISTS (SELECT 1 FROM convention_revisions WHERE id = ?)`,
-      )
-      .bind(
-        nextRevision,
-        snapshot.slug,
-        actor.email,
-        now,
-        id,
-        expectedUpdatedAt,
-        expectedRevision,
-        revisionId,
-      ),
-    database
-      .prepare(
-        `INSERT INTO audit_log (id, actor_email, action, resource_type, resource_id, summary)
+        )
+        .bind(
+          nextRevision,
+          snapshot.slug,
+          actor.email,
+          now,
+          id,
+          expectedUpdatedAt,
+          expectedRevision,
+          revisionId,
+        ),
+      database
+        .prepare(
+          `INSERT INTO audit_log (id, actor_email, action, resource_type, resource_id, summary)
          SELECT ?, ?, 'convention.published', 'convention', ?, ?
          WHERE EXISTS (
            SELECT 1 FROM conventions
            WHERE id = ? AND published_revision = ? AND updated_at = ?
          )`,
-      )
-      .bind(
-        crypto.randomUUID(),
-        actor.email,
-        id,
-        `Published ${workspace.convention.name} revision ${nextRevision}`,
-        id,
-        nextRevision,
-        now,
-      ),
-  ]);
+        )
+        .bind(
+          crypto.randomUUID(),
+          actor.email,
+          id,
+          `Published ${workspace.convention.name} revision ${nextRevision}`,
+          id,
+          nextRevision,
+          now,
+        ),
+    ]);
+  } catch (error) {
+    if (isUniqueConstraintError(error)) {
+      redirect(`/conventions/${id}?error=slug`);
+    }
+    throw error;
+  }
 
-  if (results[2]?.meta.changes !== 1) {
+  if (results[3]?.meta.changes !== 1) {
     redirect(`/conventions/${id}?error=conflict`);
   }
   revalidatePath("/overview");
@@ -648,10 +712,23 @@ export async function restoreRevision(formData: FormData) {
   if (!convention.success) redirect(`/conventions/${id}?error=restore-invalid`);
 
   const values = convention.data;
+  const slugTaken = await database
+    .prepare("SELECT id FROM conventions WHERE slug = ? AND id <> ?")
+    .bind(values.slug, id)
+    .first();
+  if (slugTaken) redirect(`/conventions/${id}?error=slug`);
+
   const nextRevision = expectedRevision + 1;
   const revisionId = crypto.randomUUID();
   const now = nextTimestamp(expectedUpdatedAt);
   const restoredSnapshot = { ...snapshot, revision: nextRevision };
+  const releaseSlug = releasePublicSlug(database, {
+    slug: values.slug,
+    conventionId: id,
+    revisionId,
+    actorEmail: actor.email,
+    now,
+  });
   const statements = [
     database
       .prepare(
@@ -686,22 +763,7 @@ export async function restoreRevision(formData: FormData) {
         expectedRevision,
         targetRevision,
       ),
-    database
-      .prepare(
-        `UPDATE conventions SET published_slug = NULL
-         WHERE published_slug = ? AND id <> ?
-           AND EXISTS (SELECT 1 FROM conventions
-             WHERE id = ? AND updated_at = ? AND COALESCE(published_revision, 0) = ?
-               AND EXISTS (SELECT 1 FROM convention_revisions WHERE id = ?))`,
-      )
-      .bind(
-        values.slug,
-        id,
-        id,
-        expectedUpdatedAt,
-        expectedRevision,
-        revisionId,
-      ),
+    ...releaseSlug,
     database
       .prepare(
         `UPDATE conventions SET
@@ -785,8 +847,16 @@ export async function restoreRevision(formData: FormData) {
         now,
       ),
   ];
-  const results = await database.batch(statements);
-  if (results[2]?.meta.changes !== 1) {
+  let results: Awaited<ReturnType<D1Database["batch"]>>;
+  try {
+    results = await database.batch(statements);
+  } catch (error) {
+    if (isUniqueConstraintError(error)) {
+      redirect(`/conventions/${id}?error=slug`);
+    }
+    throw error;
+  }
+  if (results[3]?.meta.changes !== 1) {
     redirect(`/conventions/${id}?error=restore-conflict`);
   }
   revalidatePath("/overview");

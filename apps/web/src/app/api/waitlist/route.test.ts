@@ -358,6 +358,30 @@ describe("POST /api/waitlist", () => {
     });
   });
 
+  it("keeps a long campaign tag instead of rejecting the email", async () => {
+    const { inserted } = wireWorker();
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      Response.json({
+        success: true,
+        hostname: "conpaws.com",
+        action: "waitlist",
+      }),
+    );
+    const utmSource = "a".repeat(180);
+
+    const response = await POST(
+      request({
+        email: "person@example.com",
+        elapsedMs: 3_000,
+        turnstileToken: "good-token",
+        utmSource,
+      }),
+    );
+
+    expect(response.status).toBe(200);
+    expect(inserted[0]).toMatchObject({ utmSource: "a".repeat(120) });
+  });
+
   it("does not re-send confirmation to an address listmonk already accepted", async () => {
     const { inserted, waitUntil } = wireWorker([
       {

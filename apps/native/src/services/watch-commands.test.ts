@@ -14,6 +14,7 @@ const saveEventToPlan = vi.fn(
       reminderMinutes: options.reminderMinutes ?? event.reminderMinutes,
       updatedAt: new Date(clock).toISOString(),
     });
+    return { updatedAt: new Date(clock).toISOString() };
   },
 );
 const getDefaultReminderMinutes = vi.fn(
@@ -31,6 +32,7 @@ const removeEventFromPlan = vi.fn(async (event: ConventionEvent) => {
     reminderMinutes: null,
     updatedAt: new Date(clock).toISOString(),
   });
+  return { updatedAt: new Date(clock).toISOString() };
 });
 const publishWidgetSnapshot = vi.fn(async () => true);
 const reportError = vi.fn();
@@ -223,6 +225,7 @@ describe("applyWatchCommands", () => {
     const result = await applyWatchCommands([command("save", "panel")], NOW);
     expect(saveEventToPlan).toHaveBeenCalledWith(event, {
       reminderMinutes: null,
+      onlyIfUpdatedAt: event.updatedAt,
     });
     expect(result.outcomes.map((entry) => entry.outcome)).toEqual(["applied"]);
     expect(result.changedConventionIds).toEqual(["con-1"]);
@@ -237,6 +240,7 @@ describe("applyWatchCommands", () => {
     expect(getDefaultReminderMinutes).toHaveBeenCalled();
     expect(saveEventToPlan).toHaveBeenCalledWith(event, {
       reminderMinutes: 15,
+      onlyIfUpdatedAt: event.updatedAt,
     });
   });
 
@@ -248,6 +252,7 @@ describe("applyWatchCommands", () => {
     await applyWatchCommands([command("save", "panel")], NOW);
     expect(saveEventToPlan).toHaveBeenCalledWith(event, {
       reminderMinutes: null,
+      onlyIfUpdatedAt: event.updatedAt,
     });
   });
 
@@ -258,6 +263,7 @@ describe("applyWatchCommands", () => {
     expect(result.outcomes.map((entry) => entry.outcome)).toEqual(["applied"]);
     expect(saveEventToPlan).toHaveBeenCalledWith(event, {
       reminderMinutes: null,
+      onlyIfUpdatedAt: event.updatedAt,
     });
   });
 
@@ -269,6 +275,7 @@ describe("applyWatchCommands", () => {
     expect(result.outcomes.map((entry) => entry.outcome)).toEqual(["applied"]);
     expect(saveEventToPlan).toHaveBeenCalledWith(event, {
       reminderMinutes: null,
+      onlyIfUpdatedAt: event.updatedAt,
     });
     expect(reportError).toHaveBeenCalledWith(expect.any(Error), {
       scope: "watchCommands.defaultReminder",
@@ -289,7 +296,9 @@ describe("applyWatchCommands", () => {
   it("removes a saved panel the way the phone's star does", async () => {
     const event = row("panel", { isInSchedule: true, reminderMinutes: 15 });
     const result = await applyWatchCommands([command("remove", "panel")], NOW);
-    expect(removeEventFromPlan).toHaveBeenCalledWith(event);
+    expect(removeEventFromPlan).toHaveBeenCalledWith(event, {
+      onlyIfUpdatedAt: event.updatedAt,
+    });
     expect(result.changedConventionIds).toEqual(["con-1"]);
   });
 
@@ -302,7 +311,9 @@ describe("applyWatchCommands", () => {
       visitEndTime: new Date(NOW + 30 * 60_000).toISOString(),
     });
     await applyWatchCommands([command("remove", "dealers")], NOW);
-    expect(removeEventFromPlan).toHaveBeenCalledWith(event);
+    expect(removeEventFromPlan).toHaveBeenCalledWith(event, {
+      onlyIfUpdatedAt: event.updatedAt,
+    });
   });
 
   it("is idempotent: saving a saved panel or removing an unsaved one does nothing", async () => {
@@ -372,6 +383,56 @@ describe("applyWatchCommands", () => {
       "missing",
       "missing",
     ]);
+  });
+
+  it("lets a phone edit during the reminder read win", async () => {
+    row("panel");
+    getDefaultReminderMinutes.mockImplementation(async () => {
+      const current = rows.get("panel");
+      if (current) {
+        rows.set("panel", {
+          ...current,
+          isInSchedule: true,
+          updatedAt: new Date(NOW).toISOString(),
+        });
+      }
+      return 15;
+    });
+
+    const result = await applyWatchCommands([command("save", "panel")], NOW);
+    expect(result.outcomes.map((entry) => entry.outcome)).toEqual([
+      "superseded",
+    ]);
+    expect(saveEventToPlan).not.toHaveBeenCalled();
+    expect(rows.get("panel")?.isInSchedule).toBe(true);
+  });
+
+  it("keeps a phone edit made just after the first Watch write in a batch", async () => {
+    row("panel");
+    saveEventToPlan.mockImplementationOnce(async (event) => {
+      const updatedAt = new Date(NOW - 5_000).toISOString();
+      // SQLite completed the save. Before the receipt reaches the Watch service,
+      // the phone chooses a reminder on the newly saved panel.
+      rows.set(event.id, {
+        ...event,
+        isInSchedule: true,
+        reminderMinutes: 5,
+        updatedAt: new Date(NOW).toISOString(),
+      });
+      return { updatedAt };
+    });
+    const result = await applyWatchCommands(
+      [
+        command("save", "panel"),
+        command("remove", "panel", { sentAtMs: NOW - 30_000 }),
+      ],
+      NOW,
+    );
+    expect(result.outcomes.map((entry) => entry.outcome)).toEqual([
+      "applied",
+      "superseded",
+    ]);
+    expect(removeEventFromPlan).not.toHaveBeenCalled();
   });
 
   it("lets a change made on the phone after the Watch tap win", async () => {

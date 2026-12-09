@@ -5,6 +5,7 @@ import {
   ipBucket,
   MAX_SYNC_ATTEMPTS,
   RECONCILE_BATCH_SIZE,
+  RECONCILE_IN_FLIGHT_MS,
   RECONCILE_MAX_AGE_MS,
   RESEND_COOLDOWN_MS,
   reconcile,
@@ -212,6 +213,46 @@ describe("syncRow", () => {
     expect(updates[0]).toMatchObject({ syncError: "503: down" });
     expect(updates[0]).not.toHaveProperty("syncAttempts");
   });
+
+  it("treats a first 409 as already synced", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response("email exists", { status: 409 }),
+    );
+    const { db, updates } = fakeDb();
+
+    await expect(
+      syncRow(db, CONFIG, {
+        id: "a",
+        email: "person@example.com",
+        name: "",
+        syncAttempts: 1,
+        syncError: null,
+      }),
+    ).resolves.toBe(true);
+
+    expect(updates[0]).toMatchObject({ syncError: null });
+    expect(updates[0]?.syncedAt).toBeInstanceOf(Date);
+  });
+
+  it("does not mark synced when a 409 follows a missing list", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response("email exists", { status: 409 }),
+    );
+    const { db, updates } = fakeDb();
+
+    await expect(
+      syncRow(db, CONFIG, {
+        id: "a",
+        email: "person@example.com",
+        name: "",
+        syncAttempts: 2,
+        syncError: "200: configured list 3 was not attached",
+      }),
+    ).resolves.toBe(false);
+
+    expect(updates[0]?.syncError).toContain("was not attached");
+    expect(updates[0]).not.toHaveProperty("syncedAt");
+  });
 });
 
 describe("reconcile", () => {
@@ -356,6 +397,8 @@ describe("reconcile", () => {
     const purge = describePredicate(deletes[0]);
     expect(purge.values).toContain("pending");
     expect(purge.columns).toContain("created_at");
+    expect(purge.columns).toContain("synced_at");
+    expect(purge.columns).toContain("sync_error");
     expect(
       purge.values.some(
         (value) =>
@@ -375,6 +418,14 @@ describe("reconcile", () => {
     );
     const { columns, values } = describePredicate(selectWhereUsed());
     expect(columns).toContain("created_at");
+    expect(columns).toContain("sync_attempted_at");
+    expect(
+      values.some(
+        (value) =>
+          value instanceof Date &&
+          value.getTime() >= Date.now() - RECONCILE_IN_FLIGHT_MS - 1_000,
+      ),
+    ).toBe(true);
     expect(values.some((value) => value instanceof Date)).toBe(true);
     expect(RECONCILE_MAX_AGE_MS).toBe(7 * 24 * 60 * 60 * 1000);
   });

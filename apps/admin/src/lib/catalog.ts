@@ -298,9 +298,31 @@ export function getPublicationIssues(input: {
   return issues;
 }
 
+/** Public snapshot plus the organizer source stored beside it. */
+export function samePublishedRevision(input: {
+  snapshotJson: string;
+  sourceUrl: string;
+  sourceVerifiedAt: string;
+  nextSnapshotJson: string;
+  nextSourceUrl: string;
+  nextSourceVerifiedAt: string | null;
+}) {
+  return (
+    input.snapshotJson === input.nextSnapshotJson &&
+    input.sourceUrl === input.nextSourceUrl &&
+    input.sourceVerifiedAt === (input.nextSourceVerifiedAt ?? "")
+  );
+}
+
 export function getSnapshotChanges(
   previous: PublicConvention | null,
   next: PublicConvention,
+  provenance?: {
+    previousSourceUrl: string;
+    previousSourceVerifiedAt: string;
+    sourceUrl: string;
+    sourceVerifiedAt: string | null;
+  },
 ) {
   if (!previous) {
     return [
@@ -363,6 +385,17 @@ export function getSnapshotChanges(
   }
   for (const [id, item] of beforeSessions) {
     if (!afterSessions.has(id)) changes.push(`Removed session: ${item.title}.`);
+  }
+  if (provenance && provenance.previousSourceUrl !== provenance.sourceUrl) {
+    changes.push(
+      `Organizer source: ${provenance.previousSourceUrl || "—"} → ${provenance.sourceUrl || "—"}`,
+    );
+  }
+  const nextVerified = provenance?.sourceVerifiedAt ?? "";
+  if (provenance && provenance.previousSourceVerifiedAt !== nextVerified) {
+    changes.push(
+      `Source check: ${provenance.previousSourceVerifiedAt || "—"} → ${nextVerified || "—"}`,
+    );
   }
   return changes.length ? changes : ["No attendee-visible changes."];
 }

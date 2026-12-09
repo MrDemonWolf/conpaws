@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { LAUNCH, type LaunchConfig } from "@/content/launch";
 import type { Messages } from "@/i18n";
 import { CONSENT_COPY } from "../lib/consent";
+import { MIN_ELAPSED_MS } from "../lib/signup-timing";
 import { Badge } from "./badge";
 import { BADGE_NAME_MAX_LENGTH, limitBadgeName } from "./badge-name";
 import { CompassPaw } from "./compass-paw";
@@ -24,6 +25,12 @@ declare global {
 // listmonk double opt-in, the resend cooldown, and the hourly reconciler are all
 // live and verified against production.
 //
+function campaignValue(value: string | null) {
+  const trimmed = value?.trim();
+  if (!trimmed) return undefined;
+  return trimmed.slice(0, 120);
+}
+
 const INPUT_CLASS =
   "w-full min-h-12 rounded-xl border border-input bg-card/70 px-4 py-3 text-base outline-none transition focus:border-primary focus:ring-[3px] focus:ring-primary/20";
 
@@ -69,10 +76,24 @@ export function Waitlist({
   // catches naive bots before Turnstile is ever consulted.
   const [honeypot, setHoneypot] = useState("");
   const mountedAt = useRef(Date.now());
+  const [canSubmit, setCanSubmit] = useState(false);
+
+  useEffect(() => {
+    const wait = Math.max(0, MIN_ELAPSED_MS - (Date.now() - mountedAt.current));
+    const timer = window.setTimeout(() => setCanSubmit(true), wait);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!acceptingSignups || status === "submitting") return;
+    if (
+      !acceptingSignups ||
+      !canSubmit ||
+      status === "submitting" ||
+      Date.now() - mountedAt.current < MIN_ELAPSED_MS
+    ) {
+      return;
+    }
 
     const form = new FormData(event.currentTarget);
     const email = String(form.get("email") ?? "").trim();
@@ -95,9 +116,9 @@ export function Waitlist({
           favoriteSeason: honeypot,
           elapsedMs: Date.now() - mountedAt.current,
           turnstileToken,
-          utmSource: params.get("utm_source") ?? undefined,
-          utmMedium: params.get("utm_medium") ?? undefined,
-          utmCampaign: params.get("utm_campaign") ?? undefined,
+          utmSource: campaignValue(params.get("utm_source")),
+          utmMedium: campaignValue(params.get("utm_medium")),
+          utmCampaign: campaignValue(params.get("utm_campaign")),
         }),
       });
 
@@ -333,7 +354,9 @@ export function Waitlist({
 
             <button
               type="submit"
-              disabled={!acceptingSignups || status === "submitting"}
+              disabled={
+                !acceptingSignups || !canSubmit || status === "submitting"
+              }
               className="mt-5 w-full rounded-xl bg-primary px-5 py-4 font-bold text-base text-primary-foreground uppercase tracking-[0.08em] transition hover:shadow-[0_0_36px_rgb(15_172_237/0.35)] hover:brightness-110 active:scale-[0.99] disabled:opacity-60"
             >
               {!acceptingSignups

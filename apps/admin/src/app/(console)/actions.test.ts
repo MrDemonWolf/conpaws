@@ -1,4 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { drizzle } from "drizzle-orm/d1";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { catalogSchema } from "../../db/schema";
 import {
   addInvite,
   addMember,
@@ -7,16 +9,19 @@ import {
 } from "../../test/d1-sqlite";
 import { form, redirectOf } from "../../test/next-request";
 
-const { requireAdminMock, databaseMock, bindingsMock } = vi.hoisted(() => ({
-  requireAdminMock: vi.fn(),
-  databaseMock: vi.fn(),
-  bindingsMock: vi.fn(),
-}));
+const { requireAdminMock, databaseMock, bindingsMock, catalogDbMock } =
+  vi.hoisted(() => ({
+    requireAdminMock: vi.fn(),
+    databaseMock: vi.fn(),
+    bindingsMock: vi.fn(),
+    catalogDbMock: vi.fn(),
+  }));
 
 vi.mock("../../lib/auth", () => ({ requireAdmin: requireAdminMock }));
 vi.mock("../../lib/db", () => ({
   getCatalogDatabase: databaseMock,
   getAdminBindings: bindingsMock,
+  getCatalogDb: catalogDbMock,
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
@@ -300,5 +305,219 @@ describe("team changes", () => {
         ),
       ),
     ).resolves.toBe("/team?error=self");
+  });
+});
+
+describe("public slug ownership", () => {
+  let catalog: TestCatalog;
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    catalog.sqlite.close();
+  });
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    catalog = createTestCatalog();
+    requireAdminMock.mockResolvedValue({
+      email: "owner@example.com",
+      displayName: null,
+      role: "editor",
+      verifiedAt: Date.now(),
+    });
+    databaseMock.mockResolvedValue(catalog.database);
+    catalogDbMock.mockResolvedValue(
+      drizzle(catalog.database, { schema: catalogSchema }),
+    );
+  });
+
+  function insertDraft(input: { id: string; slug: string; name: string }) {
+    catalog.exec(
+      `INSERT INTO conventions (
+        id, slug, name, city, country, starts_on, ends_on, timezone,
+        official_url, schedule_status, source_verified_at, status,
+        created_by, updated_by, created_at, updated_at
+      ) VALUES (?, ?, ?, 'Austin', 'US', '2030-10-12', '2030-10-14',
+        'America/Chicago', 'https://example.com', 'not-released', '2020-01-01',
+        'draft', 'owner@example.com', 'owner@example.com', 1000, 1000)`,
+      input.id,
+      input.slug,
+      input.name,
+    );
+  }
+
+  function convention(id: string) {
+    return catalog.rows<{
+      status: string;
+      slug: string;
+      published_slug: string | null;
+      published_revision: number | null;
+      updated_at: number;
+    }>(
+      `SELECT status, slug, published_slug, published_revision, updated_at
+       FROM conventions WHERE id = ?`,
+      id,
+    )[0];
+  }
+
+  it("returns the previous owner of a public URL to draft", async () => {
+    insertDraft({ id: "a", slug: "pawcon", name: "Paw Con" });
+    await expect(
+      redirectOf(() =>
+        actions.publishConvention(
+          form({
+            id: "a",
+            updatedAt: "1000",
+            publishedRevision: "0",
+            summary: "First public edition",
+          }),
+        ),
+      ),
+    ).resolves.toMatch(/\/conventions\/a\?published=/);
+    catalog.exec("UPDATE conventions SET slug = 'pawcon-2027' WHERE id = 'a'");
+    insertDraft({ id: "b", slug: "pawcon", name: "Paw Con Again" });
+    const updatedAt = Date.now();
+    insertDraft({ id: "unrelated", slug: "other", name: "Other Draft" });
+    catalog.exec(
+      "UPDATE conventions SET updated_at = ? WHERE id = 'unrelated'",
+      updatedAt,
+    );
+    vi.spyOn(Date, "now").mockReturnValue(updatedAt);
+
+    await expect(
+      redirectOf(() =>
+        actions.publishConvention(
+          form({
+            id: "b",
+            updatedAt: "1000",
+            publishedRevision: "0",
+            summary: "Took the public URL",
+          }),
+        ),
+      ),
+    ).resolves.toMatch(/\/conventions\/b\?published=/);
+
+    expect(convention("a")).toMatchObject({
+      status: "draft",
+      slug: "pawcon-2027",
+      published_slug: null,
+      published_revision: 1,
+    });
+    expect(convention("b")).toMatchObject({
+      status: "published",
+      slug: "pawcon",
+      published_slug: "pawcon",
+    });
+    expect(
+      catalog.rows<{ resource_id: string }>(
+        "SELECT resource_id FROM audit_log WHERE action = 'convention.unpublished'",
+      ),
+    ).toEqual([{ resource_id: "a" }]);
+  });
+
+  it("publishes a correction that only updates the organizer source", async () => {
+    insertDraft({ id: "a", slug: "pawcon", name: "Paw Con" });
+    await redirectOf(() =>
+      actions.publishConvention(
+        form({
+          id: "a",
+          updatedAt: "1000",
+          publishedRevision: "0",
+          summary: "First public edition",
+        }),
+      ),
+    );
+    const published = convention("a");
+    catalog.exec(
+      "UPDATE conventions SET official_url = 'https://organizer.example', source_verified_at = '2026-12-01' WHERE id = 'a'",
+    );
+
+    await expect(
+      redirectOf(() =>
+        actions.publishConvention(
+          form({
+            id: "a",
+            updatedAt: String(published?.updated_at),
+            publishedRevision: "1",
+            summary: "Checked the organizer site again",
+          }),
+        ),
+      ),
+    ).resolves.toMatch(/\/conventions\/a\?published=2/);
+
+    expect(
+      catalog.rows<{ source_url: string; source_verified_at: string }>(
+        "SELECT source_url, source_verified_at FROM convention_revisions WHERE convention_id = 'a' AND revision = 2",
+      ),
+    ).toEqual([
+      {
+        source_url: "https://organizer.example",
+        source_verified_at: "2026-12-01",
+      },
+    ]);
+  });
+
+  it("refuses a restore that would reuse another convention's slug", async () => {
+    insertDraft({ id: "a", slug: "pawcon", name: "Paw Con" });
+    await redirectOf(() =>
+      actions.publishConvention(
+        form({
+          id: "a",
+          updatedAt: "1000",
+          publishedRevision: "0",
+          summary: "First public edition",
+        }),
+      ),
+    );
+    const afterFirst = convention("a");
+    catalog.exec(
+      "UPDATE conventions SET name = 'Paw Con 2027', slug = 'pawcon-2027' WHERE id = 'a'",
+    );
+    await redirectOf(() =>
+      actions.publishConvention(
+        form({
+          id: "a",
+          updatedAt: String(afterFirst?.updated_at),
+          publishedRevision: "1",
+          summary: "Renamed the public URL",
+        }),
+      ),
+    );
+    insertDraft({ id: "b", slug: "pawcon", name: "Other Paw Con" });
+    await redirectOf(() =>
+      actions.publishConvention(
+        form({
+          id: "b",
+          updatedAt: "1000",
+          publishedRevision: "0",
+          summary: "Published the old URL",
+        }),
+      ),
+    );
+    const beforeRestore = convention("a");
+
+    await expect(
+      redirectOf(() =>
+        actions.restoreRevision(
+          form({
+            id: "a",
+            revision: "1",
+            updatedAt: String(beforeRestore?.updated_at),
+            publishedRevision: String(beforeRestore?.published_revision),
+          }),
+        ),
+      ),
+    ).resolves.toBe("/conventions/a?error=slug");
+
+    expect(convention("a")).toMatchObject({
+      slug: "pawcon-2027",
+      published_slug: "pawcon-2027",
+      status: "published",
+    });
+    expect(convention("b")).toMatchObject({
+      slug: "pawcon",
+      published_slug: "pawcon",
+      status: "published",
+    });
   });
 });

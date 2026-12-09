@@ -8,6 +8,7 @@ import { type WaitlistInsert, waitlist } from "../../../db/schema";
 import { readBodyWithLimit } from "../../../lib/body-limit";
 import { CONSENT_COPY } from "../../../lib/consent";
 import { readListmonkConfig } from "../../../lib/listmonk";
+import { MIN_ELAPSED_MS } from "../../../lib/signup-timing";
 import { verifyTurnstile } from "../../../lib/turnstile";
 import {
   claimRow,
@@ -51,13 +52,18 @@ const Body = z.object({
   favoriteSeason: z.string().max(200).optional().default(""),
   elapsedMs: z.number().int().nonnegative().optional().default(0),
   turnstileToken: z.string().max(2048).optional().default(""),
-  utmSource: z.string().max(120).optional(),
-  utmMedium: z.string().max(120).optional(),
-  utmCampaign: z.string().max(120).optional(),
+  utmSource: cappedText(120),
+  utmMedium: cappedText(120),
+  utmCampaign: cappedText(120),
 });
 
-/** Humans take longer than this to read two fields and type an email. */
-const MIN_ELAPSED_MS = 2000;
+/** Campaign tags are analytics. A long one must not fail the signup. */
+function cappedText(max: number) {
+  return z.preprocess(
+    (value) => (typeof value === "string" ? value.slice(0, max) : value),
+    z.string().max(max).optional(),
+  );
+}
 
 async function admitWaitlistRow(
   d1: CloudflareEnv["DB"],
@@ -232,6 +238,7 @@ export async function POST(request: Request) {
       syncedAt: waitlist.syncedAt,
       syncAttempts: waitlist.syncAttempts,
       syncAttemptedAt: waitlist.syncAttemptedAt,
+      syncError: waitlist.syncError,
     })
     .from(waitlist)
     .where(eq(waitlist.email, email))

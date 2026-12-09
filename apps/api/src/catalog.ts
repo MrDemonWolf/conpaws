@@ -20,7 +20,72 @@ const availability = z.enum([
   "closed",
 ]);
 const scheduleStatus = z.enum(["not-released", "partial", "complete"]);
-const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+
+function isRealDate(value: string) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return false;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+  );
+}
+
+function isValidTimeZone(timeZone: string) {
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone }).format();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** A wall clock counts only when that minute exists in the convention's zone. */
+function wallClockRoundTrips(value: string, timeZone: string) {
+  if (!isValidTimeZone(timeZone)) return false;
+  const wallTime = Date.parse(`${value}:00.000Z`);
+  if (!Number.isFinite(wallTime)) return false;
+  const clock = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  });
+  const wallClockAt = (instant: number) => {
+    const parts = Object.fromEntries(
+      clock.formatToParts(instant).map((part) => [part.type, part.value]),
+    );
+    return `${parts.year?.padStart(4, "0")}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
+  };
+  // Offsets on both sides of a clock change: a repeated hour is valid, a skipped hour is not.
+  return [-86_400_000, 0, 86_400_000].some((dayOffset) => {
+    const sample = wallTime + dayOffset;
+    const shown = wallClockAt(sample);
+    const zoneOffset = Date.parse(`${shown}:00.000Z`) - sample;
+    return wallClockAt(wallTime - zoneOffset) === value;
+  });
+}
+
+const isoDate = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/)
+  .refine(isRealDate);
+const wallClock = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/)
+  .refine((value) => {
+    const hour = Number(value.slice(11, 13));
+    const minute = Number(value.slice(14, 16));
+    return hour < 24 && minute < 60 && isRealDate(value.slice(0, 10));
+  });
+const timezone = z.string().min(1).refine(isValidTimeZone);
 export const publicConventionSlugSchema = z
   .string()
   .min(2)
@@ -28,33 +93,42 @@ export const publicConventionSlugSchema = z
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 
 /** Strict public shape. Unknown and private fields are stripped before responses. */
-export const publicConventionSchema = z.object({
-  id: z.string().min(1),
-  slug: publicConventionSlugSchema,
-  name: z.string().min(1),
-  acronym: z.string(),
-  city: z.string(),
-  region: z.string(),
-  country: z.string(),
-  startsOn: isoDate,
-  endsOn: isoDate,
-  timezone: z.string().min(1),
-  venue: z.string(),
-  availability,
-  scheduleStatus,
-  revision: z.number().int().positive(),
-  sessions: z.array(
-    z.object({
-      id: z.string().min(1),
-      title: z.string().min(1),
-      description: z.string(),
-      room: z.string(),
-      startsAt: z.string().min(1),
-      endsAt: z.string().min(1),
-      status: z.enum(["scheduled", "cancelled"]),
-    }),
-  ),
-});
+export const publicConventionSchema = z
+  .object({
+    id: z.string().min(1),
+    slug: publicConventionSlugSchema,
+    name: z.string().min(1),
+    acronym: z.string(),
+    city: z.string(),
+    region: z.string(),
+    country: z.string(),
+    startsOn: isoDate,
+    endsOn: isoDate,
+    timezone,
+    venue: z.string(),
+    availability,
+    scheduleStatus,
+    revision: z.number().int().positive(),
+    sessions: z.array(
+      z.object({
+        id: z.string().min(1),
+        title: z.string().min(1),
+        description: z.string(),
+        room: z.string(),
+        startsAt: wallClock,
+        endsAt: wallClock,
+        status: z.enum(["scheduled", "cancelled"]),
+      }),
+    ),
+  })
+  .refine((value) => value.startsOn <= value.endsOn)
+  .refine((value) =>
+    value.sessions.every(
+      (session) =>
+        wallClockRoundTrips(session.startsAt, value.timezone) &&
+        wallClockRoundTrips(session.endsAt, value.timezone),
+    ),
+  );
 
 export type PublicConvention = z.infer<typeof publicConventionSchema>;
 
@@ -108,13 +182,26 @@ export async function listPublishedSnapshots(
            ON c.id = r.convention_id
           AND c.published_revision = r.revision
         WHERE c.status = 'published'
+          AND c.published_slug IS NOT NULL
+          AND CASE WHEN json_valid(r.snapshot_json)
+                   THEN c.published_slug = json_extract(r.snapshot_json, '$.slug')
+                   ELSE 0 END
         ORDER BY json_extract(r.snapshot_json, '$.startsOn'),
                  json_extract(r.snapshot_json, '$.name')`,
     )
     .all<{ snapshot_json: string }>();
-  return (result.results ?? []).map((row) =>
-    parsePublicSnapshot(row.snapshot_json),
-  );
+  const conventions: PublicConvention[] = [];
+  for (const row of result.results ?? []) {
+    try {
+      conventions.push(parsePublicSnapshot(row.snapshot_json));
+    } catch (error) {
+      console.error(
+        "catalog: skipped a published snapshot",
+        error instanceof Error ? error.message : "invalid",
+      );
+    }
+  }
+  return conventions;
 }
 
 export async function getPublishedSnapshot(
@@ -134,7 +221,18 @@ export async function getPublishedSnapshot(
     )
     .bind(slug)
     .first<{ snapshot_json: string }>();
-  return result ? parsePublicSnapshot(result.snapshot_json) : null;
+  if (!result) return null;
+  try {
+    const convention = parsePublicSnapshot(result.snapshot_json);
+    if (convention.slug !== slug) return null;
+    return convention;
+  } catch (error) {
+    console.error(
+      "catalog: skipped a published snapshot",
+      error instanceof Error ? error.message : "invalid",
+    );
+    return null;
+  }
 }
 
 /**

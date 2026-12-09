@@ -58,6 +58,22 @@ describe("schedule validation feedback", () => {
     );
   }
 
+  it("marks a revision live only while the convention is published", async () => {
+    catalog.exec(
+      `INSERT INTO convention_revisions (
+        id, convention_id, revision, snapshot_json, summary, actor_email, created_at
+      ) VALUES ('rev', 'con', 1, '{}', 'First', 'editor', 0)`,
+    );
+    catalog.exec(
+      "UPDATE conventions SET published_revision = 1, status = 'draft' WHERE id = 'con'",
+    );
+    expect(await render({})).not.toContain("LIVE");
+    catalog.exec(
+      "UPDATE conventions SET status = 'published' WHERE id = 'con'",
+    );
+    expect(await render({})).toContain("LIVE");
+  });
+
   it("reopens the edited session on its page, including edits started from search results", async () => {
     const filtered = await render({ sessionSearch: "Talk 11" });
     expect(filtered).toContain('id="session-11"');

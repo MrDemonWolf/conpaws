@@ -3,6 +3,7 @@ import {
   conventionInputSchema,
   getPublicationIssues,
   getSnapshotChanges,
+  samePublishedRevision,
   scheduleEventInputSchema,
   toPublicConvention,
 } from "./catalog";
@@ -169,6 +170,50 @@ describe("convention catalog validation", () => {
     expect(getSnapshotChanges(previous, next)).toEqual([
       "Registration: unknown → open",
       "Added session: Opening ceremony (2027-02-26T10:00–2027-02-26T11:00 · Main hall).",
+    ]);
+  });
+
+  it("treats an organizer source correction as a publishable change", () => {
+    const snapshot = toPublicConvention({
+      convention: {
+        id: "a",
+        slug: "pawcon",
+        name: "Paw Con",
+        acronym: "",
+        city: "Austin",
+        region: "",
+        country: "US",
+        startsOn: "2030-10-12",
+        endsOn: "2030-10-14",
+        timezone: "America/Chicago",
+        venue: "",
+        availability: "unknown",
+        scheduleStatus: "not-released",
+      },
+      revision: 1,
+      sessions: [],
+    });
+    const snapshotJson = JSON.stringify(snapshot);
+    expect(
+      samePublishedRevision({
+        snapshotJson,
+        sourceUrl: "https://example.com",
+        sourceVerifiedAt: "2020-01-01",
+        nextSnapshotJson: snapshotJson,
+        nextSourceUrl: "https://organizer.example",
+        nextSourceVerifiedAt: "2020-01-01",
+      }),
+    ).toBe(false);
+    expect(
+      getSnapshotChanges(snapshot, snapshot, {
+        previousSourceUrl: "https://example.com",
+        previousSourceVerifiedAt: "2020-01-01",
+        sourceUrl: "https://organizer.example",
+        sourceVerifiedAt: "2026-12-01",
+      }),
+    ).toEqual([
+      "Organizer source: https://example.com → https://organizer.example",
+      "Source check: 2020-01-01 → 2026-12-01",
     ]);
   });
 

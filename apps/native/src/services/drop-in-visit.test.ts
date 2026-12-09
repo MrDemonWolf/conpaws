@@ -113,12 +113,16 @@ it("restores the previous reminder when persistence fails", async () => {
 });
 it("removes only the personal visit and refuses uncancelled reminders", async () => {
   await removeDropInVisit(event);
-  expect(update).toHaveBeenCalledWith("market", {
-    visitStartTime: null,
-    visitEndTime: null,
-    isInSchedule: false,
-    reminderMinutes: null,
-  });
+  expect(update).toHaveBeenCalledWith(
+    "market",
+    {
+      visitStartTime: null,
+      visitEndTime: null,
+      isInSchedule: false,
+      reminderMinutes: null,
+    },
+    undefined,
+  );
   update.mockClear();
   cancel.mockResolvedValue(false);
   await expect(removeDropInVisit(event)).rejects.toThrow("cancel-failed");
