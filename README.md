@@ -40,14 +40,14 @@ ConPaws is source-available under the **Business Source License 1.1** (see
 - You may read, copy, modify and redistribute the code, and use it for
   non-production work such as testing and development.
 - Before the Change Date, an individual may use the code in production for
-  their own personal, non-commercial use on devices they control. Operating
-  a service for another person or organization, free or paid, requires a
-  separate license. Copying, modification, redistribution, and
-  non-production use are allowed by the BSL itself.
+  their own personal, non-commercial use on devices they control. Any other
+  production use, including operating a service for another person or
+  organization, free or paid, requires a separate license from
+  MrDemonWolf, Inc.
 - Each version converts to the **Apache License 2.0** four years after it is
   first publicly distributed under the BSL.
 
-Versions published before this change keep the licence in their own LICENSE
+Versions published before this change keep the license in their own LICENSE
 file, and anyone may still use them under it: MIT (October 19 to November 25,
 2025, and March 14 to August 24, 2026), then GPL-3.0-or-later. Commits from
 November 26, 2025 to March 13, 2026 have no LICENSE file.
