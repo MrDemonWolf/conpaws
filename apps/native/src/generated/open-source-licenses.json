@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T06:40:02.173Z",
+  "generatedAt": "2026-12-09T15:54:37.351Z",
   "packages": [
     {
       "name": "@babel/code-frame",
@@ -1155,14 +1155,6 @@
     },
     {
       "name": "@react-native/asset-utils",
-      "version": "0.88.1",
-      "license": "MIT",
-      "repository": "https://github.com/react/react-native",
-      "homepage": "https://github.com/react/react-native/tree/HEAD/packages/asset-utils#readme",
-      "textId": ""
-    },
-    {
-      "name": "@react-native/asset-utils",
       "version": "0.88.2",
       "license": "MIT",
       "repository": "https://github.com/react/react-native",
@@ -1203,14 +1195,6 @@
     },
     {
       "name": "@react-native/codegen",
-      "version": "0.88.1",
-      "license": "MIT",
-      "repository": "https://github.com/react/react-native",
-      "homepage": "https://github.com/react/react-native/tree/HEAD/packages/react-native-codegen#readme",
-      "textId": ""
-    },
-    {
-      "name": "@react-native/codegen",
       "version": "0.88.2",
       "license": "MIT",
       "repository": "https://github.com/react/react-native",
@@ -1219,7 +1203,7 @@
     },
     {
       "name": "@react-native/community-cli-plugin",
-      "version": "0.88.1",
+      "version": "0.88.2",
       "license": "MIT",
       "repository": "https://github.com/react/react-native",
       "homepage": "https://github.com/react/react-native/tree/HEAD/packages/community-cli-plugin#readme",
@@ -1227,14 +1211,6 @@
     },
     {
       "name": "@react-native/debugger-frontend",
-      "version": "0.88.1",
-      "license": "BSD-3-Clause",
-      "repository": "https://github.com/react/react-native",
-      "homepage": "https://github.com/react/react-native/tree/HEAD/packages/debugger-frontend#readme",
-      "textId": ""
-    },
-    {
-      "name": "@react-native/debugger-frontend",
       "version": "0.88.2",
       "license": "BSD-3-Clause",
       "repository": "https://github.com/react/react-native",
@@ -1243,26 +1219,10 @@
     },
     {
       "name": "@react-native/debugger-shell",
-      "version": "0.88.1",
-      "license": "MIT",
-      "repository": "https://github.com/react/react-native",
-      "homepage": "https://github.com/react/react-native/tree/HEAD/packages/debugger-shell#readme",
-      "textId": ""
-    },
-    {
-      "name": "@react-native/debugger-shell",
       "version": "0.88.2",
       "license": "MIT",
       "repository": "https://github.com/react/react-native",
       "homepage": "https://github.com/react/react-native/tree/HEAD/packages/debugger-shell#readme",
-      "textId": ""
-    },
-    {
-      "name": "@react-native/dev-middleware",
-      "version": "0.88.1",
-      "license": "MIT",
-      "repository": "https://github.com/react/react-native",
-      "homepage": "https://github.com/react/react-native/tree/HEAD/packages/dev-middleware#readme",
       "textId": ""
     },
     {
@@ -1275,7 +1235,7 @@
     },
     {
       "name": "@react-native/gradle-plugin",
-      "version": "0.88.1",
+      "version": "0.88.2",
       "license": "MIT",
       "repository": "https://github.com/react/react-native",
       "homepage": "https://github.com/react/react-native/tree/HEAD/packages/gradle-plugin#readme",
@@ -1339,7 +1299,7 @@
     },
     {
       "name": "@react-native/virtualized-lists",
-      "version": "0.88.1",
+      "version": "0.88.2",
       "license": "MIT",
       "repository": "https://github.com/react/react-native",
       "homepage": "https://github.com/react/react-native/tree/HEAD/packages/virtualized-lists#readme",
@@ -4155,7 +4115,7 @@
     },
     {
       "name": "react-native",
-      "version": "0.88.1",
+      "version": "0.88.2",
       "license": "MIT",
       "repository": "https://github.com/react/react-native",
       "homepage": "https://reactnative.dev/",
