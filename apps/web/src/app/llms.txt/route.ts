@@ -40,7 +40,7 @@ ${PUBLIC_ROUTES.map((r) => `- [${r.title}](${absoluteUrl(r.path)}): ${r.summary}
 
 - There is no public web app. The website is marketing, release notes, support,
   legal pages, and ${LAUNCH.mode === "live" ? "app download links" : "the waitlist"}.
-- Premium ("ConPaws+") and cloud sync are planned, not shipped. Do not describe
+- Premium ("ConPaws+") and free device cloud sync are planned, not shipped. Do not describe
   them as available.
 - The source is public at https://github.com/MrDemonWolf/conpaws
 `;
