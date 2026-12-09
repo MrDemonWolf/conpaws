@@ -1,0 +1,15 @@
+diff --git a/src/universal/ListItem/ListItem.ios.tsx b/src/universal/ListItem/ListItem.ios.tsx
+index 1c7695de3b1da6cff1d59508de52afb295dbcc17..0addb90ef841f0765ed1651b382e299ea8ee9184 100644
+--- a/src/universal/ListItem/ListItem.ios.tsx
++++ b/src/universal/ListItem/ListItem.ios.tsx
+@@ -17,7 +17,9 @@ function wrapStrings(node: ReactNode): ReactNode {
+ function renderSupporting(node: ReactNode): ReactNode {
+   if (typeof node === 'string' || typeof node === 'number') {
+     return (
+-      <Text modifiers={[foregroundStyle({ type: 'color', color: 'secondaryLabel' })]}>{node}</Text>
++      // ConPaws patch: 'secondaryLabel' is not a colour Expo's converter knows,
++      // so the style was dropped and subtitles drew in the primary colour.
++      <Text modifiers={[foregroundStyle({ type: 'hierarchical', style: 'secondary' })]}>{node}</Text>
+     );
+   }
+   return node;
