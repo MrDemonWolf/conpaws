@@ -180,7 +180,9 @@ beforeEach(() => {
     remindersCleared: 0,
     remindersPaused: 0,
   });
-  catalogList.mockResolvedValue([{ slug: "sample-con", revision: 4 }]);
+  catalogList.mockResolvedValue([
+    { id: "catalog-con", slug: "sample-con", revision: 4 },
+  ]);
   catalogSchedule.mockResolvedValue({
     version: 1,
     conventionId: "catalog-con",
@@ -366,8 +368,53 @@ describe("refreshConventionSchedule outcomes", () => {
     expect(updateConvention).not.toHaveBeenCalled();
   });
 
+  it("stamps a convention missing from the index without downloading", async () => {
+    catalogList.mockResolvedValueOnce([]);
+    const result = await refreshConventionSchedule(
+      convention({
+        icalUrl: null,
+        catalogSlug: "sample-con",
+        catalogRevision: 4,
+      }),
+      deps,
+      { now: NOW },
+    );
+    expect(result).toEqual({ status: "failed" });
+    expect(storage.setScheduleCheckedAt).toHaveBeenCalledWith("con-1", NOW);
+    expect(catalogSchedule).not.toHaveBeenCalled();
+  });
+
+  it("rejects a schedule for another convention", async () => {
+    catalogList.mockResolvedValueOnce([
+      { id: "catalog-con", slug: "sample-con", revision: 5 },
+    ]);
+    catalogSchedule.mockResolvedValueOnce({
+      version: 1,
+      conventionId: "other-con",
+      slug: "sample-con",
+      revision: 5,
+      timezone: "America/Chicago",
+      status: "complete",
+      sessions: [],
+    });
+    const result = await refreshConventionSchedule(
+      convention({
+        icalUrl: null,
+        catalogSlug: "sample-con",
+        catalogRevision: 4,
+      }),
+      deps,
+      { now: NOW },
+    );
+    expect(result).toEqual({ status: "failed" });
+    expect(runScheduleImport).not.toHaveBeenCalled();
+    expect(storage.setScheduleCheckedAt).not.toHaveBeenCalled();
+  });
+
   it("applies a newer catalog revision and updates the saved revision", async () => {
-    catalogList.mockResolvedValueOnce([{ slug: "sample-con", revision: 5 }]);
+    catalogList.mockResolvedValueOnce([
+      { id: "catalog-con", slug: "sample-con", revision: 5 },
+    ]);
     catalogSchedule.mockResolvedValueOnce({
       version: 1,
       conventionId: "catalog-con",
@@ -398,7 +445,12 @@ describe("refreshConventionSchedule outcomes", () => {
       { now: NOW },
     );
 
-    expect(catalogSchedule).toHaveBeenCalledWith("sample-con", undefined, 5);
+    expect(catalogSchedule).toHaveBeenCalledWith(
+      "sample-con",
+      undefined,
+      5,
+      "catalog-con",
+    );
     expect(result).toEqual({
       status: "applied",
       checkedAt: NOW,

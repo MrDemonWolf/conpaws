@@ -162,6 +162,7 @@ export const conventionRevisions = sqliteTable(
       .references(() => conventions.id, { onDelete: "restrict" }),
     revision: integer("revision").notNull(),
     snapshotJson: text("snapshot_json").notNull(),
+    indexJson: text("index_json"),
     sourceUrl: text("source_url").notNull(),
     sourceVerifiedAt: text("source_verified_at").notNull(),
     summary: text("summary").notNull(),

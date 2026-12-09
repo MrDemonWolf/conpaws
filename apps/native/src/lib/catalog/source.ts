@@ -8,12 +8,13 @@ export interface CatalogSource {
     slug: string,
     signal?: AbortSignal,
     revision?: number,
+    conventionId?: string,
   ): Promise<CatalogSchedule>;
 }
 
 export const httpCatalogSource: CatalogSource = {
   kind: "http",
   list: (signal) => fetchCatalogList({ signal }),
-  schedule: (slug, signal, revision) =>
-    fetchCatalogSchedule(slug, { signal, revision }),
+  schedule: (slug, signal, revision, conventionId) =>
+    fetchCatalogSchedule(slug, { signal, revision, conventionId }),
 };

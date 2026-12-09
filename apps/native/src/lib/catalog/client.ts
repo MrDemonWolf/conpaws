@@ -11,6 +11,7 @@ import { catalogBaseUrl } from "./base-url";
 import {
   type CatalogEdition,
   type CatalogSchedule,
+  isCatalogEdition,
   isCatalogListResponse,
   isCatalogScheduleResponse,
 } from "./types";
@@ -32,8 +33,14 @@ export class CatalogNotFoundError extends Error {
   }
 }
 
-export function catalogScheduleUrl(slug: string, revision?: number): string {
-  return `${catalogBaseUrl()}/v1/conventions/${encodeURIComponent(slug)}/schedule${revision === undefined ? "" : `/${revision}`}`;
+export function catalogScheduleUrl(
+  slug: string,
+  conventionId?: string,
+  revision?: number,
+): string {
+  return conventionId !== undefined && revision !== undefined
+    ? `${catalogBaseUrl()}/v1/editions/${encodeURIComponent(conventionId)}/schedule/${revision}`
+    : `${catalogBaseUrl()}/v1/conventions/${encodeURIComponent(slug)}/schedule`;
 }
 
 async function fetchCatalogJson<T>(
@@ -118,22 +125,66 @@ export async function fetchCatalogList(
     isCatalogListResponse,
     options.signal,
   );
-  return response.conventions.map((edition) => ({
-    ...edition,
-    sessionCount:
-      edition.sessionCount ??
-      (edition as CatalogEdition & { sessions?: unknown[] }).sessions?.length ??
-      0,
-  }));
+  return response.conventions.flatMap((value) => {
+    if (!isCatalogEdition(value)) {
+      console.error("catalog: skipped an invalid convention index entry");
+      return [];
+    }
+    return [
+      {
+        ...value,
+        sessionCount:
+          value.sessionCount ??
+          (value as CatalogEdition & { sessions?: unknown[] }).sessions
+            ?.length ??
+          0,
+      },
+    ];
+  });
 }
 
-export function fetchCatalogSchedule(
+export async function fetchCatalogSchedule(
   slug: string,
-  options: { signal?: AbortSignal; revision?: number } = {},
+  options: {
+    signal?: AbortSignal;
+    revision?: number;
+    conventionId?: string;
+  } = {},
 ): Promise<CatalogSchedule> {
-  return fetchCatalogJson(
-    catalogScheduleUrl(slug, options.revision),
-    isCatalogScheduleResponse,
-    options.signal,
-  );
+  const { signal, revision, conventionId } = options;
+  if (revision === undefined || conventionId === undefined) {
+    return fetchCatalogJson(
+      catalogScheduleUrl(slug),
+      isCatalogScheduleResponse,
+      signal,
+    );
+  }
+  try {
+    return await fetchCatalogJson(
+      catalogScheduleUrl(slug, conventionId, revision),
+      isCatalogScheduleResponse,
+      signal,
+    );
+  } catch (error) {
+    // A rolled-back API has no editions route; only accept the exact requested revision.
+    if (
+      !(error instanceof CatalogNotFoundError) &&
+      !(
+        error instanceof CatalogUnavailableError &&
+        error.message.includes("(405)")
+      )
+    )
+      throw error;
+    const schedule = await fetchCatalogJson(
+      catalogScheduleUrl(slug),
+      isCatalogScheduleResponse,
+      signal,
+    );
+    if (
+      schedule.conventionId !== conventionId ||
+      schedule.revision !== revision
+    )
+      throw error;
+    return schedule;
+  }
 }

@@ -87,6 +87,80 @@ describe("catalog HTTP client", () => {
     );
   });
 
+  it("uses the immutable edition URL and falls back to an exact legacy revision", async () => {
+    const schedule = {
+      version: 1,
+      conventionId: edition.id,
+      slug: edition.slug,
+      revision: 1,
+      timezone: edition.timezone,
+      status: edition.scheduleStatus,
+      sessions: [],
+    };
+    expect(catalogScheduleUrl(edition.slug, edition.id, 1)).toBe(
+      "https://api.conpaws.com/v1/editions/edition-1/schedule/1",
+    );
+    fetchStreaming.mockResolvedValueOnce(response(200, schedule));
+    await expect(
+      fetchCatalogSchedule(edition.slug, {
+        conventionId: edition.id,
+        revision: 1,
+      }),
+    ).resolves.toEqual(schedule);
+    expect(fetchStreaming.mock.calls[0][0]).toBe(
+      catalogScheduleUrl(edition.slug, edition.id, 1),
+    );
+    fetchStreaming
+      .mockResolvedValueOnce(response(404, {}))
+      .mockResolvedValueOnce(response(200, schedule));
+    await expect(
+      fetchCatalogSchedule(edition.slug, {
+        conventionId: edition.id,
+        revision: 1,
+      }),
+    ).resolves.toEqual(schedule);
+    expect(fetchStreaming.mock.calls[2][0]).toBe(
+      catalogScheduleUrl(edition.slug),
+    );
+    fetchStreaming
+      .mockResolvedValueOnce(response(405, {}))
+      .mockResolvedValueOnce(response(200, schedule));
+    await expect(
+      fetchCatalogSchedule(edition.slug, {
+        conventionId: edition.id,
+        revision: 1,
+      }),
+    ).resolves.toEqual(schedule);
+    fetchStreaming
+      .mockResolvedValueOnce(response(404, {}))
+      .mockResolvedValueOnce(response(200, { ...schedule, revision: 2 }));
+    await expect(
+      fetchCatalogSchedule(edition.slug, {
+        conventionId: edition.id,
+        revision: 1,
+      }),
+    ).rejects.toBeInstanceOf(CatalogNotFoundError);
+  });
+
+  it("skips one invalid index entry and derives legacy session counts", async () => {
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { sessionCount, ...legacy } = edition;
+    fetchStreaming.mockResolvedValueOnce(
+      response(200, {
+        version: 1,
+        conventions: [
+          legacy,
+          { ...edition, slug: "bad", availability: "cancelled" },
+        ],
+      }),
+    );
+    await expect(fetchCatalogList()).resolves.toEqual([
+      { ...legacy, sessionCount: 0 },
+    ]);
+    expect(errors).toHaveBeenCalledTimes(1);
+    errors.mockRestore();
+  });
+
   it("distinguishes not-found and unavailable responses", async () => {
     fetchStreaming.mockResolvedValueOnce(response(404, {}));
     await expect(fetchCatalogSchedule("missing")).rejects.toBeInstanceOf(

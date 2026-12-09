@@ -161,12 +161,9 @@ export function isCatalogEdition(value: unknown): value is CatalogEdition {
 
 export function isCatalogListResponse(
   value: unknown,
-): value is CatalogListResponse {
+): value is { version: 1; conventions: unknown[] } {
   return (
-    isRecord(value) &&
-    value.version === 1 &&
-    Array.isArray(value.conventions) &&
-    value.conventions.every(isCatalogEdition)
+    isRecord(value) && value.version === 1 && Array.isArray(value.conventions)
   );
 }
 

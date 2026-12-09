@@ -57,9 +57,11 @@ export async function downloadCatalogEdition(
       edition.slug,
       signal,
       edition.revision,
+      edition.id,
     );
     if (signal?.aborted) throw new ScheduleFetchCancelledError();
     if (
+      schedule.conventionId !== edition.id ||
       schedule.slug !== edition.slug ||
       schedule.revision < edition.revision
     ) {
@@ -75,7 +77,11 @@ export async function downloadCatalogEdition(
       timezone: schedule.timezone,
       sessionCount: schedule.sessions.length,
     };
-    const scheduleUrl = catalogScheduleUrl(edition.slug);
+    const scheduleUrl = catalogScheduleUrl(
+      edition.slug,
+      edition.id,
+      schedule.revision,
+    );
     const { parsedEvents, sourceSnapshot } = sessionsToImport(schedule, {
       scheduleUrl,
     });

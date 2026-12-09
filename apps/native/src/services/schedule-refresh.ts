@@ -207,7 +207,10 @@ export async function refreshConventionSchedule(
       const edition = (await source.list(signal)).find(
         (item) => item.slug === convention.catalogSlug,
       );
-      if (!edition) throw new Error("Convention missing from catalog index");
+      if (!edition) {
+        await setScheduleCheckedAt(convention.id, now);
+        return { status: "failed" };
+      }
       if (edition.revision <= (convention.catalogRevision ?? 0)) {
         await setScheduleCheckedAt(convention.id, now);
         return { status: "unchanged", checkedAt: now };
@@ -216,15 +219,21 @@ export async function refreshConventionSchedule(
         convention.catalogSlug,
         signal,
         edition.revision,
+        edition.id,
       );
       if (
+        schedule.conventionId !== edition.id ||
         schedule.revision !== edition.revision ||
         schedule.slug !== convention.catalogSlug
       ) {
         throw new Error("Catalog schedule did not match index revision");
       }
       const { parsedEvents, sourceSnapshot } = sessionsToImport(schedule, {
-        scheduleUrl: catalogScheduleUrl(convention.catalogSlug),
+        scheduleUrl: catalogScheduleUrl(
+          convention.catalogSlug,
+          edition.id,
+          edition.revision,
+        ),
       });
       const stored = await eventsRepo.getByConventionId(convention.id);
       const outcome = summarizeScheduleChanges(

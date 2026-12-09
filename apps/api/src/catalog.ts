@@ -180,38 +180,54 @@ export async function listPublishedSnapshots(
 ) {
   const result = await database
     .prepare(
-      `SELECT r.index_json
+      `SELECT r.index_json,
+            CASE WHEN r.index_json IS NULL THEN r.snapshot_json END AS snapshot_json
        FROM convention_revisions r
        JOIN conventions c ON c.id = r.convention_id AND c.published_revision = r.revision
       WHERE c.status = 'published' AND c.published_slug IS NOT NULL
-        AND c.published_slug = json_extract(r.index_json, '$.slug')
-      ORDER BY json_extract(r.index_json, '$.startsOn'), json_extract(r.index_json, '$.name')`,
+        AND CASE WHEN r.index_json IS NOT NULL AND json_valid(r.index_json)
+                 THEN c.published_slug = json_extract(r.index_json, '$.slug')
+                 WHEN COALESCE(json_valid(r.index_json), 0) = 0 AND json_valid(r.snapshot_json)
+                 THEN c.published_slug = json_extract(r.snapshot_json, '$.slug')
+                 ELSE 0 END
+      ORDER BY json_extract(CASE WHEN json_valid(r.index_json) THEN r.index_json ELSE r.snapshot_json END, '$.startsOn'),
+               json_extract(CASE WHEN json_valid(r.index_json) THEN r.index_json ELSE r.snapshot_json END, '$.name')`,
     )
-    .all<{ index_json: string }>();
+    .all<{ index_json: string | null; snapshot_json: string | null }>();
   const conventions: PublicConventionIndex[] = [];
   for (const row of result.results ?? []) {
     try {
+      if (row.index_json === null) {
+        const { sessions, ...metadata } = parsePublicSnapshot(
+          row.snapshot_json ?? "",
+        );
+        conventions.push({ ...metadata, sessionCount: sessions.length });
+        continue;
+      }
       const value: unknown = JSON.parse(row.index_json);
       if (typeof value !== "object" || value === null || Array.isArray(value))
-        continue;
+        throw new Error("Invalid public index");
       const index = value as Record<string, unknown>;
       const parsed = publicConventionSchema.safeParse({
         ...index,
         sessions: [],
       });
       if (
-        parsed.success &&
-        Number.isInteger(index.sessionCount) &&
-        (index.sessionCount as number) >= 0
-      ) {
-        const { sessions: _sessions, ...metadata } = parsed.data;
-        conventions.push({
-          ...metadata,
-          sessionCount: index.sessionCount as number,
-        });
-      }
-    } catch {
-      /* Ignore an invalid stored index. */
+        !parsed.success ||
+        !Number.isInteger(index.sessionCount) ||
+        (index.sessionCount as number) < 0
+      )
+        throw new Error("Invalid public index");
+      const { sessions: _sessions, ...metadata } = parsed.data;
+      conventions.push({
+        ...metadata,
+        sessionCount: index.sessionCount as number,
+      });
+    } catch (error) {
+      console.error(
+        "catalog: skipped a published index",
+        error instanceof Error ? error.message : "invalid",
+      );
     }
   }
   return conventions;
@@ -250,21 +266,22 @@ export async function getPublishedSnapshot(
 
 export async function getPublishedRevisionSnapshot(
   database: PublishedCatalogDatabase,
-  slug: string,
+  conventionId: string,
   revision: number,
 ) {
   const row = await database
     .prepare(
       `SELECT r.snapshot_json FROM convention_revisions r
        JOIN conventions c ON c.id = r.convention_id
-      WHERE c.status = 'published' AND c.published_slug = ? AND r.revision = ? LIMIT 1`,
+      WHERE c.status = 'published' AND c.id = ? AND r.revision = ?
+        AND c.published_revision = r.revision LIMIT 1`,
     )
-    .bind(slug, revision)
+    .bind(conventionId, revision)
     .first<{ snapshot_json: string }>();
   if (!row) return null;
   try {
     const snapshot = parsePublicSnapshot(row.snapshot_json);
-    return snapshot.slug === slug && snapshot.revision === revision
+    return snapshot.id === conventionId && snapshot.revision === revision
       ? snapshot
       : null;
   } catch {
@@ -274,18 +291,18 @@ export async function getPublishedRevisionSnapshot(
 
 export function getPublicPublishedRevisionSnapshot(
   env: Bindings,
-  slug: string,
+  conventionId: string,
   revision: number,
 ) {
   return getPublishedRevisionSnapshot(
     requireCatalogDatabase(env),
-    slug,
+    conventionId,
     revision,
   );
 }
 
 /**
- * The two reads the API exposes. Handlers get these and nothing else: the
+ * The public reads the API exposes. Handlers get these and nothing else: the
  * raw handle never leaves this module, so no other file can run its own SQL
  * against the writable binding.
  */

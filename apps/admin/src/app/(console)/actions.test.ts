@@ -457,6 +457,58 @@ describe("public slug ownership", () => {
     ]);
   });
 
+  it("writes index rows on publish and restore", async () => {
+    insertDraft({ id: "a", slug: "pawcon", name: "Paw Con" });
+    await redirectOf(() =>
+      actions.publishConvention(
+        form({
+          id: "a",
+          updatedAt: "1000",
+          publishedRevision: "0",
+          summary: "First public edition",
+        }),
+      ),
+    );
+    const first = convention("a");
+    catalog.exec(
+      "UPDATE conventions SET name = 'Paw Con Updated' WHERE id = 'a'",
+    );
+    await redirectOf(() =>
+      actions.publishConvention(
+        form({
+          id: "a",
+          updatedAt: String(first?.updated_at),
+          publishedRevision: "1",
+          summary: "Second public edition",
+        }),
+      ),
+    );
+    const second = convention("a");
+    await redirectOf(() =>
+      actions.restoreRevision(
+        form({
+          id: "a",
+          revision: "1",
+          updatedAt: String(second?.updated_at),
+          publishedRevision: "2",
+        }),
+      ),
+    );
+    const indexes = catalog.rows<{ revision: number; index_json: string }>(
+      "SELECT revision, index_json FROM convention_revisions WHERE convention_id = 'a' ORDER BY revision",
+    );
+    expect(
+      indexes.map((row) => ({
+        revision: row.revision,
+        index: JSON.parse(row.index_json),
+      })),
+    ).toMatchObject([
+      { revision: 1, index: { name: "Paw Con", sessionCount: 0 } },
+      { revision: 2, index: { name: "Paw Con Updated", sessionCount: 0 } },
+      { revision: 3, index: { name: "Paw Con", sessionCount: 0 } },
+    ]);
+  });
+
   it("refuses a restore that would reuse another convention's slug", async () => {
     insertDraft({ id: "a", slug: "pawcon", name: "Paw Con" });
     await redirectOf(() =>

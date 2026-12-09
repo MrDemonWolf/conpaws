@@ -79,7 +79,7 @@ describe("api.conpaws.com", () => {
     });
     const bindings = env({ CATALOG_DB: database as unknown as D1Database });
     const response = await app.request(
-      "/v1/conventions/demo-con/schedule/2",
+      "/v1/editions/demo-id/schedule/2",
       {},
       bindings,
     );
@@ -87,14 +87,24 @@ describe("api.conpaws.com", () => {
     expect(((await response.json()) as { revision: number }).revision).toBe(2);
     expect(response.headers.get("cache-control")).toContain("immutable");
     expect(
-      (
-        await app.request(
-          "/v1/conventions/demo-con/schedule/2?x=1",
-          {},
-          bindings,
-        )
-      ).status,
+      (await app.request("/v1/editions/demo-id/schedule/2?x=1", {}, bindings))
+        .status,
     ).toBe(400);
+  });
+
+  it("rejects invalid revision keys and encoded aliases before D1", async () => {
+    const { database, calls } = fakeD1([]);
+    const bindings = env({ CATALOG_DB: database as unknown as D1Database });
+    for (const path of [
+      "/v1/editions/demo-id/schedule/0",
+      "/v1/editions/demo-id/schedule/01",
+      "/v1/editions/demo-id/schedule/%32",
+      "/v1/editions/%64emo-id/schedule/2",
+      "/v1/conventions/demo%2Dcon",
+      "/v1/conventions/demo%2Dcon/schedule",
+    ])
+      expect((await app.request(path, {}, bindings)).status).toBe(404);
+    expect(calls).toHaveLength(0);
   });
 
   it("serves one edition and its schedule by published slug", async () => {

@@ -93,3 +93,76 @@ it("closes setup when migrating an existing disabled membership", () => {
   catalog.exec("DELETE FROM admin_members");
   expect(catalog.rows("SELECT id FROM admin_setup")).toEqual([{ id: 1 }]);
 });
+
+it("backfills only currently published revisions and restores immutability", () => {
+  const catalog = createTestCatalog("0007");
+  try {
+    for (const [id, revision, snapshotJson] of [
+      [
+        "valid",
+        1,
+        JSON.stringify({
+          id: "valid",
+          slug: "valid-con",
+          name: "Valid",
+          startsOn: "2030-01-01",
+          sessions: [{ id: "one" }],
+        }),
+      ],
+      ["old", 1, JSON.stringify({ id: "old", slug: "old-con", sessions: [] })],
+      ["invalid", 1, "{"],
+      [
+        "no-sessions",
+        1,
+        JSON.stringify({ id: "no-sessions", slug: "no-sessions" }),
+      ],
+    ] as const) {
+      catalog.exec(
+        `INSERT INTO conventions (id, slug, name, city, country, starts_on, ends_on, timezone, official_url, status, published_slug, published_revision, created_by, updated_by, created_at, updated_at)
+        VALUES (?, ?, 'Demo', 'City', 'US', '2030-01-01', '2030-01-02', 'UTC', 'https://example.test', 'published', ?, 1, 'fixture', 'fixture', 0, 0)`,
+        id,
+        `${id}-con`,
+        `${id}-con`,
+      );
+      catalog.exec(
+        `INSERT INTO convention_revisions (id, convention_id, revision, snapshot_json, summary, actor_email) VALUES (?, ?, ?, ?, 'Fixture', 'fixture')`,
+        `${id}-${revision}`,
+        id,
+        revision,
+        snapshotJson,
+      );
+    }
+    catalog.exec(
+      `INSERT INTO convention_revisions (id, convention_id, revision, snapshot_json, summary, actor_email) VALUES ('valid-0', 'valid', 0, '{}', 'Old', 'fixture')`,
+    );
+    const migration = readFileSync(
+      new URL(
+        "../../drizzle/migrations/0008_revision_index.sql",
+        import.meta.url,
+      ),
+      "utf8",
+    );
+    for (const statement of migration.split("--> statement-breakpoint"))
+      catalog.sqlite.exec(statement);
+    const rows = catalog.rows<{ id: string; index_json: string | null }>(
+      "SELECT id, index_json FROM convention_revisions ORDER BY id",
+    );
+    expect(
+      JSON.parse(rows.find((row) => row.id === "valid-1")?.index_json ?? "{}"),
+    ).toMatchObject({ slug: "valid-con", sessionCount: 1 });
+    expect(rows.find((row) => row.id === "valid-0")?.index_json).toBeNull();
+    expect(rows.find((row) => row.id === "invalid-1")?.index_json).toBeNull();
+    expect(
+      JSON.parse(
+        rows.find((row) => row.id === "no-sessions-1")?.index_json ?? "{}",
+      ).sessionCount,
+    ).toBeNull();
+    expect(() =>
+      catalog.exec(
+        "UPDATE convention_revisions SET summary = 'changed' WHERE id = 'valid-1'",
+      ),
+    ).toThrow(/immutable/);
+  } finally {
+    catalog.sqlite.close();
+  }
+});

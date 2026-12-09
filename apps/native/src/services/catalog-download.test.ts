@@ -174,6 +174,27 @@ describe("downloadCatalogEdition", () => {
     );
     expect(setScheduleAllCategories).toHaveBeenCalledWith("local-1", true);
     expect(source.schedule).toHaveBeenCalledTimes(2);
+    expect(source.schedule).toHaveBeenNthCalledWith(
+      1,
+      edition.slug,
+      undefined,
+      edition.revision,
+      edition.id,
+    );
+  });
+
+  it("rejects a schedule from a different convention", async () => {
+    const { deps, calls } = harness();
+    const source = {
+      kind: "http" as const,
+      list: async () => [edition],
+      schedule: async () => ({ ...schedule, conventionId: "different" }),
+    };
+    expect(await downloadCatalogEdition({ edition, source }, deps)).toEqual({
+      ok: false,
+      reason: "unavailable",
+    });
+    expect(calls.importEvents).not.toHaveBeenCalled();
   });
 
   it("publishes the widget snapshot after a first download", async () => {

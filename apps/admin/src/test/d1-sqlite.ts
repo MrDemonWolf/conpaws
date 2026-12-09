@@ -148,11 +148,13 @@ export interface TestCatalog {
   exec(sql: string, ...params: unknown[]): void;
 }
 
-export function createTestCatalog(): TestCatalog {
+export function createTestCatalog(lastMigration = "9999"): TestCatalog {
   const sqlite = new DatabaseSync(":memory:");
   sqlite.exec("PRAGMA foreign_keys = ON");
   for (const file of readdirSync(migrationsDir)
-    .filter((name) => name.endsWith(".sql"))
+    .filter(
+      (name) => name.endsWith(".sql") && name.slice(0, 4) <= lastMigration,
+    )
     .sort()) {
     const text = readFileSync(join(migrationsDir, file), "utf8");
     for (const statement of text.split("--> statement-breakpoint")) {

@@ -1,5 +1,7 @@
 ALTER TABLE convention_revisions ADD COLUMN index_json TEXT;
 --> statement-breakpoint
+DROP TRIGGER `convention_revisions_no_update`;
+--> statement-breakpoint
 UPDATE convention_revisions SET index_json = CASE WHEN json_valid(snapshot_json) THEN json_object(
   'id', json_extract(snapshot_json, '$.id'),
   'slug', json_extract(snapshot_json, '$.slug'),
@@ -16,4 +18,15 @@ UPDATE convention_revisions SET index_json = CASE WHEN json_valid(snapshot_json)
   'scheduleStatus', json_extract(snapshot_json, '$.scheduleStatus'),
   'revision', json_extract(snapshot_json, '$.revision'),
   'sessionCount', json_array_length(snapshot_json, '$.sessions')
-) END;
+ ) END
+WHERE id IN (
+  SELECT r.id FROM convention_revisions r
+  JOIN conventions c ON c.id = r.convention_id AND c.published_revision = r.revision
+  WHERE c.status = 'published'
+);
+--> statement-breakpoint
+CREATE TRIGGER `convention_revisions_no_update`
+BEFORE UPDATE ON `convention_revisions`
+BEGIN
+  SELECT RAISE(ABORT, 'convention revisions are immutable');
+END;

@@ -71,6 +71,7 @@ export function createApp() {
   // Queries do not change catalog results; reject cache-busting variants before they fan out D1 reads.
   app.get("/v1/conventions", async (c) => {
     if (new URL(c.req.url).search) return catalogError(400);
+    if (new URL(c.req.url).pathname.includes("%")) return catalogError(404);
     try {
       const conventions = await listPublicPublishedSnapshots(c.env);
       return catalogJson({
@@ -87,6 +88,7 @@ export function createApp() {
 
   app.get("/v1/conventions/:slug", async (c) => {
     if (new URL(c.req.url).search) return catalogError(400);
+    if (new URL(c.req.url).pathname.includes("%")) return catalogError(404);
     const slug = publicConventionSlugSchema.safeParse(c.req.param("slug"));
     if (!slug.success) return catalogError(404);
     try {
@@ -100,6 +102,7 @@ export function createApp() {
 
   app.get("/v1/conventions/:slug/schedule", async (c) => {
     if (new URL(c.req.url).search) return catalogError(400);
+    if (new URL(c.req.url).pathname.includes("%")) return catalogError(404);
     const slug = publicConventionSlugSchema.safeParse(c.req.param("slug"));
     if (!slug.success) return catalogError(404);
     try {
@@ -119,18 +122,18 @@ export function createApp() {
     }
   });
 
-  app.get("/v1/conventions/:slug/schedule/:revision", async (c) => {
+  app.get("/v1/editions/:id/schedule/:revision", async (c) => {
     if (new URL(c.req.url).search) return catalogError(400);
-    const slug = publicConventionSlugSchema.safeParse(c.req.param("slug"));
+    if (new URL(c.req.url).pathname.includes("%")) return catalogError(404);
+    const id = c.req.param("id");
     const revisionText = c.req.param("revision");
-    if (!slug.success || !/^[1-9]\d*$/.test(revisionText))
-      return catalogError(404);
+    if (!id || !/^[1-9]\d*$/.test(revisionText)) return catalogError(404);
     const revision = Number(revisionText);
     if (!Number.isSafeInteger(revision)) return catalogError(404);
     try {
       const convention = await getPublicPublishedRevisionSnapshot(
         c.env,
-        slug.data,
+        id,
         revision,
       );
       if (!convention) return catalogError(404);

@@ -62,10 +62,34 @@ describe("catalog response guards", () => {
     expect(isCatalogEdition(value)).toBe(false);
   });
 
+  it("accepts slim and legacy entries while validating legacy session data", () => {
+    const { sessions, ...slim } = edition;
+    expect(isCatalogEdition(slim)).toBe(true);
+    expect(isCatalogEdition({ ...edition, sessionCount: undefined })).toBe(
+      true,
+    );
+    expect(
+      isCatalogEdition({
+        ...edition,
+        sessionCount: undefined,
+        sessions: [{ ...session, startsAt: "bad" }],
+      }),
+    ).toBe(false);
+    expect(
+      isCatalogEdition({
+        ...edition,
+        sessionCount: undefined,
+        sessions: [{ ...session, startsAt: "2026-03-08T02:30" }],
+      }),
+    ).toBe(false);
+    for (const sessionCount of [1.5, "3", null])
+      expect(isCatalogEdition({ ...slim, sessionCount })).toBe(false);
+  });
+
   it("rejects malformed list and schedule envelopes", () => {
     expect(isCatalogListResponse({ version: 2, conventions: [] })).toBe(false);
     expect(isCatalogListResponse({ version: 1, conventions: [null] })).toBe(
-      false,
+      true,
     );
     expect(
       isCatalogScheduleResponse({
