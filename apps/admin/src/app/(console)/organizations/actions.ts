@@ -239,8 +239,11 @@ async function sendOrgInvite(
 /**
  * ORG_INVITE_LIMITS for one invite or resend write, as its last four bind
  * values (`values`) and the SQL that reads them (`first` is the number of
- * the first of those parameters; ?1 must be the org id). The platform owner
- * binds `limited` 0 and keeps no new limits.
+ * the first of those parameters; ?1 must be the org id and ?2 the address).
+ * The platform owner binds `limited` 0 and keeps no new limits.
+ *
+ * The cooldown reads org_invite_sends, not the invite row, so withdrawing an
+ * invite and inviting again does not restart it.
  */
 function inviteLimits(
   actor: { via: "platform" | "org" },
@@ -259,8 +262,28 @@ function inviteLimits(
       ORG_INVITE_LIMITS.maxEmailsPerOrgDay,
     ] as const,
     withinDailyCap: `(${limited} = 0 OR ${orgInviteEmailsBelowCap("?1", since, max)})`,
-    pastCooldown: `(${limited} = 0 OR org_invites.created_at <= ${cooldown})`,
+    pastCooldown: `(${limited} = 0 OR NOT EXISTS (
+      SELECT 1 FROM org_invite_sends s
+      WHERE s.org_id = ?1 AND s.email = ?2 AND s.sent_at > ${cooldown}
+    ))`,
   };
+}
+
+/**
+ * Records this send for the cooldown. It must follow the audit INSERT, which
+ * wrote a row (changes() = 1) only when the invite or resend was saved.
+ */
+function recordInviteSend(
+  database: D1Database,
+  input: { orgId: string; email: string; now: number },
+) {
+  return database
+    .prepare(
+      `INSERT INTO org_invite_sends (org_id, email, sent_at)
+       SELECT ?1, ?2, ?3 WHERE changes() = 1
+       ON CONFLICT(org_id, email) DO UPDATE SET sent_at = excluded.sent_at`,
+    )
+    .bind(input.orgId, input.email, input.now);
 }
 
 /**
@@ -333,13 +356,12 @@ export async function inviteOrgMember(formData: FormData) {
          WHERE NOT EXISTS (
            SELECT 1 FROM org_members WHERE org_id = ?1 AND member_email = ?2
          )
-           AND ${limits.withinDailyCap}
+           AND ${limits.withinDailyCap} AND ${limits.pastCooldown}
          ON CONFLICT(org_id, email) DO UPDATE SET
            org_role = excluded.org_role,
            invited_by = excluded.invited_by,
            created_at = excluded.created_at,
-           expires_at = excluded.expires_at
-         WHERE ${limits.pastCooldown}`,
+           expires_at = excluded.expires_at`,
       )
       .bind(
         actor.orgId,
@@ -361,6 +383,7 @@ export async function inviteOrgMember(formData: FormData) {
         actor.orgId,
         `Invited ${email} as ${orgRoleLabels[orgRole]}`,
       ),
+    recordInviteSend(database, { orgId: actor.orgId, email, now }),
   ]);
   if (saved?.meta.changes !== 1) {
     const reason = await inviteRefusal(database, {
@@ -422,6 +445,7 @@ export async function resendOrgInvite(formData: FormData) {
         actor.orgId,
         `Sent ${email} a new invite`,
       ),
+    recordInviteSend(database, { orgId: actor.orgId, email, now }),
   ]);
   const invite = renewed?.results[0];
   if (!invite) {

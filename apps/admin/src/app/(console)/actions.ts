@@ -20,7 +20,11 @@ import {
 import { getAdminBindings, getCatalogDatabase } from "../../lib/db";
 import { adminPublicUrl } from "../../lib/public-url";
 import { buildPublicSnapshot, getConventionWorkspace } from "../../lib/queries";
-import { PLATFORM_ROLE_SQL, SIGN_IN_POLICY } from "../../lib/sign-in";
+import {
+  ADMIN_ROLE_SQL,
+  isAdminRole,
+  SIGN_IN_POLICY,
+} from "../../lib/sign-in";
 
 function conventionValues(formData: FormData) {
   return conventionInputSchema.safeParse({
@@ -1082,6 +1086,12 @@ export async function revokeAdminInvite(formData: FormData) {
  * Sets a platform role and access. `member` (outside org staff) is allowed
  * so the owner can disable org staff or take platform rights away; their
  * org roles are managed per org.
+ *
+ * Platform staff never hold org roles, so a `member` who is still on an org
+ * team cannot be made owner or editor: their team would keep listing them
+ * while their activity turned into "ConPaws staff", and an org's only org
+ * owner would leave it with nobody to run the team. They are removed from
+ * their orgs first.
  */
 export async function updateAdminRole(formData: FormData) {
   const actor = await requireAdmin("owner", { confirmAt: "/team" });
@@ -1104,17 +1114,21 @@ export async function updateAdminRole(formData: FormData) {
     database
       .prepare(
         `UPDATE admin_members
-         SET role = ?, status = ?
-         WHERE email = ?
-           AND ${PLATFORM_ROLE_SQL}
+         SET role = ?1, status = ?2
+         WHERE email = ?3
+           AND ${ADMIN_ROLE_SQL}
            AND (
              role != 'owner'
              OR status != 'active'
-             OR (? = 'owner' AND ? = 'active')
+             OR (?1 = 'owner' AND ?2 = 'active')
              OR (SELECT COUNT(*) FROM admin_members WHERE role = 'owner' AND status = 'active') > 1
+           )
+           AND NOT (
+             role = 'member' AND ?1 != 'member'
+             AND EXISTS (SELECT 1 FROM org_members WHERE member_email = ?3)
            )`,
       )
-      .bind(role, status, email, role, status),
+      .bind(role, status, email),
     database
       .prepare(
         `INSERT INTO audit_log (id, actor_email, action, resource_type, resource_id, summary)
@@ -1144,17 +1158,22 @@ export async function updateAdminRole(formData: FormData) {
       .bind(email, Date.now()),
   ]);
   if (result[0]?.meta.changes !== 1) {
-    // A role this code does not grant, left by a newer migration, is never
-    // rewritten: the role select cannot show it and would save it as owner.
-    const member = await database
+    const row = await database
       .prepare("SELECT role FROM admin_members WHERE email = ?")
       .bind(email)
       .first<{ role: string }>();
-    redirect(
-      member && member.role !== "owner" && member.role !== "editor"
-        ? "/team?error=unknown-role"
-        : "/team?error=last-owner",
-    );
+    if (row && !isAdminRole(row.role)) redirect("/team?error=unknown-role");
+    const onOrgTeam =
+      role !== "member" &&
+      (await database
+        .prepare(
+          `SELECT 1 AS found FROM admin_members
+           WHERE email = ?1 AND role = 'member'
+             AND EXISTS (SELECT 1 FROM org_members WHERE member_email = ?1)`,
+        )
+        .bind(email)
+        .first());
+    redirect(onOrgTeam ? "/team?error=org-member" : "/team?error=last-owner");
   }
   revalidatePath("/team");
   redirect("/team?saved=role");

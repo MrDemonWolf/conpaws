@@ -94,6 +94,16 @@ CREATE TABLE `org_invites` (
 --> statement-breakpoint
 CREATE INDEX `org_invites_email_idx` ON `org_invites` (`email`);
 --> statement-breakpoint
+-- When ConPaws last emailed an org invite to this address for this org. It is
+-- kept when the invite is withdrawn, so withdrawing and inviting again cannot
+-- skip the org owner's resend cooldown.
+CREATE TABLE `org_invite_sends` (
+	`org_id` text NOT NULL REFERENCES `organizations`(`id`) ON DELETE CASCADE,
+	`email` text NOT NULL,
+	`sent_at` integer NOT NULL,
+	PRIMARY KEY (`org_id`, `email`)
+);
+--> statement-breakpoint
 -- NULL is a staff-maintained con that only the platform team can edit, which
 -- is every existing con. No cascade: an org with cons cannot be deleted.
 ALTER TABLE `conventions` ADD COLUMN `org_id` text REFERENCES `organizations`(`id`);

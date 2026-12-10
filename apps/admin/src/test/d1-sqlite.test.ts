@@ -9,6 +9,7 @@ import {
   adminSignInCodes,
   conventions,
   organizations,
+  orgInviteSends,
   orgInvites,
   orgMembers,
 } from "../db/schema";
@@ -35,6 +36,7 @@ describe("the catalog migrations", () => {
       organizations,
       orgMembers,
       orgInvites,
+      orgInviteSends,
     ]) {
       const config = getTableConfig(table);
       const columns = catalog

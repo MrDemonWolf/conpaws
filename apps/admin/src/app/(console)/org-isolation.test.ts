@@ -216,6 +216,7 @@ const TABLES = [
   "organizations",
   "org_members",
   "org_invites",
+  "org_invite_sends",
   "conventions",
   "schedule_events",
   "convention_revisions",
@@ -958,7 +959,7 @@ describe("org team management", () => {
     }
     // Resending is allowed once the cooldown has passed.
     catalog.exec(
-      "UPDATE org_invites SET created_at = ? WHERE email = 'new.person@example.com'",
+      "UPDATE org_invite_sends SET sent_at = ? WHERE email = 'new.person@example.com'",
       Date.now() - ORG_INVITE_LIMITS.resendCooldownMs,
     );
     await expect(
@@ -1603,6 +1604,67 @@ describe("platform staff never hold org roles", () => {
     }
   });
 
+  it("refuses to make org staff platform staff while they are on an org team", async () => {
+    as(OWNER);
+    const before = dump();
+    for (const [email, role] of [
+      [A_EDITOR, "editor"],
+      [A_OWNER, "editor"],
+      [A_OWNER, "owner"],
+    ] as const) {
+      await expect(
+        redirectOf(() =>
+          actions.updateAdminRole(form({ email, role, status: "active" })),
+        ),
+        `${email} as ${role}`,
+      ).resolves.toBe("/team?error=org-member");
+    }
+    expect(dump()).toEqual(before);
+    // Switching a disabled org member back on as staff is refused too.
+    await expect(
+      redirectOf(() =>
+        actions.updateAdminRole(
+          form({ email: A_OFF, role: "editor", status: "active" }),
+        ),
+      ),
+    ).resolves.toBe("/team?error=org-member");
+    expect(
+      catalog.rows(
+        "SELECT role, status FROM admin_members WHERE email = ?",
+        A_OFF,
+      ),
+    ).toEqual([{ role: "member", status: "disabled" }]);
+    expect(
+      await html(
+        TeamPage({ searchParams: Promise.resolve({ error: "org-member" }) }),
+      ),
+    ).toContain("Remove them from their organizations first.");
+
+    // Org A keeps its org owner, and its team is still all org staff.
+    as(A_OWNER);
+    await expect(requireOrgOwner("org-a")).resolves.toMatchObject({
+      orgId: "org-a",
+    });
+    expect(
+      (await getOrgTeam("org-a")).members.map((row) => row.email).sort(),
+    ).toEqual([A_EDITOR, A_OFF, A_OWNER].sort());
+
+    // Switching org staff off still works, and someone in no org can still
+    // be given a platform role.
+    as(OWNER);
+    for (const [email, role, status] of [
+      [A_EDITOR, "member", "disabled"],
+      [LONELY, "editor", "active"],
+    ] as const) {
+      await expect(
+        redirectOf(() =>
+          actions.updateAdminRole(form({ email, role, status })),
+        ),
+        email,
+      ).resolves.toBe("/team?saved=role");
+    }
+  });
+
   it("gives a platform editor with a crafted org_owner row no org-owner rights or name", async () => {
     addOrgMember(catalog, "org-a", EDITOR, "org_owner");
     catalog.exec(
@@ -1793,13 +1855,59 @@ describe("org invite email limits", () => {
     expect(send).toHaveBeenCalledTimes(1);
 
     catalog.exec(
-      "UPDATE org_invites SET created_at = ? WHERE email = 'new@example.com'",
+      "UPDATE org_invite_sends SET sent_at = ? WHERE email = 'new@example.com'",
       Date.now() - ORG_INVITE_LIMITS.resendCooldownMs,
     );
     await expect(resend("new@example.com")).resolves.toBe(
       `${page}?saved=invite`,
     );
     expect(send).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps the cooldown when an org owner withdraws the invite and invites again", async () => {
+    const victim = "victim@example.com";
+    const pending = () =>
+      catalog.rows(
+        "SELECT org_id FROM org_invites WHERE email = ? ORDER BY org_id",
+        victim,
+      );
+    as(A_OWNER);
+    await expect(invite(victim)).resolves.toBe(`${page}?saved=invite`);
+    for (let round = 1; round <= 5; round += 1) {
+      await expect(
+        redirectOf(() =>
+          orgActions.revokeOrgInvite(form({ orgId: "org-a", email: victim })),
+        ),
+        `round ${round}`,
+      ).resolves.toBe(`${page}?saved=revoked`);
+      await expect(invite(victim), `round ${round}`).resolves.toBe(
+        `${page}?error=invite-cooldown`,
+      );
+      expect(pending(), `round ${round}`).toEqual([]);
+    }
+    expect(send).toHaveBeenCalledTimes(1);
+
+    // Another org keeps its own cooldown for the same address.
+    as(B_OWNER);
+    await expect(
+      redirectOf(() =>
+        orgActions.inviteOrgMember(
+          form({ orgId: "org-b", email: victim, orgRole: "org_editor" }),
+        ),
+      ),
+    ).resolves.toBe("/organizations/org-b?saved=invite");
+    expect(send).toHaveBeenCalledTimes(2);
+
+    // Ten minutes after org A's last send, it can invite again.
+    catalog.exec(
+      "UPDATE org_invite_sends SET sent_at = ? WHERE org_id = 'org-a' AND email = ?",
+      Date.now() - ORG_INVITE_LIMITS.resendCooldownMs,
+      victim,
+    );
+    as(A_OWNER);
+    await expect(invite(victim)).resolves.toBe(`${page}?saved=invite`);
+    expect(pending()).toEqual([{ org_id: "org-a" }, { org_id: "org-b" }]);
+    expect(send).toHaveBeenCalledTimes(3);
   });
 
   it("caps an org at twenty invite and resend emails a rolling day", async () => {
@@ -1811,7 +1919,7 @@ describe("org invite email limits", () => {
       `${page}?saved=invite`,
     );
     catalog.exec(
-      "UPDATE org_invites SET created_at = 0 WHERE email = 'twentieth@example.com'",
+      "UPDATE org_invite_sends SET sent_at = 0 WHERE email = 'twentieth@example.com'",
     );
     const before = dump();
     await expect(invite("one-more@example.com")).resolves.toBe(

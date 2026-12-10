@@ -38,7 +38,10 @@ export const orgRoleTitles: Record<OrgRole, string> = {
  * slip past.
  */
 export const ORG_INVITE_LIMITS = {
-  /** An invite to one address can be emailed again after this long. */
+  /**
+   * One address can be emailed an org's invite again after this long, from
+   * its last send (org_invite_sends), even if the invite was withdrawn.
+   */
   resendCooldownMs: 10 * 60_000,
   /** Invite and resend emails per org in any rolling 24 hours. */
   maxEmailsPerOrgDay: 20,

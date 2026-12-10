@@ -93,6 +93,22 @@ export const orgInvites = sqliteTable(
   ],
 );
 
+/**
+ * When ConPaws last emailed an org invite to an address for an org. Kept
+ * after the invite is withdrawn, so the org owner's resend cooldown holds.
+ */
+export const orgInviteSends = sqliteTable(
+  "org_invite_sends",
+  {
+    orgId: text("org_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    email: text("email").notNull(),
+    sentAt: integer("sent_at").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.orgId, table.email] })],
+);
+
 /** One row per emailed code; only an HMAC of the code is stored. */
 export const adminSignInCodes = sqliteTable(
   "admin_sign_in_codes",
@@ -287,6 +303,7 @@ export const catalogSchema = {
   auditLog,
   conventionRevisions,
   conventions,
+  orgInviteSends,
   orgInvites,
   orgMembers,
   organizations,

@@ -40,6 +40,8 @@ const errors: Record<string, string> = {
   "invite-missing": "That invite no longer exists.",
   "unknown-role":
     "That person has a role this console doesn't manage, so it can't be changed here.",
+  "org-member":
+    "That person is on an organization's team, and ConPaws staff can't be. Remove them from their organizations first.",
 };
 
 const saves: Record<string, { tone: "success" | "error"; text: string }> = {
