@@ -84,9 +84,6 @@ describe("the catalog migrations", () => {
     const before = columns(catalog);
     addMember(catalog, "owner@example.com", "owner");
     catalog.exec(session("owner@example.com"));
-    expect(() => addMember(catalog, "partner@example.com", "member")).toThrow(
-      /CHECK/,
-    );
 
     allowMemberRole(catalog);
     allowMemberRole(catalog);

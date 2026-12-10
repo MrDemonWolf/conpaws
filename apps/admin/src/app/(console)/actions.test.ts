@@ -4,6 +4,8 @@ import { catalogSchema } from "../../db/schema";
 import {
   addInvite,
   addMember,
+  addOrg,
+  addOrgMember,
   allowMemberRole,
   createTestCatalog,
   type TestCatalog,
@@ -385,12 +387,13 @@ describe("team changes", () => {
     expect(catalog.rows("SELECT email FROM admin_sessions")).toHaveLength(1);
   });
 
-  it("never rewrites a role this console does not grant", async () => {
-    // After the org-isolation migration (0010, #160) a partner row has role
-    // `member`. The role select cannot show it, so a Save posts owner.
+  it("does not turn org staff into platform staff from the team page", async () => {
     allowMemberRole(catalog);
+    addOrg(catalog, "org-a");
     addMember(catalog, "partner@example.com", "member");
     addMember(catalog, "fenced@example.com", "member", "disabled");
+    addOrgMember(catalog, "org-a", "partner@example.com", "org_editor");
+    addOrgMember(catalog, "org-a", "fenced@example.com", "org_editor");
     const attempts = [
       { email: "partner@example.com", role: "owner", status: "disabled" },
       { email: "partner@example.com", role: "editor", status: "active" },
@@ -400,7 +403,7 @@ describe("team changes", () => {
       await expect(
         redirectOf(() => actions.updateAdminRole(form(attempt))),
         attempt.email,
-      ).resolves.toBe("/team?error=unknown-role");
+      ).resolves.toBe("/team?error=org-member");
     }
     expect(
       catalog.rows(

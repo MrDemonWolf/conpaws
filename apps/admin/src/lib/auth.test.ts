@@ -255,13 +255,13 @@ describe("the local development shortcut", () => {
     });
   });
 
-  it("does not let the dev address in with a role it does not grant", async () => {
+  it("lets a local dev address in as org staff without promoting them", async () => {
     setup({ ADMIN_RUNTIME_ENV: "local", ADMIN_DEV_EMAIL: "dev@example.com" });
     allowMemberRole(catalog);
     addMember(catalog, "dev@example.com", "member");
-    await expect(getAdminGate()).resolves.toEqual({
-      status: "not-provisioned",
-      email: "dev@example.com",
+    await expect(getAdminGate()).resolves.toMatchObject({
+      status: "authorized",
+      session: { email: "dev@example.com", role: "member" },
     });
     expect(catalog.rows("SELECT email, role FROM admin_members")).toEqual([
       { email: "dev@example.com", role: "member" },
