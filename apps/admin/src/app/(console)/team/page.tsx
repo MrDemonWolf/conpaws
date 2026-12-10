@@ -41,7 +41,7 @@ const errors: Record<string, string> = {
   "unknown-role":
     "That person has a role this console doesn't manage, so it can't be changed here.",
   "org-member":
-    "That person is on an organization's team, and ConPaws staff can't be. Remove them from their organizations first.",
+    "That person is still on an organization's team, so they can't be made ConPaws staff from here. Change their role on that organization's team. Taking them off their last organization deletes the account.",
 };
 
 const saves: Record<string, { tone: "success" | "error"; text: string }> = {

@@ -1638,7 +1638,7 @@ describe("platform staff never hold org roles", () => {
       await html(
         TeamPage({ searchParams: Promise.resolve({ error: "org-member" }) }),
       ),
-    ).toContain("Remove them from their organizations first.");
+    ).toContain("Taking them off their last organization deletes the account.");
 
     // Org A keeps its org owner, and its team is still all org staff.
     as(A_OWNER);
@@ -1854,13 +1854,19 @@ describe("org invite email limits", () => {
     expect(dump()).toEqual(before);
     expect(send).toHaveBeenCalledTimes(1);
 
+    const backdated = Date.now() - ORG_INVITE_LIMITS.resendCooldownMs;
     catalog.exec(
       "UPDATE org_invite_sends SET sent_at = ? WHERE email = 'new@example.com'",
-      Date.now() - ORG_INVITE_LIMITS.resendCooldownMs,
+      backdated,
     );
     await expect(resend("new@example.com")).resolves.toBe(
       `${page}?saved=invite`,
     );
+    const sends = catalog.rows<{ sent_at: number }>(
+      "SELECT sent_at FROM org_invite_sends WHERE org_id = 'org-a' AND email = 'new@example.com'",
+    );
+    expect(sends).toHaveLength(1);
+    expect(sends[0]?.sent_at).toBeGreaterThan(backdated);
     expect(send).toHaveBeenCalledTimes(2);
   });
 
