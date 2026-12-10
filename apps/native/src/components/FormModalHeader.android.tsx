@@ -50,7 +50,7 @@ export function FormModalHeader({
         </View>
         {!expandedTitle ? (
           <Text
-            variant="h3"
+            variant="headline"
             accessibilityRole="header"
             className="min-w-0 flex-1 text-center"
           >

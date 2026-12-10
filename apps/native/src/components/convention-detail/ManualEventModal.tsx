@@ -195,7 +195,7 @@ function ManualEventModalContent({
             </Pressable>
             {!titleOnOwnRow ? (
               <Text
-                variant="h3"
+                variant="headline"
                 accessibilityRole="header"
                 className="min-w-0 flex-1 text-center"
               >
@@ -220,7 +220,7 @@ function ManualEventModalContent({
             </Pressable>
           </View>
           {titleOnOwnRow ? (
-            <Text variant="h3" accessibilityRole="header" className="pt-2">
+            <Text variant="headline" accessibilityRole="header" className="pt-2">
               {t("convention.addEvent")}
             </Text>
           ) : null}

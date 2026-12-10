@@ -29,7 +29,7 @@ export function CatalogEditionRow({
       focusable={focusable}
       accessibilityLabel={`${edition.name}, ${dateRange}, ${edition.city}${edition.providedBy === "organizer" ? "" : `, ${staffLabel}`}`}
     >
-      <Text variant="label">{edition.name}</Text>
+      <Text variant="headline">{edition.name}</Text>
       <Text variant="caption" className="pt-1 text-muted-foreground">
         {[dateRange, edition.city].filter(Boolean).join(" · ")}
       </Text>

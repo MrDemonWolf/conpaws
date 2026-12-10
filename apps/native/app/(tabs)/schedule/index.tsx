@@ -328,7 +328,7 @@ export default function ScheduleScreen() {
             <View className="pb-1">
               <View className="gap-1 px-4 pt-1 pb-2">
                 {linkedConvention ? (
-                  <Text variant="label">{linkedConvention.name}</Text>
+                  <Text variant="headline">{linkedConvention.name}</Text>
                 ) : null}
                 <Text variant="caption" className="text-muted-foreground">
                   {t("schedule.timesShownInConventionTime")}

@@ -152,7 +152,7 @@ export function EventItem({
   // undefined style object ("Cannot convert undefined value to object").
   const clusterEdge = {
     borderLeftWidth: 3,
-    borderLeftColor: themeTokens[isDark ? "dark" : "light"].primary,
+    borderLeftColor: themeTokens[isDark ? "dark" : "light"].brand,
   } as const;
 
   const row = (
@@ -211,7 +211,10 @@ export function EventItem({
         />
       ) : null}
       <View className="min-w-20 shrink-0">
-        <Text variant="label" className="tabular-nums text-primary">
+        <Text
+          variant="label"
+          className="tabular-nums font-semibold text-primary"
+        >
           {startTime}
         </Text>
         {endTime ? (
@@ -227,9 +230,9 @@ export function EventItem({
       <View className={cn("gap-1.5", stacked ? "self-stretch" : "flex-1")}>
         <View className="flex-row items-start justify-between gap-2">
           <Text
-            variant="label"
+            variant="headline"
             className={cn(
-              "flex-1 font-semibold",
+              "flex-1",
               // Dimmed, never struck through. A line through the title is
               // decoration VoiceOver cannot see, and it punishes low-vision
               // readers; the badge below carries the meaning instead.
@@ -349,10 +352,10 @@ export function EventItem({
         >
           <Star
             size={22}
-            color={themeTokens[isDark ? "dark" : "light"].primary}
+            color={themeTokens[isDark ? "dark" : "light"].brand}
             fill={
               trailingAction.selected
-                ? themeTokens[isDark ? "dark" : "light"].primary
+                ? themeTokens[isDark ? "dark" : "light"].brand
                 : "transparent"
             }
           />
@@ -376,7 +379,7 @@ export function EventItem({
       >
         <Clock
           size={13}
-          color={themeTokens[isDark ? "dark" : "light"].primary}
+          color={themeTokens[isDark ? "dark" : "light"].brand}
         />
         <Text variant="caption" className="font-semibold text-primary">
           {t("convention.sameTimeGroup", {

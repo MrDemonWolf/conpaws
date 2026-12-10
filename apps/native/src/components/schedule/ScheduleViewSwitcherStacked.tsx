@@ -40,7 +40,7 @@ export function ScheduleViewSwitcherStacked({
               TAP_TARGET,
               "justify-center px-4",
               index > 0 && "border-border border-t",
-              selected ? "bg-primary" : "bg-card",
+              selected ? "bg-brand" : "bg-card",
               PRESS_DIM,
             )}
           >
@@ -48,7 +48,9 @@ export function ScheduleViewSwitcherStacked({
               variant="label"
               className={cn(
                 "text-center",
-                selected ? "text-primary-foreground" : "text-foreground",
+                selected
+                  ? "font-semibold text-brand-foreground"
+                  : "font-normal text-foreground",
               )}
             >
               {labels[candidate]}

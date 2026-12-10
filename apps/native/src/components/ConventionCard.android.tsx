@@ -27,7 +27,7 @@ const statusStyles: Record<ConventionCardProps["status"], string> = {
 
 const statusContainerStyles: Record<ConventionCardProps["status"], string> = {
   upcoming: "bg-secondary",
-  active: "bg-primary/10",
+  active: "bg-brand/10",
   ended: "bg-muted",
 };
 
@@ -54,7 +54,7 @@ export function ConventionCard({
         )}
       >
         <View className="flex-1 gap-1">
-          <Text variant="body" className="font-semibold">
+          <Text variant="headline">
             {name}
           </Text>
           {staffLabel ? (

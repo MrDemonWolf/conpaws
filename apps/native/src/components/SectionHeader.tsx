@@ -21,7 +21,7 @@ export function SectionHeader({
         className,
       )}
     >
-      <Text variant="h3" className="shrink">
+      <Text variant="headline" className="shrink">
         {title}
       </Text>
       {subtitle ? (

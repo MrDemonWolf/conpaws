@@ -105,7 +105,7 @@ export function Badge({
       <Text
         className={cn(
           "text-footnote",
-          strong ? "font-semibold" : "font-medium",
+          strong ? "font-semibold" : "font-normal",
           styles.text,
         )}
       >
