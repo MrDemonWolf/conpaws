@@ -19,7 +19,7 @@ import {
 import { getAdminBindings, getCatalogDatabase } from "../../lib/db";
 import { adminPublicUrl } from "../../lib/public-url";
 import { buildPublicSnapshot, getConventionWorkspace } from "../../lib/queries";
-import { ADMIN_ROLE_SQL, isAdminRole, SIGN_IN_POLICY } from "../../lib/sign-in";
+import { PLATFORM_ROLE_SQL, SIGN_IN_POLICY } from "../../lib/sign-in";
 
 function conventionValues(formData: FormData) {
   return conventionInputSchema.safeParse({
@@ -1058,7 +1058,7 @@ export async function updateAdminRole(formData: FormData) {
         `UPDATE admin_members
          SET role = ?, status = ?
          WHERE email = ?
-           AND ${ADMIN_ROLE_SQL}
+           AND ${PLATFORM_ROLE_SQL}
            AND (
              role != 'owner'
              OR status != 'active'
@@ -1103,7 +1103,7 @@ export async function updateAdminRole(formData: FormData) {
       .bind(email)
       .first<{ role: string }>();
     redirect(
-      member && !isAdminRole(member.role)
+      member && member.role !== "owner" && member.role !== "editor"
         ? "/team?error=unknown-role"
         : "/team?error=last-owner",
     );

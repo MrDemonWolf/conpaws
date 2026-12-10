@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   addInvite,
   addMember,
+  addOrg,
+  addOrgInvite,
   allowMemberRole,
   createTestCatalog,
   type TestCatalog,
@@ -105,26 +107,38 @@ describe("asking for a code", () => {
     });
   });
 
-  it("looks the same for a role it does not grant, and emails it nothing", async () => {
-    // A `member` row as the org-isolation migration (0010) allows it, left
-    // behind by a rollback to this code.
-    allowMemberRole(catalog);
-    addMember(catalog, "staffer@example.com", "editor");
-    addMember(catalog, "partner@example.com", "member");
-    const forEditor = await askForCode("staffer@example.com");
-    const editorCookie = state.writes.get(ATTEMPT);
-
-    state.jar.clear();
-    const forPartner = await askForCode("partner@example.com");
-    const partnerCookie = state.writes.get(ATTEMPT);
-
-    expect(forPartner).toBe(forEditor);
-    expect(partnerCookie?.options).toEqual(editorCookie?.options);
-    expect(partnerCookie?.value).toHaveLength(editorCookie?.value.length ?? 0);
-    expect(send).toHaveBeenCalledOnce();
-    expect(send.mock.calls[0]?.[0]).toMatchObject({
-      to: "staffer@example.com",
+  it("looks exactly the same for an org invitee, a stranger and a member", async () => {
+    addMember(catalog, "member1@example.com");
+    addOrg(catalog, "org-a");
+    addOrgInvite(catalog, "org-a", "invite1@example.com", {
+      expiresAt: Date.now() + 60_000,
     });
+    const seen = [];
+    // Same lengths: the cookie carries what was typed.
+    for (const email of [
+      "invite1@example.com",
+      "nobody1@example.com",
+      "member1@example.com",
+    ]) {
+      state.jar.clear();
+      state.writes.clear();
+      const destination = await askForCode(email);
+      const cookie = state.writes.get(ATTEMPT);
+      seen.push({
+        destination,
+        options: cookie?.options,
+        length: cookie?.value.length,
+        writes: [...state.writes.keys()],
+      });
+    }
+    expect(seen[1]).toEqual(seen[0]);
+    expect(seen[2]).toEqual(seen[0]);
+    expect(seen[0]?.destination).toBe("/sign-in/code");
+    // Only the invitee and the member were emailed, after the response.
+    expect(send.mock.calls.map(([message]) => message.to)).toEqual([
+      "invite1@example.com",
+      "member1@example.com",
+    ]);
   });
 
   it("sets a strict browser-bound attempt cookie", async () => {
@@ -328,6 +342,45 @@ describe("entering the code", () => {
     ).toEqual([{ email: "new@example.com", role: "editor", status: "active" }]);
     await expect(getAdminGate()).resolves.toMatchObject({
       status: "authorized",
+    });
+  });
+
+  it("signs an org invitee in as a member of that org only", async () => {
+    addMember(catalog, "owner@example.com", "owner");
+    addOrg(catalog, "org-a");
+    addOrgInvite(catalog, "org-a", "partner@example.com", {
+      orgRole: "org_owner",
+      expiresAt: Date.now() + 60_000,
+    });
+    await askForCode("partner@example.com");
+    await expect(
+      redirectOf(() => verifySignInCode(form({ code: lastCode() }))),
+    ).resolves.toBe("/account?setup=1");
+    expect(
+      catalog.rows(
+        "SELECT email, role, status, created_by FROM admin_members WHERE email = 'partner@example.com'",
+      ),
+    ).toEqual([
+      {
+        email: "partner@example.com",
+        role: "member",
+        status: "active",
+        created_by: "owner@example.com",
+      },
+    ]);
+    expect(
+      catalog.rows("SELECT org_id, member_email, org_role FROM org_members"),
+    ).toEqual([
+      {
+        org_id: "org-a",
+        member_email: "partner@example.com",
+        org_role: "org_owner",
+      },
+    ]);
+    expect(catalog.rows("SELECT * FROM org_invites")).toEqual([]);
+    await expect(getAdminGate()).resolves.toMatchObject({
+      status: "authorized",
+      session: { email: "partner@example.com", role: "member" },
     });
   });
 

@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import {
   index,
   integer,
+  primaryKey,
   sqliteTable,
   text,
   uniqueIndex,
@@ -13,10 +14,14 @@ export const adminSetup = sqliteTable("admin_setup", {
   completedAt: integer("completed_at").notNull(),
 });
 
+/**
+ * Platform roles. `owner` and `editor` reach the whole catalog; `member` has
+ * no platform rights, and their only access comes from `org_members`.
+ */
 export const adminMembers = sqliteTable("admin_members", {
   email: text("email").primaryKey(),
   displayName: text("display_name"),
-  role: text("role", { enum: ["owner", "editor"] }).notNull(),
+  role: text("role", { enum: ["owner", "editor", "member"] }).notNull(),
   status: text("status", { enum: ["active", "disabled"] })
     .notNull()
     .default("active"),
@@ -32,6 +37,61 @@ export const adminInvites = sqliteTable("admin_invites", {
   createdAt: integer("created_at").notNull(),
   expiresAt: integer("expires_at").notNull(),
 });
+
+/** A partner team that maintains its own cons. Names are unique, ignoring case. */
+export const organizations = sqliteTable(
+  "organizations",
+  {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    createdAt: integer("created_at").notNull(),
+    createdBy: text("created_by").notNull(),
+  },
+  (table) => [
+    uniqueIndex("organizations_name_unique").on(
+      sql`${table.name} COLLATE NOCASE`,
+    ),
+  ],
+);
+
+/** Org roles: an org owner manages the org's team, an org editor its cons. */
+export const orgMembers = sqliteTable(
+  "org_members",
+  {
+    orgId: text("org_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    memberEmail: text("member_email")
+      .notNull()
+      .references(() => adminMembers.email, { onDelete: "cascade" }),
+    orgRole: text("org_role", { enum: ["org_owner", "org_editor"] }).notNull(),
+    createdAt: integer("created_at").notNull(),
+    createdBy: text("created_by").notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.orgId, table.memberEmail] }),
+    index("org_members_member_idx").on(table.memberEmail),
+  ],
+);
+
+/** Lets an address with no membership receive a code and join an org. */
+export const orgInvites = sqliteTable(
+  "org_invites",
+  {
+    orgId: text("org_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    email: text("email").notNull(),
+    orgRole: text("org_role", { enum: ["org_owner", "org_editor"] }).notNull(),
+    invitedBy: text("invited_by").notNull(),
+    createdAt: integer("created_at").notNull(),
+    expiresAt: integer("expires_at").notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.orgId, table.email] }),
+    index("org_invites_email_idx").on(table.email),
+  ],
+);
 
 /** One row per emailed code; only an HMAC of the code is stored. */
 export const adminSignInCodes = sqliteTable(
@@ -95,6 +155,11 @@ export const conventions = sqliteTable(
     timezone: text("timezone").notNull(),
     venue: text("venue").notNull().default(""),
     officialUrl: text("official_url").notNull(),
+    /**
+     * The org that maintains this con. NULL is staff-maintained: only the
+     * platform team may edit it. Only org hand-over changes it, never a form.
+     */
+    orgId: text("org_id").references(() => organizations.id),
     // #160: only organization hand-over may set organizer.
     listingSource: text("listing_source", {
       enum: ["conpaws_staff", "organizer"],
@@ -130,6 +195,7 @@ export const conventions = sqliteTable(
       .on(table.publishedSlug)
       .where(sql`${table.publishedSlug} IS NOT NULL`),
     index("conventions_status_start_idx").on(table.status, table.startsOn),
+    index("conventions_org_idx").on(table.orgId),
   ],
 );
 
@@ -214,6 +280,9 @@ export const catalogSchema = {
   auditLog,
   conventionRevisions,
   conventions,
+  orgInvites,
+  orgMembers,
+  organizations,
   scheduleEvents,
 };
 
@@ -223,3 +292,6 @@ export type Convention = typeof conventions.$inferSelect;
 export type ScheduleEvent = typeof scheduleEvents.$inferSelect;
 export type ConventionRevision = typeof conventionRevisions.$inferSelect;
 export type AuditEntry = typeof auditLog.$inferSelect;
+export type Organization = typeof organizations.$inferSelect;
+export type OrgMember = typeof orgMembers.$inferSelect;
+export type OrgInvite = typeof orgInvites.$inferSelect;

@@ -2,11 +2,11 @@
  * Email-code sign-in for the admin console.
  *
  * A fresh console lets its first verified signup become owner. Afterwards,
- * only members and live invitees receive codes. Eligibility is decided after
- * the browser has its response, and every failed code check looks the same, so neither form
- * reveals who is on the team. Codes are stored as an HMAC bound to the
- * browser attempt that asked for them; sessions as the SHA-256 of a random
- * cookie token.
+ * only members and live invitees (platform or org) receive codes.
+ * Eligibility is decided after the browser has its response, and every
+ * failed code check looks the same, so neither form reveals who is on the
+ * team. Codes are stored as an HMAC bound to the browser attempt that asked
+ * for them; sessions as the SHA-256 of a random cookie token.
  */
 import type { AdminBindings } from "./db";
 import {
@@ -18,7 +18,12 @@ import {
   verifySignInCodeHash,
 } from "./sign-in-crypto";
 
-export type AdminRole = "owner" | "editor";
+/**
+ * A platform role. `owner` and `editor` reach the whole catalog. `member` is
+ * an outside person with no platform rights: their only access comes from
+ * org_members, through the scoped gates in auth.ts.
+ */
+export type AdminRole = "owner" | "editor" | "member";
 
 /**
  * The roles this code grants, as an allowlist. A row with any other role, such
@@ -27,8 +32,15 @@ export type AdminRole = "owner" | "editor";
  * AdminRole will not compile until it is added here; `ADMIN_ROLE_SQL` must
  * list the same roles.
  */
-const ADMIN_ROLES: Record<AdminRole, true> = { owner: true, editor: true };
-export const ADMIN_ROLE_SQL = "role IN ('owner', 'editor')";
+const ADMIN_ROLES: Record<AdminRole, true> = {
+  owner: true,
+  editor: true,
+  // Known, and deliberately not a platform role. isPlatformRole is the
+  // catalog-wide gate. Any role absent from this record still gets nothing.
+  member: true,
+};
+export const ADMIN_ROLE_SQL = "role IN ('owner', 'editor', 'member')";
+export const PLATFORM_ROLE_SQL = "role IN ('owner', 'editor')";
 
 export function isAdminRole(role: unknown): role is AdminRole {
   return typeof role === "string" && Object.hasOwn(ADMIN_ROLES, role);
@@ -85,6 +97,24 @@ export type IssueResult = "sent" | "undelivered" | "ineligible" | "throttled";
 
 const OWNER_SETUP_OPEN = `NOT EXISTS (SELECT 1 FROM admin_setup)
   AND NOT EXISTS (SELECT 1 FROM admin_members)`;
+
+/**
+ * Who may be sent a code: anyone while first-owner setup is open, an active
+ * member of any role, or an address with no membership row at all and a live
+ * platform or org invite. A disabled member never qualifies, invite or not.
+ * `email` and `now` name the SQL parameters that hold the address and time.
+ */
+function codeEligibility(email: string, now: string) {
+  return `(${OWNER_SETUP_OPEN})
+    OR EXISTS (SELECT 1 FROM admin_members WHERE email = ${email} AND status = 'active' AND ${ADMIN_ROLE_SQL})
+    OR (
+      NOT EXISTS (SELECT 1 FROM admin_members WHERE email = ${email})
+      AND (
+        EXISTS (SELECT 1 FROM admin_invites WHERE email = ${email} AND expires_at > ${now})
+        OR EXISTS (SELECT 1 FROM org_invites WHERE email = ${email} AND expires_at > ${now})
+      )
+    )`;
+}
 
 export async function isOwnerSetupOpen(database: D1Database) {
   return Boolean(
@@ -147,16 +177,7 @@ export async function issueSignInCode(input: {
         `INSERT INTO admin_sign_in_codes
            (id, attempt_id, email, code_hash, requester, attempts, created_at, expires_at)
          SELECT ?1, ?2, ?3, ?4, ?5, 0, ?6, ?14
-         WHERE (
-             (${OWNER_SETUP_OPEN})
-             OR
-             EXISTS (SELECT 1 FROM admin_members
-                     WHERE email = ?3 AND status = 'active' AND ${ADMIN_ROLE_SQL})
-             OR (
-               NOT EXISTS (SELECT 1 FROM admin_members WHERE email = ?3)
-               AND EXISTS (SELECT 1 FROM admin_invites WHERE email = ?3 AND expires_at > ?6)
-             )
-           )
+         WHERE (${codeEligibility("?3", "?6")})
            AND ${limits}`,
       )
       .bind(
@@ -191,16 +212,7 @@ export async function issueSignInCode(input: {
 
   // Nothing was sent. Say why, for logs and tests; the visitor never sees it.
   const eligible = await database
-    .prepare(
-      `SELECT 1 AS eligible WHERE
-         (${OWNER_SETUP_OPEN}) OR
-         EXISTS (SELECT 1 FROM admin_members
-                 WHERE email = ?1 AND status = 'active' AND ${ADMIN_ROLE_SQL})
-         OR (
-           NOT EXISTS (SELECT 1 FROM admin_members WHERE email = ?1)
-           AND EXISTS (SELECT 1 FROM admin_invites WHERE email = ?1 AND expires_at > ?2)
-         )`,
-    )
+    .prepare(`SELECT 1 AS eligible WHERE ${codeEligibility("?1", "?2")}`)
     .bind(email, now)
     .first();
   return eligible ? "throttled" : "ineligible";
@@ -288,6 +300,14 @@ export type Admission =
 /**
  * The caller must first verify an email code. The first verified signup claims
  * ownership atomically; later sign-ins retain the member/invite rules.
+ *
+ * Org invites, all in the same batch: an address with no membership and a
+ * live org invite joins as a platform `member`, created by its inviter. Then,
+ * for any active member (whatever the platform role), every live org invite
+ * becomes an org membership, is recorded against its org, and is deleted.
+ * A platform invite wins over an org invite for the platform role. Disabled
+ * members are never admitted or converted. A `member` left with no org (for
+ * example re-enabled after removal) has no access and is not admitted.
  */
 export async function admitMember(input: {
   database: D1Database;
@@ -344,20 +364,74 @@ export async function admitMember(input: {
          WHERE email = ?1 AND EXISTS (SELECT 1 FROM admin_members WHERE email = ?1)`,
       )
       .bind(email),
+    // Not a member, but invited to an org: join as a platform `member`, whose
+    // only access is the org memberships created next.
+    database
+      .prepare(
+        `INSERT INTO admin_members (email, role, status, created_at, created_by)
+         SELECT ?1, 'member', 'active', ?2,
+           (SELECT invited_by FROM org_invites
+            WHERE email = ?1 AND expires_at > ?2
+            ORDER BY created_at, org_id LIMIT 1)
+         WHERE NOT EXISTS (SELECT 1 FROM admin_members WHERE email = ?1)
+           AND EXISTS (SELECT 1 FROM org_invites WHERE email = ?1 AND expires_at > ?2)`,
+      )
+      .bind(email, now),
+    // Recorded against the org, so the org's own activity can show it.
+    database
+      .prepare(
+        `INSERT INTO audit_log (id, actor_email, action, resource_type, resource_id, summary)
+         SELECT lower(hex(randomblob(16))), ?1, 'org.invite-accepted', 'organization', i.org_id,
+           'Joined as ' || CASE i.org_role WHEN 'org_owner' THEN 'org owner' ELSE 'org editor' END
+         FROM org_invites i
+         WHERE i.email = ?1 AND i.expires_at > ?2
+           AND EXISTS (SELECT 1 FROM admin_members WHERE email = ?1 AND status = 'active')
+           AND NOT EXISTS (
+             SELECT 1 FROM org_members m WHERE m.org_id = i.org_id AND m.member_email = ?1
+           )`,
+      )
+      .bind(email, now),
+    // An existing org membership keeps its role; an invite never changes it.
+    database
+      .prepare(
+        `INSERT INTO org_members (org_id, member_email, org_role, created_at, created_by)
+         SELECT org_id, email, org_role, ?2, invited_by FROM org_invites
+         WHERE email = ?1 AND expires_at > ?2
+           AND EXISTS (SELECT 1 FROM admin_members WHERE email = ?1 AND status = 'active')
+         ON CONFLICT(org_id, member_email) DO NOTHING`,
+      )
+      .bind(email, now),
+    database
+      .prepare(
+        `DELETE FROM org_invites
+         WHERE email = ?1
+           AND EXISTS (SELECT 1 FROM admin_members WHERE email = ?1 AND status = 'active')
+           AND EXISTS (
+             SELECT 1 FROM org_members
+             WHERE org_id = org_invites.org_id AND member_email = ?1
+           )`,
+      )
+      .bind(email),
   ]);
 
   const member = await database
     .prepare(
-      "SELECT role, status, display_name AS displayName FROM admin_members WHERE email = ?1",
+      `SELECT role, status, display_name AS displayName,
+         EXISTS (SELECT 1 FROM org_members WHERE member_email = ?1) AS inOrg
+       FROM admin_members WHERE email = ?1`,
     )
     .bind(email)
     .first<{
       role: AdminRole;
       status: "active" | "disabled";
       displayName: string | null;
+      inOrg: number;
     }>();
   if (!member || !isAdminRole(member.role)) return { status: "not-invited" };
   if (member.status !== "active") return { status: "disabled" };
+  if (member.role === "member" && !member.inOrg) {
+    return { status: "not-invited" };
+  }
   return {
     status: "member",
     role: member.role,

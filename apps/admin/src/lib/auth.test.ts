@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  addConvention,
   addMember,
+  addOrg,
+  addOrgMember,
   allowMemberRole,
   createTestCatalog,
   type TestCatalog,
@@ -12,6 +15,9 @@ import {
 } from "../test/next-request";
 
 const request = vi.hoisted(() => ({ current: null as RequestState | null }));
+const { NOT_FOUND } = vi.hoisted(() => ({
+  NOT_FOUND: "NEXT_HTTP_ERROR_FALLBACK;404",
+}));
 
 vi.mock("next/headers", () => ({
   cookies: async () => request.current?.cookies,
@@ -21,12 +27,21 @@ vi.mock("next/navigation", () => ({
   redirect: (destination: string) => {
     throw new Error(`NEXT_REDIRECT:${destination}`);
   },
+  notFound: () => {
+    throw new Error(NOT_FOUND);
+  },
 }));
 vi.mock("@opennextjs/cloudflare", () => ({
   getCloudflareContext: async () => request.current?.context(),
 }));
 
-import { getAdminGate, requireAdmin } from "./auth";
+import {
+  getAdminGate,
+  requireAdmin,
+  requireConsoleAccess,
+  requireConventionAccess,
+  requireOrgOwner,
+} from "./auth";
 import { SIGN_IN_POLICY, startSession } from "./sign-in";
 
 const SESSION = "__Host-conpaws_admin_session";
@@ -115,9 +130,9 @@ describe("the admin gate", () => {
       });
     }
     await signedIn("partner@example.com", "member");
-    await expect(getAdminGate()).resolves.toEqual({
-      status: "not-provisioned",
-      email: "partner@example.com",
+    await expect(getAdminGate()).resolves.toMatchObject({
+      status: "authorized",
+      session: { role: "member", email: "partner@example.com" },
     });
   });
 
@@ -173,7 +188,7 @@ describe("requireAdmin", () => {
     await signedIn("partner@example.com", "member");
     for (const minimum of ["editor", "owner"] as const) {
       await expect(requireAdmin(minimum), minimum).rejects.toThrow(
-        "Admin access denied: not-provisioned",
+        "Admin access denied: platform role required",
       );
     }
     await signedIn("editor@example.com", "editor");
@@ -188,6 +203,26 @@ describe("requireAdmin", () => {
     await expect(
       redirectOf(() => requireAdmin("owner", { confirmAt: "/team" })),
     ).resolves.toBe("/team?confirm=required");
+  });
+
+  it("refuses outside org staff, even an org owner, and a disabled member", async () => {
+    addOrg(catalog, "org-a");
+    await signedIn("partner@example.com", "member");
+    addOrgMember(catalog, "org-a", "partner@example.com", "org_owner");
+    await expect(requireAdmin()).rejects.toThrow(
+      "Admin access denied: platform role required",
+    );
+    await expect(requireAdmin("owner")).rejects.toThrow(
+      "Admin access denied: platform role required",
+    );
+
+    await signedIn("off@example.com", "owner");
+    catalog.exec(
+      "UPDATE admin_members SET status = 'disabled' WHERE email = 'off@example.com'",
+    );
+    await expect(requireAdmin()).rejects.toThrow(
+      "Admin access denied: disabled",
+    );
   });
 
   it("lets a freshly verified owner change the team", async () => {
@@ -241,5 +276,280 @@ describe("the local development shortcut", () => {
       });
       expect(catalog.rows("SELECT * FROM admin_members")).toEqual([]);
     }
+  });
+});
+
+/**
+ * Two partner orgs with a con each, plus a staff con with no org. Every gate
+ * below runs its real D1 lookups; only the cookie and the Worker context are
+ * stand-ins.
+ */
+describe("org isolation gates", () => {
+  const tokens = new Map<string, string>();
+
+  async function person(
+    email: string,
+    role: "owner" | "editor" | "member",
+    org?: { id: string; role: "org_owner" | "org_editor" },
+  ) {
+    tokens.set(email, await signedIn(email, role));
+    if (org) addOrgMember(catalog, org.id, email, org.role);
+  }
+
+  function as(email: string) {
+    const token = tokens.get(email);
+    if (!token) throw new Error(`no session for ${email}`);
+    state.jar.set(SESSION, token);
+  }
+
+  beforeEach(async () => {
+    setup();
+    tokens.clear();
+    addOrg(catalog, "org-a", "Con A Team");
+    addOrg(catalog, "org-b", "Con B Team");
+    addConvention(catalog, "con-a", { orgId: "org-a" });
+    addConvention(catalog, "con-b", { orgId: "org-b" });
+    addConvention(catalog, "con-staff");
+    await person("owner@example.com", "owner");
+    await person("editor@example.com", "editor");
+    await person("a-owner@example.com", "member", {
+      id: "org-a",
+      role: "org_owner",
+    });
+    await person("a-editor@example.com", "member", {
+      id: "org-a",
+      role: "org_editor",
+    });
+    await person("b-editor@example.com", "member", {
+      id: "org-b",
+      role: "org_editor",
+    });
+    await person("lonely@example.com", "member");
+    await person("a-off@example.com", "member", {
+      id: "org-a",
+      role: "org_editor",
+    });
+    catalog.exec(
+      "UPDATE admin_members SET status = 'disabled' WHERE email = 'a-off@example.com'",
+    );
+    state.jar.clear();
+  });
+
+  describe("requireConventionAccess", () => {
+    it("lets platform owners and editors act on every con", async () => {
+      for (const email of ["owner@example.com", "editor@example.com"]) {
+        as(email);
+        for (const id of ["con-a", "con-b", "con-staff"]) {
+          await expect(
+            requireConventionAccess(id),
+            `${email} ${id}`,
+          ).resolves.toMatchObject({
+            email,
+            conventionId: id,
+            via: "platform",
+          });
+        }
+      }
+    });
+
+    it("lets org staff act only on their own org's cons", async () => {
+      as("a-editor@example.com");
+      await expect(requireConventionAccess("con-a")).resolves.toMatchObject({
+        email: "a-editor@example.com",
+        role: "member",
+        conventionId: "con-a",
+        orgId: "org-a",
+        via: "org",
+        orgRole: "org_editor",
+      });
+      as("a-owner@example.com");
+      await expect(requireConventionAccess("con-a")).resolves.toMatchObject({
+        via: "org",
+        orgRole: "org_owner",
+      });
+      as("b-editor@example.com");
+      await expect(requireConventionAccess("con-b")).resolves.toMatchObject({
+        conventionId: "con-b",
+      });
+    });
+
+    it("answers another org's con, a staff con and an unknown id the same way", async () => {
+      for (const email of [
+        "a-editor@example.com",
+        "a-owner@example.com",
+        "lonely@example.com",
+      ]) {
+        as(email);
+        for (const id of ["con-b", "con-staff", "no-such-con", ""]) {
+          await expect(
+            requireConventionAccess(id),
+            `${email} ${id}`,
+          ).rejects.toThrow(NOT_FOUND);
+        }
+      }
+      // Platform staff get the same answer for an id that does not exist.
+      as("owner@example.com");
+      await expect(requireConventionAccess("no-such-con")).rejects.toThrow(
+        NOT_FOUND,
+      );
+    });
+
+    it("refuses signed-out visitors and disabled members before any lookup", async () => {
+      await expect(
+        redirectOf(() => requireConventionAccess("con-a")),
+      ).resolves.toBe("/sign-in");
+      as("a-off@example.com");
+      await expect(requireConventionAccess("con-a")).rejects.toThrow(
+        "Admin access denied: disabled",
+      );
+    });
+
+    it("reads org membership and con ownership at call time", async () => {
+      as("a-editor@example.com");
+      catalog.exec(
+        "DELETE FROM org_members WHERE member_email = 'a-editor@example.com'",
+      );
+      await expect(requireConventionAccess("con-a")).rejects.toThrow(NOT_FOUND);
+
+      as("b-editor@example.com");
+      catalog.exec("UPDATE conventions SET org_id = NULL WHERE id = 'con-b'");
+      await expect(requireConventionAccess("con-b")).rejects.toThrow(NOT_FOUND);
+      catalog.exec(
+        "UPDATE conventions SET org_id = 'org-b' WHERE id = 'con-a'",
+      );
+      await expect(requireConventionAccess("con-a")).resolves.toMatchObject({
+        orgId: "org-b",
+      });
+    });
+
+    it("drops platform reach as soon as a platform editor becomes a member", async () => {
+      as("editor@example.com");
+      catalog.exec(
+        "UPDATE admin_members SET role = 'member' WHERE email = 'editor@example.com'",
+      );
+      await expect(requireConventionAccess("con-a")).rejects.toThrow(NOT_FOUND);
+    });
+  });
+
+  describe("requireConsoleAccess", () => {
+    it("gives platform staff the whole catalog", async () => {
+      for (const email of ["owner@example.com", "editor@example.com"]) {
+        as(email);
+        await expect(requireConsoleAccess(), email).resolves.toMatchObject({
+          email,
+          scope: { kind: "platform" },
+        });
+      }
+    });
+
+    it("gives org staff only their orgs, and marks the ones they own", async () => {
+      as("a-owner@example.com");
+      await expect(requireConsoleAccess()).resolves.toMatchObject({
+        scope: { kind: "org", orgIds: ["org-a"], ownedOrgIds: ["org-a"] },
+      });
+      addOrgMember(catalog, "org-b", "a-editor@example.com", "org_owner");
+      as("a-editor@example.com");
+      await expect(requireConsoleAccess()).resolves.toMatchObject({
+        scope: {
+          kind: "org",
+          orgIds: ["org-a", "org-b"],
+          ownedOrgIds: ["org-b"],
+        },
+      });
+    });
+
+    it("refuses a member with no org, a disabled member and a signed-out visitor", async () => {
+      as("lonely@example.com");
+      await expect(requireConsoleAccess()).rejects.toThrow(
+        "Admin access denied: no organization",
+      );
+      as("a-off@example.com");
+      await expect(requireConsoleAccess()).rejects.toThrow(
+        "Admin access denied: disabled",
+      );
+      state.jar.clear();
+      await expect(redirectOf(() => requireConsoleAccess())).resolves.toBe(
+        "/sign-in",
+      );
+    });
+  });
+
+  describe("requireOrgOwner", () => {
+    it("lets the platform owner manage any org's team", async () => {
+      as("owner@example.com");
+      for (const id of ["org-a", "org-b"]) {
+        await expect(requireOrgOwner(id), id).resolves.toMatchObject({
+          orgId: id,
+          via: "platform",
+        });
+      }
+      await expect(requireOrgOwner("no-such-org")).rejects.toThrow(NOT_FOUND);
+    });
+
+    it("lets an org owner manage only their own org", async () => {
+      as("a-owner@example.com");
+      await expect(requireOrgOwner("org-a")).resolves.toMatchObject({
+        email: "a-owner@example.com",
+        orgId: "org-a",
+        via: "org",
+      });
+      for (const id of ["org-b", "no-such-org", ""]) {
+        await expect(requireOrgOwner(id), id).rejects.toThrow(NOT_FOUND);
+      }
+    });
+
+    it("refuses platform editors, org editors and members with no org", async () => {
+      for (const email of [
+        "editor@example.com",
+        "a-editor@example.com",
+        "lonely@example.com",
+      ]) {
+        as(email);
+        await expect(requireOrgOwner("org-a"), email).rejects.toThrow(
+          NOT_FOUND,
+        );
+      }
+    });
+
+    it("refuses signed-out visitors and disabled org owners", async () => {
+      await expect(redirectOf(() => requireOrgOwner("org-a"))).resolves.toBe(
+        "/sign-in",
+      );
+      catalog.exec(
+        "UPDATE admin_members SET status = 'disabled' WHERE email = 'a-owner@example.com'",
+      );
+      as("a-owner@example.com");
+      await expect(requireOrgOwner("org-a")).rejects.toThrow(
+        "Admin access denied: disabled",
+      );
+    });
+
+    it("asks for a fresh code before team changes, after checking access", async () => {
+      tokens.set(
+        "stale@example.com",
+        await signedIn(
+          "stale@example.com",
+          "member",
+          SIGN_IN_POLICY.freshSessionMs,
+        ),
+      );
+      addOrgMember(catalog, "org-a", "stale@example.com", "org_owner");
+      as("stale@example.com");
+      await expect(requireOrgOwner("org-a")).resolves.toMatchObject({
+        orgId: "org-a",
+      });
+      await expect(
+        redirectOf(() => requireOrgOwner("org-a", { confirmAt: "/team" })),
+      ).resolves.toBe("/team?confirm=required");
+      // Someone without access learns nothing from the confirm step.
+      await expect(
+        requireOrgOwner("org-b", { confirmAt: "/team" }),
+      ).rejects.toThrow(NOT_FOUND);
+
+      as("a-owner@example.com");
+      await expect(
+        requireOrgOwner("org-a", { confirmAt: "/team" }),
+      ).resolves.toMatchObject({ orgId: "org-a" });
+    });
   });
 });

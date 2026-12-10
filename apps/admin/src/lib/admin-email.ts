@@ -80,14 +80,17 @@ export function signInCodeEmail(to: string, code: string): AdminEmail {
   };
 }
 
-const roleLabels: Record<AdminRole, string> = {
+/** Platform invites grant owner or editor; `member` comes from org invites. */
+type PlatformInviteRole = Exclude<AdminRole, "member">;
+
+const roleLabels: Record<PlatformInviteRole, string> = {
   owner: "an owner",
   editor: "an editor",
 };
 
 export function inviteEmail(input: {
   to: string;
-  role: AdminRole;
+  role: PlatformInviteRole;
   invitedBy: string;
   signInUrl: string | null;
   expiresAt: number;
