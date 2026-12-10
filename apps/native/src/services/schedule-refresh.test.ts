@@ -370,6 +370,34 @@ describe("refreshConventionSchedule outcomes", () => {
     expect(updateConvention).not.toHaveBeenCalled();
   });
 
+  it("updates the stored provider from the index without a new schedule", async () => {
+    catalogList.mockResolvedValueOnce([
+      {
+        id: "catalog-con",
+        slug: "sample-con",
+        revision: 4,
+        providedBy: "organizer",
+        officialUrl: "https://organizer.example/",
+      },
+    ]);
+    const result = await refreshConventionSchedule(
+      convention({
+        icalUrl: null,
+        catalogSlug: "sample-con",
+        catalogRevision: 4,
+      }),
+      deps,
+      { now: NOW },
+    );
+    expect(result.status).toBe("unchanged");
+    expect(updateConvention).toHaveBeenCalledWith("con-1", {
+      providedBy: "organizer",
+      officialUrl: "https://organizer.example/",
+    });
+    expect(deps.refreshCaches).toHaveBeenCalledWith("con-1");
+    expect(catalogSchedule).not.toHaveBeenCalled();
+  });
+
   it("stamps a convention missing from the index without downloading", async () => {
     catalogList.mockResolvedValueOnce([]);
     const result = await refreshConventionSchedule(
