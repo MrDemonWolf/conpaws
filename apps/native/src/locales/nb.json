@@ -877,6 +877,9 @@
       "successAnnouncement": "{{name}} er lastet ned. Velg ditt første panel.",
       "venue": "Sted",
       "offlineAvailable": "Tilgjengelig uten nett etter nedlasting"
-    }
+    },
+    "providedByStaff": "Provided by ConPaws staff",
+    "officialSite": "Official site",
+    "claimListing": "Run this con? Claim it"
   }
 }

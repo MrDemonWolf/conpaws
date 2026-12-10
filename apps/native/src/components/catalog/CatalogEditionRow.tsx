@@ -9,6 +9,7 @@ export function CatalogEditionRow({
   scheduleNotYetLabel,
   onPress,
   focusable,
+  staffLabel,
 }: {
   edition: CatalogEdition;
   dateRange: string;
@@ -18,18 +19,24 @@ export function CatalogEditionRow({
   onPress: () => void;
   /** False only for a pretend row inside a how-to picture. */
   focusable?: boolean;
+  staffLabel?: string;
 }) {
   return (
     <Row
       className="mx-4 mb-2 rounded-2xl border border-border bg-card px-4 py-3"
       onPress={onPress}
       focusable={focusable}
-      accessibilityLabel={`${edition.name}, ${dateRange}, ${edition.city}`}
+      accessibilityLabel={`${edition.name}, ${dateRange}, ${edition.city}${edition.providedBy === "organizer" ? "" : `, ${staffLabel ?? "Provided by ConPaws staff"}`}`}
     >
       <Text variant="label">{edition.name}</Text>
       <Text variant="caption" className="pt-1 text-muted-foreground">
         {[dateRange, edition.city].filter(Boolean).join(" · ")}
       </Text>
+      {edition.providedBy !== "organizer" ? (
+        <Text variant="caption" className="pt-1 text-muted-foreground">
+          {staffLabel ?? "Provided by ConPaws staff"}
+        </Text>
+      ) : null}
       <Badge
         variant={scheduleReady ? "info" : "neutral"}
         label={scheduleReady ? scheduleReadyLabel : scheduleNotYetLabel}

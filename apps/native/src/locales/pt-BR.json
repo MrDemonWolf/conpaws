@@ -877,6 +877,9 @@
       "successAnnouncement": "{{name}} foi baixada. Escolha seu primeiro painel.",
       "venue": "Local",
       "offlineAvailable": "Disponível offline após o download"
-    }
+    },
+    "providedByStaff": "Provided by ConPaws staff",
+    "officialSite": "Official site",
+    "claimListing": "Run this con? Claim it"
   }
 }

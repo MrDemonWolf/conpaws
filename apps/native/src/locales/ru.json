@@ -897,6 +897,9 @@
       "scheduleReady_many": "{{count}} событий · Готово к загрузке",
       "venue": "Место проведения",
       "offlineAvailable": "Доступно офлайн после скачивания"
-    }
+    },
+    "providedByStaff": "Provided by ConPaws staff",
+    "officialSite": "Official site",
+    "claimListing": "Run this con? Claim it"
   }
 }

@@ -42,6 +42,8 @@ export interface CatalogEdition {
   endsOn: string;
   timezone: string;
   venue: string;
+  officialUrl?: string;
+  providedBy?: "conpaws_staff" | "organizer";
   availability: (typeof CATALOG_AVAILABILITIES)[number];
   scheduleStatus: (typeof CATALOG_SCHEDULE_STATUSES)[number];
   revision: number;
@@ -61,6 +63,8 @@ export interface CatalogScheduleResponse {
   timezone: string;
   status: (typeof CATALOG_SCHEDULE_STATUSES)[number];
   sessions: CatalogSession[];
+  officialUrl?: string;
+  providedBy?: "conpaws_staff" | "organizer";
 }
 
 export type CatalogSchedule = CatalogScheduleResponse;
@@ -146,6 +150,11 @@ export function isCatalogEdition(value: unknown): value is CatalogEdition {
     value.startsOn <= value.endsOn &&
     isValidTimeZone(value.timezone) &&
     typeof value.venue === "string" &&
+    (value.officialUrl === undefined ||
+      typeof value.officialUrl === "string") &&
+    (value.providedBy === undefined ||
+      value.providedBy === "conpaws_staff" ||
+      value.providedBy === "organizer") &&
     CATALOG_AVAILABILITIES.includes(
       value.availability as CatalogEdition["availability"],
     ) &&
@@ -179,6 +188,9 @@ export function isCatalogScheduleResponse(
     (value.revision as number) > 0 &&
     isValidTimeZone(value.timezone) &&
     isScheduleStatus(value.status) &&
+    (value.providedBy === undefined ||
+      value.providedBy === "conpaws_staff" ||
+      value.providedBy === "organizer") &&
     isSessionList(value.sessions, value.timezone)
   );
 }

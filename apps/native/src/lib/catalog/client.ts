@@ -133,6 +133,7 @@ export async function fetchCatalogList(
     return [
       {
         ...value,
+        providedBy: value.providedBy ?? "conpaws_staff",
         sessionCount:
           value.sessionCount ??
           (value as CatalogEdition & { sessions?: unknown[] }).sessions

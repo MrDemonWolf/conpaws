@@ -877,6 +877,9 @@
       "successAnnouncement": "{{name}}をダウンロードしました。最初のパネルを選んでください。",
       "venue": "会場",
       "offlineAvailable": "ダウンロード後はオフラインでも利用可能"
-    }
+    },
+    "providedByStaff": "Provided by ConPaws staff",
+    "officialSite": "Official site",
+    "claimListing": "Run this con? Claim it"
   }
 }

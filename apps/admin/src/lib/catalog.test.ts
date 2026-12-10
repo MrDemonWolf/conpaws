@@ -105,7 +105,11 @@ describe("convention catalog validation", () => {
       sessions: [],
     });
 
-    expect(snapshot).not.toHaveProperty("officialUrl");
+    expect(snapshot).toHaveProperty(
+      "officialUrl",
+      "https://organizer.example.org/private",
+    );
+    expect(snapshot).toHaveProperty("providedBy", "conpaws_staff");
     expect(snapshot).not.toHaveProperty("createdBy");
     expect(JSON.stringify(snapshot)).not.toContain("private@example.org");
   });

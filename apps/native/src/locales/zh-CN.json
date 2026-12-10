@@ -877,6 +877,9 @@
       "successAnnouncement": "已下载 {{name}}。请选择你的第一个活动。",
       "venue": "场地",
       "offlineAvailable": "下载后可离线使用"
-    }
+    },
+    "providedByStaff": "Provided by ConPaws staff",
+    "officialSite": "Official site",
+    "claimListing": "Run this con? Claim it"
   }
 }

@@ -106,6 +106,8 @@ export const publicConventionSchema = z
     endsOn: isoDate,
     timezone,
     venue: z.string(),
+    officialUrl: z.string().url().optional().default(""),
+    providedBy: z.enum(["conpaws_staff", "organizer"]).default("conpaws_staff"),
     availability,
     scheduleStatus,
     revision: z.number().int().positive(),

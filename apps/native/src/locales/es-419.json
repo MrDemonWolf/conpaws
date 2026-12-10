@@ -63,7 +63,10 @@
       "successAnnouncement": "Se descargó {{name}}. Elige tu primer panel.",
       "venue": "Sede",
       "offlineAvailable": "Disponible sin conexión después de descargar"
-    }
+    },
+    "providedByStaff": "Provided by ConPaws staff",
+    "officialSite": "Official site",
+    "claimListing": "Run this con? Claim it"
   },
   "common": {
     "settings": "Configuración",

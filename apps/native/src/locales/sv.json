@@ -877,6 +877,9 @@
       "successAnnouncement": "{{name}} har hämtats. Välj din första programpunkt.",
       "venue": "Plats",
       "offlineAvailable": "Tillgängligt offline efter hämtning"
-    }
+    },
+    "providedByStaff": "Provided by ConPaws staff",
+    "officialSite": "Official site",
+    "claimListing": "Run this con? Claim it"
   }
 }

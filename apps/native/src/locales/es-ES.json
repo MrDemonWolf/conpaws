@@ -63,7 +63,10 @@
       "successAnnouncement": "Se ha descargado {{name}}. Elige tu primer panel.",
       "venue": "Recinto",
       "offlineAvailable": "Disponible sin conexión tras la descarga"
-    }
+    },
+    "providedByStaff": "Provided by ConPaws staff",
+    "officialSite": "Official site",
+    "claimListing": "Run this con? Claim it"
   },
   "common": {
     "settings": "Ajustes",

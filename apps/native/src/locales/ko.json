@@ -877,6 +877,9 @@
       "successAnnouncement": "{{name}} 다운로드 완료. 첫 번째 패널을 선택하세요.",
       "venue": "장소",
       "offlineAvailable": "다운로드 후 오프라인 사용 가능"
-    }
+    },
+    "providedByStaff": "Provided by ConPaws staff",
+    "officialSite": "Official site",
+    "claimListing": "Run this con? Claim it"
   }
 }

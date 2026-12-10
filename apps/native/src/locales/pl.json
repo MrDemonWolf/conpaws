@@ -893,6 +893,9 @@
       "scheduleReady_many": "{{count}} wydarzeń · Gotowe do pobrania",
       "venue": "Miejsce",
       "offlineAvailable": "Dostępne offline po pobraniu"
-    }
+    },
+    "providedByStaff": "Provided by ConPaws staff",
+    "officialSite": "Official site",
+    "claimListing": "Run this con? Claim it"
   }
 }

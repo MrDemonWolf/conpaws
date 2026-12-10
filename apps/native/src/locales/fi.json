@@ -63,7 +63,10 @@
       "successAnnouncement": "{{name}} ladattu. Valitse ensimmäinen paneelisi.",
       "venue": "Tapahtumapaikka",
       "offlineAvailable": "Käytettävissä ilman verkkoa lataamisen jälkeen"
-    }
+    },
+    "providedByStaff": "Provided by ConPaws staff",
+    "officialSite": "Official site",
+    "claimListing": "Run this con? Claim it"
   },
   "common": {
     "settings": "Asetukset",

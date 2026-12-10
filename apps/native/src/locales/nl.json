@@ -877,6 +877,9 @@
       "successAnnouncement": "{{name}} gedownload. Kies je eerste panel.",
       "venue": "Locatie",
       "offlineAvailable": "Na het downloaden offline beschikbaar"
-    }
+    },
+    "providedByStaff": "Provided by ConPaws staff",
+    "officialSite": "Official site",
+    "claimListing": "Run this con? Claim it"
   }
 }

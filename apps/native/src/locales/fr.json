@@ -63,7 +63,10 @@
       "successAnnouncement": "{{name}} téléchargée. Choisissez votre première activité.",
       "venue": "Lieu",
       "offlineAvailable": "Disponible hors ligne après téléchargement"
-    }
+    },
+    "providedByStaff": "Provided by ConPaws staff",
+    "officialSite": "Official site",
+    "claimListing": "Run this con? Claim it"
   },
   "common": {
     "settings": "Paramètres",

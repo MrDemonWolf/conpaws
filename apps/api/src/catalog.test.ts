@@ -17,7 +17,10 @@ describe("published convention data", () => {
     const result = await listPublishedSnapshots(database);
 
     expect(result).toHaveLength(1);
-    expect(result[0]).not.toHaveProperty("officialUrl");
+    expect(result[0]).toMatchObject({
+      officialUrl: snapshot.officialUrl,
+      providedBy: "conpaws_staff",
+    });
     expect(result[0]).not.toHaveProperty("sourceVerifiedAt");
     expect(result[0]).not.toHaveProperty("sessions");
     expect(calls[0]?.sql).toContain("c.published_revision = r.revision");

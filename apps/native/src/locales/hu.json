@@ -63,7 +63,10 @@
       "successAnnouncement": "{{name}} letöltve. Válaszd ki az első panelt.",
       "venue": "Helyszín",
       "offlineAvailable": "Letöltés után offline is elérhető"
-    }
+    },
+    "providedByStaff": "Provided by ConPaws staff",
+    "officialSite": "Official site",
+    "claimListing": "Run this con? Claim it"
   },
   "common": {
     "settings": "Beállítások",

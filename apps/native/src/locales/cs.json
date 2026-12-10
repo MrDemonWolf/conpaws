@@ -65,7 +65,10 @@
       "scheduleReady_many": "{{count}} událostí · Připraveno ke stažení",
       "venue": "Místo konání",
       "offlineAvailable": "Po stažení dostupné offline"
-    }
+    },
+    "providedByStaff": "Provided by ConPaws staff",
+    "officialSite": "Official site",
+    "claimListing": "Run this con? Claim it"
   },
   "common": {
     "settings": "Nastavení",

@@ -58,7 +58,9 @@ describe("catalog HTTP client", () => {
       response(200, { version: 1, conventions: [edition] }),
     );
 
-    await expect(fetchCatalogList()).resolves.toEqual([edition]);
+    await expect(fetchCatalogList()).resolves.toEqual([
+      { ...edition, providedBy: "conpaws_staff" },
+    ]);
     expect(fetchStreaming).toHaveBeenCalledWith(
       "https://api.conpaws.com/v1/conventions",
       expect.objectContaining({ headers: { Accept: "application/json" } }),
@@ -155,7 +157,7 @@ describe("catalog HTTP client", () => {
       }),
     );
     await expect(fetchCatalogList()).resolves.toEqual([
-      { ...legacy, sessionCount: 0 },
+      { ...legacy, sessionCount: 0, providedBy: "conpaws_staff" },
     ]);
     expect(errors).toHaveBeenCalledTimes(1);
     errors.mockRestore();

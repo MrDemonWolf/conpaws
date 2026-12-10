@@ -1,6 +1,9 @@
 {
   "catalog": {
     "title": "Find your convention",
+    "providedByStaff": "Provided by ConPaws staff",
+    "officialSite": "Official site",
+    "claimListing": "Run this con? Claim it",
     "searchPlaceholder": "Search by name or city",
     "upcoming": "Upcoming",
     "past": "Past editions",
