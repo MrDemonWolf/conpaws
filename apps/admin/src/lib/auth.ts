@@ -239,6 +239,8 @@ export async function requireConventionAccess(conventionId: string): Promise<
       })
     : null;
   if (!convention) notFound();
+  // Org roles count only for a `member`: platform staff never hold one, and
+  // a stray org row must not change what they are.
   const via = isPlatformRole(session.role)
     ? "platform"
     : session.role === "member" && convention.orgRole
@@ -250,14 +252,15 @@ export async function requireConventionAccess(conventionId: string): Promise<
     conventionId: convention.id,
     orgId: convention.orgId,
     via,
-    orgRole: convention.orgRole,
+    orgRole: via === "org" ? convention.orgRole : null,
   };
 }
 
 /**
- * The gate for managing one org's team: the platform owner, or an org_owner
- * of that org (checked in D1 now). Platform editors and org editors are
- * refused. An unknown org and a forbidden one both end in notFound().
+ * The gate for managing one org's team: the platform owner, or a `member`
+ * who is an org_owner of that org (checked in D1 now). Platform editors and
+ * org editors are refused, even a platform editor with an org row. An
+ * unknown org and a forbidden one both end in notFound().
  * `confirmAt` requires a code entered recently, as for platform team
  * changes; pass it for anything that grants, changes or removes access.
  *
@@ -276,10 +279,12 @@ export async function requireOrgOwner(
       })
     : null;
   if (!org) notFound();
+  // Only a `member` holds org roles; a platform editor with a stray org row
+  // gets nothing from it.
   const via =
     session.role === "owner"
       ? "platform"
-      : org.orgRole === "org_owner"
+      : session.role === "member" && org.orgRole === "org_owner"
         ? "org"
         : null;
   if (!via) notFound();

@@ -99,3 +99,7 @@ CREATE INDEX `org_invites_email_idx` ON `org_invites` (`email`);
 ALTER TABLE `conventions` ADD COLUMN `org_id` text REFERENCES `organizations`(`id`);
 --> statement-breakpoint
 CREATE INDEX `conventions_org_idx` ON `conventions` (`org_id`);
+--> statement-breakpoint
+-- Org activity finds each con's latest hand-over row, and the org invite
+-- limit counts an org's recent invite emails; both look rows up by resource.
+CREATE INDEX `audit_log_resource_idx` ON `audit_log` (`resource_type`, `resource_id`, `created_at`);

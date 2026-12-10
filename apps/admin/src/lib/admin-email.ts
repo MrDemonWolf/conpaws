@@ -148,19 +148,22 @@ const orgRoleDuties: Record<OrgRole, string> = {
   org_editor: "As an org editor you can edit and publish its conventions.",
 };
 
-/** An invite to one org's team. It grants no platform role. */
+/**
+ * An invite to one org's team. It grants no platform role. It names only the
+ * org, whose name the platform owner sets: the inviter is an outside partner
+ * and their display name, which they choose, never appears in it.
+ */
 export function orgInviteEmail(input: {
   to: string;
   orgName: string;
   orgRole: OrgRole;
-  invitedBy: string;
   signInUrl: string | null;
   expiresAt: number;
 }): AdminEmail {
   return invitation({
     to: input.to,
     subject: `You're invited to ${input.orgName} on ConPaws Admin`,
-    intro: `${input.invitedBy} invited you to ${input.orgName} on ConPaws Admin. ${orgRoleDuties[input.orgRole]}`,
+    intro: `You're invited to join ${input.orgName} on ConPaws Admin. ${orgRoleDuties[input.orgRole]}`,
     signInUrl: input.signInUrl,
     expiresAt: input.expiresAt,
   });

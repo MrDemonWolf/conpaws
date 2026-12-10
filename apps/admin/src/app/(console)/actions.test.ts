@@ -266,6 +266,22 @@ describe("team changes", () => {
     ).resolves.toBe("/team?error=invite-missing");
   });
 
+  it("will not resend an invite to someone who is already a member", async () => {
+    // Left over from before they joined through an org invite.
+    addMember(catalog, "joined@example.com", "member");
+    addInvite(catalog, "joined@example.com", { role: "editor", expiresAt: 1 });
+    await expect(
+      redirectOf(() =>
+        actions.resendAdminInvite(form({ email: "joined@example.com" })),
+      ),
+    ).resolves.toBe("/team?error=member");
+    expect(catalog.rows("SELECT expires_at FROM admin_invites")).toEqual([
+      { expires_at: 1 },
+    ]);
+    expect(catalog.rows("SELECT * FROM audit_log")).toEqual([]);
+    expect(send).not.toHaveBeenCalled();
+  });
+
   it("can withdraw an old unusable address but cannot renew it", async () => {
     addInvite(catalog, overlongEmail, { role: "editor", expiresAt: 1 });
     const inviteForm = form({ email: overlongEmail });

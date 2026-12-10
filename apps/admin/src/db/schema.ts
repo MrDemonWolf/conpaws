@@ -268,7 +268,14 @@ export const auditLog = sqliteTable(
       .notNull()
       .default(sql`(unixepoch() * 1000)`),
   },
-  (table) => [index("audit_log_recent_idx").on(table.createdAt)],
+  (table) => [
+    index("audit_log_recent_idx").on(table.createdAt),
+    index("audit_log_resource_idx").on(
+      table.resourceType,
+      table.resourceId,
+      table.createdAt,
+    ),
+  ],
 );
 
 export const catalogSchema = {

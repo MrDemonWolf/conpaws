@@ -31,6 +31,37 @@ export const orgRoleTitles: Record<OrgRole, string> = {
 };
 
 /**
+ * Limits on the invite emails an org's own owners can make ConPaws send. An
+ * org owner is an outside partner, and every invite and resend is an email
+ * from ConPaws to an address they chose. The platform owner is not held to
+ * these. Both are checked inside the SQL write, so parallel requests cannot
+ * slip past.
+ */
+export const ORG_INVITE_LIMITS = {
+  /** An invite to one address can be emailed again after this long. */
+  resendCooldownMs: 10 * 60_000,
+  /** Invite and resend emails per org in any rolling 24 hours. */
+  maxEmailsPerOrgDay: 20,
+} as const;
+
+/**
+ * SQL that is true while the org has sent fewer than `max` invite or resend
+ * emails since `since` (all three name SQL parameters). It counts the org's
+ * append-only audit rows, so withdrawing and inviting again does not reset
+ * it, and the platform owner's sends for the org count too.
+ */
+export function orgInviteEmailsBelowCap(
+  orgId: string,
+  since: string,
+  max: string,
+) {
+  return `(SELECT COUNT(*) FROM audit_log
+    WHERE resource_type = 'organization' AND resource_id = ${orgId}
+      AND action IN ('org.invited', 'org.invite-resent')
+      AND created_at > ${since}) < ${max}`;
+}
+
+/**
  * What a console page may show, from requireConsoleAccess. `platform` is the
  * whole catalog; its activity also depends on the platform role. `org` is
  * only the cons whose org_id is in `orgIds`, their audit rows, and the team
@@ -161,19 +192,19 @@ export interface ActorDirectory {
  * platform team) or "Previous maintainer" (someone removed from the team,
  * or another org's member before the con changed hands), so the console
  * never tells a partner who is on the platform team or on another org.
+ * The platform team is checked first: platform staff never hold org roles,
+ * and a stray org row must not unmask one.
  */
 export function actorLabel(
   actor: { email: string; displayName?: string | null },
   directory: ActorDirectory | null,
 ) {
-  if (!directory || directory.team.has(actor.email)) {
-    return actor.displayName
-      ? `${actor.displayName} (${actor.email})`
-      : actor.email;
-  }
-  return directory.staff.has(actor.email)
-    ? "ConPaws staff"
-    : "Previous maintainer";
+  const named = actor.displayName
+    ? `${actor.displayName} (${actor.email})`
+    : actor.email;
+  if (!directory) return named;
+  if (directory.staff.has(actor.email)) return "ConPaws staff";
+  return directory.team.has(actor.email) ? named : "Previous maintainer";
 }
 
 /**
@@ -218,15 +249,31 @@ export async function findOrgRole(
 }
 
 /**
+ * True when org ?1 has an active org owner other than address ?2: someone who
+ * can still sign in and run the team. A disabled owner does not count, and
+ * neither does platform staff, who never hold org roles.
+ */
+const ANOTHER_ACTIVE_ORG_OWNER = `EXISTS (
+  SELECT 1 FROM org_members o
+  JOIN admin_members a ON a.email = o.member_email
+  WHERE o.org_id = ?1 AND o.org_role = 'org_owner' AND o.member_email != ?2
+    AND a.role = 'member' AND a.status = 'active'
+)`;
+
+/**
  * Removes an address from one org, in one batch, and returns whether it was
  * removed. The caller must already hold requireOrgOwner(orgId).
  *
- * - An org always keeps an org owner: removing its last org_owner changes
- *   nothing and returns false. Promote someone else first.
+ * - An org always keeps an org owner who can sign in: removing its last
+ *   active org_owner changes nothing and returns false. Promote someone
+ *   else first.
  * - A platform `member` left in no org loses their admin_members row, which
  *   ends their sessions (ON DELETE CASCADE) and stops further codes. Codes
  *   already sent are retired too. A live org invite elsewhere still lets them
  *   back in through sign-in, as for anyone invited.
+ * - Only this call's removal can do that: an address that was not on this
+ *   org (no membership row, so no audit row) is never touched, even when it
+ *   is an org-less member.
  * - A disabled `member` row stays: deleting it would let a later org invite
  *   undo the platform owner's decision to switch them off.
  * - Platform owners and editors keep their platform membership.
@@ -236,16 +283,13 @@ export async function removeOrgMember(
   input: { orgId: string; email: string; actorEmail: string; now: number },
 ) {
   const { orgId, email, actorEmail, now } = input;
+  const auditId = crypto.randomUUID();
   const [removed] = await database.batch([
     database
       .prepare(
         `DELETE FROM org_members
          WHERE org_id = ?1 AND member_email = ?2
-           AND (
-             org_role != 'org_owner'
-             OR (SELECT COUNT(*) FROM org_members
-                 WHERE org_id = ?1 AND org_role = 'org_owner') > 1
-           )`,
+           AND (org_role != 'org_owner' OR ${ANOTHER_ACTIVE_ORG_OWNER})`,
       )
       .bind(orgId, email),
     database
@@ -255,18 +299,20 @@ export async function removeOrgMember(
          WHERE changes() = 1`,
       )
       .bind(
-        crypto.randomUUID(),
+        auditId,
         actorEmail,
         orgId,
         `Removed ${email} from the organization`,
       ),
+    // Only when this call removed the membership: its audit row exists.
     database
       .prepare(
         `DELETE FROM admin_members
          WHERE email = ?1 AND role = 'member' AND status = 'active'
+           AND EXISTS (SELECT 1 FROM audit_log WHERE id = ?2)
            AND NOT EXISTS (SELECT 1 FROM org_members WHERE member_email = ?1)`,
       )
-      .bind(email),
+      .bind(email, auditId),
     // Only when the membership row above was just deleted.
     database
       .prepare(
@@ -281,7 +327,7 @@ export async function removeOrgMember(
 /**
  * Sets one org member's org role, in one batch, and returns whether it
  * changed. The caller must already hold requireOrgOwner(orgId). Like
- * removeOrgMember, it never demotes an org's last org_owner.
+ * removeOrgMember, it never demotes an org's last active org_owner.
  */
 export async function changeOrgRole(
   database: D1Database,
@@ -296,8 +342,7 @@ export async function changeOrgRole(
            AND (
              ?3 = 'org_owner'
              OR org_role != 'org_owner'
-             OR (SELECT COUNT(*) FROM org_members
-                 WHERE org_id = ?1 AND org_role = 'org_owner') > 1
+             OR ${ANOTHER_ACTIVE_ORG_OWNER}
            )`,
       )
       .bind(orgId, email, orgRole),

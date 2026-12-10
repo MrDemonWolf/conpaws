@@ -116,6 +116,17 @@ function addCon(id: string, name: string, orgId: string | null) {
     orgId,
     orgId ? "organizer" : "conpaws_staff",
   );
+  // Recorded as attachConvention records it: org staff read a con's history
+  // from its latest hand-over on.
+  if (orgId) {
+    catalog.exec(
+      `INSERT INTO audit_log (id, actor_email, action, resource_type, resource_id, summary)
+       VALUES (?, 'owner@example.com', 'convention.org-attached', 'convention', ?, ?)`,
+      crypto.randomUUID(),
+      id,
+      `Handed ${name} to ${orgId}`,
+    );
+  }
 }
 
 function con(id: string) {
@@ -392,7 +403,10 @@ describe("an organization's page", () => {
     for (const [search, text] of [
       [{ saved: "invite" }, "They join this team the next time they sign in"],
       [{ saved: "removed" }, "Removed from this team."],
-      [{ error: "last-owner" }, "This team needs at least one org owner."],
+      [
+        { error: "last-owner" },
+        "This team needs at least one org owner who can sign in.",
+      ],
       [{ error: "member" }, "That person is already on this team."],
     ] as const) {
       expect(await html(orgPage("org-a", search)), text).toContain(text);

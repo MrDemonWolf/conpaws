@@ -303,11 +303,16 @@ export type Admission =
  *
  * Org invites, all in the same batch: an address with no membership and a
  * live org invite joins as a platform `member`, created by its inviter. Then,
- * for any active member (whatever the platform role), every live org invite
- * becomes an org membership, is recorded against its org, and is deleted.
- * A platform invite wins over an org invite for the platform role. Disabled
- * members are never admitted or converted. A `member` left with no org (for
- * example re-enabled after removal) has no access and is not admitted.
+ * for an active `member` only, every live org invite becomes an org
+ * membership, is recorded against its org, and is deleted. Platform staff
+ * (owner, editor) never hold org roles: an org invite to a staff address
+ * stays pending until it expires, so an org owner cannot enrol staff, and
+ * the invite form answers the same for every address. A platform invite
+ * wins over an org invite for the platform role. A stale platform invite is
+ * cleared once the address has a membership, so it cannot be resent to
+ * someone who already joined. Disabled members are never admitted or
+ * converted. A `member` left with no org (for example re-enabled after
+ * removal) has no access and is not admitted.
  */
 export async function admitMember(input: {
   database: D1Database;
@@ -358,12 +363,6 @@ export async function admitMember(input: {
          WHERE changes() = 1`,
       )
       .bind(crypto.randomUUID(), email),
-    database
-      .prepare(
-        `DELETE FROM admin_invites
-         WHERE email = ?1 AND EXISTS (SELECT 1 FROM admin_members WHERE email = ?1)`,
-      )
-      .bind(email),
     // Not a member, but invited to an org: join as a platform `member`, whose
     // only access is the org memberships created next.
     database
@@ -377,6 +376,14 @@ export async function admitMember(input: {
            AND EXISTS (SELECT 1 FROM org_invites WHERE email = ?1 AND expires_at > ?2)`,
       )
       .bind(email, now),
+    // After both joins: a platform invite left over (expired, so it did not
+    // apply) must not survive the membership it can no longer grant.
+    database
+      .prepare(
+        `DELETE FROM admin_invites
+         WHERE email = ?1 AND EXISTS (SELECT 1 FROM admin_members WHERE email = ?1)`,
+      )
+      .bind(email),
     // Recorded against the org, so the org's own activity can show it.
     database
       .prepare(
@@ -385,7 +392,10 @@ export async function admitMember(input: {
            'Joined as ' || CASE i.org_role WHEN 'org_owner' THEN 'org owner' ELSE 'org editor' END
          FROM org_invites i
          WHERE i.email = ?1 AND i.expires_at > ?2
-           AND EXISTS (SELECT 1 FROM admin_members WHERE email = ?1 AND status = 'active')
+           AND EXISTS (
+             SELECT 1 FROM admin_members
+             WHERE email = ?1 AND role = 'member' AND status = 'active'
+           )
            AND NOT EXISTS (
              SELECT 1 FROM org_members m WHERE m.org_id = i.org_id AND m.member_email = ?1
            )`,
@@ -397,7 +407,10 @@ export async function admitMember(input: {
         `INSERT INTO org_members (org_id, member_email, org_role, created_at, created_by)
          SELECT org_id, email, org_role, ?2, invited_by FROM org_invites
          WHERE email = ?1 AND expires_at > ?2
-           AND EXISTS (SELECT 1 FROM admin_members WHERE email = ?1 AND status = 'active')
+           AND EXISTS (
+             SELECT 1 FROM admin_members
+             WHERE email = ?1 AND role = 'member' AND status = 'active'
+           )
          ON CONFLICT(org_id, member_email) DO NOTHING`,
       )
       .bind(email, now),
@@ -405,7 +418,10 @@ export async function admitMember(input: {
       .prepare(
         `DELETE FROM org_invites
          WHERE email = ?1
-           AND EXISTS (SELECT 1 FROM admin_members WHERE email = ?1 AND status = 'active')
+           AND EXISTS (
+             SELECT 1 FROM admin_members
+             WHERE email = ?1 AND role = 'member' AND status = 'active'
+           )
            AND EXISTS (
              SELECT 1 FROM org_members
              WHERE org_id = org_invites.org_id AND member_email = ?1

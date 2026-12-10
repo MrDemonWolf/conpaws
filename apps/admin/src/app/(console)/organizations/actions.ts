@@ -17,7 +17,9 @@ import {
   changeOrgRole,
   findOrgMemberRole,
   isOrgRole,
+  ORG_INVITE_LIMITS,
   type OrgRole,
+  orgInviteEmailsBelowCap,
   orgRoleLabels,
   removeOrgMember,
 } from "../../../lib/orgs";
@@ -38,6 +40,7 @@ import { SIGN_IN_POLICY } from "../../../lib/sign-in";
  */
 
 const ORGANIZATIONS = "/organizations";
+const DAY = 24 * 60 * 60_000;
 
 function orgPage(orgId: string) {
   return `${ORGANIZATIONS}/${encodeURIComponent(orgId)}` as const;
@@ -198,14 +201,17 @@ function revalidateConvention(conventionId: string) {
   revalidatePath(`/conventions/${conventionId}`);
 }
 
-/** Emails an org invite. Returns whether Email Service accepted it. */
+/**
+ * Emails an org invite. Returns whether Email Service accepted it. It names
+ * the org (set by the platform owner), never the inviter: an org owner's
+ * display name is theirs to choose and must not become ConPaws' words.
+ */
 async function sendOrgInvite(
   database: D1Database,
   input: {
     orgId: string;
     email: string;
     orgRole: OrgRole;
-    invitedBy: string;
     expiresAt: number;
   },
 ) {
@@ -221,7 +227,6 @@ async function sendOrgInvite(
       to: input.email,
       orgName: org?.name ?? "a convention team",
       orgRole: input.orgRole,
-      invitedBy: input.invitedBy,
       expiresAt: input.expiresAt,
       // After `#`, so opening the link never sends the address to the Worker.
       signInUrl: base
@@ -232,10 +237,76 @@ async function sendOrgInvite(
 }
 
 /**
+ * ORG_INVITE_LIMITS for one invite or resend write, as its last four bind
+ * values (`values`) and the SQL that reads them (`first` is the number of
+ * the first of those parameters; ?1 must be the org id). The platform owner
+ * binds `limited` 0 and keeps no new limits.
+ */
+function inviteLimits(
+  actor: { via: "platform" | "org" },
+  now: number,
+  first: number,
+) {
+  const limited = `?${first}`;
+  const cooldown = `?${first + 1}`;
+  const since = `?${first + 2}`;
+  const max = `?${first + 3}`;
+  return {
+    values: [
+      actor.via === "org" ? 1 : 0,
+      now - ORG_INVITE_LIMITS.resendCooldownMs,
+      now - DAY,
+      ORG_INVITE_LIMITS.maxEmailsPerOrgDay,
+    ] as const,
+    withinDailyCap: `(${limited} = 0 OR ${orgInviteEmailsBelowCap("?1", since, max)})`,
+    pastCooldown: `(${limited} = 0 OR org_invites.created_at <= ${cooldown})`,
+  };
+}
+
+/**
+ * Why an invite or resend wrote nothing, read after the write refused, for
+ * the page only: the address is already on the team (invite) or has no
+ * invite (resend), the org used up its daily emails, or this invite was
+ * emailed too recently.
+ */
+async function inviteRefusal(
+  database: D1Database,
+  input: {
+    orgId: string;
+    email: string;
+    now: number;
+    limited: boolean;
+    resend: boolean;
+  },
+) {
+  const row = await database
+    .prepare(
+      `SELECT
+         EXISTS (SELECT 1 FROM org_members WHERE org_id = ?1 AND member_email = ?2) AS member,
+         EXISTS (SELECT 1 FROM org_invites WHERE org_id = ?1 AND email = ?2) AS invited,
+         NOT ${orgInviteEmailsBelowCap("?1", "?3", "?4")} AS capped`,
+    )
+    .bind(
+      input.orgId,
+      input.email,
+      input.now - DAY,
+      ORG_INVITE_LIMITS.maxEmailsPerOrgDay,
+    )
+    .first<{ member: number; invited: number; capped: number }>();
+  if (!input.resend && row?.member) return "member";
+  if (input.resend && !row?.invited) return "invite-missing";
+  return input.limited && row?.capped ? "invite-limit" : "invite-cooldown";
+}
+
+/**
  * Invites someone to one org with an org role. They join the first time they
  * sign in with a code. Inviting again renews the invite and updates its
  * role. Someone already in the org is managed in the list instead. The
  * address is stored lowercase, as the gates compare it.
+ *
+ * Every address gets the same answer, platform staff included: their invite
+ * is saved and emailed like anyone's, and simply never converts (see
+ * admitMember). An org owner is held to ORG_INVITE_LIMITS.
  */
 export async function inviteOrgMember(formData: FormData) {
   const requestedOrg = formString(formData, "orgId");
@@ -253,6 +324,7 @@ export async function inviteOrgMember(formData: FormData) {
   const database = await getCatalogDatabase();
   const now = Date.now();
   const expiresAt = now + SIGN_IN_POLICY.inviteLifetimeMs;
+  const limits = inviteLimits(actor, now, 7);
   const [saved] = await database.batch([
     database
       .prepare(
@@ -261,13 +333,23 @@ export async function inviteOrgMember(formData: FormData) {
          WHERE NOT EXISTS (
            SELECT 1 FROM org_members WHERE org_id = ?1 AND member_email = ?2
          )
+           AND ${limits.withinDailyCap}
          ON CONFLICT(org_id, email) DO UPDATE SET
            org_role = excluded.org_role,
            invited_by = excluded.invited_by,
            created_at = excluded.created_at,
-           expires_at = excluded.expires_at`,
+           expires_at = excluded.expires_at
+         WHERE ${limits.pastCooldown}`,
       )
-      .bind(actor.orgId, email, orgRole, actor.email, now, expiresAt),
+      .bind(
+        actor.orgId,
+        email,
+        orgRole,
+        actor.email,
+        now,
+        expiresAt,
+        ...limits.values,
+      ),
     database
       .prepare(
         `INSERT INTO audit_log (id, actor_email, action, resource_type, resource_id, summary)
@@ -280,20 +362,31 @@ export async function inviteOrgMember(formData: FormData) {
         `Invited ${email} as ${orgRoleLabels[orgRole]}`,
       ),
   ]);
-  if (saved?.meta.changes !== 1) redirect(`${page}?error=member`);
+  if (saved?.meta.changes !== 1) {
+    const reason = await inviteRefusal(database, {
+      orgId: actor.orgId,
+      email,
+      now,
+      limited: actor.via === "org",
+      resend: false,
+    });
+    redirect(`${page}?error=${reason}`);
+  }
 
   const sent = await sendOrgInvite(database, {
     orgId: actor.orgId,
     email,
     orgRole,
-    invitedBy: actor.displayName ?? "Your convention team",
     expiresAt,
   });
   revalidatePath(page);
   redirect(sent ? `${page}?saved=invite` : `${page}?saved=invite-unsent`);
 }
 
-/** Renews an org invite for another seven days and emails it again. */
+/**
+ * Renews an org invite for another seven days and emails it again. An org
+ * owner is held to ORG_INVITE_LIMITS.
+ */
 export async function resendOrgInvite(formData: FormData) {
   const requestedOrg = formString(formData, "orgId");
   const actor = await requireOrgOwner(requestedOrg, {
@@ -307,29 +400,45 @@ export async function resendOrgInvite(formData: FormData) {
   const database = await getCatalogDatabase();
   const now = Date.now();
   const expiresAt = now + SIGN_IN_POLICY.inviteLifetimeMs;
-  const invite = await database
-    .prepare(
-      `UPDATE org_invites
-       SET invited_by = ?3, created_at = ?4, expires_at = ?5
-       WHERE org_id = ?1 AND email = ?2
-       RETURNING org_role AS orgRole`,
-    )
-    .bind(actor.orgId, email, actor.email, now, expiresAt)
-    .first<{ orgRole: OrgRole }>();
-  if (!invite) redirect(`${page}?error=invite-missing`);
-  await auditStatement(database, {
-    actor: actor.email,
-    action: "org.invite-resent",
-    resourceType: "organization",
-    resourceId: actor.orgId,
-    summary: `Sent ${email} a new invite`,
-  }).run();
+  const limits = inviteLimits(actor, now, 6);
+  const [renewed] = await database.batch<{ orgRole: OrgRole }>([
+    database
+      .prepare(
+        `UPDATE org_invites
+         SET invited_by = ?3, created_at = ?4, expires_at = ?5
+         WHERE org_id = ?1 AND email = ?2
+           AND ${limits.pastCooldown} AND ${limits.withinDailyCap}
+         RETURNING org_role AS orgRole`,
+      )
+      .bind(actor.orgId, email, actor.email, now, expiresAt, ...limits.values),
+    database
+      .prepare(
+        `INSERT INTO audit_log (id, actor_email, action, resource_type, resource_id, summary)
+         SELECT ?1, ?2, 'org.invite-resent', 'organization', ?3, ?4 WHERE changes() = 1`,
+      )
+      .bind(
+        crypto.randomUUID(),
+        actor.email,
+        actor.orgId,
+        `Sent ${email} a new invite`,
+      ),
+  ]);
+  const invite = renewed?.results[0];
+  if (!invite) {
+    const reason = await inviteRefusal(database, {
+      orgId: actor.orgId,
+      email,
+      now,
+      limited: actor.via === "org",
+      resend: true,
+    });
+    redirect(`${page}?error=${reason}`);
+  }
 
   const sent = await sendOrgInvite(database, {
     orgId: actor.orgId,
     email,
     orgRole: invite.orgRole,
-    invitedBy: actor.displayName ?? "Your convention team",
     expiresAt,
   });
   revalidatePath(page);
@@ -445,5 +554,7 @@ export async function removeOrgTeamMember(formData: FormData) {
     redirect(`${page}?error=${await teamChangeError(database, target)}`);
   }
   revalidatePath(page);
-  redirect(`${page}?saved=removed`);
+  // Someone who removed themselves may no longer open this page. The
+  // overview shows their remaining teams, or sends them to sign in.
+  redirect(email === actor.email ? "/overview" : `${page}?saved=removed`);
 }

@@ -198,10 +198,16 @@ export async function createConvention(formData: FormData) {
 /**
  * Saves the draft details. The form's fields never reach org_id or
  * listing_source: only the org hand-over changes those.
+ *
+ * Org staff cannot change the slug: a submitted one is ignored and never
+ * checked. Slugs are unique across the whole catalog, so a save that could
+ * fail on one would tell them whether any con (a staff draft, another org's)
+ * uses it.
  */
 export async function updateConvention(formData: FormData) {
   const actor = await requireConventionAccess(formString(formData, "id"));
   const id = actor.conventionId;
+  const keepSlug = actor.via === "org";
   const expectedUpdatedAt = Number(formString(formData, "updatedAt"));
   const parsed = conventionValues(formData);
   if (!parsed.success || !Number.isFinite(expectedUpdatedAt)) {
@@ -224,11 +230,13 @@ export async function updateConvention(formData: FormData) {
     .bind(id, values.startsOn, values.endsOn)
     .first();
   if (outOfRangeEvent) redirect(`/conventions/${id}?error=date-range`);
-  const duplicate = await database
-    .prepare("SELECT id FROM conventions WHERE slug = ? AND id != ?")
-    .bind(values.slug, id)
-    .first();
-  if (duplicate) redirect(`/conventions/${id}?error=slug`);
+  if (!keepSlug) {
+    const duplicate = await database
+      .prepare("SELECT id FROM conventions WHERE slug = ? AND id != ?")
+      .bind(values.slug, id)
+      .first();
+    if (duplicate) redirect(`/conventions/${id}?error=slug`);
+  }
 
   let result: Awaited<ReturnType<D1Database["batch"]>>;
   try {
@@ -236,14 +244,14 @@ export async function updateConvention(formData: FormData) {
       database
         .prepare(
           `UPDATE conventions SET
-            slug = ?, name = ?, acronym = ?, city = ?, region = ?, country = ?,
+            slug = COALESCE(?, slug), name = ?, acronym = ?, city = ?, region = ?, country = ?,
             starts_on = ?, ends_on = ?, timezone = ?, venue = ?, official_url = ?,
             availability = ?, schedule_status = ?, source_verified_at = ?,
             updated_by = ?, updated_at = ?
            WHERE id = ? AND updated_at = ?`,
         )
         .bind(
-          values.slug,
+          keepSlug ? null : values.slug,
           values.name,
           values.acronym,
           values.city,
@@ -654,7 +662,11 @@ export async function publishConvention(formData: FormData) {
   redirect(`/conventions/${id}?published=${nextRevision}`);
 }
 
-/** The revision is looked up by this con's id and number, never alone. */
+/**
+ * The revision is looked up by this con's id and number, never alone. When
+ * org staff restore, the con keeps its current slug (see updateConvention):
+ * the restored revision is published under it.
+ */
 export async function restoreRevision(formData: FormData) {
   const actor = await requireConventionAccess(formString(formData, "id"));
   const id = actor.conventionId;
@@ -732,7 +744,15 @@ export async function restoreRevision(formData: FormData) {
   if (issues.length) redirect(`/conventions/${id}?error=restore-invalid`);
   if (!convention.success) redirect(`/conventions/${id}?error=restore-invalid`);
 
-  const values = convention.data;
+  const current = await database
+    .prepare("SELECT slug, listing_source FROM conventions WHERE id = ?")
+    .bind(id)
+    .first<{ slug: string; listing_source: "conpaws_staff" | "organizer" }>();
+  if (!current) redirect(`/conventions/${id}?error=restore-invalid`);
+  const values =
+    actor.via === "org"
+      ? { ...convention.data, slug: current.slug }
+      : convention.data;
   const slugTaken = await database
     .prepare("SELECT id FROM conventions WHERE slug = ? AND id <> ?")
     .bind(values.slug, id)
@@ -742,15 +762,11 @@ export async function restoreRevision(formData: FormData) {
   const nextRevision = expectedRevision + 1;
   const revisionId = crypto.randomUUID();
   const now = nextTimestamp(expectedUpdatedAt);
-  const currentSource = await database
-    .prepare("SELECT listing_source FROM conventions WHERE id = ?")
-    .bind(id)
-    .first<{ listing_source: "conpaws_staff" | "organizer" }>();
-  if (!currentSource) redirect(`/conventions/${id}?error=restore-invalid`);
   const restoredSnapshot = {
     ...snapshot,
+    slug: values.slug,
     revision: nextRevision,
-    providedBy: currentSource.listing_source,
+    providedBy: current.listing_source,
     officialUrl: prior.source_url,
   };
   const releaseSlug = releasePublicSlug(database, {
@@ -980,7 +996,11 @@ export async function inviteAdmin(formData: FormData) {
   redirect(sent ? "/team?saved=invite" : "/team?saved=invite-unsent");
 }
 
-/** Renews an invite for another seven days and emails it again. */
+/**
+ * Renews an invite for another seven days and emails it again. Like
+ * inviteAdmin, it refuses an address that is already a member: such an
+ * invite could only be dropped at their next sign-in, not change their role.
+ */
 export async function resendAdminInvite(formData: FormData) {
   const actor = await requireAdmin("owner", { confirmAt: "/team" });
   const parsed = adminEmailAddress.safeParse(formString(formData, "email"));
@@ -995,11 +1015,18 @@ export async function resendAdminInvite(formData: FormData) {
       `UPDATE admin_invites
        SET invited_by = ?2, created_at = ?3, expires_at = ?4
        WHERE email = ?1
+         AND NOT EXISTS (SELECT 1 FROM admin_members WHERE email = ?1)
        RETURNING role`,
     )
     .bind(email, actor.email, now, expiresAt)
     .first<{ role: "owner" | "editor" }>();
-  if (!invite) redirect("/team?error=invite-missing");
+  if (!invite) {
+    const member = await database
+      .prepare("SELECT 1 AS member FROM admin_members WHERE email = ?1")
+      .bind(email)
+      .first();
+    redirect(member ? "/team?error=member" : "/team?error=invite-missing");
+  }
   await auditStatement(database, {
     actor: actor.email,
     action: "admin.invite-resent",

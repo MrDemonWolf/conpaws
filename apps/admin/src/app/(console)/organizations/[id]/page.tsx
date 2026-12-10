@@ -34,8 +34,10 @@ const errors: Record<string, string> = {
   member:
     "That person is already on this team. Change their org role in the list instead.",
   "invite-missing": "That invite no longer exists.",
+  "invite-limit": "Too many invites today. Try again tomorrow.",
+  "invite-cooldown": "Wait a few minutes before resending.",
   "last-owner":
-    "This team needs at least one org owner. Make someone else an org owner first.",
+    "This team needs at least one org owner who can sign in. Make someone else an org owner first.",
   missing: "That person is not on this team.",
 };
 

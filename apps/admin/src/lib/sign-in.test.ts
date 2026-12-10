@@ -657,12 +657,8 @@ describe("org invites", () => {
     expect(catalog.rows("SELECT * FROM audit_log")).toHaveLength(2);
   });
 
-  it("add org invites to an active member of any platform role", async () => {
+  it("add org invites to an active org staff member, keeping existing org roles", async () => {
     const catalog = orgCatalog();
-    addMember(catalog, "editor@example.com", "editor");
-    addOrgInvite(catalog, "org-a", "editor@example.com", {
-      expiresAt: T0 + MINUTE,
-    });
     addMember(catalog, "partner@example.com", "member");
     addOrgMember(catalog, "org-a", "partner@example.com", "org_editor");
     // An invite never changes an existing org role.
@@ -674,24 +670,15 @@ describe("org invites", () => {
       expiresAt: T0 + MINUTE,
     });
 
-    await expect(admit(catalog, "editor@example.com")).resolves.toMatchObject({
-      status: "member",
-      role: "editor",
-    });
     await expect(admit(catalog, "partner@example.com")).resolves.toMatchObject({
       status: "member",
       role: "member",
     });
     expect(
       catalog.rows(
-        "SELECT org_id, member_email, org_role FROM org_members ORDER BY member_email, org_id",
+        "SELECT org_id, member_email, org_role FROM org_members ORDER BY org_id",
       ),
     ).toEqual([
-      {
-        org_id: "org-a",
-        member_email: "editor@example.com",
-        org_role: "org_editor",
-      },
       {
         org_id: "org-a",
         member_email: "partner@example.com",
@@ -704,12 +691,46 @@ describe("org invites", () => {
       },
     ]);
     expect(catalog.rows("SELECT * FROM org_invites")).toEqual([]);
-    expect(
-      catalog.rows("SELECT role FROM admin_members ORDER BY email"),
-    ).toEqual([{ role: "editor" }, { role: "member" }]);
   });
 
-  it("let a platform invite set the platform role", async () => {
+  it("never give platform staff an org role: their org invites stay pending", async () => {
+    const catalog = orgCatalog();
+    addMember(catalog, "owner@example.com", "owner");
+    addMember(catalog, "editor@example.com", "editor");
+    for (const email of ["owner@example.com", "editor@example.com"]) {
+      addOrgInvite(catalog, "org-a", email, {
+        orgRole: "org_owner",
+        expiresAt: T0 + MINUTE,
+        invitedBy: "a-owner@example.com",
+      });
+    }
+
+    await expect(admit(catalog, "owner@example.com")).resolves.toMatchObject({
+      status: "member",
+      role: "owner",
+    });
+    await expect(admit(catalog, "editor@example.com")).resolves.toMatchObject({
+      status: "member",
+      role: "editor",
+    });
+    expect(catalog.rows("SELECT * FROM org_members")).toEqual([]);
+    // Still pending, to expire on their own; nothing joined or recorded.
+    expect(
+      catalog.rows("SELECT org_id, email FROM org_invites ORDER BY email"),
+    ).toEqual([
+      { org_id: "org-a", email: "editor@example.com" },
+      { org_id: "org-a", email: "owner@example.com" },
+    ]);
+    expect(catalog.rows("SELECT * FROM audit_log")).toEqual([]);
+    expect(
+      catalog.rows("SELECT email, role FROM admin_members ORDER BY email"),
+    ).toEqual([
+      { email: "editor@example.com", role: "editor" },
+      { email: "owner@example.com", role: "owner" },
+    ]);
+  });
+
+  it("let a platform invite set the platform role, and then skip the org invite", async () => {
     const catalog = orgCatalog();
     addInvite(catalog, "both@example.com", {
       role: "editor",
@@ -721,9 +742,28 @@ describe("org invites", () => {
     await expect(admit(catalog, "both@example.com")).resolves.toMatchObject({
       role: "editor",
     });
+    expect(catalog.rows("SELECT * FROM org_members")).toEqual([]);
+    expect(catalog.rows("SELECT * FROM admin_invites")).toEqual([]);
+    expect(catalog.rows("SELECT org_id FROM org_invites")).toEqual([
+      { org_id: "org-a" },
+    ]);
+  });
+
+  it("clear a stale platform invite when an org invite admits the address", async () => {
+    const catalog = orgCatalog();
+    addInvite(catalog, "joiner@example.com", { role: "editor", expiresAt: T0 });
+    addOrgInvite(catalog, "org-a", "joiner@example.com", {
+      expiresAt: T0 + MINUTE,
+    });
+    await expect(admit(catalog, "joiner@example.com")).resolves.toMatchObject({
+      status: "member",
+      role: "member",
+    });
     expect(catalog.rows("SELECT org_id FROM org_members")).toEqual([
       { org_id: "org-a" },
     ]);
+    // The expired platform invite could only be resent as a dead letter.
+    expect(catalog.rows("SELECT * FROM admin_invites")).toEqual([]);
   });
 
   it("never admit or convert a disabled member", async () => {

@@ -422,6 +422,15 @@ describe("org isolation gates", () => {
       });
     });
 
+    it("never treats a platform editor's stray org row as an org role", async () => {
+      addOrgMember(catalog, "org-a", "editor@example.com", "org_owner");
+      as("editor@example.com");
+      await expect(requireConventionAccess("con-a")).resolves.toMatchObject({
+        via: "platform",
+        orgRole: null,
+      });
+    });
+
     it("drops platform reach as soon as a platform editor becomes a member", async () => {
       as("editor@example.com");
       catalog.exec(
@@ -509,6 +518,15 @@ describe("org isolation gates", () => {
           NOT_FOUND,
         );
       }
+    });
+
+    it("gives a platform editor with a crafted org_owner row no org-owner rights", async () => {
+      addOrgMember(catalog, "org-a", "editor@example.com", "org_owner");
+      as("editor@example.com");
+      await expect(requireOrgOwner("org-a")).rejects.toThrow(NOT_FOUND);
+      await expect(
+        requireOrgOwner("org-a", { confirmAt: "/team" }),
+      ).rejects.toThrow(NOT_FOUND);
     });
 
     it("refuses signed-out visitors and disabled org owners", async () => {

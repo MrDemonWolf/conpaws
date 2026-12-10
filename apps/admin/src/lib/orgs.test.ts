@@ -7,13 +7,40 @@ import {
   createTestCatalog,
   type TestCatalog,
 } from "../test/d1-sqlite";
-import { removeOrgMember } from "./orgs";
+import { actorLabel, changeOrgRole, removeOrgMember } from "./orgs";
 import { issueSignInCode, startSession } from "./sign-in";
 
 const T0 = Date.UTC(2026, 11, 9, 12);
 const HOUR = 3_600_000;
 
 let catalog: TestCatalog;
+
+function setRole(
+  orgId: string,
+  email: string,
+  orgRole: "org_owner" | "org_editor",
+) {
+  return changeOrgRole(catalog.database, {
+    orgId,
+    email,
+    orgRole,
+    actorEmail: "a-owner@example.com",
+  });
+}
+
+/** Every row of the tables a removal could touch. */
+function snapshot() {
+  return Object.fromEntries(
+    [
+      "admin_members",
+      "admin_sessions",
+      "admin_sign_in_codes",
+      "org_members",
+      "org_invites",
+      "audit_log",
+    ].map((table) => [table, catalog.rows(`SELECT * FROM ${table}`)]),
+  );
+}
 
 function remove(orgId: string, email: string) {
   return removeOrgMember(catalog.database, {
@@ -163,5 +190,73 @@ describe("removing someone from an org", () => {
     expect(catalog.rows("SELECT org_id FROM org_invites")).toEqual([
       { org_id: "org-a" },
     ]);
+  });
+
+  it("never deletes an org-less member it did not remove from this org", async () => {
+    // An ex-editor the platform owner set to "Org staff only", on no org.
+    addMember(catalog, "ex-editor@example.com", "member");
+    await session("ex-editor@example.com");
+    catalog.exec(
+      "INSERT INTO admin_sign_in_codes (id, attempt_id, email, code_hash, created_at, expires_at) VALUES ('c', 'a', 'ex-editor@example.com', 'h', ?, ?)",
+      T0,
+      T0 + HOUR,
+    );
+    const before = snapshot();
+
+    await expect(remove("org-a", "ex-editor@example.com")).resolves.toBe(false);
+    expect(snapshot()).toEqual(before);
+  });
+
+  it("does not count a disabled org owner as the one who keeps the team", async () => {
+    addMember(catalog, "off-owner@example.com", "member", "disabled");
+    addOrgMember(catalog, "org-a", "off-owner@example.com", "org_owner");
+    // A platform editor's stray org row does not count either.
+    addMember(catalog, "editor@example.com", "editor");
+    addOrgMember(catalog, "org-a", "editor@example.com", "org_owner");
+    const before = snapshot();
+
+    await expect(remove("org-a", "a-owner@example.com")).resolves.toBe(false);
+    await expect(
+      setRole("org-a", "a-owner@example.com", "org_editor"),
+    ).resolves.toBe(false);
+    expect(snapshot()).toEqual(before);
+
+    // The disabled owner can still be removed: an active owner remains.
+    await expect(remove("org-a", "off-owner@example.com")).resolves.toBe(true);
+
+    // Once a second active owner exists, the first may step down.
+    addMember(catalog, "second@example.com", "member");
+    addOrgMember(catalog, "org-a", "second@example.com", "org_owner");
+    await expect(
+      setRole("org-a", "a-owner@example.com", "org_editor"),
+    ).resolves.toBe(true);
+  });
+});
+
+describe("how an actor is shown to org staff", () => {
+  const directory = {
+    team: new Set(["partner@example.com", "editor@example.com"]),
+    staff: new Set(["owner@example.com", "editor@example.com"]),
+  };
+
+  it("names their team, and shows platform staff as staff even with an org row", () => {
+    expect(
+      actorLabel(
+        { email: "partner@example.com", displayName: "Pat" },
+        directory,
+      ),
+    ).toBe("Pat (partner@example.com)");
+    expect(
+      actorLabel({ email: "editor@example.com", displayName: "Ed" }, directory),
+    ).toBe("ConPaws staff");
+    expect(actorLabel({ email: "owner@example.com" }, directory)).toBe(
+      "ConPaws staff",
+    );
+    expect(actorLabel({ email: "gone@example.com" }, directory)).toBe(
+      "Previous maintainer",
+    );
+    expect(
+      actorLabel({ email: "editor@example.com", displayName: "Ed" }, null),
+    ).toBe("Ed (editor@example.com)");
   });
 });

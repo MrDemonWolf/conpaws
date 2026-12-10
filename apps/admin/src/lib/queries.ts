@@ -236,6 +236,15 @@ export async function getInvites() {
  * platform editor reads catalog edits. Org staff read only rows about their
  * orgs' cons and their own orgs' team events, never sign-ins or the platform
  * team.
+ *
+ * A con's rows reach org staff only after its most recent hand-over, which
+ * is the hand-over to their org (only attachConvention sets org_id, and it
+ * always writes that row). Whatever happened while another org or the
+ * platform team had it stays out, and so does every hand-over row
+ * (convention.org-attached and convention.org-detached name the other org):
+ * each one is at or before that latest hand-over. A con with no hand-over
+ * row shows nothing. audit_log refuses updates and deletes, so its rowid is
+ * insertion order; created_at has only whole seconds.
  */
 function activityInScope(db: CatalogDb, scope: CatalogScope) {
   if (scope.kind === "platform") {
@@ -255,6 +264,12 @@ function activityInScope(db: CatalogDb, scope: CatalogScope) {
           .from(conventions)
           .where(inArray(conventions.orgId, scope.orgIds)),
       ),
+      sql`${auditLog}.rowid > (
+        SELECT MAX(handover.rowid) FROM ${auditLog} handover
+        WHERE handover.resource_type = 'convention'
+          AND handover.resource_id = ${auditLog.resourceId}
+          AND handover.action = 'convention.org-attached'
+      )`,
     ),
     and(
       eq(auditLog.resourceType, "organization"),

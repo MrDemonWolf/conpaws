@@ -46,10 +46,13 @@ vi.mock("@opennextjs/cloudflare", () => ({
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
-import { requireConsoleAccess } from "../../lib/auth";
+import { requireConsoleAccess, requireOrgOwner } from "../../lib/auth";
+import { actorLabel, ORG_INVITE_LIMITS } from "../../lib/orgs";
 import {
+  getActorDirectory,
   getConventions,
   getDashboardData,
+  getOrgTeam,
   getRecentActivity,
 } from "../../lib/queries";
 import { admitMember, SIGN_IN_POLICY, startSession } from "../../lib/sign-in";
@@ -60,6 +63,7 @@ import ActivityPage from "./activity/page";
 import ConventionWorkspacePage from "./conventions/[id]/page";
 import NewConventionPage from "./conventions/new/page";
 import ConventionsPage from "./conventions/page";
+import OrganizationPage from "./organizations/[id]/page";
 import * as orgActions from "./organizations/actions";
 import OverviewPage from "./overview/page";
 import TeamPage from "./team/page";
@@ -125,6 +129,17 @@ function addCon(id: string, name: string, orgId: string | null) {
     orgId,
     orgId ? "organizer" : "conpaws_staff",
   );
+  // Recorded as attachConvention records it: org staff read a con's history
+  // from its latest hand-over on.
+  if (orgId) {
+    catalog.exec(
+      `INSERT INTO audit_log (id, actor_email, action, resource_type, resource_id, summary)
+       VALUES (?, 'owner@example.com', 'convention.org-attached', 'convention', ?, ?)`,
+      crypto.randomUUID(),
+      id,
+      `Handed ${name} to ${orgId}`,
+    );
+  }
 }
 
 function addEvent(conventionId: string, id: string) {
@@ -725,17 +740,19 @@ describe("con-scoped actions", () => {
   });
 
   it("cannot unpublish another org's con by taking its public URL", async () => {
-    // con-b keeps its public URL while its draft moves to a new one.
+    // con-b keeps its public URL while its draft moves to a new one, and
+    // ConPaws staff give con-a's draft that URL (org staff cannot).
     catalog.exec(
       "UPDATE conventions SET slug = 'beta-2031' WHERE id = 'con-b'",
     );
-
-    as(A_EDITOR);
+    as(EDITOR);
     await expect(
       redirectOf(() =>
         actions.updateConvention(detailsForm("con-a", { slug: "con-b" })),
       ),
     ).resolves.toBe("/conventions/con-a?saved=details");
+
+    as(A_EDITOR);
     const before = dump();
     await expect(publish("con-a")).resolves.toBe(
       "/conventions/con-a?error=slug",
@@ -889,6 +906,11 @@ describe("org team management", () => {
   });
 
   it("lets org A's owner run org A's team, and the new member reaches only org A", async () => {
+    // A partner chooses their own display name; it must never be ConPaws' words.
+    catalog.exec(
+      "UPDATE admin_members SET display_name = 'ConPaws Security Team' WHERE email = ?",
+      A_OWNER,
+    );
     as(A_OWNER);
     const page = "/organizations/org-a";
     await expect(
@@ -925,6 +947,19 @@ describe("org team management", () => {
     );
     expect(message.text).toContain(
       "https://admin.conpaws.com/sign-in#email=new.person%40example.com",
+    );
+    expect(message.text).toContain(
+      "You're invited to join Alpha Team on ConPaws Admin.",
+    );
+    const sentEmail = (send.mock.calls[0]?.[0] ?? {}) as Record<string, string>;
+    for (const field of ["subject", "text", "html"]) {
+      expect(sentEmail[field], field).toBeTypeOf("string");
+      expect(sentEmail[field], field).not.toContain("Security");
+    }
+    // Resending is allowed once the cooldown has passed.
+    catalog.exec(
+      "UPDATE org_invites SET created_at = ? WHERE email = 'new.person@example.com'",
+      Date.now() - ORG_INVITE_LIMITS.resendCooldownMs,
     );
     await expect(
       redirectOf(() =>
@@ -1144,6 +1179,70 @@ describe("org team management", () => {
     ).resolves.toBe("/organizations/org-a?saved=role");
   });
 
+  it("never deletes someone who was not on the team, even an org-less member", async () => {
+    // LONELY is an active member on no org, with a live session.
+    as(A_OWNER);
+    const before = dump();
+    await expect(
+      redirectOf(() =>
+        orgActions.removeOrgTeamMember(form({ orgId: "org-a", email: LONELY })),
+      ),
+    ).resolves.toBe("/organizations/org-a?error=missing");
+    expect(dump()).toEqual(before);
+  });
+
+  it("keeps an org owner who can sign in: a disabled one does not count", async () => {
+    catalog.exec(
+      "UPDATE org_members SET org_role = 'org_owner' WHERE member_email = ?",
+      A_OFF,
+    );
+    as(A_OWNER);
+    const before = dump();
+    await expect(
+      redirectOf(() =>
+        orgActions.removeOrgTeamMember(
+          form({ orgId: "org-a", email: A_OWNER }),
+        ),
+      ),
+    ).resolves.toBe("/organizations/org-a?error=last-owner");
+    await expect(
+      redirectOf(() =>
+        orgActions.updateOrgMemberRole(
+          form({ orgId: "org-a", email: A_OWNER, orgRole: "org_editor" }),
+        ),
+      ),
+    ).resolves.toBe("/organizations/org-a?error=last-owner");
+    expect(dump()).toEqual(before);
+  });
+
+  it("sends an org owner who removes themselves to the overview", async () => {
+    as(A_OWNER);
+    await redirectOf(() =>
+      orgActions.updateOrgMemberRole(
+        form({ orgId: "org-a", email: A_EDITOR, orgRole: "org_owner" }),
+      ),
+    );
+    await expect(
+      redirectOf(() =>
+        orgActions.removeOrgTeamMember(
+          form({ orgId: "org-a", email: A_OWNER }),
+        ),
+      ),
+    ).resolves.toBe("/overview");
+    // With no team left, their account and session are gone: sign in.
+    await expect(redirectOf(() => html(OverviewPage()))).resolves.toBe(
+      "/sign-in",
+    );
+
+    // Removing someone else still returns to the team page.
+    as(A_EDITOR);
+    await expect(
+      redirectOf(() =>
+        orgActions.removeOrgTeamMember(form({ orgId: "org-a", email: A_OFF })),
+      ),
+    ).resolves.toBe("/organizations/org-a?saved=removed");
+  });
+
   it("refuses org editors, platform editors and members with no org", async () => {
     for (const email of [A_EDITOR, EDITOR, LONELY]) {
       as(email);
@@ -1252,7 +1351,7 @@ describe("org management is the platform owner's alone", () => {
     );
     expect(
       catalog.rows(
-        "SELECT summary FROM audit_log WHERE action = 'convention.org-attached'",
+        "SELECT summary FROM audit_log WHERE action = 'convention.org-attached' AND resource_id = 'con-staff'",
       ),
     ).toEqual([
       {
@@ -1434,5 +1533,458 @@ describe("org management is the platform owner's alone", () => {
     await expect(redirectOf(() => html(OverviewPage()))).resolves.toBe(
       "/sign-in",
     );
+  });
+});
+
+describe("platform staff never hold org roles", () => {
+  it("lets an org owner invite a staff address like any other, but it never joins", async () => {
+    as(A_OWNER);
+    for (const email of [OWNER, EDITOR, "anyone@example.com"]) {
+      await expect(
+        redirectOf(() =>
+          orgActions.inviteOrgMember(
+            form({ orgId: "org-a", email, orgRole: "org_owner" }),
+          ),
+        ),
+        email,
+      ).resolves.toBe("/organizations/org-a?saved=invite");
+    }
+
+    // Their next sign-in.
+    for (const email of [OWNER, EDITOR]) {
+      await expect(
+        admitMember({ database: catalog.database, email, now: Date.now() }),
+        email,
+      ).resolves.toMatchObject({ status: "member" });
+    }
+    expect(
+      catalog.rows(
+        "SELECT member_email FROM org_members WHERE member_email IN (?, ?)",
+        OWNER,
+        EDITOR,
+      ),
+    ).toEqual([]);
+    expect(
+      catalog.rows(
+        "SELECT email FROM org_invites WHERE org_id = 'org-a' AND email IN (?, ?) ORDER BY email",
+        OWNER,
+        EDITOR,
+      ),
+    ).toEqual([{ email: EDITOR }, { email: OWNER }]);
+    expect(
+      catalog.rows(
+        "SELECT role FROM admin_members WHERE email IN (?, ?) ORDER BY email",
+        OWNER,
+        EDITOR,
+      ),
+    ).toEqual([{ role: "editor" }, { role: "owner" }]);
+
+    // Org A still sees them only as ConPaws staff, and not on its team.
+    const team = (await getOrgTeam("org-a")).members.map((row) => row.email);
+    expect(team).not.toContain(OWNER);
+    expect(team).not.toContain(EDITOR);
+    as(A_OWNER);
+    const { scope } = await requireConsoleAccess();
+    const directory = await getActorDirectory(
+      scope.kind === "org" ? scope.orgIds : null,
+    );
+    const staffRows = (await getRecentActivity(scope)).filter(
+      (row) => row.actorEmail === OWNER,
+    );
+    expect(staffRows.length).toBeGreaterThan(0);
+    for (const row of staffRows) {
+      expect(
+        actorLabel(
+          { email: row.actorEmail, displayName: row.actorDisplayName },
+          directory,
+        ),
+        row.summary,
+      ).toBe("ConPaws staff");
+    }
+  });
+
+  it("gives a platform editor with a crafted org_owner row no org-owner rights or name", async () => {
+    addOrgMember(catalog, "org-a", EDITOR, "org_owner");
+    catalog.exec(
+      "UPDATE admin_members SET display_name = 'Eddie' WHERE email = ?",
+      EDITOR,
+    );
+    as(EDITOR);
+    await expect(requireOrgOwner("org-a")).rejects.toThrow(NOT_FOUND);
+    const before = dump();
+    for (const [name, run] of Object.entries({
+      invite: () =>
+        orgActions.inviteOrgMember(
+          form({
+            orgId: "org-a",
+            email: "planted@example.com",
+            orgRole: "org_owner",
+          }),
+        ),
+      role: () =>
+        orgActions.updateOrgMemberRole(
+          form({ orgId: "org-a", email: A_EDITOR, orgRole: "org_owner" }),
+        ),
+      remove: () =>
+        orgActions.removeOrgTeamMember(
+          form({ orgId: "org-a", email: A_OWNER }),
+        ),
+    })) {
+      await expect(run(), name).rejects.toThrow(NOT_FOUND);
+    }
+    expect(dump()).toEqual(before);
+
+    // Their edit on org A's con still reads as ConPaws staff to org A.
+    catalog.exec("UPDATE conventions SET venue = 'Hall E' WHERE id = 'con-a'");
+    expect(await publish("con-a", "Staff correction")).toContain(
+      "?published=2",
+    );
+    as(A_EDITOR);
+    const activity = await html(ActivityPage());
+    expect(activity).toContain("Published Alpha Paws Con revision 2");
+    expect(activity).not.toContain("Eddie");
+    expect(mentions(activity, EDITOR)).toBe(false);
+  });
+});
+
+describe("a con's history after it changes hands", () => {
+  /** B's tenure: an edit by B's editor on con-b, beside the setup publishes. */
+  async function betaTenure() {
+    as(B_EDITOR);
+    await expect(
+      redirectOf(() =>
+        actions.updateConvention(detailsForm("con-b", { venue: "Hall B2" })),
+      ),
+    ).resolves.toBe("/conventions/con-b?saved=details");
+  }
+
+  async function handTo(orgId: string) {
+    as(OWNER);
+    await expect(
+      redirectOf(() =>
+        orgActions.attachConvention(form({ conventionId: "con-b", orgId })),
+      ),
+    ).resolves.toBe(`/organizations/${orgId}?saved=attached`);
+  }
+
+  async function expectOnlyAlphaTenure() {
+    as(A_EDITOR);
+    await expect(
+      redirectOf(() =>
+        actions.updateConvention(detailsForm("con-b", { venue: "Hall A" })),
+      ),
+    ).resolves.toBe("/conventions/con-b?saved=details");
+
+    const { scope } = await requireConsoleAccess();
+    const entries = await getRecentActivity(scope);
+    expect(
+      entries
+        .filter((row) => row.resourceId === "con-b")
+        .map((row) => [row.actorEmail, row.action]),
+    ).toEqual([[A_EDITOR, "convention.updated"]]);
+    // Each con keeps its own boundary: con-a's history is untouched.
+    expect(entries.map((row) => row.summary)).toContain(
+      "Published Alpha Paws Con revision 1",
+    );
+    for (const page of [
+      await html(ActivityPage()),
+      await html(OverviewPage()),
+    ]) {
+      for (const text of [
+        "Beta Team",
+        "convention.org-attached",
+        "convention.org-detached",
+        "Published Beta Howl Con",
+      ]) {
+        expect(page, text).not.toContain(text);
+      }
+      expect(mentions(page, B_EDITOR)).toBe(false);
+    }
+
+    // The platform view is unchanged: every row, hand-overs included.
+    as(OWNER);
+    const { scope: platform } = await requireConsoleAccess();
+    const all = (await getRecentActivity(platform))
+      .filter((row) => row.resourceId === "con-b")
+      .map((row) => row.action);
+    expect(all).toEqual(
+      expect.arrayContaining([
+        "convention.org-attached",
+        "convention.published",
+        "convention.updated",
+      ]),
+    );
+  }
+
+  it("hides B's tenure and B's name from org A after a direct move", async () => {
+    await betaTenure();
+    await handTo("org-a");
+    await expectOnlyAlphaTenure();
+  });
+
+  it("hides them after a take-back and a hand-over too", async () => {
+    await betaTenure();
+    as(OWNER);
+    await expect(
+      redirectOf(() =>
+        orgActions.detachConvention(form({ conventionId: "con-b" })),
+      ),
+    ).resolves.toBe("/organizations?saved=detached");
+    // ConPaws staff edit it in between; that stays out too.
+    as(EDITOR);
+    await expect(
+      redirectOf(() =>
+        actions.updateConvention(detailsForm("con-b", { venue: "Hall S" })),
+      ),
+    ).resolves.toBe("/conventions/con-b?saved=details");
+    await handTo("org-a");
+    await expectOnlyAlphaTenure();
+    as(OWNER);
+    const { scope } = await requireConsoleAccess();
+    expect((await getRecentActivity(scope)).map((row) => row.action)).toContain(
+      "convention.org-detached",
+    );
+  });
+});
+
+describe("org invite email limits", () => {
+  const page = "/organizations/org-a";
+
+  function invite(email: string) {
+    return redirectOf(() =>
+      orgActions.inviteOrgMember(
+        form({ orgId: "org-a", email, orgRole: "org_editor" }),
+      ),
+    );
+  }
+
+  function resend(email: string) {
+    return redirectOf(() =>
+      orgActions.resendOrgInvite(form({ orgId: "org-a", email })),
+    );
+  }
+
+  /** Invite emails org A already sent, `agoMs` ago. */
+  function sent(count: number, agoMs = 0) {
+    for (let index = 0; index < count; index += 1) {
+      catalog.exec(
+        `INSERT INTO audit_log (id, actor_email, action, resource_type, resource_id, summary, created_at)
+         VALUES (?, ?, 'org.invited', 'organization', 'org-a', 'Invited someone', ?)`,
+        crypto.randomUUID(),
+        A_OWNER,
+        Date.now() - agoMs,
+      );
+    }
+  }
+
+  it("makes an org owner wait ten minutes before resending, inviting again included", async () => {
+    as(A_OWNER);
+    await expect(invite("new@example.com")).resolves.toBe(
+      `${page}?saved=invite`,
+    );
+    const before = dump();
+    await expect(resend("new@example.com")).resolves.toBe(
+      `${page}?error=invite-cooldown`,
+    );
+    await expect(invite("new@example.com")).resolves.toBe(
+      `${page}?error=invite-cooldown`,
+    );
+    expect(dump()).toEqual(before);
+    expect(send).toHaveBeenCalledTimes(1);
+
+    catalog.exec(
+      "UPDATE org_invites SET created_at = ? WHERE email = 'new@example.com'",
+      Date.now() - ORG_INVITE_LIMITS.resendCooldownMs,
+    );
+    await expect(resend("new@example.com")).resolves.toBe(
+      `${page}?saved=invite`,
+    );
+    expect(send).toHaveBeenCalledTimes(2);
+  });
+
+  it("caps an org at twenty invite and resend emails a rolling day", async () => {
+    // The setup already recorded one invite for org A today.
+    sent(5, 24 * 3_600_000 + 60_000); // Older than a day: not counted.
+    sent(18);
+    as(A_OWNER);
+    await expect(invite("twentieth@example.com")).resolves.toBe(
+      `${page}?saved=invite`,
+    );
+    catalog.exec(
+      "UPDATE org_invites SET created_at = 0 WHERE email = 'twentieth@example.com'",
+    );
+    const before = dump();
+    await expect(invite("one-more@example.com")).resolves.toBe(
+      `${page}?error=invite-limit`,
+    );
+    await expect(resend("twentieth@example.com")).resolves.toBe(
+      `${page}?error=invite-limit`,
+    );
+    expect(dump()).toEqual(before);
+    expect(send).toHaveBeenCalledTimes(1);
+
+    // Withdrawing does not give emails back.
+    await redirectOf(() =>
+      orgActions.revokeOrgInvite(
+        form({ orgId: "org-a", email: "twentieth@example.com" }),
+      ),
+    );
+    await expect(invite("one-more@example.com")).resolves.toBe(
+      `${page}?error=invite-limit`,
+    );
+
+    // Org B has its own allowance, and the platform owner keeps theirs.
+    as(B_OWNER);
+    await expect(
+      redirectOf(() =>
+        orgActions.inviteOrgMember(
+          form({
+            orgId: "org-b",
+            email: "b-new@example.com",
+            orgRole: "org_editor",
+          }),
+        ),
+      ),
+    ).resolves.toBe("/organizations/org-b?saved=invite");
+    as(OWNER);
+    await expect(invite("from-staff@example.com")).resolves.toBe(
+      `${page}?saved=invite`,
+    );
+    await expect(invite("from-staff@example.com")).resolves.toBe(
+      `${page}?saved=invite`,
+    );
+  });
+
+  it("holds the cap when requests arrive at the same moment", async () => {
+    sent(17);
+    as(A_OWNER);
+    // Hold every request at its write until all five have arrived, so any
+    // check made before the write would see the same count in each.
+    const database = catalog.database;
+    const batch = database.batch.bind(database);
+    const waiting: Array<() => void> = [];
+    database.batch = (async (statements: D1PreparedStatement[]) => {
+      await new Promise<void>((release) => {
+        waiting.push(release);
+        if (waiting.length === 5) for (const go of waiting) go();
+      });
+      return batch(statements);
+    }) as D1Database["batch"];
+    const results = await Promise.all(
+      ["p1", "p2", "p3", "p4", "p5"].map((name) =>
+        invite(`${name}@example.com`),
+      ),
+    );
+    expect(results.filter((url) => url.endsWith("saved=invite"))).toHaveLength(
+      2,
+    );
+    expect(
+      results.filter((url) => url.endsWith("error=invite-limit")),
+    ).toHaveLength(3);
+    expect(send).toHaveBeenCalledTimes(2);
+  });
+
+  it("says so plainly on the org page", async () => {
+    as(A_OWNER);
+    for (const [error, text] of [
+      ["invite-limit", "Too many invites today. Try again tomorrow."],
+      ["invite-cooldown", "Wait a few minutes before resending."],
+    ]) {
+      expect(
+        await html(
+          OrganizationPage({
+            params: Promise.resolve({ id: "org-a" }),
+            searchParams: Promise.resolve({ error }),
+          }),
+        ),
+        error,
+      ).toContain(text);
+    }
+  });
+});
+
+describe("org staff and the public URL key", () => {
+  it("ignores a slug change from org staff, so a save never says whether a slug is taken", async () => {
+    as(A_EDITOR);
+    for (const slug of ["con-staff", "con-b-draft", "brand-new-slug"]) {
+      await expect(
+        redirectOf(() =>
+          actions.updateConvention(
+            detailsForm("con-a", { slug, venue: `Hall ${slug}` }),
+          ),
+        ),
+        slug,
+      ).resolves.toBe("/conventions/con-a?saved=details");
+      expect(con("con-a")?.slug, slug).toBe("con-a");
+    }
+    expect(
+      catalog.rows("SELECT venue FROM conventions WHERE id = 'con-a'"),
+    ).toEqual([{ venue: "Hall brand-new-slug" }]);
+
+    // Platform staff still change it, and still hear about a taken one.
+    as(EDITOR);
+    await expect(
+      redirectOf(() =>
+        actions.updateConvention(detailsForm("con-a", { slug: "con-staff" })),
+      ),
+    ).resolves.toBe("/conventions/con-a?error=slug");
+    await expect(
+      redirectOf(() =>
+        actions.updateConvention(detailsForm("con-a", { slug: "alpha-2031" })),
+      ),
+    ).resolves.toBe("/conventions/con-a?saved=details");
+    expect(con("con-a")?.slug).toBe("alpha-2031");
+  });
+
+  it("keeps the current slug when org staff restore an older revision", async () => {
+    // ConPaws staff move con-a to a new URL and publish it as revision 2.
+    as(EDITOR);
+    await expect(
+      redirectOf(() =>
+        actions.updateConvention(detailsForm("con-a", { slug: "alpha-2031" })),
+      ),
+    ).resolves.toBe("/conventions/con-a?saved=details");
+    expect(await publish("con-a")).toContain("?published=2");
+
+    as(A_EDITOR);
+    await expect(
+      redirectOf(() =>
+        actions.restoreRevision(
+          form({
+            id: "con-a",
+            revision: "1",
+            updatedAt: String(con("con-a")?.updated_at),
+            publishedRevision: "2",
+          }),
+        ),
+      ),
+    ).resolves.toBe("/conventions/con-a?restored=3");
+    expect(con("con-a")).toMatchObject({
+      slug: "alpha-2031",
+      published_slug: "alpha-2031",
+      published_revision: 3,
+    });
+    const [restored] = catalog.rows<{
+      snapshot_json: string;
+      index_json: string;
+    }>(
+      "SELECT snapshot_json, index_json FROM convention_revisions WHERE convention_id = 'con-a' AND revision = 3",
+    );
+    expect(JSON.parse(restored?.snapshot_json ?? "{}").slug).toBe("alpha-2031");
+    expect(JSON.parse(restored?.index_json ?? "{}").slug).toBe("alpha-2031");
+  });
+
+  it("shows org staff the URL key read-only, with who to ask", async () => {
+    const slugInput = (page: string) =>
+      page.match(/<input\b[^>]*\bname="slug"[^>]*>/)?.[0] ?? "";
+    as(A_EDITOR);
+    const orgView = await html(conventionPage("con-a"));
+    expect(slugInput(orgView)).toContain("readOnly");
+    expect(orgView).toContain("Ask ConPaws staff to change the web address.");
+
+    as(EDITOR);
+    const staffView = await html(conventionPage("con-a"));
+    expect(slugInput(staffView)).not.toContain("readOnly");
+    expect(staffView).not.toContain("Ask ConPaws staff");
   });
 });

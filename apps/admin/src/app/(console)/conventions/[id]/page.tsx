@@ -343,6 +343,7 @@ export default async function ConventionWorkspacePage({
                   convention={convention}
                   fieldError={fieldError}
                   slugConflict={errorKey === "slug"}
+                  slugLocked={actor.via === "org"}
                 />
                 <div className="flex justify-end border-t border-slate-100 bg-slate-50/60 px-5 py-4 sm:px-7">
                   <Button type="submit" variant="secondary">
