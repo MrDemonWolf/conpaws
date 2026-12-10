@@ -63,7 +63,12 @@
       "successAnnouncement": "{{name}} er downloadet. Vælg dit første programpunkt.",
       "venue": "Sted",
       "offlineAvailable": "Tilgængeligt offline efter download"
-    }
+    },
+    "providedByStaff": "Leveret af ConPaws-medarbejdere",
+    "officialSite": "Officielt websted",
+    "claimListing": "Arrangerer du dette con? Overtag opslaget",
+    "officialSiteHint": "Åbner arrangørens websted",
+    "claimListingHint": "Åbner en e-mail til ConPaws"
   },
   "common": {
     "settings": "Indstillinger",

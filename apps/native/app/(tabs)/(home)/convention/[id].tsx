@@ -23,6 +23,7 @@ import {
   View,
 } from "react-native";
 import type { SearchBarCommands } from "react-native-screens";
+import { SavedListingAttribution } from "@/components/catalog/ListingAttribution";
 import {
   BlankConventionState,
   EMPTY_SCHEDULE_ICON,
@@ -1497,11 +1498,15 @@ export default function ConventionDetailScreen() {
         contentContainerStyle={contentContainerStyle}
         stickySectionHeadersEnabled={false}
         ListHeaderComponent={
-          !showsHeader
-            ? undefined
-            : events.length > 0 || scheduleRefresh.summary !== null
+          <View>
+            {convention ? (
+              <SavedListingAttribution convention={convention} />
+            ) : null}
+            {showsHeader &&
+            (events.length > 0 || scheduleRefresh.summary !== null)
               ? listHeader
-              : undefined
+              : null}
+          </View>
         }
         renderSectionHeader={renderSectionHeader}
         renderItem={renderItem}

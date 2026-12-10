@@ -94,6 +94,8 @@ function convention(overrides: Partial<Convention> = {}): Convention {
     icalUrl: null,
     catalogSlug: null,
     catalogRevision: null,
+    providedBy: "conpaws_staff",
+    officialUrl: null,
     status: "active",
     createdAt: "2026-06-01T00:00:00.000Z",
     updatedAt: "2026-06-01T00:00:00.000Z",

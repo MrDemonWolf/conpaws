@@ -128,6 +128,8 @@ const convention: Convention = {
   icalUrl: null,
   catalogSlug: null,
   catalogRevision: null,
+  providedBy: "conpaws_staff",
+  officialUrl: null,
   status: "upcoming",
   createdAt: "2026-01-01",
   updatedAt: "2026-01-01",

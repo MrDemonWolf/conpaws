@@ -893,6 +893,11 @@
       "scheduleReady_many": "{{count}} wydarzeń · Gotowe do pobrania",
       "venue": "Miejsce",
       "offlineAvailable": "Dostępne offline po pobraniu"
-    }
+    },
+    "providedByStaff": "Dodane przez zespół ConPaws",
+    "officialSite": "Oficjalna strona",
+    "claimListing": "Organizujesz ten konwent? Przejmij wpis",
+    "officialSiteHint": "Otwiera stronę konwentu",
+    "claimListingHint": "Otwiera wiadomość e-mail do zespołu ConPaws"
   }
 }

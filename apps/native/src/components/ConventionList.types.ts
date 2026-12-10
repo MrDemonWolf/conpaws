@@ -8,6 +8,7 @@ export interface ConventionRowContent {
   dateRange: string;
   status: "upcoming" | "active" | "ended";
   statusLabel: string;
+  staffLabel?: string;
   moreAccessibilityLabel: string;
   actions: readonly ConventionRowAction[];
   /**

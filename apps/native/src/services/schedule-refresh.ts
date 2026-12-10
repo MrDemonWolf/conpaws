@@ -211,6 +211,20 @@ export async function refreshConventionSchedule(
         await setScheduleCheckedAt(convention.id, now);
         return { status: "failed" };
       }
+      if (
+        convention.providedBy !==
+          (edition.providedBy === "organizer"
+            ? "organizer"
+            : "conpaws_staff") ||
+        (edition.officialUrl && convention.officialUrl !== edition.officialUrl)
+      ) {
+        await conventionsRepo.update(convention.id, {
+          providedBy:
+            edition.providedBy === "organizer" ? "organizer" : "conpaws_staff",
+          officialUrl: edition.officialUrl ?? convention.officialUrl,
+        });
+        await deps.refreshCaches(convention.id);
+      }
       if (edition.revision <= (convention.catalogRevision ?? 0)) {
         await setScheduleCheckedAt(convention.id, now);
         return { status: "unchanged", checkedAt: now };
@@ -264,6 +278,12 @@ export async function refreshConventionSchedule(
       });
       await conventionsRepo.update(convention.id, {
         catalogRevision: schedule.revision,
+        providedBy:
+          (schedule.providedBy ?? edition.providedBy) === "organizer"
+            ? "organizer"
+            : "conpaws_staff",
+        officialUrl:
+          schedule.officialUrl ?? edition.officialUrl ?? convention.officialUrl,
         timeZone: schedule.timezone,
       });
       await setScheduleCheckedAt(convention.id, now);

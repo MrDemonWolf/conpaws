@@ -108,7 +108,7 @@ export function ConventionList<T extends { id: string }>({
             modifiers={[
               buttonStyle("plain"),
               accessibilityLabel(
-                `${row.name}, ${row.dateRange}, ${row.statusLabel}`,
+                `${row.name}, ${row.dateRange}, ${row.statusLabel}${row.staffLabel ? `, ${row.staffLabel}` : ""}`,
               ),
             ]}
           >
@@ -126,6 +126,19 @@ export function ConventionList<T extends { id: string }>({
                 >
                   {row.name}
                 </Text>
+                {row.staffLabel ? (
+                  <Text
+                    modifiers={[
+                      font({ textStyle: "caption" }),
+                      foregroundStyle({
+                        type: "hierarchical",
+                        style: "secondary",
+                      }),
+                    ]}
+                  >
+                    {row.staffLabel}
+                  </Text>
+                ) : null}
                 <VStack alignment="leading" spacing={2}>
                   <Text
                     modifiers={[

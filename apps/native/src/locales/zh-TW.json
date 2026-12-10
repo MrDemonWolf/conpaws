@@ -877,6 +877,11 @@
       "successAnnouncement": "已下載 {{name}}。請選擇你的第一個活動。",
       "venue": "場地",
       "offlineAvailable": "下載後可離線使用"
-    }
+    },
+    "providedByStaff": "由 ConPaws 工作人員提供",
+    "officialSite": "官方網站",
+    "claimListing": "您是這場獸聚的主辦方？認領此條目",
+    "officialSiteHint": "開啟獸聚官方網站",
+    "claimListingHint": "開啟寄給 ConPaws 工作人員的電子郵件"
   }
 }

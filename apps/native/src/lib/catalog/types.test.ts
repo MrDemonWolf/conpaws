@@ -37,6 +37,10 @@ const edition = {
 describe("catalog response guards", () => {
   it("accepts public list, edition, and schedule shapes", () => {
     expect(isCatalogEdition(edition)).toBe(true);
+    expect(isCatalogEdition({ ...edition, providedBy: "organizer" })).toBe(
+      true,
+    );
+    expect(isCatalogEdition({ ...edition, providedBy: "invalid" })).toBe(true);
     expect(isCatalogListResponse({ version: 1, conventions: [edition] })).toBe(
       true,
     );

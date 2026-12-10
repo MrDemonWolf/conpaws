@@ -166,3 +166,122 @@ it("backfills only currently published revisions and restores immutability", () 
     catalog.sqlite.close();
   }
 });
+
+it("backfills listing source without changing immutable snapshots or leaking draft URLs", async () => {
+  const catalog = createTestCatalog("0008");
+  try {
+    const base = {
+      id: "staff",
+      slug: "staff-con",
+      name: "Staff Con",
+      acronym: "",
+      city: "City",
+      region: "",
+      country: "US",
+      startsOn: "2030-01-01",
+      endsOn: "2030-01-02",
+      timezone: "UTC",
+      venue: "",
+      availability: "unknown",
+      scheduleStatus: "not-released",
+      revision: 2,
+      sessions: [],
+    };
+    catalog.exec(`INSERT INTO conventions (id, slug, name, city, country, starts_on, ends_on, timezone, official_url, status, published_slug, published_revision, created_by, updated_by, created_at, updated_at)
+      VALUES ('staff', 'staff-con', 'Staff Con', 'City', 'US', '2030-01-01', '2030-01-02', 'UTC', 'https://draft.example/', 'published', 'staff-con', 2, 'fixture', 'fixture', 0, 0)`);
+    const snapshot = JSON.stringify(base);
+    const index = JSON.stringify({
+      ...base,
+      sessions: undefined,
+      sessionCount: 0,
+    });
+    catalog.exec(
+      `INSERT INTO convention_revisions (id, convention_id, revision, snapshot_json, index_json, source_url, summary, actor_email)
+      VALUES ('old', 'staff', 1, ?, NULL, 'https://old.example/', 'Old', 'fixture')`,
+      JSON.stringify({ ...base, revision: 1 }),
+    );
+    catalog.exec(
+      `INSERT INTO convention_revisions (id, convention_id, revision, snapshot_json, index_json, source_url, summary, actor_email)
+      VALUES ('current', 'staff', 2, ?, ?, 'https://published.example/', 'Current', 'fixture')`,
+      snapshot,
+      index,
+    );
+    catalog.exec(`INSERT INTO conventions (id, slug, name, city, country, starts_on, ends_on, timezone, official_url, status, published_slug, published_revision, created_by, updated_by, created_at, updated_at)
+      VALUES ('legacy', 'legacy-con', 'Legacy Con', 'City', 'US', '2030-01-01', '2030-01-02', 'UTC', 'https://legacy-draft.example/', 'published', 'legacy-con', 1, 'fixture', 'fixture', 0, 0)`);
+    catalog.exec(
+      `INSERT INTO convention_revisions (id, convention_id, revision, snapshot_json, index_json, source_url, summary, actor_email)
+      VALUES ('legacy-current', 'legacy', 1, ?, NULL, 'https://legacy-published.example/', 'Current', 'fixture')`,
+      JSON.stringify({
+        ...base,
+        id: "legacy",
+        slug: "legacy-con",
+        name: "Legacy Con",
+        revision: 1,
+      }),
+    );
+    const migration = readFileSync(
+      new URL(
+        "../../drizzle/migrations/0009_listing_source.sql",
+        import.meta.url,
+      ),
+      "utf8",
+    );
+    for (const statement of migration.split("--> statement-breakpoint"))
+      catalog.sqlite.exec(statement);
+    expect(
+      catalog.rows("SELECT listing_source FROM conventions WHERE id = 'staff'"),
+    ).toEqual([{ listing_source: "conpaws_staff" }]);
+    expect(
+      catalog.rows(
+        "SELECT snapshot_json FROM convention_revisions WHERE id = 'current'",
+      ),
+    ).toEqual([{ snapshot_json: snapshot }]);
+    expect(
+      catalog.rows(
+        "SELECT index_json FROM convention_revisions WHERE id = 'old'",
+      ),
+    ).toEqual([{ index_json: null }]);
+    expect(
+      catalog
+        .rows<{ index_json: string }>(
+          "SELECT index_json FROM convention_revisions WHERE id = 'current'",
+        )
+        .map((row) => JSON.parse(row.index_json)),
+    ).toMatchObject([
+      {
+        providedBy: "conpaws_staff",
+        officialUrl: "https://published.example/",
+      },
+    ]);
+    const { listPublishedSnapshots, getPublishedSnapshot } = await import(
+      "../../../api/src/catalog"
+    );
+    const listed = await listPublishedSnapshots(catalog.database);
+    const detail = await getPublishedSnapshot(catalog.database, "staff-con");
+    expect(listed.find((row) => row.id === "staff")).toMatchObject({
+      providedBy: "conpaws_staff",
+      officialUrl: "https://published.example/",
+    });
+    expect(detail).toMatchObject({
+      providedBy: "conpaws_staff",
+      officialUrl: "https://published.example/",
+    });
+    expect(listed.find((row) => row.id === "legacy")).toMatchObject({
+      providedBy: "conpaws_staff",
+      officialUrl: "https://legacy-published.example/",
+    });
+    expect(JSON.stringify({ listed, detail })).not.toContain("draft.example");
+    expect(() =>
+      catalog.exec(
+        "UPDATE convention_revisions SET summary = 'changed' WHERE id = 'current'",
+      ),
+    ).toThrow(/immutable/);
+    expect(() =>
+      catalog.exec(
+        "UPDATE conventions SET listing_source = 'unknown' WHERE id = 'staff'",
+      ),
+    ).toThrow();
+  } finally {
+    catalog.sqlite.close();
+  }
+});

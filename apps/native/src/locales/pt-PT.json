@@ -877,6 +877,11 @@
       "successAnnouncement": "{{name}} transferida. Escolha o seu primeiro painel.",
       "venue": "Local",
       "offlineAvailable": "Disponível offline após a descarga"
-    }
+    },
+    "providedByStaff": "Fornecido pela equipa da ConPaws",
+    "officialSite": "Site oficial",
+    "claimListing": "Organiza esta convenção? Reivindique a listagem",
+    "officialSiteHint": "Abre o site da convenção",
+    "claimListingHint": "Abre um e-mail para a equipa da ConPaws"
   }
 }

@@ -63,7 +63,12 @@
       "successAnnouncement": "{{name}} téléchargée. Choisissez votre première activité.",
       "venue": "Lieu",
       "offlineAvailable": "Disponible hors ligne après téléchargement"
-    }
+    },
+    "providedByStaff": "Fourni par l’équipe ConPaws",
+    "officialSite": "Site officiel",
+    "claimListing": "Vous organisez cette convention ? Revendiquez-la",
+    "officialSiteHint": "Ouvre le site de la convention",
+    "claimListingHint": "Ouvre un e-mail à l’équipe ConPaws"
   },
   "common": {
     "settings": "Paramètres",

@@ -156,6 +156,8 @@ export interface PublicConvention {
   endsOn: string;
   timezone: string;
   venue: string;
+  officialUrl?: string;
+  providedBy?: "conpaws_staff" | "organizer";
   availability: (typeof availabilityOptions)[number];
   scheduleStatus: (typeof scheduleStatusOptions)[number];
   revision: number;
@@ -174,6 +176,8 @@ export const publicConventionSchema = z.object({
   endsOn: isoDate,
   timezone,
   venue: z.string().max(160),
+  officialUrl: z.string().url().optional().default(""),
+  providedBy: z.enum(["conpaws_staff", "organizer"]).default("conpaws_staff"),
   availability: z.enum(availabilityOptions),
   scheduleStatus: z.enum(scheduleStatusOptions),
   revision: z.number().int().positive(),
@@ -203,6 +207,8 @@ export function toPublicConvention(input: {
     endsOn: string;
     timezone: string;
     venue: string;
+    officialUrl?: string;
+    listingSource?: "conpaws_staff" | "organizer";
     availability: (typeof availabilityOptions)[number];
     scheduleStatus: (typeof scheduleStatusOptions)[number];
   };
@@ -229,6 +235,8 @@ export function toPublicConvention(input: {
     endsOn: input.convention.endsOn,
     timezone: input.convention.timezone,
     venue: input.convention.venue,
+    officialUrl: input.convention.officialUrl ?? "",
+    providedBy: input.convention.listingSource ?? "conpaws_staff",
     availability: input.convention.availability,
     scheduleStatus: input.convention.scheduleStatus,
     revision: input.revision,
@@ -307,8 +315,34 @@ export function samePublishedRevision(input: {
   nextSourceUrl: string;
   nextSourceVerifiedAt: string | null;
 }) {
+  let sameSnapshot = input.snapshotJson === input.nextSnapshotJson;
+  if (!sameSnapshot) {
+    try {
+      const previous = JSON.parse(input.snapshotJson) as Record<
+        string,
+        unknown
+      >;
+      const next = JSON.parse(input.nextSnapshotJson) as Record<
+        string,
+        unknown
+      >;
+      if (
+        previous.providedBy === undefined &&
+        next.providedBy === "conpaws_staff"
+      )
+        delete next.providedBy;
+      if (
+        previous.officialUrl === undefined &&
+        next.officialUrl === input.sourceUrl
+      )
+        delete next.officialUrl;
+      sameSnapshot = input.snapshotJson === JSON.stringify(next);
+    } catch {
+      return false;
+    }
+  }
   return (
-    input.snapshotJson === input.nextSnapshotJson &&
+    sameSnapshot &&
     input.sourceUrl === input.nextSourceUrl &&
     input.sourceVerifiedAt === (input.nextSourceVerifiedAt ?? "")
   );

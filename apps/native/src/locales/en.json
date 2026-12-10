@@ -1,6 +1,9 @@
 {
   "catalog": {
     "title": "Find your convention",
+    "providedByStaff": "Provided by ConPaws staff",
+    "officialSite": "Official site",
+    "claimListing": "Run this con? Claim it",
     "searchPlaceholder": "Search by name or city",
     "upcoming": "Upcoming",
     "past": "Past editions",
@@ -63,7 +66,9 @@
       "successAnnouncement": "{{name}} downloaded. Choose your first panel.",
       "venue": "Venue",
       "offlineAvailable": "Available offline after download"
-    }
+    },
+    "officialSiteHint": "Opens the convention's website",
+    "claimListingHint": "Opens an email to ConPaws staff"
   },
   "common": {
     "settings": "Settings",

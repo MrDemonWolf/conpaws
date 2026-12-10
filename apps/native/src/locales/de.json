@@ -63,7 +63,12 @@
       "successAnnouncement": "{{name}} wurde heruntergeladen. Wähle deinen ersten Programmpunkt.",
       "venue": "Veranstaltungsort",
       "offlineAvailable": "Nach dem Download offline verfügbar"
-    }
+    },
+    "providedByStaff": "Von ConPaws-Mitarbeitenden bereitgestellt",
+    "officialSite": "Offizielle Website",
+    "claimListing": "Veranstaltest du diese Con? Eintrag übernehmen",
+    "officialSiteHint": "Öffnet die Website der Veranstaltung",
+    "claimListingHint": "Öffnet eine E-Mail an ConPaws"
   },
   "common": {
     "settings": "Einstellungen",

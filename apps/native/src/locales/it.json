@@ -63,7 +63,12 @@
       "successAnnouncement": "{{name}} scaricata. Scegli il tuo primo panel.",
       "venue": "Sede",
       "offlineAvailable": "Disponibile offline dopo il download"
-    }
+    },
+    "providedByStaff": "Fornito dallo staff di ConPaws",
+    "officialSite": "Sito ufficiale",
+    "claimListing": "Organizzi questa convention? Rivendicala",
+    "officialSiteHint": "Apre il sito della convention",
+    "claimListingHint": "Apre un’email allo staff di ConPaws"
   },
   "common": {
     "settings": "Impostazioni",

@@ -76,6 +76,8 @@ export async function downloadCatalogEdition(
       scheduleStatus: schedule.status,
       timezone: schedule.timezone,
       sessionCount: schedule.sessions.length,
+      providedBy: schedule.providedBy ?? edition.providedBy,
+      officialUrl: schedule.officialUrl ?? edition.officialUrl,
     };
     const scheduleUrl = catalogScheduleUrl(
       edition.slug,
@@ -99,6 +101,11 @@ export async function downloadCatalogEdition(
           status: draft.status,
           catalogSlug: currentEdition.slug,
           catalogRevision: currentEdition.revision,
+          providedBy:
+            currentEdition.providedBy === "organizer"
+              ? "organizer"
+              : "conpaws_staff",
+          officialUrl: currentEdition.officialUrl ?? null,
           timeZone: currentEdition.timezone,
         },
       },

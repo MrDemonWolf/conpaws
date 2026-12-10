@@ -877,6 +877,11 @@
       "successAnnouncement": "{{name}} har hämtats. Välj din första programpunkt.",
       "venue": "Plats",
       "offlineAvailable": "Tillgängligt offline efter hämtning"
-    }
+    },
+    "providedByStaff": "Tillhandahållet av ConPaws personal",
+    "officialSite": "Officiell webbplats",
+    "claimListing": "Arrangerar du detta konvent? Gör anspråk på listningen",
+    "officialSiteHint": "Öppnar konventets webbplats",
+    "claimListingHint": "Öppnar ett mejl till ConPaws"
   }
 }

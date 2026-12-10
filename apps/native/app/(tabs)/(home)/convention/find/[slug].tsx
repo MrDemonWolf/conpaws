@@ -9,6 +9,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AccessibilityInfo, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ListingAttribution } from "@/components/catalog/ListingAttribution";
 import {
   Banner,
   Button,
@@ -309,6 +310,7 @@ export default function FindConventionDetailScreen() {
                   revision: edition.revision,
                 })}
               </Text>
+              <ListingAttribution edition={edition} />
               {downloaded ? (
                 <Text
                   variant="caption"

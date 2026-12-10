@@ -63,7 +63,12 @@
       "successAnnouncement": "{{name}} ladattu. Valitse ensimmäinen paneelisi.",
       "venue": "Tapahtumapaikka",
       "offlineAvailable": "Käytettävissä ilman verkkoa lataamisen jälkeen"
-    }
+    },
+    "providedByStaff": "ConPawsin henkilökunnan lisäämä",
+    "officialSite": "Virallinen sivusto",
+    "claimListing": "Järjestätkö tämän conin? Lunasta listaus",
+    "officialSiteHint": "Avaa tapahtuman verkkosivun",
+    "claimListingHint": "Avaa sähköpostin ConPawsin henkilökunnalle"
   },
   "common": {
     "settings": "Asetukset",

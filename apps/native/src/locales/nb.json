@@ -877,6 +877,11 @@
       "successAnnouncement": "{{name}} er lastet ned. Velg ditt første panel.",
       "venue": "Sted",
       "offlineAvailable": "Tilgjengelig uten nett etter nedlasting"
-    }
+    },
+    "providedByStaff": "Lagt inn av ConPaws-ansatte",
+    "officialSite": "Offisielt nettsted",
+    "claimListing": "Arrangerer du denne conen? Gjør krav på oppføringen",
+    "officialSiteHint": "Åpner konventets nettsted",
+    "claimListingHint": "Åpner e-post til ConPaws"
   }
 }

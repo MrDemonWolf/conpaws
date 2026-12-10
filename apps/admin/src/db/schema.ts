@@ -95,6 +95,12 @@ export const conventions = sqliteTable(
     timezone: text("timezone").notNull(),
     venue: text("venue").notNull().default(""),
     officialUrl: text("official_url").notNull(),
+    // #160: only organization hand-over may set organizer.
+    listingSource: text("listing_source", {
+      enum: ["conpaws_staff", "organizer"],
+    })
+      .notNull()
+      .default("conpaws_staff"),
     availability: text("availability", {
       enum: ["unknown", "not-open", "open", "waitlist", "sold-out", "closed"],
     })

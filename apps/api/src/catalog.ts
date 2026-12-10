@@ -106,6 +106,8 @@ export const publicConventionSchema = z
     endsOn: isoDate,
     timezone,
     venue: z.string(),
+    officialUrl: z.string().url().optional().default(""),
+    providedBy: z.enum(["conpaws_staff", "organizer"]).default("conpaws_staff"),
     availability,
     scheduleStatus,
     revision: z.number().int().positive(),
@@ -180,7 +182,7 @@ export async function listPublishedSnapshots(
 ) {
   const result = await database
     .prepare(
-      `SELECT r.index_json,
+      `SELECT r.index_json, r.source_url,
             CASE WHEN r.index_json IS NULL THEN r.snapshot_json END AS snapshot_json
        FROM convention_revisions r
        JOIN conventions c ON c.id = r.convention_id AND c.published_revision = r.revision
@@ -193,7 +195,11 @@ export async function listPublishedSnapshots(
       ORDER BY json_extract(CASE WHEN json_valid(r.index_json) THEN r.index_json ELSE r.snapshot_json END, '$.startsOn'),
                json_extract(CASE WHEN json_valid(r.index_json) THEN r.index_json ELSE r.snapshot_json END, '$.name')`,
     )
-    .all<{ index_json: string | null; snapshot_json: string | null }>();
+    .all<{
+      index_json: string | null;
+      snapshot_json: string | null;
+      source_url: string;
+    }>();
   const conventions: PublicConventionIndex[] = [];
   for (const row of result.results ?? []) {
     try {
@@ -201,7 +207,11 @@ export async function listPublishedSnapshots(
         const { sessions, ...metadata } = parsePublicSnapshot(
           row.snapshot_json ?? "",
         );
-        conventions.push({ ...metadata, sessionCount: sessions.length });
+        conventions.push({
+          ...metadata,
+          officialUrl: metadata.officialUrl || row.source_url || "",
+          sessionCount: sessions.length,
+        });
         continue;
       }
       const value: unknown = JSON.parse(row.index_json);
@@ -221,6 +231,7 @@ export async function listPublishedSnapshots(
       const { sessions: _sessions, ...metadata } = parsed.data;
       conventions.push({
         ...metadata,
+        officialUrl: metadata.officialUrl || row.source_url || "",
         sessionCount: index.sessionCount as number,
       });
     } catch (error) {
@@ -239,7 +250,7 @@ export async function getPublishedSnapshot(
 ) {
   const result = await database
     .prepare(
-      `SELECT r.snapshot_json
+      `SELECT r.snapshot_json, r.source_url
          FROM convention_revisions r
          JOIN conventions c
            ON c.id = r.convention_id
@@ -249,12 +260,15 @@ export async function getPublishedSnapshot(
         LIMIT 1`,
     )
     .bind(slug)
-    .first<{ snapshot_json: string }>();
+    .first<{ snapshot_json: string; source_url: string }>();
   if (!result) return null;
   try {
     const convention = parsePublicSnapshot(result.snapshot_json);
     if (convention.slug !== slug) return null;
-    return convention;
+    return {
+      ...convention,
+      officialUrl: convention.officialUrl || result.source_url || "",
+    };
   } catch (error) {
     console.error(
       "catalog: skipped a published snapshot",
@@ -271,18 +285,21 @@ export async function getPublishedRevisionSnapshot(
 ) {
   const row = await database
     .prepare(
-      `SELECT r.snapshot_json FROM convention_revisions r
+      `SELECT r.snapshot_json, r.source_url FROM convention_revisions r
        JOIN conventions c ON c.id = r.convention_id
       WHERE c.status = 'published' AND c.id = ? AND r.revision = ?
         AND c.published_revision = r.revision LIMIT 1`,
     )
     .bind(conventionId, revision)
-    .first<{ snapshot_json: string }>();
+    .first<{ snapshot_json: string; source_url: string }>();
   if (!row) return null;
   try {
     const snapshot = parsePublicSnapshot(row.snapshot_json);
     return snapshot.id === conventionId && snapshot.revision === revision
-      ? snapshot
+      ? {
+          ...snapshot,
+          officialUrl: snapshot.officialUrl || row.source_url || "",
+        }
       : null;
   } catch {
     return null;

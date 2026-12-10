@@ -81,6 +81,9 @@ export default function EventSheetRoute() {
           : convention?.location
       }
       conflicts={conflicts}
+      staffProvided={
+        !!convention?.catalogSlug && convention.providedBy !== "organizer"
+      }
       onClose={() => router.back()}
       onPlanVisit={() =>
         router.replace({

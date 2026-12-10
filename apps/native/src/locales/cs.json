@@ -65,7 +65,12 @@
       "scheduleReady_many": "{{count}} událostí · Připraveno ke stažení",
       "venue": "Místo konání",
       "offlineAvailable": "Po stažení dostupné offline"
-    }
+    },
+    "providedByStaff": "Poskytli pracovníci ConPaws",
+    "officialSite": "Oficiální web",
+    "claimListing": "Pořádáte tuto akci? Požádejte o převzetí",
+    "officialSiteHint": "Otevře web pořadatele",
+    "claimListingHint": "Otevře e-mail pracovníkům ConPaws"
   },
   "common": {
     "settings": "Nastavení",

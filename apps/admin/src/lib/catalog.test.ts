@@ -105,7 +105,11 @@ describe("convention catalog validation", () => {
       sessions: [],
     });
 
-    expect(snapshot).not.toHaveProperty("officialUrl");
+    expect(snapshot).toHaveProperty(
+      "officialUrl",
+      "https://organizer.example.org/private",
+    );
+    expect(snapshot).toHaveProperty("providedBy", "conpaws_staff");
     expect(snapshot).not.toHaveProperty("createdBy");
     expect(JSON.stringify(snapshot)).not.toContain("private@example.org");
   });
@@ -171,6 +175,26 @@ describe("convention catalog validation", () => {
       "Registration: unknown → open",
       "Added session: Opening ceremony (2027-02-26T10:00–2027-02-26T11:00 · Main hall).",
     ]);
+  });
+
+  it("treats missing legacy attribution fields as the same published revision", () => {
+    const previous = JSON.stringify({ id: "a", revision: 1 });
+    const next = JSON.stringify({
+      id: "a",
+      revision: 1,
+      officialUrl: "https://example.test/",
+      providedBy: "conpaws_staff",
+    });
+    expect(
+      samePublishedRevision({
+        snapshotJson: previous,
+        nextSnapshotJson: next,
+        sourceUrl: "https://example.test/",
+        nextSourceUrl: "https://example.test/",
+        sourceVerifiedAt: "",
+        nextSourceVerifiedAt: null,
+      }),
+    ).toBe(true);
   });
 
   it("treats an organizer source correction as a publishable change", () => {

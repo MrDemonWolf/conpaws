@@ -145,6 +145,8 @@ export function createApp() {
           revision: convention.revision,
           timezone: convention.timezone,
           status: convention.scheduleStatus,
+          providedBy: convention.providedBy,
+          officialUrl: convention.officialUrl,
           sessions: convention.sessions,
         },
         {

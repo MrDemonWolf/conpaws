@@ -63,7 +63,12 @@
       "successAnnouncement": "{{name}} letöltve. Válaszd ki az első panelt.",
       "venue": "Helyszín",
       "offlineAvailable": "Letöltés után offline is elérhető"
-    }
+    },
+    "providedByStaff": "A ConPaws munkatársai adták meg",
+    "officialSite": "Hivatalos webhely",
+    "claimListing": "Te szervezed ezt a találkozót? Igényeld az adatlapot",
+    "officialSiteHint": "Megnyitja a rendezvény webhelyét",
+    "claimListingHint": "E-mailt nyit meg a ConPaws csapatának"
   },
   "common": {
     "settings": "Beállítások",

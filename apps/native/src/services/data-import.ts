@@ -308,6 +308,13 @@ export function validateConventionRow(
       icalUrl,
       catalogSlug,
       catalogRevision,
+      providedBy:
+        row.providedBy === "organizer" ? "organizer" : "conpaws_staff",
+      officialUrl:
+        typeof row.officialUrl === "string" &&
+        /^https:\/\//i.test(row.officialUrl)
+          ? row.officialUrl
+          : null,
       createdAt: timestampOrNow(row, "createdAt", now),
       updatedAt: timestampOrNow(row, "updatedAt", now),
     },
