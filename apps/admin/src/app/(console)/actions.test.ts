@@ -4,6 +4,7 @@ import { catalogSchema } from "../../db/schema";
 import {
   addInvite,
   addMember,
+  allowMemberRole,
   createTestCatalog,
   type TestCatalog,
 } from "../../test/d1-sqlite";
@@ -291,6 +292,47 @@ describe("team changes", () => {
       ),
     );
     expect(catalog.rows("SELECT email FROM admin_sessions")).toHaveLength(1);
+  });
+
+  it("never rewrites a role this console does not grant", async () => {
+    // After the org-isolation migration (0010, #160) a partner row has role
+    // `member`. The role select cannot show it, so a Save posts owner.
+    allowMemberRole(catalog);
+    addMember(catalog, "partner@example.com", "member");
+    addMember(catalog, "fenced@example.com", "member", "disabled");
+    const attempts = [
+      { email: "partner@example.com", role: "owner", status: "disabled" },
+      { email: "partner@example.com", role: "editor", status: "active" },
+      { email: "fenced@example.com", role: "owner", status: "active" },
+    ];
+    for (const attempt of attempts) {
+      await expect(
+        redirectOf(() => actions.updateAdminRole(form(attempt))),
+        attempt.email,
+      ).resolves.toBe("/team?error=unknown-role");
+    }
+    expect(
+      catalog.rows(
+        "SELECT email, role, status FROM admin_members WHERE role = 'member' ORDER BY email",
+      ),
+    ).toEqual([
+      { email: "fenced@example.com", role: "member", status: "disabled" },
+      { email: "partner@example.com", role: "member", status: "active" },
+    ]);
+    expect(catalog.rows("SELECT action FROM audit_log")).toEqual([]);
+
+    // Owners and editors keep their own error and behavior.
+    catalog.exec(
+      "UPDATE admin_members SET status = 'disabled' WHERE email = 'owner@example.com'",
+    );
+    addMember(catalog, "solo@example.com", "owner");
+    await expect(
+      redirectOf(() =>
+        actions.updateAdminRole(
+          form({ email: "solo@example.com", role: "editor", status: "active" }),
+        ),
+      ),
+    ).resolves.toBe("/team?error=last-owner");
   });
 
   it("still protects the last active owner", async () => {

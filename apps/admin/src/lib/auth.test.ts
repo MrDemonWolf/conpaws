@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   addMember,
+  allowMemberRole,
   createTestCatalog,
   type TestCatalog,
 } from "../test/d1-sqlite";
@@ -45,7 +46,7 @@ function setup(env: Record<string, unknown> = {}) {
 
 async function signedIn(
   email: string,
-  role: "owner" | "editor" = "editor",
+  role: "owner" | "editor" | "member" = "editor",
   verifiedAgoMs = 0,
 ) {
   addMember(catalog, email, role);
@@ -102,6 +103,24 @@ describe("the admin gate", () => {
     });
   });
 
+  it("refuses a role it does not grant, even with a live session", async () => {
+    // A `member` row as the org-isolation migration (0010) allows it, left
+    // behind by a rollback to this code.
+    allowMemberRole(catalog);
+    for (const role of ["owner", "editor"] as const) {
+      await signedIn(`${role}@example.com`, role);
+      await expect(getAdminGate(), role).resolves.toMatchObject({
+        status: "authorized",
+        session: { role },
+      });
+    }
+    await signedIn("partner@example.com", "member");
+    await expect(getAdminGate()).resolves.toEqual({
+      status: "not-provisioned",
+      email: "partner@example.com",
+    });
+  });
+
   it("ignores a session older than seven days", async () => {
     await signedIn(
       "member@example.com",
@@ -149,6 +168,18 @@ describe("requireAdmin", () => {
     );
   });
 
+  it("refuses a role it does not grant at every level", async () => {
+    allowMemberRole(catalog);
+    await signedIn("partner@example.com", "member");
+    for (const minimum of ["editor", "owner"] as const) {
+      await expect(requireAdmin(minimum), minimum).rejects.toThrow(
+        "Admin access denied: not-provisioned",
+      );
+    }
+    await signedIn("editor@example.com", "editor");
+    await expect(requireAdmin()).resolves.toMatchObject({ role: "editor" });
+  });
+
   it("asks an owner to confirm with a fresh code before team changes", async () => {
     await signedIn("owner@example.com", "owner", SIGN_IN_POLICY.freshSessionMs);
     await expect(requireAdmin("owner")).resolves.toMatchObject({
@@ -187,6 +218,19 @@ describe("the local development shortcut", () => {
       status: "not-provisioned",
       email: "dev@example.com",
     });
+  });
+
+  it("does not let the dev address in with a role it does not grant", async () => {
+    setup({ ADMIN_RUNTIME_ENV: "local", ADMIN_DEV_EMAIL: "dev@example.com" });
+    allowMemberRole(catalog);
+    addMember(catalog, "dev@example.com", "member");
+    await expect(getAdminGate()).resolves.toEqual({
+      status: "not-provisioned",
+      email: "dev@example.com",
+    });
+    expect(catalog.rows("SELECT email, role FROM admin_members")).toEqual([
+      { email: "dev@example.com", role: "member" },
+    ]);
   });
 
   it("does nothing outside the local runtime", async () => {

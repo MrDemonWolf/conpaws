@@ -1,7 +1,12 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { type AdminBindings, getAdminContext } from "./db";
-import { type AdminRole, isFreshSession, readSession } from "./sign-in";
+import {
+  type AdminRole,
+  isAdminRole,
+  isFreshSession,
+  readSession,
+} from "./sign-in";
 import { sessionCookieName } from "./sign-in-cookies";
 
 export type { AdminRole } from "./sign-in";
@@ -50,7 +55,9 @@ async function localDevelopmentGate(
       status: "active" | "disabled";
       displayName: string | null;
     }>();
-  if (!member) return { status: "not-provisioned", email };
+  if (!member || !isAdminRole(member.role)) {
+    return { status: "not-provisioned", email };
+  }
   if (member.status !== "active") return { status: "disabled", email };
   return {
     status: "authorized",
@@ -86,7 +93,8 @@ export async function getAdminGate(): Promise<AdminGate> {
     if (!token) return { status: "identity-required" };
     const session = await readSession(database, token, now);
     if (!session) return { status: "identity-required" };
-    if (!session.role || !session.status) {
+    // An allowlist: a role this code does not grant is never let in.
+    if (!isAdminRole(session.role) || !session.status) {
       return { status: "not-provisioned", email: session.email };
     }
     if (session.status !== "active") {

@@ -20,6 +20,20 @@ import {
 
 export type AdminRole = "owner" | "editor";
 
+/**
+ * The roles this code grants, as an allowlist. A row with any other role, such
+ * as one a newer migration allows and a rollback left behind, gets no code, no
+ * admission and no access, and the Team page never rewrites it. A new
+ * AdminRole will not compile until it is added here; `ADMIN_ROLE_SQL` must
+ * list the same roles.
+ */
+const ADMIN_ROLES: Record<AdminRole, true> = { owner: true, editor: true };
+export const ADMIN_ROLE_SQL = "role IN ('owner', 'editor')";
+
+export function isAdminRole(role: unknown): role is AdminRole {
+  return typeof role === "string" && Object.hasOwn(ADMIN_ROLES, role);
+}
+
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
@@ -136,7 +150,8 @@ export async function issueSignInCode(input: {
          WHERE (
              (${OWNER_SETUP_OPEN})
              OR
-             EXISTS (SELECT 1 FROM admin_members WHERE email = ?3 AND status = 'active')
+             EXISTS (SELECT 1 FROM admin_members
+                     WHERE email = ?3 AND status = 'active' AND ${ADMIN_ROLE_SQL})
              OR (
                NOT EXISTS (SELECT 1 FROM admin_members WHERE email = ?3)
                AND EXISTS (SELECT 1 FROM admin_invites WHERE email = ?3 AND expires_at > ?6)
@@ -179,7 +194,8 @@ export async function issueSignInCode(input: {
     .prepare(
       `SELECT 1 AS eligible WHERE
          (${OWNER_SETUP_OPEN}) OR
-         EXISTS (SELECT 1 FROM admin_members WHERE email = ?1 AND status = 'active')
+         EXISTS (SELECT 1 FROM admin_members
+                 WHERE email = ?1 AND status = 'active' AND ${ADMIN_ROLE_SQL})
          OR (
            NOT EXISTS (SELECT 1 FROM admin_members WHERE email = ?1)
            AND EXISTS (SELECT 1 FROM admin_invites WHERE email = ?1 AND expires_at > ?2)
@@ -340,7 +356,7 @@ export async function admitMember(input: {
       status: "active" | "disabled";
       displayName: string | null;
     }>();
-  if (!member) return { status: "not-invited" };
+  if (!member || !isAdminRole(member.role)) return { status: "not-invited" };
   if (member.status !== "active") return { status: "disabled" };
   return {
     status: "member",
