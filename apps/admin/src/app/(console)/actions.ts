@@ -19,7 +19,7 @@ import {
 import { getAdminBindings, getCatalogDatabase } from "../../lib/db";
 import { adminPublicUrl } from "../../lib/public-url";
 import { buildPublicSnapshot, getConventionWorkspace } from "../../lib/queries";
-import { SIGN_IN_POLICY } from "../../lib/sign-in";
+import { ADMIN_ROLE_SQL, isAdminRole, SIGN_IN_POLICY } from "../../lib/sign-in";
 
 function conventionValues(formData: FormData) {
   return conventionInputSchema.safeParse({
@@ -1058,6 +1058,7 @@ export async function updateAdminRole(formData: FormData) {
         `UPDATE admin_members
          SET role = ?, status = ?
          WHERE email = ?
+           AND ${ADMIN_ROLE_SQL}
            AND (
              role != 'owner'
              OR status != 'active'
@@ -1094,7 +1095,19 @@ export async function updateAdminRole(formData: FormData) {
       )
       .bind(email, Date.now()),
   ]);
-  if (result[0]?.meta.changes !== 1) redirect("/team?error=last-owner");
+  if (result[0]?.meta.changes !== 1) {
+    // A role this code does not grant, left by a newer migration, is never
+    // rewritten: the role select cannot show it and would save it as owner.
+    const member = await database
+      .prepare("SELECT role FROM admin_members WHERE email = ?")
+      .bind(email)
+      .first<{ role: string }>();
+    redirect(
+      member && !isAdminRole(member.role)
+        ? "/team?error=unknown-role"
+        : "/team?error=last-owner",
+    );
+  }
   revalidatePath("/team");
   redirect("/team?saved=role");
 }

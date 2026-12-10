@@ -30,6 +30,8 @@ const errors: Record<string, string> = {
   member:
     "That person is already on the team. Change their role or access in the list instead.",
   "invite-missing": "That invite no longer exists.",
+  "unknown-role":
+    "That person has a role this console doesn't manage, so it can't be changed here.",
 };
 
 const saves: Record<string, { tone: "success" | "error"; text: string }> = {

@@ -18,12 +18,16 @@ run-name: Deploy web at ${{ inputs.sha || github.event.workflow_run.head_sha }}
 # Cloudflare holds a known-good version before conpaws.com points at anything.
 #
 # Migrations do not roll back. Once the org-isolation migration (0010, #160) is
-# applied, never roll back to a SHA older than the admin role guard (the commit
-# that added isAdminRole): older code lets every `member` row edit the whole
-# catalog. If an emergency forces it, first run against the catalog D1:
+# applied, never roll back to a SHA older than the admin role guard (the first
+# commit whose updateAdminRole checks ADMIN_ROLE_SQL): older code lets every
+# `member` row edit the whole catalog. If an emergency forces it, first run
+# against the catalog D1:
 #   UPDATE admin_members SET status = 'disabled' WHERE role = 'member';
 #   DELETE FROM admin_sessions WHERE email IN
 #     (SELECT email FROM admin_members WHERE role = 'member');
+# Run both again once the old Worker is live (#160 can admit an org invitee
+# while the rollback deploys), and never edit or re-enable a `member` row from
+# that code's Team page: it saves them as owners.
 
 on:
   workflow_run:

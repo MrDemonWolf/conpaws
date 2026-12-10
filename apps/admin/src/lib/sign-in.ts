@@ -23,11 +23,12 @@ export type AdminRole = "owner" | "editor";
 /**
  * The roles this code grants, as an allowlist. A row with any other role, such
  * as one a newer migration allows and a rollback left behind, gets no code, no
- * admission and no access. A new AdminRole will not compile until it is added
- * here; `ADMIN_ROLE_SQL` must list the same roles.
+ * admission and no access, and the Team page never rewrites it. A new
+ * AdminRole will not compile until it is added here; `ADMIN_ROLE_SQL` must
+ * list the same roles.
  */
 const ADMIN_ROLES: Record<AdminRole, true> = { owner: true, editor: true };
-const ADMIN_ROLE_SQL = "role IN ('owner', 'editor')";
+export const ADMIN_ROLE_SQL = "role IN ('owner', 'editor')";
 
 export function isAdminRole(role: unknown): role is AdminRole {
   return typeof role === "string" && Object.hasOwn(ADMIN_ROLES, role);
