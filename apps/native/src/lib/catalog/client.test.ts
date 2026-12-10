@@ -108,7 +108,7 @@ describe("catalog HTTP client", () => {
         conventionId: edition.id,
         revision: 1,
       }),
-    ).resolves.toEqual(schedule);
+    ).resolves.toEqual({ ...schedule, providedBy: "conpaws_staff" });
     expect(fetchStreaming.mock.calls[0][0]).toBe(
       catalogScheduleUrl(edition.slug, edition.id, 1),
     );
@@ -120,7 +120,7 @@ describe("catalog HTTP client", () => {
         conventionId: edition.id,
         revision: 1,
       }),
-    ).resolves.toEqual(schedule);
+    ).resolves.toEqual({ ...schedule, providedBy: "conpaws_staff" });
     expect(fetchStreaming.mock.calls[2][0]).toBe(
       catalogScheduleUrl(edition.slug),
     );
@@ -132,7 +132,7 @@ describe("catalog HTTP client", () => {
         conventionId: edition.id,
         revision: 1,
       }),
-    ).resolves.toEqual(schedule);
+    ).resolves.toEqual({ ...schedule, providedBy: "conpaws_staff" });
     fetchStreaming
       .mockResolvedValueOnce(response(404, {}))
       .mockResolvedValueOnce(response(200, { ...schedule, revision: 2 }));
@@ -161,6 +161,33 @@ describe("catalog HTTP client", () => {
     ]);
     expect(errors).toHaveBeenCalledTimes(1);
     errors.mockRestore();
+  });
+
+  it("keeps unknown provider values as staff for lists and schedules", async () => {
+    fetchStreaming.mockResolvedValueOnce(
+      response(200, {
+        version: 1,
+        conventions: [{ ...edition, providedBy: "future-source" }],
+      }),
+    );
+    await expect(fetchCatalogList()).resolves.toMatchObject([
+      { providedBy: "conpaws_staff" },
+    ]);
+    fetchStreaming.mockResolvedValueOnce(
+      response(200, {
+        version: 1,
+        conventionId: edition.id,
+        slug: edition.slug,
+        revision: 1,
+        timezone: edition.timezone,
+        status: edition.scheduleStatus,
+        sessions: [],
+        providedBy: "future-source",
+      }),
+    );
+    await expect(fetchCatalogSchedule(edition.slug)).resolves.toMatchObject({
+      providedBy: "conpaws_staff",
+    });
   });
 
   it("distinguishes not-found and unavailable responses", async () => {

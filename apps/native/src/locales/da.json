@@ -64,9 +64,11 @@
       "venue": "Sted",
       "offlineAvailable": "Tilgængeligt offline efter download"
     },
-    "providedByStaff": "Provided by ConPaws staff",
-    "officialSite": "Official site",
-    "claimListing": "Run this con? Claim it"
+    "providedByStaff": "Leveret af ConPaws-medarbejdere",
+    "officialSite": "Officielt websted",
+    "claimListing": "Arrangerer du dette con? Overtag opslaget",
+    "officialSiteHint": "Åbner arrangørens websted",
+    "claimListingHint": "Åbner en e-mail til ConPaws"
   },
   "common": {
     "settings": "Indstillinger",

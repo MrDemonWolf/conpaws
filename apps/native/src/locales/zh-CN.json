@@ -878,8 +878,10 @@
       "venue": "场地",
       "offlineAvailable": "下载后可离线使用"
     },
-    "providedByStaff": "Provided by ConPaws staff",
-    "officialSite": "Official site",
-    "claimListing": "Run this con? Claim it"
+    "providedByStaff": "由 ConPaws 工作人员提供",
+    "officialSite": "官方网站",
+    "claimListing": "您是这场漫展的主办方？认领此条目",
+    "officialSiteHint": "打开漫展官方网站",
+    "claimListingHint": "打开写给 ConPaws 工作人员的电子邮件"
   }
 }

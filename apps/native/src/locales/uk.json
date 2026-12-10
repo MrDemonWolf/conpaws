@@ -898,8 +898,10 @@
       "venue": "Місце проведення",
       "offlineAvailable": "Доступно офлайн після завантаження"
     },
-    "providedByStaff": "Provided by ConPaws staff",
-    "officialSite": "Official site",
-    "claimListing": "Run this con? Claim it"
+    "providedByStaff": "Додано командою ConPaws",
+    "officialSite": "Офіційний сайт",
+    "claimListing": "Організовуєте цей конвент? Заявіть права на запис",
+    "officialSiteHint": "Відкриває сайт конвенту",
+    "claimListingHint": "Відкриває лист команді ConPaws"
   }
 }

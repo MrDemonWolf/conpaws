@@ -878,8 +878,10 @@
       "venue": "Sted",
       "offlineAvailable": "Tilgjengelig uten nett etter nedlasting"
     },
-    "providedByStaff": "Provided by ConPaws staff",
-    "officialSite": "Official site",
-    "claimListing": "Run this con? Claim it"
+    "providedByStaff": "Lagt inn av ConPaws-ansatte",
+    "officialSite": "Offisielt nettsted",
+    "claimListing": "Arrangerer du denne conen? Gjør krav på oppføringen",
+    "officialSiteHint": "Åpner konventets nettsted",
+    "claimListingHint": "Åpner e-post til ConPaws"
   }
 }

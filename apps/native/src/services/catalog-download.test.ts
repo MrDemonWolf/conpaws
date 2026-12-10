@@ -124,6 +124,26 @@ beforeEach(() => {
 });
 
 describe("downloadCatalogEdition", () => {
+  it("stores the schedule provider and official URL for offline display", async () => {
+    const { deps, calls } = harness();
+    const source = {
+      kind: "fixture" as const,
+      list: async () => [edition],
+      schedule: async () => ({
+        ...schedule,
+        providedBy: "organizer" as const,
+        officialUrl: "https://organizer.example/",
+      }),
+    };
+    await downloadCatalogEdition({ edition, source }, deps);
+    expect(calls.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        providedBy: "organizer",
+        officialUrl: "https://organizer.example/",
+      }),
+    );
+  });
+
   it("keeps catalog dates when a newer partial schedule only covers one day", async () => {
     const { deps, calls, conventions } = harness();
     const source = {
@@ -168,6 +188,8 @@ describe("downloadCatalogEdition", () => {
       expect.objectContaining({
         catalogSlug: edition.slug,
         catalogRevision: 3,
+        providedBy: "conpaws_staff",
+        officialUrl: null,
         startDate: edition.startsOn,
         endDate: edition.endsOn,
       }),

@@ -38,7 +38,7 @@ describe("database bootstrap", () => {
     const version = database.prepare("PRAGMA user_version").get();
 
     expect(eventCount).toEqual({ count: 0 });
-    expect(version).toEqual({ user_version: 8 });
+    expect(version).toEqual({ user_version: 9 });
     database.close();
   });
 
@@ -103,7 +103,7 @@ describe("database bootstrap", () => {
     initializeDatabase(migrationAdapter(database));
 
     expect(database.prepare("PRAGMA user_version").get()).toEqual({
-      user_version: 8,
+      user_version: 9,
     });
     expect(
       database
@@ -130,7 +130,7 @@ describe("database bootstrap", () => {
     initializeDatabase(migrationAdapter(database));
 
     expect(database.prepare("PRAGMA user_version").get()).toEqual({
-      user_version: 8,
+      user_version: 9,
     });
     expect(
       database
@@ -168,7 +168,7 @@ describe("database bootstrap", () => {
       initializeDatabase(migrationAdapter(database));
 
       expect(database.prepare("PRAGMA user_version").get()).toEqual({
-        user_version: 8,
+        user_version: 9,
       });
       expect(
         database
@@ -198,7 +198,7 @@ describe("database bootstrap", () => {
     initializeDatabase(migrationAdapter(database));
 
     expect(database.prepare("PRAGMA user_version").get()).toEqual({
-      user_version: 8,
+      user_version: 9,
     });
     expect(
       database
@@ -252,7 +252,7 @@ it("repairs an interrupted v8 visit migration and preserves event hours", () => 
     visit_end_time: null,
   });
   expect(database.prepare("PRAGMA user_version").get()).toEqual({
-    user_version: 8,
+    user_version: 9,
   });
   database.close();
 });

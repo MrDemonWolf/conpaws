@@ -878,8 +878,10 @@
       "venue": "会場",
       "offlineAvailable": "ダウンロード後はオフラインでも利用可能"
     },
-    "providedByStaff": "Provided by ConPaws staff",
-    "officialSite": "Official site",
-    "claimListing": "Run this con? Claim it"
+    "providedByStaff": "ConPawsスタッフが提供",
+    "officialSite": "公式サイト",
+    "claimListing": "このイベントの主催者ですか？掲載情報を申請",
+    "officialSiteHint": "イベントの公式サイトを開きます",
+    "claimListingHint": "ConPawsスタッフ宛てのメールを開きます"
   }
 }

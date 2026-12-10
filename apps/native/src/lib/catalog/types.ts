@@ -152,9 +152,7 @@ export function isCatalogEdition(value: unknown): value is CatalogEdition {
     typeof value.venue === "string" &&
     (value.officialUrl === undefined ||
       typeof value.officialUrl === "string") &&
-    (value.providedBy === undefined ||
-      value.providedBy === "conpaws_staff" ||
-      value.providedBy === "organizer") &&
+    (value.providedBy === undefined || typeof value.providedBy === "string") &&
     CATALOG_AVAILABILITIES.includes(
       value.availability as CatalogEdition["availability"],
     ) &&
@@ -188,9 +186,7 @@ export function isCatalogScheduleResponse(
     (value.revision as number) > 0 &&
     isValidTimeZone(value.timezone) &&
     isScheduleStatus(value.status) &&
-    (value.providedBy === undefined ||
-      value.providedBy === "conpaws_staff" ||
-      value.providedBy === "organizer") &&
+    (value.providedBy === undefined || typeof value.providedBy === "string") &&
     isSessionList(value.sessions, value.timezone)
   );
 }

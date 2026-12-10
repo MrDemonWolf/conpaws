@@ -66,9 +66,11 @@
       "venue": "Místo konání",
       "offlineAvailable": "Po stažení dostupné offline"
     },
-    "providedByStaff": "Provided by ConPaws staff",
-    "officialSite": "Official site",
-    "claimListing": "Run this con? Claim it"
+    "providedByStaff": "Poskytli pracovníci ConPaws",
+    "officialSite": "Oficiální web",
+    "claimListing": "Pořádáte tuto akci? Požádejte o převzetí",
+    "officialSiteHint": "Otevře web pořadatele",
+    "claimListingHint": "Otevře e-mail pracovníkům ConPaws"
   },
   "common": {
     "settings": "Nastavení",

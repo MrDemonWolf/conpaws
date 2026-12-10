@@ -133,7 +133,8 @@ export async function fetchCatalogList(
     return [
       {
         ...value,
-        providedBy: value.providedBy ?? "conpaws_staff",
+        providedBy:
+          value.providedBy === "organizer" ? "organizer" : "conpaws_staff",
         sessionCount:
           value.sessionCount ??
           (value as CatalogEdition & { sessions?: unknown[] }).sessions
@@ -154,18 +155,28 @@ export async function fetchCatalogSchedule(
 ): Promise<CatalogSchedule> {
   const { signal, revision, conventionId } = options;
   if (revision === undefined || conventionId === undefined) {
-    return fetchCatalogJson(
+    const schedule = await fetchCatalogJson(
       catalogScheduleUrl(slug),
       isCatalogScheduleResponse,
       signal,
     );
+    return {
+      ...schedule,
+      providedBy:
+        schedule.providedBy === "organizer" ? "organizer" : "conpaws_staff",
+    };
   }
   try {
-    return await fetchCatalogJson(
+    const schedule = await fetchCatalogJson(
       catalogScheduleUrl(slug, conventionId, revision),
       isCatalogScheduleResponse,
       signal,
     );
+    return {
+      ...schedule,
+      providedBy:
+        schedule.providedBy === "organizer" ? "organizer" : "conpaws_staff",
+    };
   } catch (error) {
     // A rolled-back API has no editions route; only accept the exact requested revision.
     if (
@@ -186,6 +197,10 @@ export async function fetchCatalogSchedule(
       schedule.revision !== revision
     )
       throw error;
-    return schedule;
+    return {
+      ...schedule,
+      providedBy:
+        schedule.providedBy === "organizer" ? "organizer" : "conpaws_staff",
+    };
   }
 }

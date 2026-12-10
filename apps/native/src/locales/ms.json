@@ -878,8 +878,10 @@
       "venue": "Tempat",
       "offlineAvailable": "Tersedia di luar talian selepas dimuat turun"
     },
-    "providedByStaff": "Provided by ConPaws staff",
-    "officialSite": "Official site",
-    "claimListing": "Run this con? Claim it"
+    "providedByStaff": "Disediakan oleh kakitangan ConPaws",
+    "officialSite": "Laman rasmi",
+    "claimListing": "Anda mengendalikan kon ini? Tuntut penyenaraian",
+    "officialSiteHint": "Membuka laman web konvensyen",
+    "claimListingHint": "Membuka e-mel kepada kakitangan ConPaws"
   }
 }

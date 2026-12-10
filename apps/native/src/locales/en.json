@@ -66,7 +66,9 @@
       "successAnnouncement": "{{name}} downloaded. Choose your first panel.",
       "venue": "Venue",
       "offlineAvailable": "Available offline after download"
-    }
+    },
+    "officialSiteHint": "Opens the convention's website",
+    "claimListingHint": "Opens an email to ConPaws staff"
   },
   "common": {
     "settings": "Settings",

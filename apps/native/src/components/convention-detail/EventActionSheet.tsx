@@ -51,6 +51,7 @@ interface EventSheetContentProps {
   hour12?: boolean;
   /** The convention's venue line, printed under the room. */
   venue?: string | null;
+  staffProvided?: boolean;
   /** Saved events this one overlaps; drives the compare action. */
   conflicts: readonly EventSheetConflict[];
   /** Dismiss the sheet; every action row calls this after acting. */
@@ -83,6 +84,7 @@ export function EventSheetContent({
   timeZone,
   hour12,
   venue,
+  staffProvided,
   conflicts,
   onClose,
   onToggleSchedule,
@@ -363,6 +365,11 @@ export function EventSheetContent({
         </Pressable>
       </View>
 
+      {staffProvided ? (
+        <Text variant="caption" className="px-4 pt-4 text-muted-foreground">
+          {t("catalog.providedByStaff")}
+        </Text>
+      ) : null}
       {event.description?.trim() ? (
         <View className="gap-1 px-4 pt-4">
           <Text variant="h3">{t("convention.panel.about")}</Text>

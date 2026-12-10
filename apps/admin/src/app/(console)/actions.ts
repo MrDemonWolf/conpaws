@@ -727,7 +727,17 @@ export async function restoreRevision(formData: FormData) {
   const nextRevision = expectedRevision + 1;
   const revisionId = crypto.randomUUID();
   const now = nextTimestamp(expectedUpdatedAt);
-  const restoredSnapshot = { ...snapshot, revision: nextRevision };
+  const currentSource = await database
+    .prepare("SELECT listing_source FROM conventions WHERE id = ?")
+    .bind(id)
+    .first<{ listing_source: "conpaws_staff" | "organizer" }>();
+  if (!currentSource) redirect(`/conventions/${id}?error=restore-invalid`);
+  const restoredSnapshot = {
+    ...snapshot,
+    revision: nextRevision,
+    providedBy: currentSource.listing_source,
+    officialUrl: prior.source_url,
+  };
   const releaseSlug = releasePublicSlug(database, {
     slug: values.slug,
     conventionId: id,

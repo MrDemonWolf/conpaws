@@ -190,7 +190,6 @@ export default function FindConventionScreen() {
             return (
               <CatalogEditionRow
                 edition={item}
-                staffLabel={t("catalog.providedByStaff")}
                 dateRange={t("home.dateRange", { start, end })}
                 scheduleReady={summary.scheduleReady}
                 scheduleReadyLabel={t("catalog.scheduleReady")}

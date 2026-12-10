@@ -64,9 +64,11 @@
       "venue": "Tapahtumapaikka",
       "offlineAvailable": "Käytettävissä ilman verkkoa lataamisen jälkeen"
     },
-    "providedByStaff": "Provided by ConPaws staff",
-    "officialSite": "Official site",
-    "claimListing": "Run this con? Claim it"
+    "providedByStaff": "ConPawsin henkilökunnan lisäämä",
+    "officialSite": "Virallinen sivusto",
+    "claimListing": "Järjestätkö tämän conin? Lunasta listaus",
+    "officialSiteHint": "Avaa tapahtuman verkkosivun",
+    "claimListingHint": "Avaa sähköpostin ConPawsin henkilökunnalle"
   },
   "common": {
     "settings": "Asetukset",

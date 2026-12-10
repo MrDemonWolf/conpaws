@@ -894,8 +894,10 @@
       "venue": "Miejsce",
       "offlineAvailable": "Dostępne offline po pobraniu"
     },
-    "providedByStaff": "Provided by ConPaws staff",
-    "officialSite": "Official site",
-    "claimListing": "Run this con? Claim it"
+    "providedByStaff": "Dodane przez zespół ConPaws",
+    "officialSite": "Oficjalna strona",
+    "claimListing": "Organizujesz ten konwent? Przejmij wpis",
+    "officialSiteHint": "Otwiera stronę konwentu",
+    "claimListingHint": "Otwiera wiadomość e-mail do zespołu ConPaws"
   }
 }

@@ -12,6 +12,7 @@ interface ConventionCardProps {
   dateRange: string;
   status: "upcoming" | "active" | "ended";
   statusLabel: string;
+  staffLabel?: string;
   onPress: () => void;
   actions: readonly ConventionRowAction[];
   onAction: (action: ConventionRowActionId) => void;
@@ -35,6 +36,7 @@ export function ConventionCard({
   dateRange,
   status,
   statusLabel,
+  staffLabel,
   onPress,
   actions,
   onAction,
@@ -44,7 +46,7 @@ export function ConventionCard({
     <View className="min-h-16 flex-row items-stretch">
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${name}, ${dateRange}, ${statusLabel}`}
+        accessibilityLabel={`${name}, ${dateRange}, ${statusLabel}${staffLabel ? `, ${staffLabel}` : ""}`}
         onPress={onPress}
         className={cn(
           "flex-1 flex-row items-center gap-3 px-1 py-3",
@@ -55,6 +57,11 @@ export function ConventionCard({
           <Text variant="body" className="font-semibold">
             {name}
           </Text>
+          {staffLabel ? (
+            <Text variant="caption" className="text-muted-foreground">
+              {staffLabel}
+            </Text>
+          ) : null}
           <View className="flex-row flex-wrap items-center gap-x-2 gap-y-1">
             <Text variant="caption">{dateRange}</Text>
             <View

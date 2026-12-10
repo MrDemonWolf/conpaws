@@ -64,9 +64,11 @@
       "venue": "Lieu",
       "offlineAvailable": "Disponible hors ligne après téléchargement"
     },
-    "providedByStaff": "Provided by ConPaws staff",
-    "officialSite": "Official site",
-    "claimListing": "Run this con? Claim it"
+    "providedByStaff": "Fourni par l’équipe ConPaws",
+    "officialSite": "Site officiel",
+    "claimListing": "Vous organisez cette convention ? Revendiquez-la",
+    "officialSiteHint": "Ouvre le site de la convention",
+    "claimListingHint": "Ouvre un e-mail à l’équipe ConPaws"
   },
   "common": {
     "settings": "Paramètres",

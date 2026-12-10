@@ -22,6 +22,9 @@ export function editionToDraft(edition: CatalogEdition): ConventionDraft {
     status: conventionStatusForDay(edition.startsOn, edition.endsOn, today),
     catalogSlug: edition.slug,
     catalogRevision: edition.revision,
+    providedBy:
+      edition.providedBy === "organizer" ? "organizer" : "conpaws_staff",
+    officialUrl: edition.officialUrl ?? null,
   };
 }
 

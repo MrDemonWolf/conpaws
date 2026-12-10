@@ -898,8 +898,10 @@
       "venue": "Место проведения",
       "offlineAvailable": "Доступно офлайн после скачивания"
     },
-    "providedByStaff": "Provided by ConPaws staff",
-    "officialSite": "Official site",
-    "claimListing": "Run this con? Claim it"
+    "providedByStaff": "Добавлено сотрудниками ConPaws",
+    "officialSite": "Официальный сайт",
+    "claimListing": "Проводите этот конвент? Заявите права на запись",
+    "officialSiteHint": "Открывает сайт конвента",
+    "claimListingHint": "Открывает письмо сотрудникам ConPaws"
   }
 }

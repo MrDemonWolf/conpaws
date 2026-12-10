@@ -23,7 +23,7 @@ import {
   View,
 } from "react-native";
 import type { SearchBarCommands } from "react-native-screens";
-import { ListingAttribution } from "@/components/catalog/ListingAttribution";
+import { SavedListingAttribution } from "@/components/catalog/ListingAttribution";
 import {
   BlankConventionState,
   EMPTY_SCHEDULE_ICON,
@@ -71,8 +71,6 @@ import {
   eventReminderLabel,
   feedStatusLabel,
 } from "@/lib/agenda-labels";
-import { catalogListQueryOptions } from "@/lib/catalog/query-options";
-import { resolveCatalogSource } from "@/lib/catalog/source-preference";
 import { categoryAccentColor } from "@/lib/category-color";
 import { compareCandidates } from "@/lib/compare-candidates";
 import { conventionDayKey } from "@/lib/convention-time";
@@ -303,12 +301,6 @@ export default function ConventionDetailScreen() {
     queryFn: () => eventsRepo.getByConventionId(id ?? ""),
     enabled: !!id,
   });
-  const catalog = useQuery(
-    catalogListQueryOptions(resolveCatalogSource(__DEV__)),
-  );
-  const catalogEdition = catalog.data?.find(
-    (entry) => entry.slug === convention?.catalogSlug,
-  );
   const events = previewState === "empty" ? [] : storedEvents;
 
   const scheduleRefresh = useScheduleRefresh(convention);
@@ -1246,48 +1238,45 @@ export default function ConventionDetailScreen() {
               };
 
   const listHeader = (
-    <View>
-      {catalogEdition ? <ListingAttribution edition={catalogEdition} /> : null}
-      <ConventionScheduleHeader
-        view={view}
-        onChangeView={setView}
-        viewLabels={{
-          all: t(VIEW_LABEL_KEYS.all),
-          mine: t(VIEW_LABEL_KEYS.mine),
-          now: t(VIEW_LABEL_KEYS.now),
-        }}
-        viewAccessibilityLabel={t("convention.views.accessibility")}
-        notices={scheduleNotices}
-        dayStrip={dayStrip}
-        timeChips={timeChips}
-        dropIns={
-          view === "all" && events.length > 0
-            ? {
-                label: dropInsOnly
-                  ? t("convention.allCategories")
-                  : t("convention.browse.dropIn.filter", {
-                      count: selection.dropIns.length,
-                    }),
-                selected: dropInsOnly,
-                onPress: () => setDropInsOnly((selected) => !selected),
-              }
-            : null
-        }
-        summary={summary}
-        hero={heroProps}
-        nowNotice={nowNotice}
-        alsoNowLabel={
-          view === "now" && hero && hero.alsoNow.length > 0
-            ? t(
-                hero.alsoNow.length === 1
-                  ? "convention.now.alsoNowOne"
-                  : "convention.now.alsoNowMany",
-                { count: hero.alsoNow.length },
-              )
-            : undefined
-        }
-      />
-    </View>
+    <ConventionScheduleHeader
+      view={view}
+      onChangeView={setView}
+      viewLabels={{
+        all: t(VIEW_LABEL_KEYS.all),
+        mine: t(VIEW_LABEL_KEYS.mine),
+        now: t(VIEW_LABEL_KEYS.now),
+      }}
+      viewAccessibilityLabel={t("convention.views.accessibility")}
+      notices={scheduleNotices}
+      dayStrip={dayStrip}
+      timeChips={timeChips}
+      dropIns={
+        view === "all" && events.length > 0
+          ? {
+              label: dropInsOnly
+                ? t("convention.allCategories")
+                : t("convention.browse.dropIn.filter", {
+                    count: selection.dropIns.length,
+                  }),
+              selected: dropInsOnly,
+              onPress: () => setDropInsOnly((selected) => !selected),
+            }
+          : null
+      }
+      summary={summary}
+      hero={heroProps}
+      nowNotice={nowNotice}
+      alsoNowLabel={
+        view === "now" && hero && hero.alsoNow.length > 0
+          ? t(
+              hero.alsoNow.length === 1
+                ? "convention.now.alsoNowOne"
+                : "convention.now.alsoNowMany",
+              { count: hero.alsoNow.length },
+            )
+          : undefined
+      }
+    />
   );
 
   // The Now hero card is the whole Now view when no other panel fits this
@@ -1510,8 +1499,8 @@ export default function ConventionDetailScreen() {
         stickySectionHeadersEnabled={false}
         ListHeaderComponent={
           <View>
-            {catalogEdition ? (
-              <ListingAttribution edition={catalogEdition} />
+            {convention ? (
+              <SavedListingAttribution convention={convention} />
             ) : null}
             {showsHeader &&
             (events.length > 0 || scheduleRefresh.summary !== null)

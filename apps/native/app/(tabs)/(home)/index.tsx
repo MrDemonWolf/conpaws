@@ -401,6 +401,10 @@ export default function HomeScreen() {
 
       return {
         name: item.name,
+        staffLabel:
+          item.catalogSlug && item.providedBy !== "organizer"
+            ? t("catalog.providedByStaff")
+            : undefined,
         dateRange: t("home.dateRange", { start, end }),
         status,
         statusLabel:

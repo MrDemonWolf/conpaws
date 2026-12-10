@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Badge, Row, Text } from "@/components/ui";
 import type { CatalogEdition } from "@/lib/catalog/types";
 
@@ -9,7 +10,6 @@ export function CatalogEditionRow({
   scheduleNotYetLabel,
   onPress,
   focusable,
-  staffLabel,
 }: {
   edition: CatalogEdition;
   dateRange: string;
@@ -19,14 +19,15 @@ export function CatalogEditionRow({
   onPress: () => void;
   /** False only for a pretend row inside a how-to picture. */
   focusable?: boolean;
-  staffLabel?: string;
 }) {
+  const { t } = useTranslation();
+  const staffLabel = t("catalog.providedByStaff");
   return (
     <Row
       className="mx-4 mb-2 rounded-2xl border border-border bg-card px-4 py-3"
       onPress={onPress}
       focusable={focusable}
-      accessibilityLabel={`${edition.name}, ${dateRange}, ${edition.city}${edition.providedBy === "organizer" ? "" : `, ${staffLabel ?? "Provided by ConPaws staff"}`}`}
+      accessibilityLabel={`${edition.name}, ${dateRange}, ${edition.city}${edition.providedBy === "organizer" ? "" : `, ${staffLabel}`}`}
     >
       <Text variant="label">{edition.name}</Text>
       <Text variant="caption" className="pt-1 text-muted-foreground">
@@ -34,7 +35,7 @@ export function CatalogEditionRow({
       </Text>
       {edition.providedBy !== "organizer" ? (
         <Text variant="caption" className="pt-1 text-muted-foreground">
-          {staffLabel ?? "Provided by ConPaws staff"}
+          {staffLabel}
         </Text>
       ) : null}
       <Badge

@@ -315,8 +315,34 @@ export function samePublishedRevision(input: {
   nextSourceUrl: string;
   nextSourceVerifiedAt: string | null;
 }) {
+  let sameSnapshot = input.snapshotJson === input.nextSnapshotJson;
+  if (!sameSnapshot) {
+    try {
+      const previous = JSON.parse(input.snapshotJson) as Record<
+        string,
+        unknown
+      >;
+      const next = JSON.parse(input.nextSnapshotJson) as Record<
+        string,
+        unknown
+      >;
+      if (
+        previous.providedBy === undefined &&
+        next.providedBy === "conpaws_staff"
+      )
+        delete next.providedBy;
+      if (
+        previous.officialUrl === undefined &&
+        next.officialUrl === input.sourceUrl
+      )
+        delete next.officialUrl;
+      sameSnapshot = input.snapshotJson === JSON.stringify(next);
+    } catch {
+      return false;
+    }
+  }
   return (
-    input.snapshotJson === input.nextSnapshotJson &&
+    sameSnapshot &&
     input.sourceUrl === input.nextSourceUrl &&
     input.sourceVerifiedAt === (input.nextSourceVerifiedAt ?? "")
   );

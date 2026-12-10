@@ -99,6 +99,8 @@ function convention(overrides: Partial<Convention> = {}): Convention {
     icalUrl: "https://examplecon.org/?ical=1",
     catalogSlug: null,
     catalogRevision: null,
+    providedBy: "conpaws_staff",
+    officialUrl: null,
     status: "active",
     createdAt: "2026-01-01T00:00:00.000Z",
     updatedAt: "2026-01-01T00:00:00.000Z",
@@ -497,6 +499,8 @@ describe("refreshConventionSchedule outcomes", () => {
     );
     expect(updateConvention).toHaveBeenCalledWith("con-1", {
       catalogRevision: 5,
+      providedBy: "conpaws_staff",
+      officialUrl: null,
       timeZone: "America/Chicago",
     });
     expect(publishWidgetSnapshot).toHaveBeenCalledTimes(1);

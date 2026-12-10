@@ -177,6 +177,26 @@ describe("convention catalog validation", () => {
     ]);
   });
 
+  it("treats missing legacy attribution fields as the same published revision", () => {
+    const previous = JSON.stringify({ id: "a", revision: 1 });
+    const next = JSON.stringify({
+      id: "a",
+      revision: 1,
+      officialUrl: "https://example.test/",
+      providedBy: "conpaws_staff",
+    });
+    expect(
+      samePublishedRevision({
+        snapshotJson: previous,
+        nextSnapshotJson: next,
+        sourceUrl: "https://example.test/",
+        nextSourceUrl: "https://example.test/",
+        sourceVerifiedAt: "",
+        nextSourceVerifiedAt: null,
+      }),
+    ).toBe(true);
+  });
+
   it("treats an organizer source correction as a publishable change", () => {
     const snapshot = toPublicConvention({
       convention: {
