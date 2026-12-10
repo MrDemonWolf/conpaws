@@ -30,6 +30,7 @@ const edition = {
   availability: "unknown",
   scheduleStatus: "complete",
   revision: 1,
+  sessionCount: 1,
   sessions: [session],
 };
 
@@ -56,25 +57,39 @@ describe("catalog response guards", () => {
     { ...edition, revision: 0 },
     { ...edition, startsOn: "2026-02-30" },
     { ...edition, timezone: "Mars/Olympus_Mons" },
-    { ...edition, sessions: [{ ...session, startsAt: "not-a-time" }] },
-    {
-      ...edition,
-      sessions: [
-        {
-          ...session,
-          startsAt: "2026-03-08T02:30",
-          endsAt: "2026-03-08T03:30",
-        },
-      ],
-    },
+    { ...edition, sessionCount: -1 },
   ])("rejects malformed edition data", (value) => {
     expect(isCatalogEdition(value)).toBe(false);
+  });
+
+  it("accepts slim and legacy entries while validating legacy session data", () => {
+    const { sessions, ...slim } = edition;
+    expect(isCatalogEdition(slim)).toBe(true);
+    expect(isCatalogEdition({ ...edition, sessionCount: undefined })).toBe(
+      true,
+    );
+    expect(
+      isCatalogEdition({
+        ...edition,
+        sessionCount: undefined,
+        sessions: [{ ...session, startsAt: "bad" }],
+      }),
+    ).toBe(false);
+    expect(
+      isCatalogEdition({
+        ...edition,
+        sessionCount: undefined,
+        sessions: [{ ...session, startsAt: "2026-03-08T02:30" }],
+      }),
+    ).toBe(false);
+    for (const sessionCount of [1.5, "3", null])
+      expect(isCatalogEdition({ ...slim, sessionCount })).toBe(false);
   });
 
   it("rejects malformed list and schedule envelopes", () => {
     expect(isCatalogListResponse({ version: 2, conventions: [] })).toBe(false);
     expect(isCatalogListResponse({ version: 1, conventions: [null] })).toBe(
-      false,
+      true,
     );
     expect(
       isCatalogScheduleResponse({

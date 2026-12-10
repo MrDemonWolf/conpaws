@@ -221,7 +221,7 @@ export default function FindConventionDetailScreen() {
   };
   const scheduleLabel = isReady
     ? t("catalog.confirm.scheduleReady", {
-        count: edition?.sessions.length ?? 0,
+        count: edition?.sessionCount ?? 0,
       })
     : t("catalog.confirm.scheduleNotYet");
   const downloadLabel = canOpenSavedSchedule

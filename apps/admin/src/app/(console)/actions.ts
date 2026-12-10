@@ -456,6 +456,11 @@ export async function updateScheduleEvent(formData: FormData) {
   redirect(`/conventions/${conventionId}?saved=session`);
 }
 
+function publicIndex(snapshot: { sessions: unknown[] }) {
+  const { sessions, ...metadata } = snapshot;
+  return { ...metadata, sessionCount: sessions.length };
+}
+
 export async function publishConvention(formData: FormData) {
   const actor = await requireAdmin();
   const id = formString(formData, "id");
@@ -558,9 +563,9 @@ export async function publishConvention(formData: FormData) {
       database
         .prepare(
           `INSERT INTO convention_revisions (
-          id, convention_id, revision, snapshot_json, source_url,
+          id, convention_id, revision, snapshot_json, index_json, source_url,
           source_verified_at, summary, actor_email, created_at
-        ) SELECT ?, c.id, ?, ?, c.official_url, c.source_verified_at, ?, ?, ?
+        ) SELECT ?, c.id, ?, ?, ?, c.official_url, c.source_verified_at, ?, ?, ?
           FROM conventions c
          WHERE c.id = ? AND c.updated_at = ?
            AND COALESCE(c.published_revision, 0) = ?
@@ -573,6 +578,7 @@ export async function publishConvention(formData: FormData) {
           revisionId,
           nextRevision,
           JSON.stringify(snapshot),
+          JSON.stringify(publicIndex(snapshot)),
           summary,
           actor.email,
           now,
@@ -733,9 +739,9 @@ export async function restoreRevision(formData: FormData) {
     database
       .prepare(
         `INSERT INTO convention_revisions (
-           id, convention_id, revision, snapshot_json, source_url,
+           id, convention_id, revision, snapshot_json, index_json, source_url,
            source_verified_at, summary, actor_email, created_at
-         ) SELECT ?, c.id, ?, ?, ?, ?, ?, ?, ?
+         ) SELECT ?, c.id, ?, ?, ?, ?, ?, ?, ?, ?
            FROM conventions c
           WHERE c.id = ? AND c.updated_at = ?
             AND COALESCE(c.published_revision, 0) = ?
@@ -752,6 +758,7 @@ export async function restoreRevision(formData: FormData) {
         revisionId,
         nextRevision,
         JSON.stringify(restoredSnapshot),
+        JSON.stringify(publicIndex(restoredSnapshot)),
         prior.source_url,
         prior.source_verified_at,
         `Restored revision v${targetRevision}`,
