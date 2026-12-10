@@ -34,6 +34,13 @@ jobs:
         with:
           bun-version: 1.4.4
 
+      - name: Cache Bun downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
+
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
@@ -107,6 +114,13 @@ jobs:
         with:
           bun-version: 1.4.4
 
+      - name: Cache Bun downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
+
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
@@ -116,6 +130,13 @@ jobs:
 
       - name: Build admin OpenNext Worker
         run: bun run --filter @conpaws/admin build:cloudflare
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: playwright-${{ runner.os }}-
 
       - name: Smoke-test built Worker
         working-directory: apps/web
@@ -346,7 +367,7 @@ jobs:
             (.services.xprem.healthcheck.test | index("http://127.0.0.1:3000/ready") != null)
           ' "$compose_json" >/dev/null
   native:
-    name: Validate native config, bundles and Android compile
+    name: Validate native config and Android compile
     runs-on: ubuntu-26.04
     timeout-minutes: 60
     env:
@@ -367,6 +388,13 @@ jobs:
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
         with:
           bun-version: 1.4.4
+
+      - name: Cache Bun downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
 
       - name: Set up Java
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -411,10 +439,32 @@ jobs:
         run: node scripts/check-widget-config.mjs
         working-directory: apps/native
 
+      # prebuild --clean wipes android/, so this restore has to come after it.
+      # The key is native inputs only: a JavaScript change reuses the last
+      # arm64 compile, and Gradle still reruns any task whose inputs changed.
+      # No restore-keys: a stale .cxx tree from a different native revision
+      # fails in ways that look like a product bug.
+      - name: Restore Android compile outputs
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            apps/native/android/.gradle
+            apps/native/android/**/build
+            apps/native/android/**/.cxx
+          key: android-debug-${{ runner.os }}-${{ hashFiles('bun.lock', 'patches/**', 'package.json', 'apps/native/package.json', 'apps/native/app.config.ts', 'apps/native/modules/**', 'apps/native/targets/**', 'apps/native/**/*.gradle', 'apps/native/**/*.kts', 'apps/native/**/*.kt', 'apps/native/**/*.java', 'apps/native/**/*.xml') }}
+
+      # Basic provider stays on GitHub's cache. Fork PRs only read.
+      - name: Set up Gradle cache
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-provider: basic
+          cache-read-only: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
+          add-job-summary: never
+
       - name: Check widget logic and compile Android arm64 debug app
         shell: bash
         run: |
-          gradle_args=(:conpaws-widgets:widgetModelCheck :app:assembleDebug -PreactNativeArchitectures=arm64-v8a --no-daemon --console=plain)
+          gradle_args=(:conpaws-widgets:widgetModelCheck :app:assembleDebug -PreactNativeArchitectures=arm64-v8a --build-cache --no-daemon --console=plain)
           log="$RUNNER_TEMP/android-gradle.log"
           if ./gradlew "${gradle_args[@]}" 2>&1 | tee "$log"; then
             exit 0
@@ -434,6 +484,43 @@ jobs:
         env:
           SENTRY_DISABLE_AUTO_UPLOAD: "true"
 
+  bundles:
+    name: Export production JavaScript bundles
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    env:
+      APP_VARIANT: production
+      CI: "1"
+      SENTRY_DISABLE_AUTO_UPLOAD: "true"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.4
+
+      - name: Cache Bun downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      # Separate jobs from the Android compile, and separate steps from each
+      # other: the two exports share one Metro cache and corrupt it if they
+      # write that cache at the same time.
       - name: Export iOS production bundle
         run: bunx expo export --platform ios --output-dir "${RUNNER_TEMP}/conpaws-native-ios"
         working-directory: apps/native
@@ -464,7 +551,7 @@ jobs:
   verify:
     name: CI / Verify
     if: always()
-    needs: [quality, web, infrastructure, native, swift]
+    needs: [quality, web, infrastructure, native, bundles, swift]
     runs-on: ubuntu-26.04
     timeout-minutes: 2
     steps:
@@ -474,9 +561,10 @@ jobs:
           WEB_RESULT: ${{ needs.web.result }}
           INFRASTRUCTURE_RESULT: ${{ needs.infrastructure.result }}
           NATIVE_RESULT: ${{ needs.native.result }}
+          BUNDLES_RESULT: ${{ needs.bundles.result }}
           SWIFT_RESULT: ${{ needs.swift.result }}
         run: |
-          if [[ "$QUALITY_RESULT" != "success" || "$WEB_RESULT" != "success" || "$INFRASTRUCTURE_RESULT" != "success" || "$NATIVE_RESULT" != "success" || "$SWIFT_RESULT" != "success" ]]; then
-            echo "::error title=CI failed::quality=$QUALITY_RESULT web=$WEB_RESULT infrastructure=$INFRASTRUCTURE_RESULT native=$NATIVE_RESULT swift=$SWIFT_RESULT"
+          if [[ "$QUALITY_RESULT" != "success" || "$WEB_RESULT" != "success" || "$INFRASTRUCTURE_RESULT" != "success" || "$NATIVE_RESULT" != "success" || "$BUNDLES_RESULT" != "success" || "$SWIFT_RESULT" != "success" ]]; then
+            echo "::error title=CI failed::quality=$QUALITY_RESULT web=$WEB_RESULT infrastructure=$INFRASTRUCTURE_RESULT native=$NATIVE_RESULT bundles=$BUNDLES_RESULT swift=$SWIFT_RESULT"
             exit 1
           fi
