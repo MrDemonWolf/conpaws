@@ -167,48 +167,58 @@ export function EventSheetContent({
     <ScrollView
       testID="convention-event-actions"
       className="flex-1 bg-card"
-      contentContainerStyle={{ paddingTop: 20, paddingBottom: 32 }}
+      contentContainerStyle={{ paddingTop: 28, paddingBottom: 40 }}
     >
-      <View className="gap-3 px-4">
-        <View className="flex-row flex-wrap items-center gap-2">
-          {event.category ? (
-            <Text
-              variant="caption"
-              className="font-semibold uppercase"
-              style={accent ? { color: accent } : undefined}
-            >
-              {event.category}
-            </Text>
-          ) : null}
-          {ageBadge ? (
-            <Badge
-              variant={ageBadge.variant}
-              emphasis="strong"
-              label={t(ageBadge.key)}
-            />
-          ) : null}
-          {event.contentWarning ? (
-            <Badge
-              variant="age-mature"
-              emphasis="strong"
-              label={t("convention.contentWarning")}
-            />
-          ) : null}
-          {feedStatusLabel ? (
-            <Badge variant="ended" emphasis="strong" label={feedStatusLabel} />
-          ) : null}
-          {tracking.state === "this" ? (
-            <Badge variant="info" label={t("tracking.badge")} />
-          ) : null}
+      <View className="gap-6 px-5">
+        <View className="gap-2">
+          <View className="flex-row flex-wrap items-center gap-2">
+            {event.category ? (
+              <Text
+                variant="caption"
+                className="font-semibold uppercase"
+                style={accent ? { color: accent } : undefined}
+              >
+                {event.category}
+              </Text>
+            ) : null}
+            {ageBadge ? (
+              <Badge
+                variant={ageBadge.variant}
+                emphasis="strong"
+                label={t(ageBadge.key)}
+              />
+            ) : null}
+            {event.contentWarning ? (
+              <Badge
+                variant="age-mature"
+                emphasis="strong"
+                label={t("convention.contentWarning")}
+              />
+            ) : null}
+            {feedStatusLabel ? (
+              <Badge
+                variant="ended"
+                emphasis="strong"
+                label={feedStatusLabel}
+              />
+            ) : null}
+            {tracking.state === "this" ? (
+              <Badge variant="info" label={t("tracking.badge")} />
+            ) : null}
+          </View>
+          <Text variant="h2" accessibilityRole="header" selectable>
+            {event.title}
+          </Text>
         </View>
-        <Text variant="h2" accessibilityRole="header" selectable>
-          {event.title}
-        </Text>
 
-        <View className="gap-3 pt-1">
-          <View className="flex-row gap-3">
-            <Calendar size={20} color={tokens.mutedForeground} />
-            <View className="flex-1">
+        <View className="gap-4">
+          <View className="flex-row items-start gap-3">
+            <Calendar
+              size={20}
+              color={tokens.mutedForeground}
+              style={{ marginTop: 2 }}
+            />
+            <View className="flex-1 gap-0.5">
               <Text variant="headline" selectable>
                 {dateLine}
               </Text>
@@ -220,9 +230,13 @@ export function EventSheetContent({
             </View>
           </View>
           {room ? (
-            <View className="flex-row gap-3">
-              <MapPin size={20} color={tokens.mutedForeground} />
-              <View className="flex-1">
+            <View className="flex-row items-start gap-3">
+              <MapPin
+                size={20}
+                color={tokens.mutedForeground}
+                style={{ marginTop: 2 }}
+              />
+              <View className="flex-1 gap-0.5">
                 <Text variant="headline" selectable>
                   {room}
                 </Text>
@@ -246,11 +260,15 @@ export function EventSheetContent({
               accessibilityHint={t("reminders.pickerDescription", {
                 event: event.title,
               })}
-              className={`flex-row items-center gap-3 ${PRESS_DIM}`}
+              className={`flex-row items-start gap-3 ${PRESS_DIM}`}
               style={{ minHeight: 48 }}
             >
-              <Bell size={20} color={tokens.mutedForeground} />
-              <View className="flex-1">
+              <Bell
+                size={20}
+                color={tokens.mutedForeground}
+                style={{ marginTop: 2 }}
+              />
+              <View className="flex-1 gap-0.5">
                 <Text variant="headline">
                   {reminderLabel ?? t("convention.panel.noReminder")}
                 </Text>
@@ -276,7 +294,7 @@ export function EventSheetContent({
 
       {conflicts.length > 0 ? (
         <Banner
-          className="mt-4"
+          className="mx-5 mt-6"
           title={
             event.isInSchedule
               ? t("convention.plan.overlap.title")
@@ -291,10 +309,10 @@ export function EventSheetContent({
       ) : null}
 
       {hasVisit(event) && !isValidVisit(event) ? (
-        <Banner className="mt-4" body={t("convention.visit.invalid")} />
+        <Banner className="mx-5 mt-6" body={t("convention.visit.invalid")} />
       ) : null}
 
-      <View className="gap-2 px-4 pt-4">
+      <View className="gap-3 px-5 pt-6">
         <Button
           variant={event.isInSchedule ? "outline" : "default"}
           disabled={visitBusy}
@@ -366,12 +384,12 @@ export function EventSheetContent({
       </View>
 
       {staffProvided ? (
-        <Text variant="caption" className="px-4 pt-4 text-muted-foreground">
+        <Text variant="caption" className="px-5 pt-8 text-muted-foreground">
           {t("catalog.providedByStaff")}
         </Text>
       ) : null}
       {event.description?.trim() ? (
-        <View className="gap-1 px-4 pt-4">
+        <View className="gap-2 px-5 pt-8">
           <Text variant="headline">{t("convention.panel.about")}</Text>
           <Text variant="body" selectable>
             {event.description.trim()}
