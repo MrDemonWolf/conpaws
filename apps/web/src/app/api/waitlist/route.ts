@@ -17,6 +17,7 @@ import {
   MAX_SYNC_ATTEMPTS,
   resendAllowed,
   SIGNUP_WINDOW_MS,
+  signupAllowedFromIp,
   syncRow,
 } from "../../../lib/waitlist";
 
@@ -78,7 +79,6 @@ async function admitWaitlistRow(
       )
       SELECT ?, ?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
       WHERE EXISTS (SELECT 1 FROM waitlist WHERE email = ?)
-         OR ? IS NULL
          OR (SELECT COUNT(*) FROM waitlist WHERE ip_bucket = ? AND created_at >= ?) < ?
       ON CONFLICT(email) DO UPDATE SET email = excluded.email
       RETURNING id`,
@@ -100,7 +100,6 @@ async function admitWaitlistRow(
       row.syncAttempts,
       row.syncAttemptedAt?.getTime() ?? null,
       row.email,
-      row.ipBucket,
       row.ipBucket,
       Date.now() - SIGNUP_WINDOW_MS,
       MAX_SIGNUPS_PER_IP,
@@ -222,6 +221,23 @@ export async function POST(request: Request) {
     return Response.json(
       { error: "We couldn't verify that you're human. Please try again." },
       { status: 400 },
+    );
+  }
+
+  // Count this connection before looking up the address. A full bucket must
+  // answer 429 for a known email and a new one alike, or the status itself
+  // says whether that address is already on the list.
+  const bucket = ipBucket(ip);
+  const recent = await env.DB.prepare(
+    `SELECT COUNT(*) AS count FROM waitlist
+     WHERE ip_bucket = ?1 AND created_at >= ?2`,
+  )
+    .bind(bucket, Date.now() - SIGNUP_WINDOW_MS)
+    .all<{ count: number }>();
+  if (!signupAllowedFromIp(Number(recent.results[0]?.count ?? 0))) {
+    return Response.json(
+      { error: "Too many signups from this connection. Try again later." },
+      { status: 429, headers: { "Retry-After": "3600" } },
     );
   }
 
