@@ -106,7 +106,9 @@ export async function syncSubscriptionStatuses(db: Db, config: ListmonkConfig) {
 
 /** IPv4 keeps its address; IPv6 shares an admission bucket per /64. */
 export function ipBucket(ip: string | null): string | null {
-  if (!ip) return null;
+  // A missing edge address shares one bucket, the same idea as admin sign-in
+  // using "unknown". Null used to skip the cap entirely.
+  if (!ip) return "unknown";
   const ipv4 = ip.split(".");
   if (
     ipv4.length === 4 &&

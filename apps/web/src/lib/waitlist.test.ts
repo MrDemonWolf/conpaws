@@ -436,7 +436,8 @@ describe("ipBucket", () => {
     expect(ipBucket("203.0.113.7")).toBe("203.0.113.7");
     expect(ipBucket("2001:db8:abcd:12::1")).toBe("2001:db8:abcd:12::/64");
     expect(ipBucket("2001:db8:abcd:12:ffff::1")).toBe("2001:db8:abcd:12::/64");
-    expect(ipBucket(null)).toBeNull();
+    expect(ipBucket(null)).toBe("unknown");
+    expect(ipBucket("")).toBe("unknown");
   });
 });
 

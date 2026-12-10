@@ -45,9 +45,12 @@ function fakeDb(
   };
 
   const d1 = {
-    prepare: () => ({
+    prepare: (sql: string) => ({
       bind: (...values: unknown[]) => ({
         all: async () => {
+          if (sql.trimStart().startsWith("SELECT COUNT")) {
+            return { results: [{ count: recentFromIp }] };
+          }
           if (recentFromIp >= 5) return { results: [] };
           if (!claimSucceeds) return { results: [{ id: "concurrent" }] };
           inserted.push({
@@ -89,12 +92,12 @@ function wireWorker(
   return { inserted, waitUntil };
 }
 
-function request(body: unknown, ip = "203.0.113.7"): Request {
+function request(body: unknown, ip: string | null = "203.0.113.7"): Request {
+  const headers = new Headers({ "content-type": "application/json" });
+  if (ip) headers.set("cf-connecting-ip", ip);
   return new Request("https://conpaws.com/api/waitlist", {
     method: "POST",
-    // Cloudflare always sets cf-connecting-ip in front of the Worker, and the
-    // per-IP cap is skipped without it, so the fixture carries one.
-    headers: { "content-type": "application/json", "cf-connecting-ip": ip },
+    headers,
     body: JSON.stringify(body),
   });
 }
@@ -581,6 +584,69 @@ describe("POST /api/waitlist", () => {
     expect(response.status).toBe(429);
     expect(response.headers.get("retry-after")).toBe("3600");
     // Nothing written and nothing mailed.
+    expect(inserted).toHaveLength(0);
+    expect(waitUntil).not.toHaveBeenCalled();
+  });
+
+  it("gives a known address the same 429 once that connection is full", async () => {
+    const { waitUntil } = wireWorker(
+      [
+        {
+          id: "existing",
+          email: "person@example.com",
+          name: "Paws",
+          status: "pending",
+          syncedAt: null,
+          syncAttempts: 0,
+          syncAttemptedAt: null,
+        },
+      ],
+      true,
+      5,
+    );
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      Response.json({
+        success: true,
+        hostname: "conpaws.com",
+        action: "waitlist",
+      }),
+    );
+
+    const response = await POST(
+      request({
+        email: "person@example.com",
+        elapsedMs: 3_000,
+        turnstileToken: "good-token",
+      }),
+    );
+
+    expect(response.status).toBe(429);
+    expect(createDb).not.toHaveBeenCalled();
+    expect(waitUntil).not.toHaveBeenCalled();
+  });
+
+  it("counts a missing edge address in one shared bucket", async () => {
+    const { inserted, waitUntil } = wireWorker([], true, 5);
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      Response.json({
+        success: true,
+        hostname: "conpaws.com",
+        action: "waitlist",
+      }),
+    );
+
+    const response = await POST(
+      request(
+        {
+          email: "sixth@example.com",
+          elapsedMs: 3_000,
+          turnstileToken: "good-token",
+        },
+        null,
+      ),
+    );
+
+    expect(response.status).toBe(429);
     expect(inserted).toHaveLength(0);
     expect(waitUntil).not.toHaveBeenCalled();
   });
