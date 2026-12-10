@@ -20,11 +20,7 @@ import {
 import { getAdminBindings, getCatalogDatabase } from "../../lib/db";
 import { adminPublicUrl } from "../../lib/public-url";
 import { buildPublicSnapshot, getConventionWorkspace } from "../../lib/queries";
-import {
-  ADMIN_ROLE_SQL,
-  isAdminRole,
-  SIGN_IN_POLICY,
-} from "../../lib/sign-in";
+import { ADMIN_ROLE_SQL, isAdminRole, SIGN_IN_POLICY } from "../../lib/sign-in";
 
 function conventionValues(formData: FormData) {
   return conventionInputSchema.safeParse({

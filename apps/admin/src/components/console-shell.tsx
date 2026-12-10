@@ -1,6 +1,7 @@
 "use client";
 
 import { CompassPaw } from "@conpaws/ui/components/compass-paw";
+import type { Route } from "next";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
@@ -61,7 +62,7 @@ function NavItem({ href, label, short, icon, also }: NavLink) {
   );
   return (
     <Link
-      href={href}
+      href={href as Route}
       aria-current={active ? "page" : undefined}
       className={`flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-1 py-1 text-[10px] font-semibold leading-none transition md:flex-row md:justify-center md:gap-2 md:px-3 md:text-xs lg:justify-start lg:px-3 lg:text-sm ${active ? "bg-sky-50 text-[#091533] ring-1 ring-sky-100" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"}`}
     >

@@ -1,3 +1,4 @@
+import type { Route } from "next";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { type AdminBindings, getAdminContext, getCatalogDatabase } from "./db";
@@ -167,7 +168,7 @@ export async function requireAdmin(
     throw new Error("Admin access denied: owner role required");
   }
   if (options.confirmAt && !isFreshSession(session)) {
-    redirect(`${options.confirmAt}?confirm=required`);
+    redirect(`${options.confirmAt}?confirm=required` as Route);
   }
   return { ...session, role };
 }
@@ -289,7 +290,7 @@ export async function requireOrgOwner(
         : null;
   if (!via) notFound();
   if (options.confirmAt && !isFreshSession(session)) {
-    redirect(`${options.confirmAt}?confirm=required`);
+    redirect(`${options.confirmAt}?confirm=required` as Route);
   }
   return { ...session, orgId: org.id, via };
 }
