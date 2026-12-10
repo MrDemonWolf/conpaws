@@ -117,6 +117,12 @@ const COMPATIBILITY_DATE = "2026-03-10";
 const db = await D1Database("database", {
   name: "conpaws-db",
   adopt: true,
+  // delete defaults to true. Dropping this resource, or changing its Alchemy
+  // id so the old one is orphaned, would delete the live database. The
+  // Cloudflare name is fixed at creation; do not change `name` or the id
+  // "database", or the next deploy creates an empty database and rebinds
+  // the Workers to it.
+  delete: false,
   migrationsDir: "../../apps/web/drizzle/migrations",
   // Must match `migrations_table` in apps/web/wrangler.jsonc. Alchemy defaults
   // to `d1_migrations`; a laptop applying migrations under one bookkeeping
@@ -142,6 +148,9 @@ const db = await D1Database("database", {
 const catalog = await D1Database("catalog-database", {
   name: "conpaws-admin-catalog-db",
   adopt: true,
+  // Same as the waitlist database: keep the live catalog if this resource
+  // is dropped or its Alchemy id changes. Do not rename it.
+  delete: false,
   migrationsDir: "../../apps/admin/drizzle/migrations",
   // Same bookkeeping table as the waitlist database and the admin app's
   // local wrangler config, so a laptop and production agree on what ran.
@@ -303,6 +312,8 @@ export const web = await Nextjs("web", {
 export const cdn = await R2Bucket("cdn", {
   name: "conpaws-cdn",
   adopt: true,
+  // A dropped or re-identified resource must not delete the public files.
+  delete: false,
   devDomain: false,
   domains: ["cdn.conpaws.com"],
   // Read-only from any origin: the bucket serves public images and files.

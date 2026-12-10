@@ -28,6 +28,13 @@ run-name: Deploy web at ${{ inputs.sha || github.event.workflow_run.head_sha }}
 # Run both again once the old Worker is live (#160 can admit an org invitee
 # while the rollback deploys), and never edit or re-enable a `member` row from
 # that code's Team page: it saves them as owners.
+#
+# When vars.ROLLBACK_FLOOR_SHA is set, a dispatch SHA that does not contain
+# that commit is refused. Set it to d54a2f591d151928357d57831a081bf9430c6150
+# now that migration 0010 is applied. The force input re-applies unchanged
+# resources. Use it only for the redeploy after a Time Travel restore.
+# A normal redeploy leaves it off, or Alchemy skips migrations it already
+# recorded.
 
 on:
   workflow_run:
@@ -40,6 +47,11 @@ on:
         description: Full commit SHA to redeploy for rollback (must be on main)
         required: true
         type: string
+      force:
+        description: Re-apply unchanged resources after a Time Travel restore. Leave off for a normal redeploy.
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -64,6 +76,9 @@ jobs:
       cancel-in-progress: false
     runs-on: ubuntu-26.04
     timeout-minutes: 25
+    permissions:
+      contents: read
+      issues: write
     environment:
       name: production
     env:
@@ -71,6 +86,8 @@ jobs:
       ROUTES_ENABLED: ${{ vars.PRODUCTION_ROUTES_ENABLED }}
       WORKERS_DEV_ENABLED: ${{ vars.WORKERS_DEV_ENABLED }}
       PREVIEW_URLS_ENABLED: ${{ vars.PREVIEW_URLS_ENABLED }}
+      ROLLBACK_FLOOR_SHA: ${{ vars.ROLLBACK_FLOOR_SHA }}
+      FORCE_DEPLOY: ${{ github.event_name == 'workflow_dispatch' && inputs.force == true && 'true' || 'false' }}
     steps:
       - name: Check out verified commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -91,6 +108,10 @@ jobs:
           elif [[ "$(git rev-parse origin/main)" != "$RELEASE_SHA" ]]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
             echo "::notice title=Superseded deploy skipped::A newer main commit exists."
+          fi
+          if [[ -n "${ROLLBACK_FLOOR_SHA}" ]] && ! git merge-base --is-ancestor "$ROLLBACK_FLOOR_SHA" "$RELEASE_SHA"; then
+            echo "::error title=Below rollback floor::$RELEASE_SHA does not contain $ROLLBACK_FLOOR_SHA."
+            exit 1
           fi
 
       - name: Record checked-out release
@@ -121,6 +142,23 @@ jobs:
       - name: Install dependencies
         if: steps.stale.outputs.skip != 'true'
         run: bun install --frozen-lockfile
+
+      - name: Record pre-deploy bookmarks
+        if: steps.stale.outputs.skip != 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          # A bookmark is a position in the database, not a copy of it and not
+          # a secret. Restoring to it later drops every write made after it.
+          # This step does not restore anything.
+          echo "## Pre-deploy Time Travel bookmarks" >> "$GITHUB_STEP_SUMMARY"
+          echo "Restoring to one of these drops every write made after it." >> "$GITHUB_STEP_SUMMARY"
+          for name in conpaws-db conpaws-admin-catalog-db; do
+            raw="$(cd apps/api && bunx wrangler d1 time-travel info "$name" --json)"
+            bookmark="$(jq -er '.bookmark' <<<"$raw")"
+            echo "- \`$name\`: \`$bookmark\`" >> "$GITHUB_STEP_SUMMARY"
+          done
 
       - name: Deploy stack
         if: steps.stale.outputs.skip != 'true'
@@ -153,7 +191,12 @@ jobs:
         # phase and shared state store.
         # Older rollback targets read only GITHUB_SHA when building /api/health.
         # Give the build process the verified checkout SHA for those versions.
-        run: GITHUB_SHA="${CONPAWS_RELEASE_SHA:?missing verified checkout SHA}" bun run deploy
+        run: |
+          args=()
+          if [[ "$FORCE_DEPLOY" == "true" ]]; then
+            args+=(--force)
+          fi
+          GITHUB_SHA="${CONPAWS_RELEASE_SHA:?missing verified checkout SHA}" bun run deploy "${args[@]}"
 
       # This step used to be gated on PRODUCTION_ROUTES_ENABLED, which meant that
       # while routes were off — the entire pre-cutover period — nothing checked a
@@ -233,6 +276,16 @@ jobs:
           else
             echo "::warning title=API unconfirmed::$API_ORIGIN/health reported '${status:-no response}'. The deploy itself succeeded; check the conpaws-api Worker and its custom domain."
           fi
+
+      - name: Open an issue when the deploy fails
+        if: failure() && steps.stale.outputs.skip != 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create --repo "$GITHUB_REPOSITORY" \
+            --title "Production deploy failed" \
+            --body "Deploy of ${RELEASE_SHA} failed. Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}. If the summary lists Time Travel bookmarks, restoring to one drops every later write. Do not paste logs or rows."
 
       - name: Compare live security headers
         if: steps.stale.outputs.skip != 'true'
