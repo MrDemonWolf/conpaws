@@ -17,7 +17,7 @@ import {
   adminErrorMessage,
   messageForKey,
 } from "../../../../lib/admin-error-message";
-import { requireAdmin } from "../../../../lib/auth";
+import { requireConventionAccess } from "../../../../lib/auth";
 import {
   getPublicationIssues,
   getSnapshotChanges,
@@ -81,8 +81,13 @@ export default async function ConventionWorkspacePage({
   params: Promise<{ id: string }>;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  await requireAdmin();
-  const [{ id }, query] = await Promise.all([params, searchParams]);
+  const [{ id: requestedId }, query] = await Promise.all([
+    params,
+    searchParams,
+  ]);
+  // Before anything is loaded: another org's con and an unknown id are both
+  // "not found".
+  const { conventionId: id } = await requireConventionAccess(requestedId);
   const workspace = await getConventionWorkspace(id);
   if (!workspace) notFound();
 

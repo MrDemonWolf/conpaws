@@ -15,6 +15,26 @@ export type OrgRole = "org_owner" | "org_editor";
 
 export const ORG_ROLES: readonly OrgRole[] = ["org_owner", "org_editor"];
 
+export function isOrgRole(value: string): value is OrgRole {
+  return value === "org_owner" || value === "org_editor";
+}
+
+export const orgRoleLabels: Record<OrgRole, string> = {
+  org_owner: "org owner",
+  org_editor: "org editor",
+};
+
+/**
+ * What a console page may show, from requireConsoleAccess. `platform` is the
+ * whole catalog; its activity also depends on the platform role. `org` is
+ * only the cons whose org_id is in `orgIds`, their audit rows, and the team
+ * events of those orgs; `ownedOrgIds` are the orgs where the person is
+ * org_owner. Pass it to the queries as returned; never build or widen one.
+ */
+export type CatalogScope =
+  | { kind: "platform"; role: "owner" | "editor" }
+  | { kind: "org"; orgIds: string[]; ownedOrgIds: string[] };
+
 export interface OrgMembership {
   orgId: string;
   orgRole: OrgRole;
@@ -136,4 +156,57 @@ export async function removeOrgMember(
       .bind(email, now),
   ]);
   return removed?.meta.changes === 1;
+}
+
+/**
+ * Sets one org member's org role, in one batch, and returns whether it
+ * changed. The caller must already hold requireOrgOwner(orgId). Like
+ * removeOrgMember, it never demotes an org's last org_owner.
+ */
+export async function changeOrgRole(
+  database: D1Database,
+  input: { orgId: string; email: string; orgRole: OrgRole; actorEmail: string },
+) {
+  const { orgId, email, orgRole, actorEmail } = input;
+  const [updated] = await database.batch([
+    database
+      .prepare(
+        `UPDATE org_members SET org_role = ?3
+         WHERE org_id = ?1 AND member_email = ?2
+           AND (
+             ?3 = 'org_owner'
+             OR org_role != 'org_owner'
+             OR (SELECT COUNT(*) FROM org_members
+                 WHERE org_id = ?1 AND org_role = 'org_owner') > 1
+           )`,
+      )
+      .bind(orgId, email, orgRole),
+    database
+      .prepare(
+        `INSERT INTO audit_log (id, actor_email, action, resource_type, resource_id, summary)
+         SELECT ?1, ?2, 'org.role-updated', 'organization', ?3, ?4
+         WHERE changes() = 1`,
+      )
+      .bind(
+        crypto.randomUUID(),
+        actorEmail,
+        orgId,
+        `Set ${email} to ${orgRoleLabels[orgRole]}`,
+      ),
+  ]);
+  return updated?.meta.changes === 1;
+}
+
+/** This address's role in this org, or null when it is not a member. */
+export async function findOrgMemberRole(
+  database: D1Database,
+  input: { orgId: string; email: string },
+) {
+  const row = await database
+    .prepare(
+      "SELECT org_role AS orgRole FROM org_members WHERE org_id = ?1 AND member_email = ?2",
+    )
+    .bind(input.orgId, input.email)
+    .first<{ orgRole: OrgRole }>();
+  return row?.orgRole ?? null;
 }

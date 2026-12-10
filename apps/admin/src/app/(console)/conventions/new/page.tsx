@@ -5,6 +5,7 @@ import {
   PageHeading,
   Surface,
 } from "../../../../components/ui";
+import { requireAdmin } from "../../../../lib/auth";
 import { catalogFieldError } from "../../../../lib/catalog-field-error";
 import { createConvention } from "../../actions";
 
@@ -15,6 +16,8 @@ export default async function NewConventionPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  // Platform staff only, like createConvention itself.
+  await requireAdmin();
   const params = await searchParams;
   const error = params.error;
   const fieldError = (name: string) => catalogFieldError(params, name);

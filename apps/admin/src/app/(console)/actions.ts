@@ -5,11 +5,12 @@ import { redirect } from "next/navigation";
 import { inviteEmail, sendAdminEmail } from "../../lib/admin-email";
 import { adminEmailAddress } from "../../lib/admin-email-address";
 import { auditStatement } from "../../lib/audit";
-import { requireAdmin } from "../../lib/auth";
+import { requireAdmin, requireConventionAccess } from "../../lib/auth";
 import {
   conventionInputSchema,
   formString,
   getPublicationIssues,
+  isUniqueConstraintError,
   memberInputSchema,
   publicConventionSchema,
   samePublishedRevision,
@@ -75,16 +76,14 @@ function nextTimestamp(expected: number) {
   return Math.max(Date.now(), expected + 1);
 }
 
-function isUniqueConstraintError(error: unknown) {
-  return (
-    error instanceof Error && /UNIQUE constraint failed/i.test(error.message)
-  );
-}
-
 /**
  * The convention that still owns this public URL goes back to draft.
  * Leaving it `published` with a null slug kept its old snapshot in the
  * public list beside the convention that took the URL.
+ *
+ * Org staff (`withinOrg` set) may only take a URL from a con of that same
+ * org. Another org's con or a staff con keeps its URL, so the publish fails
+ * on the unique published slug instead of unpublishing a con they cannot see.
  */
 function releasePublicSlug(
   database: D1Database,
@@ -94,6 +93,7 @@ function releasePublicSlug(
     revisionId: string;
     actorEmail: string;
     now: number;
+    withinOrg: string | null;
   },
 ) {
   const auditId = crypto.randomUUID();
@@ -105,6 +105,7 @@ function releasePublicSlug(
            'Returned to draft because another convention took its public URL'
          FROM conventions
          WHERE published_slug = ? AND id <> ?
+           AND (? IS NULL OR org_id = ?)
            AND EXISTS (SELECT 1 FROM convention_revisions WHERE id = ?)`,
       )
       .bind(
@@ -112,6 +113,8 @@ function releasePublicSlug(
         input.actorEmail,
         input.slug,
         input.conventionId,
+        input.withinOrg,
+        input.withinOrg,
         input.revisionId,
       ),
     database
@@ -124,6 +127,7 @@ function releasePublicSlug(
   ] as const;
 }
 
+/** Platform staff only: a new con has no org until the owner attaches one. */
 export async function createConvention(formData: FormData) {
   const actor = await requireAdmin();
   const parsed = conventionValues(formData);
@@ -191,9 +195,13 @@ export async function createConvention(formData: FormData) {
   redirect(`/conventions/${id}`);
 }
 
+/**
+ * Saves the draft details. The form's fields never reach org_id or
+ * listing_source: only the org hand-over changes those.
+ */
 export async function updateConvention(formData: FormData) {
-  const actor = await requireAdmin();
-  const id = formString(formData, "id");
+  const actor = await requireConventionAccess(formString(formData, "id"));
+  const id = actor.conventionId;
   const expectedUpdatedAt = Number(formString(formData, "updatedAt"));
   const parsed = conventionValues(formData);
   if (!parsed.success || !Number.isFinite(expectedUpdatedAt)) {
@@ -276,8 +284,10 @@ export async function updateConvention(formData: FormData) {
 }
 
 export async function createScheduleEvent(formData: FormData) {
-  const actor = await requireAdmin();
-  const conventionId = formString(formData, "conventionId");
+  const actor = await requireConventionAccess(
+    formString(formData, "conventionId"),
+  );
+  const { conventionId } = actor;
   const expectedUpdatedAt = Number(formString(formData, "updatedAt"));
   const parsed = eventValues(formData);
   if (!parsed.success || !Number.isFinite(expectedUpdatedAt)) {
@@ -353,9 +363,12 @@ export async function createScheduleEvent(formData: FormData) {
   redirect(`/conventions/${conventionId}?saved=session`);
 }
 
+/** The event must belong to the con the gate checked, here and in SQL. */
 export async function updateScheduleEvent(formData: FormData) {
-  const actor = await requireAdmin();
-  const conventionId = formString(formData, "conventionId");
+  const actor = await requireConventionAccess(
+    formString(formData, "conventionId"),
+  );
+  const { conventionId } = actor;
   const eventId = formString(formData, "eventId");
   const expectedEventUpdatedAt = Number(formString(formData, "eventUpdatedAt"));
   const expectedConventionUpdatedAt = Number(
@@ -462,8 +475,8 @@ function publicIndex(snapshot: { sessions: unknown[] }) {
 }
 
 export async function publishConvention(formData: FormData) {
-  const actor = await requireAdmin();
-  const id = formString(formData, "id");
+  const actor = await requireConventionAccess(formString(formData, "id"));
+  const id = actor.conventionId;
   const expectedUpdatedAt = Number(formString(formData, "updatedAt"));
   const expectedRevision = Number(formString(formData, "publishedRevision"));
   const summary = formString(formData, "summary");
@@ -556,6 +569,7 @@ export async function publishConvention(formData: FormData) {
     revisionId,
     actorEmail: actor.email,
     now,
+    withinOrg: actor.via === "org" ? actor.orgId : null,
   });
   let results: Awaited<ReturnType<D1Database["batch"]>>;
   try {
@@ -640,9 +654,10 @@ export async function publishConvention(formData: FormData) {
   redirect(`/conventions/${id}?published=${nextRevision}`);
 }
 
+/** The revision is looked up by this con's id and number, never alone. */
 export async function restoreRevision(formData: FormData) {
-  const actor = await requireAdmin();
-  const id = formString(formData, "id");
+  const actor = await requireConventionAccess(formString(formData, "id"));
+  const id = actor.conventionId;
   const targetRevision = Number(formString(formData, "revision"));
   const expectedUpdatedAt = Number(formString(formData, "updatedAt"));
   const expectedRevision = Number(formString(formData, "publishedRevision"));
@@ -744,6 +759,7 @@ export async function restoreRevision(formData: FormData) {
     revisionId,
     actorEmail: actor.email,
     now,
+    withinOrg: actor.via === "org" ? actor.orgId : null,
   });
   const statements = [
     database
@@ -1035,6 +1051,11 @@ export async function revokeAdminInvite(formData: FormData) {
   redirect("/team?saved=revoked");
 }
 
+/**
+ * Sets a platform role and access. `member` (outside org staff) is allowed
+ * so the owner can disable org staff or take platform rights away; their
+ * org roles are managed per org.
+ */
 export async function updateAdminRole(formData: FormData) {
   const actor = await requireAdmin("owner", { confirmAt: "/team" });
   const email = formString(formData, "email").toLowerCase();
@@ -1042,7 +1063,7 @@ export async function updateAdminRole(formData: FormData) {
   const status = formString(formData, "status");
   if (
     !email ||
-    (role !== "owner" && role !== "editor") ||
+    (role !== "owner" && role !== "editor" && role !== "member") ||
     (status !== "active" && status !== "disabled")
   ) {
     redirect("/team?error=invalid");

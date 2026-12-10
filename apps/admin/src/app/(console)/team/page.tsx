@@ -9,7 +9,7 @@ import {
   Surface,
 } from "../../../components/ui";
 import { messageForKey } from "../../../lib/admin-error-message";
-import { requireAdmin } from "../../../lib/auth";
+import { requireConsoleAccess } from "../../../lib/auth";
 import { adminPublicUrl } from "../../../lib/public-url";
 import { getInvites, getMembers } from "../../../lib/queries";
 import { isFreshSession } from "../../../lib/sign-in";
@@ -61,7 +61,8 @@ export default async function TeamPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const actor = await requireAdmin();
+  // Any console member may open it; only the platform owner sees the team.
+  const actor = await requireConsoleAccess();
   const isOwner = actor.role === "owner";
   const [members, invites, baseUrl] = isOwner
     ? await Promise.all([getMembers(), getInvites(), adminPublicUrl()])
@@ -157,6 +158,7 @@ export default async function TeamPage({
                       >
                         <option value="owner">Owner</option>
                         <option value="editor">Editor</option>
+                        <option value="member">Org staff only</option>
                       </SelectField>
                       <SelectField
                         name="status"

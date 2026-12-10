@@ -11,8 +11,16 @@ import { form, redirectOf } from "../../../../test/next-request";
 import { createScheduleEvent, updateScheduleEvent } from "../../actions";
 import ConventionWorkspacePage from "./page";
 
+// The real gate runs on D1 in org-isolation.test.ts; here it only passes
+// the requested id through, as it does for platform staff.
 vi.mock("../../../../lib/auth", () => ({
-  requireAdmin: vi.fn(async () => ({ role: "editor" })),
+  requireConventionAccess: vi.fn(async (conventionId: string) => ({
+    role: "editor",
+    conventionId,
+    orgId: null,
+    via: "platform",
+    orgRole: null,
+  })),
 }));
 vi.mock("../../../../lib/db", () => ({ getCatalogDb: vi.fn() }));
 vi.mock("next/navigation", async () => ({

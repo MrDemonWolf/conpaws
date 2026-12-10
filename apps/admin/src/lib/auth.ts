@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { type AdminBindings, getAdminContext, getCatalogDatabase } from "./db";
 import {
+  type CatalogScope,
   findConventionOrgRole,
   findOrgRole,
   getOrgMemberships,
@@ -15,7 +16,7 @@ import {
 } from "./sign-in";
 import { sessionCookieName } from "./sign-in-cookies";
 
-export type { OrgRole } from "./orgs";
+export type { CatalogScope, OrgRole } from "./orgs";
 export type { AdminRole } from "./sign-in";
 
 /** The catalog-wide roles. `member` is not one: it has no platform rights. */
@@ -155,7 +156,7 @@ async function requireActiveSession(): Promise<AdminSession> {
  */
 export async function requireAdmin(
   minimum: PlatformRole = "editor",
-  options: { confirmAt?: "/team" } = {},
+  options: { confirmAt?: `/${string}` } = {},
 ): Promise<AdminSession & { role: PlatformRole }> {
   const session = await requireActiveSession();
   const { role } = session;
@@ -172,26 +173,21 @@ export async function requireAdmin(
 }
 
 /**
- * What a list page may show. `platform` is the whole catalog. `org` is only
- * the cons whose org_id is in `orgIds`, their audit rows, and the team events
- * of those orgs; `ownedOrgIds` are the orgs where the person is org_owner.
- */
-export type CatalogScope =
-  | { kind: "platform" }
-  | { kind: "org"; orgIds: string[]; ownedOrgIds: string[] };
-
-/**
- * The gate for console list pages (overview, conventions, activity) that any
- * active member may open. Platform owners and editors get the platform
- * scope. A `member` gets the orgs they belong to, read from D1 now; one who
- * belongs to none is refused. Pass the scope to the queries; never widen it.
+ * The gate for console pages that any active member may open (overview,
+ * conventions list, activity, team, account). Platform owners and editors get
+ * the platform scope. A `member` gets the orgs they belong to, read from D1
+ * now; one who belongs to none is refused. Pass the scope to the queries;
+ * never widen it.
  */
 export async function requireConsoleAccess(): Promise<
   AdminSession & { scope: CatalogScope }
 > {
   const session = await requireActiveSession();
   if (isPlatformRole(session.role)) {
-    return { ...session, scope: { kind: "platform" } };
+    return {
+      ...session,
+      scope: { kind: "platform", role: session.role },
+    };
   }
   if (session.role !== "member") {
     throw new Error("Admin access denied: unknown role");

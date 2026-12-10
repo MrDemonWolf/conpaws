@@ -2,13 +2,17 @@ import {
   and,
   asc,
   count,
+  countDistinct,
   desc,
   eq,
   getTableColumns,
   gte,
+  inArray,
   like,
   ne,
   or,
+  type SQL,
+  sql,
 } from "drizzle-orm";
 import {
   adminInvites,
@@ -17,35 +21,86 @@ import {
   type Convention,
   conventionRevisions,
   conventions,
+  orgMembers,
   type ScheduleEvent,
   scheduleEvents,
 } from "../db/schema";
 import { todayInTimezone, toPublicConvention } from "./catalog";
 import { getCatalogDb } from "./db";
-import type { AdminRole } from "./sign-in";
+import type { CatalogScope } from "./orgs";
 
-export async function getDashboardData(role: AdminRole, now = new Date()) {
+type CatalogDb = Awaited<ReturnType<typeof getCatalogDb>>;
+
+/** Matches nothing: an org scope with no orgs must never mean everything. */
+const NOTHING = sql`0`;
+
+/** The cons a scope may see; undefined is the whole catalog. */
+function conventionsInScope(scope: CatalogScope): SQL | undefined {
+  if (scope.kind === "platform") return undefined;
+  return scope.orgIds.length
+    ? inArray(conventions.orgId, scope.orgIds)
+    : NOTHING;
+}
+
+/**
+ * The overview for one scope. Every count, draft and upcoming con is limited
+ * to the scope's cons; the team count is the platform team (owners and
+ * editors) for platform staff, and the active members of their orgs for org
+ * staff.
+ */
+export async function getDashboardData(scope: CatalogScope, now = new Date()) {
   const db = await getCatalogDb();
+  const inScope = conventionsInScope(scope);
   const [published, drafts, sessions, members, recent, draftItems] =
     await Promise.all([
       db
         .select({ total: count() })
         .from(conventions)
-        .where(eq(conventions.status, "published")),
+        .where(and(eq(conventions.status, "published"), inScope)),
       db
         .select({ total: count() })
         .from(conventions)
-        .where(eq(conventions.status, "draft")),
-      db.select({ total: count() }).from(scheduleEvents),
-      db
-        .select({ total: count() })
-        .from(adminMembers)
-        .where(eq(adminMembers.status, "active")),
-      activityQuery(db, role, "overview"),
+        .where(and(eq(conventions.status, "draft"), inScope)),
+      inScope
+        ? db
+            .select({ total: count() })
+            .from(scheduleEvents)
+            .innerJoin(
+              conventions,
+              eq(scheduleEvents.conventionId, conventions.id),
+            )
+            .where(inScope)
+        : db.select({ total: count() }).from(scheduleEvents),
+      scope.kind === "platform"
+        ? db
+            .select({ total: count() })
+            .from(adminMembers)
+            .where(
+              and(
+                eq(adminMembers.status, "active"),
+                inArray(adminMembers.role, ["owner", "editor"]),
+              ),
+            )
+        : db
+            .select({ total: countDistinct(orgMembers.memberEmail) })
+            .from(orgMembers)
+            .innerJoin(
+              adminMembers,
+              eq(orgMembers.memberEmail, adminMembers.email),
+            )
+            .where(
+              and(
+                eq(adminMembers.status, "active"),
+                scope.orgIds.length
+                  ? inArray(orgMembers.orgId, scope.orgIds)
+                  : NOTHING,
+              ),
+            ),
+      activityQuery(db, scope, "overview"),
       db
         .select()
         .from(conventions)
-        .where(eq(conventions.status, "draft"))
+        .where(and(eq(conventions.status, "draft"), inScope))
         .orderBy(asc(conventions.startsOn))
         .limit(3),
     ]);
@@ -70,6 +125,7 @@ export async function getDashboardData(role: AdminRole, now = new Date()) {
       and(
         eq(conventions.status, "published"),
         gte(conventions.endsOn, earliestToday),
+        inScope,
       ),
     )
     .orderBy(
@@ -97,10 +153,11 @@ export async function getDashboardData(role: AdminRole, now = new Date()) {
 }
 
 export async function getConventions(
+  scope: CatalogScope,
   input: { query?: string; status?: string } = {},
 ) {
   const db = await getCatalogDb();
-  const conditions = [];
+  const conditions = [conventionsInScope(scope)];
   const query = input.query?.trim();
   if (query) {
     const pattern = `%${query}%`;
@@ -125,10 +182,14 @@ export async function getConventions(
   return db
     .select()
     .from(conventions)
-    .where(conditions.length ? and(...conditions) : undefined)
+    .where(and(...conditions))
     .orderBy(asc(conventions.startsOn), asc(conventions.name));
 }
 
+/**
+ * One con with its schedule and revisions, by id. It does not authorize:
+ * call it only with the id requireConventionAccess returned.
+ */
 export async function getConventionWorkspace(id: string) {
   const db = await getCatalogDb();
   const [convention] = await db
@@ -168,9 +229,41 @@ export async function getInvites() {
     .orderBy(desc(adminInvites.createdAt));
 }
 
+/**
+ * The audit rows a scope may read. The platform owner reads everything and a
+ * platform editor reads catalog edits. Org staff read only rows about their
+ * orgs' cons and their own orgs' team events, never sign-ins or the platform
+ * team.
+ */
+function activityInScope(db: CatalogDb, scope: CatalogScope) {
+  if (scope.kind === "platform") {
+    // Schedule edits also use the convention as their audit resource.
+    return scope.role === "owner"
+      ? undefined
+      : eq(auditLog.resourceType, "convention");
+  }
+  if (!scope.orgIds.length) return NOTHING;
+  return or(
+    and(
+      eq(auditLog.resourceType, "convention"),
+      inArray(
+        auditLog.resourceId,
+        db
+          .select({ id: conventions.id })
+          .from(conventions)
+          .where(inArray(conventions.orgId, scope.orgIds)),
+      ),
+    ),
+    and(
+      eq(auditLog.resourceType, "organization"),
+      inArray(auditLog.resourceId, scope.orgIds),
+    ),
+  );
+}
+
 function activityQuery(
-  db: Awaited<ReturnType<typeof getCatalogDb>>,
-  role: AdminRole,
+  db: CatalogDb,
+  scope: CatalogScope,
   view: "overview" | "activity",
 ) {
   return db
@@ -182,8 +275,7 @@ function activityQuery(
     .leftJoin(adminMembers, eq(auditLog.actorEmail, adminMembers.email))
     .where(
       and(
-        // Schedule edits also use the convention as their audit resource.
-        role === "owner" ? undefined : eq(auditLog.resourceType, "convention"),
+        activityInScope(db, scope),
         view === "overview"
           ? ne(auditLog.action, "admin.signed-in")
           : undefined,
@@ -193,8 +285,8 @@ function activityQuery(
     .limit(view === "overview" ? 6 : 100);
 }
 
-export async function getRecentActivity(role: AdminRole) {
-  return activityQuery(await getCatalogDb(), role, "activity");
+export async function getRecentActivity(scope: CatalogScope) {
+  return activityQuery(await getCatalogDb(), scope, "activity");
 }
 
 export function buildPublicSnapshot(input: {

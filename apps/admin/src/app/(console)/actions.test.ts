@@ -10,15 +10,22 @@ import {
 } from "../../test/d1-sqlite";
 import { form, redirectOf } from "../../test/next-request";
 
-const { requireAdminMock, databaseMock, bindingsMock, catalogDbMock } =
-  vi.hoisted(() => ({
-    requireAdminMock: vi.fn(),
-    databaseMock: vi.fn(),
-    bindingsMock: vi.fn(),
-    catalogDbMock: vi.fn(),
-  }));
+const { gates, databaseMock, bindingsMock, catalogDbMock } = vi.hoisted(() => ({
+  gates: {
+    requireAdmin: vi.fn(),
+    requireConsoleAccess: vi.fn(),
+    requireConventionAccess: vi.fn(),
+    requireOrgOwner: vi.fn(),
+  },
+  databaseMock: vi.fn(),
+  bindingsMock: vi.fn(),
+  catalogDbMock: vi.fn(),
+}));
+const requireAdminMock = gates.requireAdmin;
 
-vi.mock("../../lib/auth", () => ({ requireAdmin: requireAdminMock }));
+// The real gates run on D1 in org-isolation.test.ts. Here they are stand-ins,
+// to prove each action calls the right one before anything else.
+vi.mock("../../lib/auth", () => gates);
 vi.mock("../../lib/db", () => ({
   getCatalogDatabase: databaseMock,
   getAdminBindings: bindingsMock,
@@ -32,29 +39,97 @@ vi.mock("next/navigation", () => ({
   }),
 }));
 
+import * as accountActions from "./account/actions";
 import * as actions from "./actions";
+import * as organizationActions from "./organizations/actions";
+
+type Gate = keyof typeof gates;
+
+/**
+ * Every exported server action, the one gate it must call first, and the
+ * arguments it must pass. The con and org ids come from the submitted form,
+ * so the gate, not the action, decides whether that id may be touched. A new
+ * action fails this test until it is listed here.
+ */
+const FORM_CON = "con-from-form";
+const FORM_ORG = "org-from-form";
+const TEAM = ["owner", { confirmAt: "/team" }];
+const CON = [FORM_CON];
+const ORG_TEAM = [FORM_ORG, { confirmAt: `/organizations/${FORM_ORG}` }];
+const expectedGates: Record<string, [Gate, unknown[]]> = {
+  createConvention: ["requireAdmin", []],
+  updateConvention: ["requireConventionAccess", CON],
+  createScheduleEvent: ["requireConventionAccess", CON],
+  updateScheduleEvent: ["requireConventionAccess", CON],
+  publishConvention: ["requireConventionAccess", CON],
+  restoreRevision: ["requireConventionAccess", CON],
+  inviteAdmin: ["requireAdmin", TEAM],
+  resendAdminInvite: ["requireAdmin", TEAM],
+  revokeAdminInvite: ["requireAdmin", TEAM],
+  updateAdminRole: ["requireAdmin", TEAM],
+  createOrganization: ["requireAdmin", ["owner"]],
+  renameOrganization: ["requireAdmin", ["owner"]],
+  attachConvention: [
+    "requireAdmin",
+    ["owner", { confirmAt: "/organizations" }],
+  ],
+  detachConvention: [
+    "requireAdmin",
+    ["owner", { confirmAt: "/organizations" }],
+  ],
+  inviteOrgMember: ["requireOrgOwner", ORG_TEAM],
+  resendOrgInvite: ["requireOrgOwner", ORG_TEAM],
+  revokeOrgInvite: ["requireOrgOwner", ORG_TEAM],
+  updateOrgMemberRole: ["requireOrgOwner", ORG_TEAM],
+  removeOrgTeamMember: ["requireOrgOwner", ORG_TEAM],
+  saveDisplayName: ["requireConsoleAccess", []],
+};
 
 describe("server action authorization", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    requireAdminMock.mockRejectedValue(
-      new Error("Admin access denied: identity-required"),
-    );
+    for (const gate of Object.values(gates)) {
+      gate.mockRejectedValue(
+        new Error("Admin access denied: identity-required"),
+      );
+    }
   });
 
-  it("calls the authorization gate first in every exported action", async () => {
-    const exportedActions = Object.entries(actions).filter(
-      ([, action]) => typeof action === "function",
+  it("calls its authorization gate first in every exported action", async () => {
+    const exportedActions = [actions, organizationActions, accountActions]
+      .flatMap((module) => Object.entries(module))
+      .filter(([, action]) => typeof action === "function");
+    expect(exportedActions.map(([name]) => name).sort()).toEqual(
+      Object.keys(expectedGates).sort(),
     );
-    expect(exportedActions).toHaveLength(10);
 
     for (const [name, action] of exportedActions) {
-      await expect(action(new FormData()), name).rejects.toThrow(
-        "Admin access denied: identity-required",
-      );
-      expect(requireAdminMock, name).toHaveBeenCalledOnce();
+      const [gate, args] = expectedGates[name] ?? [];
+      // A hostile form: ids for a con and an org the caller may not reach.
+      const formData = form({
+        id: FORM_CON,
+        conventionId: FORM_CON,
+        orgId: FORM_ORG,
+        eventId: "event-from-form",
+        email: "someone@example.com",
+      });
+      await expect(
+        (action as (data: FormData) => Promise<unknown>)(formData),
+        name,
+      ).rejects.toThrow("Admin access denied: identity-required");
+      for (const [other, mock] of Object.entries(gates)) {
+        if (other === gate) {
+          expect(mock, `${name} ${other}`).toHaveBeenCalledOnce();
+          expect(mock, `${name} ${other}`).toHaveBeenCalledWith(
+            ...(args ?? []),
+          );
+        } else {
+          expect(mock, `${name} ${other}`).not.toHaveBeenCalled();
+        }
+        mock.mockClear();
+      }
       expect(databaseMock, name).not.toHaveBeenCalled();
-      requireAdminMock.mockClear();
+      expect(catalogDbMock, name).not.toHaveBeenCalled();
     }
   });
 
@@ -361,12 +436,18 @@ describe("public slug ownership", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     catalog = createTestCatalog();
-    requireAdminMock.mockResolvedValue({
-      email: "owner@example.com",
-      displayName: null,
-      role: "editor",
-      verifiedAt: Date.now(),
-    });
+    gates.requireConventionAccess.mockImplementation(
+      async (conventionId: string) => ({
+        email: "owner@example.com",
+        displayName: null,
+        role: "editor",
+        verifiedAt: Date.now(),
+        conventionId,
+        orgId: null,
+        via: "platform",
+        orgRole: null,
+      }),
+    );
     databaseMock.mockResolvedValue(catalog.database);
     catalogDbMock.mockResolvedValue(
       drizzle(catalog.database, { schema: catalogSchema }),

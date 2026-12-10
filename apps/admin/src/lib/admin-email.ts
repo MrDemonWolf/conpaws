@@ -1,4 +1,5 @@
 import type { AdminBindings } from "./db";
+import type { OrgRole } from "./orgs";
 import type { AdminRole } from "./sign-in";
 import { formatSignInCode } from "./sign-in-crypto";
 
@@ -88,10 +89,11 @@ const roleLabels: Record<PlatformInviteRole, string> = {
   editor: "an editor",
 };
 
-export function inviteEmail(input: {
+/** The body shared by platform and org invites; only the intro differs. */
+function invitation(input: {
   to: string;
-  role: PlatformInviteRole;
-  invitedBy: string;
+  subject: string;
+  intro: string;
   signInUrl: string | null;
   expiresAt: number;
 }): AdminEmail {
@@ -99,7 +101,7 @@ export function inviteEmail(input: {
     dateStyle: "long",
     timeZone: "UTC",
   }).format(input.expiresAt);
-  const intro = `${input.invitedBy} invited you to ConPaws Admin as ${roleLabels[input.role]}.`;
+  const { intro } = input;
   const how =
     "There is no password. Sign in with this email address and ConPaws sends you a one-time code.";
   const expiry = `The invite expires on ${expires} (UTC). If you weren't expecting it, you can ignore this email.`;
@@ -108,7 +110,7 @@ export function inviteEmail(input: {
     : "Open the ConPaws Admin sign-in page to accept.";
   return {
     to: input.to,
-    subject: "You're invited to ConPaws Admin",
+    subject: input.subject,
     text: [intro, "", how, "", link, "", expiry, "", senderNotice].join("\n"),
     html: layout(
       "You're invited",
@@ -122,6 +124,46 @@ export function inviteEmail(input: {
       ].join("\n"),
     ),
   };
+}
+
+export function inviteEmail(input: {
+  to: string;
+  role: PlatformInviteRole;
+  invitedBy: string;
+  signInUrl: string | null;
+  expiresAt: number;
+}): AdminEmail {
+  return invitation({
+    to: input.to,
+    subject: "You're invited to ConPaws Admin",
+    intro: `${input.invitedBy} invited you to ConPaws Admin as ${roleLabels[input.role]}.`,
+    signInUrl: input.signInUrl,
+    expiresAt: input.expiresAt,
+  });
+}
+
+const orgRoleDuties: Record<OrgRole, string> = {
+  org_owner:
+    "As an org owner you can edit and publish its conventions and manage its team.",
+  org_editor: "As an org editor you can edit and publish its conventions.",
+};
+
+/** An invite to one org's team. It grants no platform role. */
+export function orgInviteEmail(input: {
+  to: string;
+  orgName: string;
+  orgRole: OrgRole;
+  invitedBy: string;
+  signInUrl: string | null;
+  expiresAt: number;
+}): AdminEmail {
+  return invitation({
+    to: input.to,
+    subject: `You're invited to ${input.orgName} on ConPaws Admin`,
+    intro: `${input.invitedBy} invited you to ${input.orgName} on ConPaws Admin. ${orgRoleDuties[input.orgRole]}`,
+    signInUrl: input.signInUrl,
+    expiresAt: input.expiresAt,
+  });
 }
 
 /**
