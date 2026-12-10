@@ -1,6 +1,7 @@
 import {
   Activity,
   ArrowUpRight,
+  Building2,
   Calendar,
   Check,
   ChevronRight,
@@ -13,6 +14,7 @@ import {
 const icons = {
   activity: Activity,
   arrow: ArrowUpRight,
+  building: Building2,
   calendar: Calendar,
   check: Check,
   chevron: ChevronRight,

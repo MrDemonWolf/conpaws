@@ -2,6 +2,9 @@ import { describe, expect, it, vi } from "vitest";
 import {
   addInvite,
   addMember,
+  addOrg,
+  addOrgInvite,
+  addOrgMember,
   allowMemberRole,
   createTestCatalog,
   type TestCatalog,
@@ -133,27 +136,6 @@ describe("sending a code", () => {
     const { result, deliver } = await issue(catalog, "off@example.com");
     expect(result).toBe("ineligible");
     expect(deliver).not.toHaveBeenCalled();
-  });
-
-  it("never sends to a role it does not grant, even one with a live session", async () => {
-    // A `member` row as the org-isolation migration (0010) allows it, left
-    // behind by a rollback to this code.
-    const catalog = createTestCatalog();
-    allowMemberRole(catalog);
-    addMember(catalog, "owner@example.com", "owner");
-    addMember(catalog, "editor@example.com", "editor");
-    addMember(catalog, "partner@example.com", "member");
-    await signIn(catalog, "partner@example.com");
-    for (const signedInAsAddress of [false, true]) {
-      const { result, deliver } = await issue(catalog, "partner@example.com", {
-        signedInAsAddress,
-      });
-      expect(result, String(signedInAsAddress)).toBe("ineligible");
-      expect(deliver).not.toHaveBeenCalled();
-    }
-    expect(catalog.rows("SELECT * FROM admin_sign_in_codes")).toEqual([]);
-    expect((await issue(catalog, "owner@example.com")).result).toBe("sent");
-    expect((await issue(catalog, "editor@example.com")).result).toBe("sent");
   });
 
   it("limits one network to a code a minute, five an hour and ten a day", async () => {
@@ -557,6 +539,288 @@ describe("letting a verified address in", () => {
     ).resolves.toEqual({ status: "disabled" });
     expect(catalog.rows("SELECT role, status FROM admin_members")).toEqual([
       { role: "editor", status: "disabled" },
+    ]);
+  });
+});
+
+describe("org invites", () => {
+  function orgCatalog() {
+    const catalog = createTestCatalog();
+    catalog.exec("INSERT INTO admin_setup (id, completed_at) VALUES (1, 0)");
+    for (const id of ["org-a", "org-b", "org-c"]) addOrg(catalog, id);
+    return catalog;
+  }
+
+  function admit(catalog: TestCatalog, email: string, now = T0) {
+    return admitMember({ database: catalog.database, email, now });
+  }
+
+  it("send a code to a live org invite only, and never to a disabled member", async () => {
+    const catalog = orgCatalog();
+    addOrgInvite(catalog, "org-a", "live@example.com", {
+      expiresAt: T0 + MINUTE,
+    });
+    addOrgInvite(catalog, "org-a", "old@example.com", { expiresAt: T0 });
+    addMember(catalog, "off@example.com", "member", "disabled");
+    addOrgInvite(catalog, "org-b", "off@example.com", { expiresAt: T0 + HOUR });
+    expect((await issue(catalog, "live@example.com")).result).toBe("sent");
+    expect((await issue(catalog, "old@example.com")).result).toBe("ineligible");
+    expect((await issue(catalog, "off@example.com")).result).toBe("ineligible");
+  });
+
+  it("hold an org invitee to the same send limits as anyone", async () => {
+    const catalog = orgCatalog();
+    addOrgInvite(catalog, "org-a", "live@example.com", {
+      expiresAt: T0 + HOUR,
+    });
+    expect((await issue(catalog, "live@example.com")).result).toBe("sent");
+    const again = await issue(catalog, "live@example.com", { now: T0 + 1 });
+    expect(again.result).toBe("throttled");
+    expect(again.deliver).not.toHaveBeenCalled();
+  });
+
+  it("make an invitee a member of every org they were invited to, at once", async () => {
+    const catalog = orgCatalog();
+    addOrgInvite(catalog, "org-a", "new@example.com", {
+      orgRole: "org_owner",
+      expiresAt: T0 + MINUTE,
+      invitedBy: "first@example.com",
+      createdAt: T0 - HOUR,
+    });
+    addOrgInvite(catalog, "org-b", "new@example.com", {
+      expiresAt: T0 + MINUTE,
+      invitedBy: "second@example.com",
+      createdAt: T0 - MINUTE,
+    });
+    addOrgInvite(catalog, "org-c", "new@example.com", { expiresAt: T0 });
+
+    await expect(admit(catalog, "new@example.com")).resolves.toEqual({
+      status: "member",
+      role: "member",
+      displayName: null,
+    });
+    expect(
+      catalog.rows("SELECT email, role, status, created_by FROM admin_members"),
+    ).toEqual([
+      {
+        email: "new@example.com",
+        role: "member",
+        status: "active",
+        created_by: "first@example.com",
+      },
+    ]);
+    expect(
+      catalog.rows(
+        "SELECT org_id, member_email, org_role, created_by FROM org_members ORDER BY org_id",
+      ),
+    ).toEqual([
+      {
+        org_id: "org-a",
+        member_email: "new@example.com",
+        org_role: "org_owner",
+        created_by: "first@example.com",
+      },
+      {
+        org_id: "org-b",
+        member_email: "new@example.com",
+        org_role: "org_editor",
+        created_by: "second@example.com",
+      },
+    ]);
+    // The expired invite is not used, and stays visible to its org.
+    expect(catalog.rows("SELECT org_id FROM org_invites")).toEqual([
+      { org_id: "org-c" },
+    ]);
+    expect(
+      catalog.rows(
+        "SELECT actor_email, action, resource_type, resource_id, summary FROM audit_log ORDER BY resource_id",
+      ),
+    ).toEqual([
+      {
+        actor_email: "new@example.com",
+        action: "org.invite-accepted",
+        resource_type: "organization",
+        resource_id: "org-a",
+        summary: "Joined as org owner",
+      },
+      {
+        actor_email: "new@example.com",
+        action: "org.invite-accepted",
+        resource_type: "organization",
+        resource_id: "org-b",
+        summary: "Joined as org editor",
+      },
+    ]);
+
+    // Signing in again records nothing new.
+    await admit(catalog, "new@example.com");
+    expect(catalog.rows("SELECT * FROM audit_log")).toHaveLength(2);
+  });
+
+  it("add org invites to an active org staff member, keeping existing org roles", async () => {
+    const catalog = orgCatalog();
+    addMember(catalog, "partner@example.com", "member");
+    addOrgMember(catalog, "org-a", "partner@example.com", "org_editor");
+    // An invite never changes an existing org role.
+    addOrgInvite(catalog, "org-a", "partner@example.com", {
+      orgRole: "org_owner",
+      expiresAt: T0 + MINUTE,
+    });
+    addOrgInvite(catalog, "org-b", "partner@example.com", {
+      expiresAt: T0 + MINUTE,
+    });
+
+    await expect(admit(catalog, "partner@example.com")).resolves.toMatchObject({
+      status: "member",
+      role: "member",
+    });
+    expect(
+      catalog.rows(
+        "SELECT org_id, member_email, org_role FROM org_members ORDER BY org_id",
+      ),
+    ).toEqual([
+      {
+        org_id: "org-a",
+        member_email: "partner@example.com",
+        org_role: "org_editor",
+      },
+      {
+        org_id: "org-b",
+        member_email: "partner@example.com",
+        org_role: "org_editor",
+      },
+    ]);
+    expect(catalog.rows("SELECT * FROM org_invites")).toEqual([]);
+  });
+
+  it("never give platform staff an org role: their org invites stay pending", async () => {
+    const catalog = orgCatalog();
+    addMember(catalog, "owner@example.com", "owner");
+    addMember(catalog, "editor@example.com", "editor");
+    for (const email of ["owner@example.com", "editor@example.com"]) {
+      addOrgInvite(catalog, "org-a", email, {
+        orgRole: "org_owner",
+        expiresAt: T0 + MINUTE,
+        invitedBy: "a-owner@example.com",
+      });
+    }
+
+    await expect(admit(catalog, "owner@example.com")).resolves.toMatchObject({
+      status: "member",
+      role: "owner",
+    });
+    await expect(admit(catalog, "editor@example.com")).resolves.toMatchObject({
+      status: "member",
+      role: "editor",
+    });
+    expect(catalog.rows("SELECT * FROM org_members")).toEqual([]);
+    // Still pending, to expire on their own; nothing joined or recorded.
+    expect(
+      catalog.rows("SELECT org_id, email FROM org_invites ORDER BY email"),
+    ).toEqual([
+      { org_id: "org-a", email: "editor@example.com" },
+      { org_id: "org-a", email: "owner@example.com" },
+    ]);
+    expect(catalog.rows("SELECT * FROM audit_log")).toEqual([]);
+    expect(
+      catalog.rows("SELECT email, role FROM admin_members ORDER BY email"),
+    ).toEqual([
+      { email: "editor@example.com", role: "editor" },
+      { email: "owner@example.com", role: "owner" },
+    ]);
+  });
+
+  it("let a platform invite set the platform role, and then skip the org invite", async () => {
+    const catalog = orgCatalog();
+    addInvite(catalog, "both@example.com", {
+      role: "editor",
+      expiresAt: T0 + MINUTE,
+    });
+    addOrgInvite(catalog, "org-a", "both@example.com", {
+      expiresAt: T0 + MINUTE,
+    });
+    await expect(admit(catalog, "both@example.com")).resolves.toMatchObject({
+      role: "editor",
+    });
+    expect(catalog.rows("SELECT * FROM org_members")).toEqual([]);
+    expect(catalog.rows("SELECT * FROM admin_invites")).toEqual([]);
+    expect(catalog.rows("SELECT org_id FROM org_invites")).toEqual([
+      { org_id: "org-a" },
+    ]);
+  });
+
+  it("clear a stale platform invite when an org invite admits the address", async () => {
+    const catalog = orgCatalog();
+    addInvite(catalog, "joiner@example.com", { role: "editor", expiresAt: T0 });
+    addOrgInvite(catalog, "org-a", "joiner@example.com", {
+      expiresAt: T0 + MINUTE,
+    });
+    await expect(admit(catalog, "joiner@example.com")).resolves.toMatchObject({
+      status: "member",
+      role: "member",
+    });
+    expect(catalog.rows("SELECT org_id FROM org_members")).toEqual([
+      { org_id: "org-a" },
+    ]);
+    // The expired platform invite could only be resent as a dead letter.
+    expect(catalog.rows("SELECT * FROM admin_invites")).toEqual([]);
+  });
+
+  it("never admit or convert a disabled member", async () => {
+    const catalog = orgCatalog();
+    addMember(catalog, "off@example.com", "member", "disabled");
+    addOrgInvite(catalog, "org-a", "off@example.com", {
+      expiresAt: T0 + MINUTE,
+    });
+    await expect(admit(catalog, "off@example.com")).resolves.toEqual({
+      status: "disabled",
+    });
+    expect(catalog.rows("SELECT * FROM org_members")).toEqual([]);
+    expect(catalog.rows("SELECT org_id FROM org_invites")).toEqual([
+      { org_id: "org-a" },
+    ]);
+    expect(catalog.rows("SELECT * FROM audit_log")).toEqual([]);
+  });
+
+  it("refuse an expired or withdrawn org invite, and a member in no org", async () => {
+    const catalog = orgCatalog();
+    addOrgInvite(catalog, "org-a", "late@example.com", { expiresAt: T0 });
+    await expect(admit(catalog, "late@example.com")).resolves.toEqual({
+      status: "not-invited",
+    });
+    // Sent a code, then the invite was withdrawn before it was entered.
+    addOrgInvite(catalog, "org-a", "gone@example.com", {
+      expiresAt: T0 + MINUTE,
+    });
+    expect((await issue(catalog, "gone@example.com")).result).toBe("sent");
+    catalog.exec("DELETE FROM org_invites WHERE email = 'gone@example.com'");
+    await expect(admit(catalog, "gone@example.com")).resolves.toEqual({
+      status: "not-invited",
+    });
+    expect(catalog.rows("SELECT * FROM admin_members")).toEqual([]);
+
+    // A re-enabled member whose orgs are gone has no access to sign in to.
+    addMember(catalog, "lonely@example.com", "member");
+    await expect(admit(catalog, "lonely@example.com")).resolves.toEqual({
+      status: "not-invited",
+    });
+  });
+
+  it("write nothing if any part of the admission fails", async () => {
+    const catalog = orgCatalog();
+    addOrgInvite(catalog, "org-a", "new@example.com", {
+      expiresAt: T0 + MINUTE,
+    });
+    catalog.exec(
+      "CREATE TRIGGER reject_org_member BEFORE INSERT ON org_members BEGIN SELECT RAISE(ABORT, 'test failure'); END",
+    );
+    await expect(admit(catalog, "new@example.com")).rejects.toThrow(
+      "test failure",
+    );
+    expect(catalog.rows("SELECT * FROM admin_members")).toEqual([]);
+    expect(catalog.rows("SELECT * FROM audit_log")).toEqual([]);
+    expect(catalog.rows("SELECT org_id FROM org_invites")).toEqual([
+      { org_id: "org-a" },
     ]);
   });
 });

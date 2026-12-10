@@ -9,16 +9,22 @@ import {
   StatusPill,
   Surface,
 } from "../../../components/ui";
-import { requireAdmin } from "../../../lib/auth";
-import { getDashboardData } from "../../../lib/queries";
+import { requireConsoleAccess } from "../../../lib/auth";
+import { actorLabel } from "../../../lib/orgs";
+import { getActorDirectory, getDashboardData } from "../../../lib/queries";
 
 export const metadata = { title: "Overview" };
 
 export default async function OverviewPage() {
-  const actor = await requireAdmin();
-  const data = await getDashboardData(actor.role);
+  const actor = await requireConsoleAccess();
+  const [data, actors] = await Promise.all([
+    getDashboardData(actor.scope),
+    getActorDirectory(actor.scope.kind === "org" ? actor.scope.orgIds : null),
+  ]);
   const hasConventions = data.published + data.drafts > 0;
   const currentDraft = data.draftItems[0];
+  // Only platform staff create cons; org staff work on the cons handed to them.
+  const canCreate = actor.scope.kind === "platform";
 
   return (
     <>
@@ -32,11 +38,11 @@ export default async function OverviewPage() {
               <Button href={`/conventions/${currentDraft.id}`}>
                 Continue draft <Icon name="chevron" className="size-4" />
               </Button>
-            ) : (
+            ) : canCreate ? (
               <Button href="/conventions/new">
                 <Icon name="plus" className="size-4" /> Add convention
               </Button>
-            )
+            ) : undefined
           ) : undefined
         }
       />
@@ -59,20 +65,27 @@ export default async function OverviewPage() {
         <StatCard
           label="Sessions"
           value={data.sessions}
-          detail="Across the catalog"
+          detail={canCreate ? "Across the catalog" : "Across your conventions"}
           accent="sky"
           icon={<Icon name="calendar" className="size-[18px]" />}
         />
         <StatCard
-          label="Admins"
+          label={canCreate ? "Admins" : "Team"}
           value={data.members}
-          detail="Owner and editors"
+          detail={canCreate ? "Owner and editors" : "In your organization"}
           accent="navy"
           icon={<Icon name="users" className="size-[18px]" />}
         />
       </div>
 
-      {!hasConventions ? (
+      {!hasConventions && !canCreate ? (
+        <Surface className="mt-5 overflow-hidden">
+          <EmptyState
+            title="No conventions yet"
+            description="ConPaws staff add your convention to your organization. It appears here as soon as they do."
+          />
+        </Surface>
+      ) : !hasConventions ? (
         <Surface className="mt-5 overflow-hidden">
           <div className="grid gap-8 p-6 sm:p-8 lg:grid-cols-[1.3fr_0.7fr] lg:p-10">
             <div className="max-w-xl">
@@ -197,7 +210,11 @@ export default async function OverviewPage() {
                   title="No current or upcoming conventions"
                   description="Published conventions appear here through their last local day."
                   action={
-                    <Button href="/conventions/new">Set up a convention</Button>
+                    canCreate ? (
+                      <Button href="/conventions/new">
+                        Set up a convention
+                      </Button>
+                    ) : undefined
                   }
                 />
               )
@@ -241,7 +258,9 @@ export default async function OverviewPage() {
                 Recent activity
               </h2>
               <p className="mt-1 text-xs text-slate-500">
-                Changes made by your admin team
+                {canCreate
+                  ? "Changes made by your admin team"
+                  : "Changes to your organization's conventions and team"}
               </p>
             </div>
             {data.recent.length === 0 ? (
@@ -257,9 +276,13 @@ export default async function OverviewPage() {
                       {entry.summary}
                     </p>
                     <p className="mt-1 text-xs text-slate-500">
-                      {entry.actorDisplayName
-                        ? `${entry.actorDisplayName} (${entry.actorEmail})`
-                        : entry.actorEmail}{" "}
+                      {actorLabel(
+                        {
+                          email: entry.actorEmail,
+                          displayName: entry.actorDisplayName,
+                        },
+                        actors,
+                      )}{" "}
                       <span className="mx-1">·</span>{" "}
                       {formatMoment(entry.createdAt)}
                     </p>

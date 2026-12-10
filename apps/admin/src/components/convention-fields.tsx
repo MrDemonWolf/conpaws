@@ -11,10 +11,13 @@ export function ConventionFields({
   convention,
   fieldError,
   slugConflict,
+  slugLocked = false,
 }: {
   convention?: ConventionInput;
   fieldError: (name: keyof ConventionInput) => string | undefined;
   slugConflict: boolean;
+  /** Org staff see the public URL key but cannot change it. */
+  slugLocked?: boolean;
 }) {
   return (
     <div className="grid gap-7 p-5 sm:p-7">
@@ -52,7 +55,12 @@ export function ConventionFields({
           pattern="[a-z0-9]+(-[a-z0-9]+)*"
           label="Public URL key"
           placeholder="midwest-furfest"
-          hint="Lowercase letters, numbers and hyphens."
+          hint={
+            slugLocked
+              ? "Ask ConPaws staff to change the web address."
+              : "Lowercase letters, numbers and hyphens."
+          }
+          readOnly={slugLocked}
           required
           maxLength={96}
         />

@@ -111,6 +111,27 @@ export const memberInputSchema = z.object({
   role: z.enum(["owner", "editor"]),
 });
 
+/** An org team invite. Only org roles: platform roles are never granted here. */
+export const orgMemberInputSchema = z.object({
+  email: adminEmailAddress,
+  orgRole: z.enum(["org_owner", "org_editor"]),
+});
+
+/** Shown to partners and in emails, so one plain line of text. */
+export const organizationNameSchema = z
+  .string()
+  .trim()
+  .normalize("NFC")
+  .min(2)
+  .max(80)
+  .regex(/^[^\p{Cc}\p{Zl}\p{Zp}\p{Bidi_Control}]*$/u);
+
+export function isUniqueConstraintError(error: unknown) {
+  return (
+    error instanceof Error && /UNIQUE constraint failed/i.test(error.message)
+  );
+}
+
 export type ConventionInput = z.infer<typeof conventionInputSchema>;
 export type ScheduleEventInput = z.infer<typeof scheduleEventInputSchema>;
 export type MemberInput = z.infer<typeof memberInputSchema>;
@@ -348,6 +369,12 @@ export function samePublishedRevision(input: {
   );
 }
 
+/** The public label for each listing source, as attendees see it. */
+export const providedByLabels = {
+  conpaws_staff: "Provided by ConPaws staff",
+  organizer: "Listed by the convention",
+} as const;
+
 export function getSnapshotChanges(
   previous: PublicConvention | null,
   next: PublicConvention,
@@ -387,6 +414,15 @@ export function getSnapshotChanges(
     if (before !== after) {
       changes.push(`${label}: ${before || "—"} → ${after || "—"}`);
     }
+  }
+  // Set by the org hand-over (#160). A published revision keeps its label;
+  // attendees see the new one from the next publish.
+  const providedBefore = previous.providedBy ?? "conpaws_staff";
+  const providedAfter = next.providedBy ?? "conpaws_staff";
+  if (providedBefore !== providedAfter) {
+    changes.push(
+      `Public label: ${providedByLabels[providedBefore]} → ${providedByLabels[providedAfter]}`,
+    );
   }
 
   const beforeSessions = new Map(

@@ -1,36 +1,80 @@
 "use client";
 
 import { CompassPaw } from "@conpaws/ui/components/compass-paw";
+import type { Route } from "next";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { signOut, signOutEverywhere } from "../app/sign-in/actions";
 import type { AdminSession } from "../lib/auth";
+import type { ConsoleAccount } from "../lib/orgs";
 import { Icon } from "./icons";
 import { InstallAppButton, PwaRuntime } from "./pwa-client";
 
-const links = [
-  { href: "/conventions", label: "Conventions", icon: "calendar" as const },
-  { href: "/overview", label: "Overview", icon: "grid" as const },
-  { href: "/team", label: "Team", icon: "users" as const },
-  { href: "/activity", label: "Activity", icon: "activity" as const },
-] as const;
+interface NavLink {
+  href: string;
+  label: string;
+  /** A shorter label for the phone tab bar. */
+  short?: string;
+  icon: "calendar" | "grid" | "building" | "users" | "activity";
+  /** Other sections that count as this one, such as an org's team page. */
+  also?: string[];
+}
+
+/**
+ * The sections this person can use. It hides what they cannot open; the
+ * pages' own gates are what refuse it. The Organizations screen is the
+ * platform owner's. Org staff manage their team from Team, which also
+ * covers /organizations/<their org>.
+ */
+export function consoleNavLinks(account: ConsoleAccount): NavLink[] {
+  return [
+    { href: "/conventions", label: "Conventions", icon: "calendar" },
+    { href: "/overview", label: "Overview", icon: "grid" },
+    ...(account.manageOrganizations
+      ? [
+          {
+            href: "/organizations",
+            label: "Organizations",
+            short: "Orgs",
+            icon: "building" as const,
+          },
+        ]
+      : []),
+    {
+      href: "/team",
+      label: "Team",
+      icon: "users",
+      also: account.kind === "org" ? ["/organizations"] : undefined,
+    },
+    { href: "/activity", label: "Activity", icon: "activity" },
+  ];
+}
 
 function isCurrent(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function NavItem({ href, label, icon }: (typeof links)[number]) {
+function NavItem({ href, label, short, icon, also }: NavLink) {
   const pathname = usePathname();
-  const active = isCurrent(pathname, href);
+  const active = [href, ...(also ?? [])].some((path) =>
+    isCurrent(pathname, path),
+  );
   return (
     <Link
-      href={href}
+      href={href as Route}
       aria-current={active ? "page" : undefined}
       className={`flex min-h-11 min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-1 py-1 text-[10px] font-semibold leading-none transition md:flex-row md:justify-center md:gap-2 md:px-3 md:text-xs lg:justify-start lg:px-3 lg:text-sm ${active ? "bg-sky-50 text-[#091533] ring-1 ring-sky-100" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"}`}
     >
       <Icon name={icon} className="size-4 shrink-0 md:size-[17px]" />
-      <span className="truncate">{label}</span>
+      {short ? (
+        <>
+          <span className="truncate md:hidden">{short}</span>
+          <span className="hidden truncate md:inline">{label}</span>
+        </>
+      ) : (
+        <span className="truncate">{label}</span>
+      )}
     </Link>
   );
 }
@@ -65,14 +109,17 @@ function useDismissableMenu() {
 
 export function ConsoleShell({
   session,
+  account,
   children,
 }: {
   session: AdminSession;
+  account: ConsoleAccount;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
   const menu = useDismissableMenu();
   const accountName = session.displayName ?? "Account";
+  const links = consoleNavLinks(account);
   return (
     <div className="min-h-screen bg-[#f5f7fb] lg:pl-56">
       <a
@@ -124,7 +171,7 @@ export function ConsoleShell({
             className="relative ml-auto shrink-0"
           >
             <summary
-              aria-label={`Account: ${accountName}, ${session.role}`}
+              aria-label={`Account: ${accountName}, ${account.badge}`}
               className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl px-1.5 outline-none focus-visible:ring-4 focus-visible:ring-sky-200 sm:gap-3 [&::-webkit-details-marker]:hidden"
             >
               <span
@@ -137,21 +184,33 @@ export function ConsoleShell({
                 <span className="block max-w-40 truncate text-xs font-semibold text-slate-800">
                   {accountName}
                 </span>
-                <span className="mt-0.5 block text-[10px] capitalize text-slate-500">
-                  {session.role}
+                <span className="mt-0.5 block max-w-40 truncate text-[10px] text-slate-500">
+                  {account.badge}
                 </span>
               </span>
-              <span className="hidden text-xs font-semibold capitalize text-slate-600 sm:block lg:hidden">
-                {session.role}
+              <span className="hidden max-w-48 truncate text-xs font-semibold text-slate-600 sm:block lg:hidden">
+                {account.badge}
               </span>
             </summary>
             <div className="absolute right-0 z-30 mt-2 w-64 rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
               <p className="break-all px-3 pt-2 text-sm font-semibold text-[#091533]">
                 {accountName}
               </p>
-              <p className="px-3 pb-2 text-xs capitalize text-slate-500">
-                {session.role}
+              <p className="px-3 pb-2 text-xs text-slate-500">
+                {account.badge}
               </p>
+              {account.orgs.length > 1 ? (
+                <ul
+                  aria-label="Your organizations"
+                  className="grid gap-0.5 px-3 pb-2 text-xs text-slate-600"
+                >
+                  {account.orgs.map((org) => (
+                    <li key={org.name} className="break-words">
+                      {org.name} · {org.role}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
               <p className="break-all px-3 pb-2 text-xs text-slate-600">
                 {session.email}
               </p>
@@ -199,7 +258,7 @@ export function ConsoleShell({
 
       <nav
         aria-label="Main navigation"
-        className="admin-mobile-nav fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 gap-1 border-t border-slate-200/80 bg-white/95 px-3 pt-2 shadow-[0_-8px_24px_rgba(9,21,51,0.08)] backdrop-blur lg:hidden"
+        className={`admin-mobile-nav fixed inset-x-0 bottom-0 z-20 grid ${links.length > 4 ? "grid-cols-5" : "grid-cols-4"} gap-1 border-t border-slate-200/80 bg-white/95 px-3 pt-2 shadow-[0_-8px_24px_rgba(9,21,51,0.08)] backdrop-blur lg:hidden`}
       >
         {links.map((item) => (
           <NavItem key={item.href} {...item} />

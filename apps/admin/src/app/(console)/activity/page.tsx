@@ -4,23 +4,29 @@ import {
   StatusPill,
   Surface,
 } from "../../../components/ui";
-import { requireAdmin } from "../../../lib/auth";
-import { getRecentActivity } from "../../../lib/queries";
+import { requireConsoleAccess } from "../../../lib/auth";
+import { actorLabel } from "../../../lib/orgs";
+import { getActorDirectory, getRecentActivity } from "../../../lib/queries";
 
 export const metadata = { title: "Activity history" };
 
 export default async function ActivityPage() {
-  const actor = await requireAdmin();
-  const entries = await getRecentActivity(actor.role);
+  const { scope } = await requireConsoleAccess();
+  const [entries, actors] = await Promise.all([
+    getRecentActivity(scope),
+    getActorDirectory(scope.kind === "org" ? scope.orgIds : null),
+  ]);
   return (
     <>
       <PageHeading
         eyebrow="Accountability"
         title="Activity history"
         description={
-          actor.role === "owner"
-            ? "Catalog edits, publications, sign-ins, invites and role changes."
-            : "Catalog edits and publications."
+          scope.kind === "org"
+            ? "Edits and publications on your organization's conventions, and changes to its team."
+            : scope.role === "owner"
+              ? "Catalog edits, publications, sign-ins, invites and role changes."
+              : "Catalog edits and publications."
         }
       />
       <Surface className="overflow-hidden">
@@ -45,9 +51,13 @@ export default async function ActivityPage() {
                     {entry.summary}
                   </p>
                   <p className="mt-1 break-all text-xs text-slate-500">
-                    {entry.actorDisplayName
-                      ? `${entry.actorDisplayName} (${entry.actorEmail})`
-                      : entry.actorEmail}{" "}
+                    {actorLabel(
+                      {
+                        email: entry.actorEmail,
+                        displayName: entry.actorDisplayName,
+                      },
+                      actors,
+                    )}{" "}
                     <span className="mx-1">·</span> {entry.action}
                   </p>
                 </div>
@@ -55,7 +65,8 @@ export default async function ActivityPage() {
                   <StatusPill
                     status={
                       entry.resourceType === "admin_member" ||
-                      entry.resourceType === "admin_invite"
+                      entry.resourceType === "admin_invite" ||
+                      entry.resourceType === "organization"
                         ? "access"
                         : entry.action === "convention.published" ||
                             entry.action === "convention.restored"

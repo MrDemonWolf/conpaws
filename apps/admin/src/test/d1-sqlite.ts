@@ -258,3 +258,64 @@ export function addInvite(
     input.expiresAt,
   );
 }
+
+export function addOrg(catalog: TestCatalog, id: string, name = id) {
+  catalog.exec(
+    "INSERT INTO organizations (id, name, created_at, created_by) VALUES (?, ?, 0, 'owner@example.com')",
+    id,
+    name,
+  );
+}
+
+/** Adds an org membership; the address must already be in admin_members. */
+export function addOrgMember(
+  catalog: TestCatalog,
+  orgId: string,
+  email: string,
+  orgRole: "org_owner" | "org_editor" = "org_editor",
+) {
+  catalog.exec(
+    "INSERT INTO org_members (org_id, member_email, org_role, created_at, created_by) VALUES (?, ?, ?, 0, 'owner@example.com')",
+    orgId,
+    email,
+    orgRole,
+  );
+}
+
+export function addOrgInvite(
+  catalog: TestCatalog,
+  orgId: string,
+  email: string,
+  input: {
+    orgRole?: "org_owner" | "org_editor";
+    expiresAt: number;
+    invitedBy?: string;
+    createdAt?: number;
+  },
+) {
+  catalog.exec(
+    "INSERT INTO org_invites (org_id, email, org_role, invited_by, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?)",
+    orgId,
+    email,
+    input.orgRole ?? "org_editor",
+    input.invitedBy ?? "owner@example.com",
+    input.createdAt ?? 0,
+    input.expiresAt,
+  );
+}
+
+/** A draft con, optionally maintained by an org. */
+export function addConvention(
+  catalog: TestCatalog,
+  id: string,
+  input: { orgId?: string | null } = {},
+) {
+  catalog.exec(
+    `INSERT INTO conventions (id, slug, name, city, country, starts_on, ends_on, timezone, official_url, org_id, created_by, updated_by, created_at, updated_at)
+     VALUES (?, ?, ?, 'City', 'US', '2030-01-01', '2030-01-02', 'UTC', 'https://example.com/', ?, 'owner@example.com', 'owner@example.com', 0, 0)`,
+    id,
+    `${id}-con`,
+    `Con ${id}`,
+    input.orgId ?? null,
+  );
+}

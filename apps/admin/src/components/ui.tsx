@@ -261,24 +261,34 @@ const statusStyles: Record<string, string> = {
   disabled: "border-slate-200 bg-slate-100 text-slate-700",
   owner: "border-violet-200 bg-violet-50 text-violet-800",
   editor: "border-slate-200 bg-slate-100 text-slate-700",
+  org_owner: "border-violet-200 bg-violet-50 text-violet-800",
+  org_editor: "border-slate-200 bg-slate-100 text-slate-700",
   access: "border-sky-200 bg-sky-50 text-sky-800",
 };
 
-export function StatusPill({ status }: { status: string }) {
+/** A status or role pill. `label` replaces the status as its text, as written. */
+export function StatusPill({
+  status,
+  label,
+}: {
+  status: string;
+  label?: string;
+}) {
   const normalized = status.toLowerCase();
   return (
     <Badge
       variant="outline"
       data-status={normalized}
       className={cn(
-        "rounded-full px-2.5 font-semibold capitalize",
+        "rounded-full px-2.5 font-semibold",
+        label ? undefined : "capitalize",
         statusStyles[normalized] ?? statusStyles.draft,
       )}
     >
       {normalized === "published" ? (
         <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />
       ) : null}
-      {normalized.replaceAll("_", " ")}
+      {label ?? normalized.replaceAll("_", " ")}
     </Badge>
   );
 }

@@ -19,7 +19,7 @@ import {
   Surface,
 } from "../../../components/ui";
 import { adminErrorMessage } from "../../../lib/admin-error-message";
-import { requireAdmin } from "../../../lib/auth";
+import { requireConsoleAccess } from "../../../lib/auth";
 import { getConventions } from "../../../lib/queries";
 
 export const metadata = { title: "Conventions" };
@@ -29,7 +29,9 @@ export default async function ConventionsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  await requireAdmin();
+  const actor = await requireConsoleAccess();
+  // Only platform staff create cons; org staff work on the cons handed to them.
+  const canCreate = actor.scope.kind === "platform";
   const params = await searchParams;
   const query = typeof params.q === "string" ? params.q : "";
   const requestedStatus =
@@ -40,7 +42,8 @@ export default async function ConventionsPage({
     requestedStatus === "archived"
       ? requestedStatus
       : "all";
-  const items = await getConventions({ query, status });
+  const items = await getConventions(actor.scope, { query, status });
+  const filtered = Boolean(query) || status !== "all";
   return (
     <>
       {typeof params.error === "string" && adminErrorMessage(params.error) ? (
@@ -50,9 +53,11 @@ export default async function ConventionsPage({
         title="Conventions"
         description="Manage the conventions and schedules available in ConPaws."
         action={
-          <Button href="/conventions/new">
-            <Icon name="plus" className="size-4" /> Add convention
-          </Button>
+          canCreate ? (
+            <Button href="/conventions/new">
+              <Icon name="plus" className="size-4" /> Add convention
+            </Button>
+          ) : undefined
         }
       />
       <Surface className="mb-4 p-4 sm:p-5">
@@ -88,30 +93,28 @@ export default async function ConventionsPage({
         {items.length === 0 ? (
           <EmptyState
             title={
-              query || status !== "all"
+              filtered
                 ? "No matching conventions"
-                : "Your catalog is empty"
+                : canCreate
+                  ? "Your catalog is empty"
+                  : "No conventions yet"
             }
             description={
-              query || status !== "all"
+              filtered
                 ? "Try another search or status, or clear the filters."
-                : "Create the first convention entry, then add its sessions and publish a reviewed revision."
+                : canCreate
+                  ? "Create the first convention entry, then add its sessions and publish a reviewed revision."
+                  : "ConPaws staff add your convention to your organization. It appears here as soon as they do."
             }
             action={
-              <Button
-                href={
-                  query || status !== "all"
-                    ? "/conventions"
-                    : "/conventions/new"
-                }
-              >
-                {query || status !== "all" ? null : (
+              filtered ? (
+                <Button href="/conventions">Clear filters</Button>
+              ) : canCreate ? (
+                <Button href="/conventions/new">
                   <Icon name="plus" className="size-4" />
-                )}
-                {query || status !== "all"
-                  ? "Clear filters"
-                  : "Create convention"}
-              </Button>
+                  Create convention
+                </Button>
+              ) : undefined
             }
           />
         ) : (
