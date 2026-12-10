@@ -9,9 +9,16 @@ import {
   Surface,
 } from "../../../components/ui";
 import { messageForKey } from "../../../lib/admin-error-message";
-import { requireConsoleAccess } from "../../../lib/auth";
+import { type CatalogScope, requireConsoleAccess } from "../../../lib/auth";
+import { orgRoleTitles } from "../../../lib/orgs";
 import { adminPublicUrl } from "../../../lib/public-url";
-import { getInvites, getMembers } from "../../../lib/queries";
+import {
+  getInvites,
+  getMembers,
+  getOrganization,
+  getOrgMembershipList,
+  getOrgTeam,
+} from "../../../lib/queries";
 import { isFreshSession } from "../../../lib/sign-in";
 import { requestSignInCode } from "../../sign-in/actions";
 import {
@@ -20,6 +27,7 @@ import {
   revokeAdminInvite,
   updateAdminRole,
 } from "../actions";
+import { OrgTeam } from "../organizations/org-team";
 
 export const metadata = { title: "Team" };
 
@@ -56,18 +64,129 @@ function currentTime() {
   return Date.now();
 }
 
+/**
+ * Team for org staff: the team of each org they are on (usually one), from
+ * the scope requireConsoleAccess read from D1. Org owners manage it; org
+ * editors get a read-only list. The forms post to the org team actions,
+ * which return to /organizations/<id>.
+ */
+async function loadOrgTeams(scope: Extract<CatalogScope, { kind: "org" }>) {
+  const [teams, baseUrl] = await Promise.all([
+    Promise.all(
+      scope.orgIds.map(async (orgId) => ({
+        organization: await getOrganization(orgId),
+        team: await getOrgTeam(orgId),
+        canManage: scope.ownedOrgIds.includes(orgId),
+      })),
+    ),
+    scope.ownedOrgIds.length ? adminPublicUrl() : null,
+  ]);
+  return { teams, baseUrl };
+}
+
+/** Which orgs a platform team row is on, so outside staff can be found. */
+function OrgMembershipNote({
+  memberships,
+  outsideStaff,
+}: {
+  memberships: {
+    orgId: string;
+    orgName: string;
+    orgRole: "org_owner" | "org_editor";
+  }[];
+  outsideStaff: boolean;
+}) {
+  if (!memberships.length) {
+    return outsideStaff ? (
+      <p className="mt-1 text-xs text-slate-500">
+        Org staff only, on no organization.
+      </p>
+    ) : null;
+  }
+  return (
+    <p className="mt-1 text-xs text-slate-500">
+      {outsideStaff ? "Org staff only: " : "Also on: "}
+      {memberships.map((membership, index) => (
+        <span key={membership.orgId}>
+          {index ? ", " : null}
+          <a
+            href={`/organizations/${membership.orgId}`}
+            className="font-semibold text-sky-800 hover:underline"
+          >
+            {membership.orgName}
+          </a>{" "}
+          ({orgRoleTitles[membership.orgRole].toLowerCase()})
+        </span>
+      ))}
+    </p>
+  );
+}
+
 export default async function TeamPage({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  // Any console member may open it; only the platform owner sees the team.
+  // Any console member may open it. Only the platform owner sees the
+  // platform team; org staff see their own org's team and nothing else.
   const actor = await requireConsoleAccess();
-  const isOwner = actor.role === "owner";
-  const [members, invites, baseUrl] = isOwner
-    ? await Promise.all([getMembers(), getInvites(), adminPublicUrl()])
-    : [[], [], null];
   const params = await searchParams;
+  if (actor.scope.kind === "org") {
+    const { teams, baseUrl } = await loadOrgTeams(actor.scope);
+    const now = currentTime();
+    const fresh = isFreshSession(actor, now);
+    return (
+      <>
+        <PageHeading
+          eyebrow="Your organization"
+          title="Team"
+          description="The people who can edit and publish your organization's conventions. Org owners invite and remove them."
+        />
+        {params.confirm === "required" ? (
+          <Banner tone="error">
+            Confirm it's you first. Team changes need a code from the last two
+            hours.
+          </Banner>
+        ) : null}
+        <div className="grid gap-10">
+          {teams.map(({ organization, team, canManage }) =>
+            organization ? (
+              <section
+                key={organization.id}
+                aria-labelledby={`team-${organization.id}`}
+              >
+                <h2
+                  id={`team-${organization.id}`}
+                  className="mb-4 font-display text-xl font-bold text-[#091533]"
+                >
+                  {organization.name}
+                </h2>
+                <OrgTeam
+                  org={organization}
+                  team={team}
+                  canManage={canManage}
+                  fresh={fresh}
+                  actorEmail={actor.email}
+                  confirmNext="/team"
+                  baseUrl={baseUrl}
+                  now={now}
+                />
+              </section>
+            ) : null,
+          )}
+        </div>
+      </>
+    );
+  }
+  const isOwner = actor.role === "owner";
+  const [members, invites, baseUrl, memberships] = isOwner
+    ? await Promise.all([
+        getMembers(),
+        getInvites(),
+        adminPublicUrl(),
+        getOrgMembershipList(),
+      ])
+    : [[], [], null, []];
   const error = messageForKey(errors, params.error);
   const saved = messageForKey(saves, params.saved);
   const now = currentTime();
@@ -150,6 +269,12 @@ export default async function TeamPage({
                         <p className="mt-1 text-xs text-slate-500">
                           Joined (UTC) {dateFormat.format(member.createdAt)}
                         </p>
+                        <OrgMembershipNote
+                          memberships={memberships.filter(
+                            (membership) => membership.email === member.email,
+                          )}
+                          outsideStaff={member.role === "member"}
+                        />
                       </div>
                       <SelectField
                         name="role"

@@ -221,6 +221,12 @@ async function html(page: Promise<ReactElement> | ReactElement) {
   return renderToStaticMarkup(await page);
 }
 
+/** Whether the text appears on its own, so owner@ is not found in a-owner@. */
+function mentions(page: string, text: string) {
+  const escaped = text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(?<![\\w.-])${escaped}`).test(page);
+}
+
 const noSearch = () => Promise.resolve({});
 
 function conventionPage(id: string) {
@@ -520,11 +526,24 @@ describe("list pages and their queries", () => {
   });
 
   it("keeps the platform team and its invites from org staff", async () => {
-    as(A_OWNER);
-    const page = await html(TeamPage({ searchParams: noSearch() }));
-    expect(page).toContain("Owner permissions required");
-    for (const email of [OWNER, EDITOR, B_EDITOR, "platform-new"]) {
-      expect(page, email).not.toContain(email);
+    for (const email of [A_OWNER, A_EDITOR]) {
+      as(email);
+      // Their own org's team, and nothing of the platform team or org B.
+      const page = await html(TeamPage({ searchParams: noSearch() }));
+      expect(page, email).toContain("Alpha Team");
+      expect(page, email).toContain(A_EDITOR);
+      for (const other of [
+        OWNER,
+        EDITOR,
+        B_OWNER,
+        B_EDITOR,
+        LONELY,
+        "platform-new",
+        "beta-new",
+        "Beta Team",
+      ]) {
+        expect(mentions(page, other), `${email} ${other}`).toBe(false);
+      }
     }
 
     as(OWNER);

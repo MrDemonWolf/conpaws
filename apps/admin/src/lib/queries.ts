@@ -21,13 +21,15 @@ import {
   type Convention,
   conventionRevisions,
   conventions,
+  organizations,
+  orgInvites,
   orgMembers,
   type ScheduleEvent,
   scheduleEvents,
 } from "../db/schema";
 import { todayInTimezone, toPublicConvention } from "./catalog";
 import { getCatalogDb } from "./db";
-import type { CatalogScope } from "./orgs";
+import type { ActorDirectory, CatalogScope } from "./orgs";
 
 type CatalogDb = Awaited<ReturnType<typeof getCatalogDb>>;
 
@@ -287,6 +289,127 @@ function activityQuery(
 
 export async function getRecentActivity(scope: CatalogScope) {
   return activityQuery(await getCatalogDb(), scope, "activity");
+}
+
+/**
+ * Who org staff may see by name (see actorLabel): the people on these orgs'
+ * teams, and the platform team so its members can be shown as "ConPaws
+ * staff". Null for a platform viewer (no org ids), who sees everyone. Pass
+ * the org ids a gate returned.
+ */
+export async function getActorDirectory(
+  orgIds: readonly string[] | null,
+): Promise<ActorDirectory | null> {
+  if (!orgIds) return null;
+  const db = await getCatalogDb();
+  const [team, staff] = await Promise.all([
+    orgIds.length
+      ? db
+          .selectDistinct({ email: orgMembers.memberEmail })
+          .from(orgMembers)
+          .where(inArray(orgMembers.orgId, [...orgIds]))
+      : Promise.resolve([]),
+    db
+      .select({ email: adminMembers.email })
+      .from(adminMembers)
+      .where(inArray(adminMembers.role, ["owner", "editor"])),
+  ]);
+  return {
+    team: new Set(team.map((row) => row.email)),
+    staff: new Set(staff.map((row) => row.email)),
+  };
+}
+
+/*
+ * Organization reads. None of these authorize: call them only after the
+ * page's gate, and only with an org id that gate allowed.
+ */
+
+/** Every org with its team, live invite and con counts. Platform owner only. */
+export async function getOrganizations(now = Date.now()) {
+  return (await getCatalogDb())
+    .select({
+      id: organizations.id,
+      name: organizations.name,
+      createdAt: organizations.createdAt,
+      members: sql<number>`(SELECT COUNT(*) FROM org_members m WHERE m.org_id = ${organizations.id})`,
+      invites: sql<number>`(SELECT COUNT(*) FROM org_invites i WHERE i.org_id = ${organizations.id} AND i.expires_at > ${now})`,
+      conventions: sql<number>`(SELECT COUNT(*) FROM conventions c WHERE c.org_id = ${organizations.id})`,
+    })
+    .from(organizations)
+    .orderBy(sql`${organizations.name} COLLATE NOCASE`, asc(organizations.id));
+}
+
+export async function getOrganization(id: string) {
+  const [organization] = await (await getCatalogDb())
+    .select()
+    .from(organizations)
+    .where(eq(organizations.id, id))
+    .limit(1);
+  return organization ?? null;
+}
+
+/**
+ * One org's team: its members (owners first) and its invites. Only the org's
+ * own rows; nothing here says whether an address is on another org or on
+ * the platform team.
+ */
+export async function getOrgTeam(orgId: string) {
+  const db = await getCatalogDb();
+  const [members, invites] = await Promise.all([
+    db
+      .select({
+        email: orgMembers.memberEmail,
+        orgRole: orgMembers.orgRole,
+        joinedAt: orgMembers.createdAt,
+        displayName: adminMembers.displayName,
+        status: adminMembers.status,
+      })
+      .from(orgMembers)
+      .innerJoin(adminMembers, eq(orgMembers.memberEmail, adminMembers.email))
+      .where(eq(orgMembers.orgId, orgId))
+      .orderBy(desc(orgMembers.orgRole), asc(orgMembers.memberEmail)),
+    db
+      .select({
+        email: orgInvites.email,
+        orgRole: orgInvites.orgRole,
+        expiresAt: orgInvites.expiresAt,
+      })
+      .from(orgInvites)
+      .where(eq(orgInvites.orgId, orgId))
+      .orderBy(desc(orgInvites.createdAt), asc(orgInvites.email)),
+  ]);
+  return { members, invites };
+}
+
+export type OrgTeam = Awaited<ReturnType<typeof getOrgTeam>>;
+
+/** Every con and the org that maintains it, for the platform owner's hand-over forms. */
+export async function getConventionOrgs() {
+  return (await getCatalogDb())
+    .select({
+      id: conventions.id,
+      name: conventions.name,
+      startsOn: conventions.startsOn,
+      status: conventions.status,
+      orgId: conventions.orgId,
+    })
+    .from(conventions)
+    .orderBy(asc(conventions.name), asc(conventions.startsOn));
+}
+
+/** Which orgs each address is on, for the platform owner's team page. */
+export async function getOrgMembershipList() {
+  return (await getCatalogDb())
+    .select({
+      email: orgMembers.memberEmail,
+      orgId: organizations.id,
+      orgName: organizations.name,
+      orgRole: orgMembers.orgRole,
+    })
+    .from(orgMembers)
+    .innerJoin(organizations, eq(orgMembers.orgId, organizations.id))
+    .orderBy(asc(organizations.name));
 }
 
 export function buildPublicSnapshot(input: {

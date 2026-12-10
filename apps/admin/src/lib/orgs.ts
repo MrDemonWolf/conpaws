@@ -24,6 +24,12 @@ export const orgRoleLabels: Record<OrgRole, string> = {
   org_editor: "org editor",
 };
 
+/** The same names at the start of a line or badge. */
+export const orgRoleTitles: Record<OrgRole, string> = {
+  org_owner: "Org owner",
+  org_editor: "Org editor",
+};
+
 /**
  * What a console page may show, from requireConsoleAccess. `platform` is the
  * whole catalog; its activity also depends on the platform role. `org` is
@@ -54,6 +60,120 @@ export async function getOrgMemberships(
     .bind(email)
     .all<OrgMembership>();
   return results;
+}
+
+export interface NamedOrgMembership extends OrgMembership {
+  orgName: string;
+}
+
+/** The same, with each org's name, ordered by name. */
+export async function getNamedOrgMemberships(
+  database: D1Database,
+  email: string,
+): Promise<NamedOrgMembership[]> {
+  const { results } = await database
+    .prepare(
+      `SELECT m.org_id AS orgId, o.name AS orgName, m.org_role AS orgRole
+       FROM org_members m JOIN organizations o ON o.id = m.org_id
+       WHERE m.member_email = ?1
+       ORDER BY o.name COLLATE NOCASE, o.id`,
+    )
+    .bind(email)
+    .all<NamedOrgMembership>();
+  return results;
+}
+
+/**
+ * What the console shell shows about the signed-in person. It only decides
+ * what to show: every page and action still checks access with its own
+ * gate.
+ *
+ * - `badge`: the platform role, or for org staff their org role and org
+ *   name, never a platform role.
+ * - `orgs`: the orgs org staff belong to, for the account menu.
+ * - `manageOrganizations`: the Organizations screen, the platform owner's.
+ */
+export interface ConsoleAccount {
+  kind: "platform" | "org";
+  badge: string;
+  orgs: { name: string; role: string }[];
+  manageOrganizations: boolean;
+}
+
+/**
+ * Null when there is nothing to show: a `member` in no org, or a role this
+ * code does not know.
+ */
+export function consoleAccount(
+  role: string,
+  memberships: readonly NamedOrgMembership[],
+): ConsoleAccount | null {
+  if (role === "owner" || role === "editor") {
+    return {
+      kind: "platform",
+      badge: role === "owner" ? "Owner" : "Editor",
+      orgs: [],
+      manageOrganizations: role === "owner",
+    };
+  }
+  const [first] = memberships;
+  if (role !== "member" || !first) return null;
+  return {
+    kind: "org",
+    badge:
+      memberships.length === 1
+        ? `${orgRoleTitles[first.orgRole]} · ${first.orgName}`
+        : `Org staff · ${memberships.length} organizations`,
+    orgs: memberships.map((membership) => ({
+      name: membership.orgName,
+      role: orgRoleTitles[membership.orgRole],
+    })),
+    manageOrganizations: false,
+  };
+}
+
+/** The console account for this person, read from D1 now. */
+export async function loadConsoleAccount(
+  database: D1Database,
+  person: { email: string; role: string },
+) {
+  return consoleAccount(
+    person.role,
+    person.role === "member"
+      ? await getNamedOrgMemberships(database, person.email)
+      : [],
+  );
+}
+
+/**
+ * Who on the catalog org staff may see by name: `team` is everyone on their
+ * orgs' teams, `staff` the platform owners and editors. Built by
+ * getActorDirectory; null means a platform viewer, who sees everyone.
+ */
+export interface ActorDirectory {
+  team: ReadonlySet<string>;
+  staff: ReadonlySet<string>;
+}
+
+/**
+ * How an audit or revision actor is shown. Org staff see the name and email
+ * of people on their own team only. Anyone else is "ConPaws staff" (the
+ * platform team) or "Previous maintainer" (someone removed from the team,
+ * or another org's member before the con changed hands), so the console
+ * never tells a partner who is on the platform team or on another org.
+ */
+export function actorLabel(
+  actor: { email: string; displayName?: string | null },
+  directory: ActorDirectory | null,
+) {
+  if (!directory || directory.team.has(actor.email)) {
+    return actor.displayName
+      ? `${actor.displayName} (${actor.email})`
+      : actor.email;
+  }
+  return directory.staff.has(actor.email)
+    ? "ConPaws staff"
+    : "Previous maintainer";
 }
 
 /**

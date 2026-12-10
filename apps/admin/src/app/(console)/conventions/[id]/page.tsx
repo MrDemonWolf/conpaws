@@ -21,14 +21,19 @@ import { requireConventionAccess } from "../../../../lib/auth";
 import {
   getPublicationIssues,
   getSnapshotChanges,
+  providedByLabels,
   publicConventionSchema,
   samePublishedRevision,
   todayInTimezone,
 } from "../../../../lib/catalog";
 import { catalogFieldError } from "../../../../lib/catalog-field-error";
+import { actorLabel } from "../../../../lib/orgs";
 import {
   buildPublicSnapshot,
+  getActorDirectory,
   getConventionWorkspace,
+  getOrganization,
+  getOrganizations,
 } from "../../../../lib/queries";
 import {
   createScheduleEvent,
@@ -37,6 +42,10 @@ import {
   updateConvention,
   updateScheduleEvent,
 } from "../../actions";
+import {
+  attachConvention,
+  detachConvention,
+} from "../../organizations/actions";
 
 export const metadata = { title: "Convention" };
 
@@ -87,11 +96,21 @@ export default async function ConventionWorkspacePage({
   ]);
   // Before anything is loaded: another org's con and an unknown id are both
   // "not found".
-  const { conventionId: id } = await requireConventionAccess(requestedId);
+  const actor = await requireConventionAccess(requestedId);
+  const id = actor.conventionId;
   const workspace = await getConventionWorkspace(id);
   if (!workspace) notFound();
 
   const { convention, sessions, revisions } = workspace;
+  // Only the platform owner hands cons over; everyone else reads the org.
+  const isPlatformOwner = actor.role === "owner";
+  const [organization, organizationChoices, actors] = await Promise.all([
+    convention.orgId ? getOrganization(convention.orgId) : null,
+    isPlatformOwner && !convention.orgId ? getOrganizations() : [],
+    getActorDirectory(
+      actor.via === "org" && actor.orgId ? [actor.orgId] : null,
+    ),
+  ]);
   const sessionSearch =
     typeof query.sessionSearch === "string" ? query.sessionSearch.trim() : "";
   const filteredSessions = sessionSearch
@@ -156,6 +175,13 @@ export default async function ConventionWorkspacePage({
   const parsedLiveSnapshot = liveRevision
     ? parseRevisionSnapshot(liveRevision.snapshotJson)
     : null;
+  // The live revision keeps the label it was published with; the draft's
+  // listing source (set only by the hand-over) takes over on the next publish.
+  const liveLabel =
+    convention.status === "published" && parsedLiveSnapshot
+      ? providedByLabels[parsedLiveSnapshot.providedBy]
+      : null;
+  const nextLabel = providedByLabels[convention.listingSource];
   const changes = getSnapshotChanges(
     parsedLiveSnapshot,
     currentSnapshot,
@@ -749,7 +775,8 @@ export default async function ConventionWorkspacePage({
                       {revision.summary}
                     </p>
                     <p className="mt-1 text-xs text-slate-500">
-                      {revision.actorEmail} <span className="mx-1">·</span>{" "}
+                      {actorLabel({ email: revision.actorEmail }, actors)}{" "}
+                      <span className="mx-1">·</span>{" "}
                       {formatMoment(revision.createdAt)}
                     </p>
                     {revision.sourceVerifiedAt ? (
@@ -794,6 +821,91 @@ export default async function ConventionWorkspacePage({
                 ))}
               </ol>
             )}
+          </Surface>
+
+          <Surface id="organization" className="p-5">
+            <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-slate-500">
+              Organization
+            </h2>
+            <p className="mt-2 text-sm font-semibold text-slate-800">
+              {organization
+                ? `Maintained by ${organization.name}`
+                : "Maintained by ConPaws staff"}
+            </p>
+            <p className="mt-1 text-xs leading-5 text-slate-500">
+              {organization
+                ? "Its team can edit, schedule and publish this convention."
+                : "Only ConPaws staff can edit it."}
+            </p>
+            <p className="mt-3 rounded-xl bg-slate-50 p-3 text-xs leading-5 text-slate-600">
+              {liveLabel === null
+                ? `Public label once published: “${nextLabel}”.`
+                : liveLabel === nextLabel
+                  ? `Public label: “${liveLabel}”.`
+                  : `Public label: “${liveLabel}” until the next publish, then “${nextLabel}”. Published revisions keep the label they went out with.`}
+            </p>
+            {isPlatformOwner && organization ? (
+              <div className="mt-4 grid gap-3">
+                <a
+                  href={`/organizations/${organization.id}`}
+                  className="text-sm font-semibold text-sky-800 hover:underline"
+                >
+                  Manage {organization.name}
+                </a>
+                <form action={detachConvention} className="grid gap-2">
+                  <input
+                    type="hidden"
+                    name="conventionId"
+                    value={convention.id}
+                  />
+                  <p className="text-xs leading-5 text-slate-500">
+                    Taking it back closes it to {organization.name} at once. Its
+                    public label changes back to “
+                    {providedByLabels.conpaws_staff}” on the next publish.
+                  </p>
+                  <Button type="submit" variant="secondary">
+                    Take back from {organization.name}
+                  </Button>
+                </form>
+              </div>
+            ) : null}
+            {isPlatformOwner && !organization ? (
+              organizationChoices.length ? (
+                <form action={attachConvention} className="mt-4 grid gap-3">
+                  <input
+                    type="hidden"
+                    name="conventionId"
+                    value={convention.id}
+                  />
+                  <SelectField name="orgId" label="Hand over to" required>
+                    {organizationChoices.map((choice) => (
+                      <option key={choice.id} value={choice.id}>
+                        {choice.name}
+                      </option>
+                    ))}
+                  </SelectField>
+                  <p className="text-xs leading-5 text-slate-500">
+                    Its team can edit and publish it at once. The public label
+                    changes from “{providedByLabels.conpaws_staff}” to “
+                    {providedByLabels.organizer}” on the next publish.
+                  </p>
+                  <Button type="submit" variant="secondary">
+                    Hand over
+                  </Button>
+                </form>
+              ) : (
+                <p className="mt-4 text-xs leading-5 text-slate-500">
+                  To hand it to its convention's team,{" "}
+                  <a
+                    href="/organizations"
+                    className="font-semibold text-sky-800 hover:underline"
+                  >
+                    create an organization
+                  </a>{" "}
+                  first.
+                </p>
+              )
+            ) : null}
           </Surface>
 
           <Surface className="p-5">

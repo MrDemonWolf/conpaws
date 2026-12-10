@@ -5,13 +5,17 @@ import {
   Surface,
 } from "../../../components/ui";
 import { requireConsoleAccess } from "../../../lib/auth";
-import { getRecentActivity } from "../../../lib/queries";
+import { actorLabel } from "../../../lib/orgs";
+import { getActorDirectory, getRecentActivity } from "../../../lib/queries";
 
 export const metadata = { title: "Activity history" };
 
 export default async function ActivityPage() {
   const { scope } = await requireConsoleAccess();
-  const entries = await getRecentActivity(scope);
+  const [entries, actors] = await Promise.all([
+    getRecentActivity(scope),
+    getActorDirectory(scope.kind === "org" ? scope.orgIds : null),
+  ]);
   return (
     <>
       <PageHeading
@@ -47,9 +51,13 @@ export default async function ActivityPage() {
                     {entry.summary}
                   </p>
                   <p className="mt-1 break-all text-xs text-slate-500">
-                    {entry.actorDisplayName
-                      ? `${entry.actorDisplayName} (${entry.actorEmail})`
-                      : entry.actorEmail}{" "}
+                    {actorLabel(
+                      {
+                        email: entry.actorEmail,
+                        displayName: entry.actorDisplayName,
+                      },
+                      actors,
+                    )}{" "}
                     <span className="mx-1">·</span> {entry.action}
                   </p>
                 </div>

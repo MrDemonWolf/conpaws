@@ -10,13 +10,17 @@ import {
   Surface,
 } from "../../../components/ui";
 import { requireConsoleAccess } from "../../../lib/auth";
-import { getDashboardData } from "../../../lib/queries";
+import { actorLabel } from "../../../lib/orgs";
+import { getActorDirectory, getDashboardData } from "../../../lib/queries";
 
 export const metadata = { title: "Overview" };
 
 export default async function OverviewPage() {
   const actor = await requireConsoleAccess();
-  const data = await getDashboardData(actor.scope);
+  const [data, actors] = await Promise.all([
+    getDashboardData(actor.scope),
+    getActorDirectory(actor.scope.kind === "org" ? actor.scope.orgIds : null),
+  ]);
   const hasConventions = data.published + data.drafts > 0;
   const currentDraft = data.draftItems[0];
   // Only platform staff create cons; org staff work on the cons handed to them.
@@ -254,7 +258,9 @@ export default async function OverviewPage() {
                 Recent activity
               </h2>
               <p className="mt-1 text-xs text-slate-500">
-                Changes made by your admin team
+                {canCreate
+                  ? "Changes made by your admin team"
+                  : "Changes to your organization's conventions and team"}
               </p>
             </div>
             {data.recent.length === 0 ? (
@@ -270,9 +276,13 @@ export default async function OverviewPage() {
                       {entry.summary}
                     </p>
                     <p className="mt-1 text-xs text-slate-500">
-                      {entry.actorDisplayName
-                        ? `${entry.actorDisplayName} (${entry.actorEmail})`
-                        : entry.actorEmail}{" "}
+                      {actorLabel(
+                        {
+                          email: entry.actorEmail,
+                          displayName: entry.actorDisplayName,
+                        },
+                        actors,
+                      )}{" "}
                       <span className="mx-1">·</span>{" "}
                       {formatMoment(entry.createdAt)}
                     </p>

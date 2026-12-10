@@ -369,7 +369,8 @@ export function samePublishedRevision(input: {
   );
 }
 
-const providedByLabels = {
+/** The public label for each listing source, as attendees see it. */
+export const providedByLabels = {
   conpaws_staff: "Provided by ConPaws staff",
   organizer: "Listed by the convention",
 } as const;
