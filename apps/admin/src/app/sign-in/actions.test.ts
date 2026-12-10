@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   addInvite,
   addMember,
+  allowMemberRole,
   createTestCatalog,
   type TestCatalog,
 } from "../../test/d1-sqlite";
@@ -101,6 +102,28 @@ describe("asking for a code", () => {
       to: "member@example.com",
       from: { name: "ConPaws Admin", email: "no-reply@conpaws.com" },
       replyTo: "support@conpaws.com",
+    });
+  });
+
+  it("looks the same for a role it does not grant, and emails it nothing", async () => {
+    // A `member` row as the org-isolation migration (0010) allows it, left
+    // behind by a rollback to this code.
+    allowMemberRole(catalog);
+    addMember(catalog, "staffer@example.com", "editor");
+    addMember(catalog, "partner@example.com", "member");
+    const forEditor = await askForCode("staffer@example.com");
+    const editorCookie = state.writes.get(ATTEMPT);
+
+    state.jar.clear();
+    const forPartner = await askForCode("partner@example.com");
+    const partnerCookie = state.writes.get(ATTEMPT);
+
+    expect(forPartner).toBe(forEditor);
+    expect(partnerCookie?.options).toEqual(editorCookie?.options);
+    expect(partnerCookie?.value).toHaveLength(editorCookie?.value.length ?? 0);
+    expect(send).toHaveBeenCalledOnce();
+    expect(send.mock.calls[0]?.[0]).toMatchObject({
+      to: "staffer@example.com",
     });
   });
 
@@ -361,6 +384,18 @@ describe("entering the code", () => {
       redirectOf(() => verifySignInCode(form({ code: lastCode() }))),
     ).resolves.toBe("/sign-in?error=disabled");
     expect(state.jar.has(SESSION)).toBe(false);
+  });
+
+  it("starts no session for a role it does not grant", async () => {
+    allowMemberRole(catalog);
+    addMember(catalog, "partner@example.com", "editor");
+    await askForCode("partner@example.com");
+    catalog.exec("UPDATE admin_members SET role = 'member'");
+    await expect(
+      redirectOf(() => verifySignInCode(form({ code: lastCode() }))),
+    ).resolves.toBe("/sign-in?error=denied");
+    expect(state.jar.has(SESSION)).toBe(false);
+    expect(catalog.rows("SELECT * FROM admin_sessions")).toEqual([]);
   });
 
   it("refuses an invite withdrawn after the code was sent", async () => {

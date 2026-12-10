@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   addInvite,
   addMember,
+  allowMemberRole,
   createTestCatalog,
   type TestCatalog,
 } from "../test/d1-sqlite";
@@ -132,6 +133,27 @@ describe("sending a code", () => {
     const { result, deliver } = await issue(catalog, "off@example.com");
     expect(result).toBe("ineligible");
     expect(deliver).not.toHaveBeenCalled();
+  });
+
+  it("never sends to a role it does not grant, even one with a live session", async () => {
+    // A `member` row as the org-isolation migration (0010) allows it, left
+    // behind by a rollback to this code.
+    const catalog = createTestCatalog();
+    allowMemberRole(catalog);
+    addMember(catalog, "owner@example.com", "owner");
+    addMember(catalog, "editor@example.com", "editor");
+    addMember(catalog, "partner@example.com", "member");
+    await signIn(catalog, "partner@example.com");
+    for (const signedInAsAddress of [false, true]) {
+      const { result, deliver } = await issue(catalog, "partner@example.com", {
+        signedInAsAddress,
+      });
+      expect(result, String(signedInAsAddress)).toBe("ineligible");
+      expect(deliver).not.toHaveBeenCalled();
+    }
+    expect(catalog.rows("SELECT * FROM admin_sign_in_codes")).toEqual([]);
+    expect((await issue(catalog, "owner@example.com")).result).toBe("sent");
+    expect((await issue(catalog, "editor@example.com")).result).toBe("sent");
   });
 
   it("limits one network to a code a minute, five an hour and ten a day", async () => {
@@ -496,6 +518,27 @@ describe("letting a verified address in", () => {
       }),
     ).resolves.toEqual({ status: "not-invited" });
     expect(catalog.rows("SELECT * FROM admin_members")).toEqual([]);
+  });
+
+  it("never admits a role it does not grant", async () => {
+    const catalog = createTestCatalog();
+    allowMemberRole(catalog);
+    addMember(catalog, "editor@example.com", "editor");
+    addMember(catalog, "partner@example.com", "member");
+    await expect(
+      admitMember({
+        database: catalog.database,
+        email: "partner@example.com",
+        now: T0,
+      }),
+    ).resolves.toEqual({ status: "not-invited" });
+    await expect(
+      admitMember({
+        database: catalog.database,
+        email: "editor@example.com",
+        now: T0,
+      }),
+    ).resolves.toEqual({ status: "member", role: "editor", displayName: null });
   });
 
   it("never re-enables a disabled member through an invite", async () => {

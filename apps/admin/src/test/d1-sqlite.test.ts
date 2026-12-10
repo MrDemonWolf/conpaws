@@ -7,7 +7,12 @@ import {
   adminSetup,
   adminSignInCodes,
 } from "../db/schema";
-import { addMember, createTestCatalog } from "./d1-sqlite";
+import {
+  addMember,
+  allowMemberRole,
+  createTestCatalog,
+  type TestCatalog,
+} from "./d1-sqlite";
 
 describe("the catalog migrations", () => {
   it("create the sign-in tables with the columns the Drizzle schema declares", () => {
@@ -52,6 +57,43 @@ describe("the catalog migrations", () => {
         "INSERT INTO admin_sessions (token_hash, email, created_at, expires_at, verified_at) VALUES ('h', 'nobody@example.com', 0, 1, 0)",
       ),
     ).toThrow(/FOREIGN KEY/);
+  });
+
+  it("can stand in for 0010's member role without losing columns, sessions or setup", () => {
+    const columns = (catalog: TestCatalog) =>
+      catalog.rows("PRAGMA table_info(admin_members)");
+    const session = (email: string) =>
+      `INSERT INTO admin_sessions (token_hash, email, created_at, expires_at, verified_at) VALUES ('${email}', '${email}', 0, 1, 0)`;
+
+    const catalog = createTestCatalog();
+    const before = columns(catalog);
+    addMember(catalog, "owner@example.com", "owner");
+    catalog.exec(session("owner@example.com"));
+    expect(() => addMember(catalog, "partner@example.com", "member")).toThrow(
+      /CHECK/,
+    );
+
+    allowMemberRole(catalog);
+    allowMemberRole(catalog);
+    expect(columns(catalog)).toEqual(before);
+    addMember(catalog, "partner@example.com", "member");
+    expect(() =>
+      addMember(catalog, "other@example.com", "admin" as "member"),
+    ).toThrow(/CHECK/);
+    expect(catalog.rows("SELECT email FROM admin_sessions")).toEqual([
+      { email: "owner@example.com" },
+    ]);
+    expect(catalog.rows("PRAGMA foreign_key_check")).toEqual([]);
+    expect(() => catalog.exec(session("nobody@example.com"))).toThrow(
+      /FOREIGN KEY/,
+    );
+    catalog.exec("DELETE FROM admin_members WHERE email = 'owner@example.com'");
+    expect(catalog.rows("SELECT * FROM admin_sessions")).toEqual([]);
+
+    const fresh = createTestCatalog();
+    allowMemberRole(fresh);
+    addMember(fresh, "partner@example.com", "member");
+    expect(fresh.rows("SELECT id FROM admin_setup")).toEqual([{ id: 1 }]);
   });
 });
 

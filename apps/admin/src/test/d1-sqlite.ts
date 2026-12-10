@@ -195,10 +195,44 @@ export function createTestCatalog(lastMigration = "9999"): TestCatalog {
   };
 }
 
+/**
+ * Lets admin_members hold the `member` role, as the org-isolation migration
+ * (0010, #160) will, so tests can show what this code does with a row left
+ * behind by a rollback. SQLite cannot alter a CHECK, so the table is rebuilt
+ * with foreign keys off: admin_sessions keeps its reference and cascade, and
+ * the setup trigger is recreated. Does nothing once the migrations allow it.
+ */
+export function allowMemberRole(catalog: TestCatalog) {
+  const [table] = catalog.rows<{ sql: string }>(
+    "SELECT sql FROM sqlite_schema WHERE type = 'table' AND name = 'admin_members'",
+  );
+  if (table?.sql.includes("'member'")) return;
+  catalog.sqlite.exec(`
+    PRAGMA foreign_keys = OFF;
+    CREATE TABLE admin_members_with_member (
+      email text PRIMARY KEY NOT NULL,
+      role text NOT NULL CHECK (role IN ('owner', 'editor', 'member')),
+      status text DEFAULT 'active' NOT NULL CHECK (status IN ('active', 'disabled')),
+      created_at integer NOT NULL,
+      created_by text,
+      display_name text
+    );
+    INSERT INTO admin_members_with_member
+      SELECT email, role, status, created_at, created_by, display_name FROM admin_members;
+    DROP TABLE admin_members;
+    ALTER TABLE admin_members_with_member RENAME TO admin_members;
+    CREATE TRIGGER admin_member_completes_setup AFTER INSERT ON admin_members
+    BEGIN
+      INSERT OR IGNORE INTO admin_setup (id, completed_at) VALUES (1, NEW.created_at);
+    END;
+    PRAGMA foreign_keys = ON;
+  `);
+}
+
 export function addMember(
   catalog: TestCatalog,
   email: string,
-  role: "owner" | "editor" = "editor",
+  role: "owner" | "editor" | "member" = "editor",
   status: "active" | "disabled" = "active",
 ) {
   catalog.exec(
