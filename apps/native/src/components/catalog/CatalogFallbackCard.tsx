@@ -20,7 +20,7 @@ export function CatalogFallbackCard({
 }) {
   return (
     <Card className="mx-4 mt-4 gap-2">
-      <Text variant="label">{title}</Text>
+      <Text variant="headline">{title}</Text>
       <Text variant="caption" className="text-muted-foreground">
         {body}
       </Text>

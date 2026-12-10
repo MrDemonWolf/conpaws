@@ -64,6 +64,11 @@ describe.each([
     expect(
       contrast(color(theme, "primary-foreground"), color(theme, "primary")),
     ).toBeGreaterThanOrEqual(7);
+    // The logo blue is the fill. It is too light to be small text on white,
+    // so that job stays with primary. Navy on the logo blue still clears AAA.
+    expect(
+      contrast(color(theme, "brand-foreground"), color(theme, "brand")),
+    ).toBeGreaterThanOrEqual(7);
     expect(
       contrast(
         color(theme, "destructive-foreground"),

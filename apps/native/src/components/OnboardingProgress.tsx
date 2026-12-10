@@ -33,7 +33,7 @@ export function OnboardingProgress({
           key={segment}
           className={cn(
             "h-1 w-8 rounded-full",
-            segment <= step ? "bg-primary" : "bg-border",
+            segment <= step ? "bg-brand" : "bg-border",
           )}
         />
       ))}

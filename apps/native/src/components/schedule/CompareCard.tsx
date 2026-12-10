@@ -56,7 +56,7 @@ export function CompareCard({
         {category ? (
           <Text
             variant="caption"
-            className="flex-1 font-semibold uppercase tracking-wide"
+            className="flex-1 font-semibold uppercase"
             style={accentColor ? { color: accentColor } : undefined}
             numberOfLines={1}
           >
@@ -72,15 +72,15 @@ export function CompareCard({
           importantForAccessibility="no-hide-descendants"
           className={cn(
             "h-6 w-6 items-center justify-center rounded-full border-2",
-            selected ? "border-primary bg-primary" : "border-border",
+            selected ? "border-brand bg-brand" : "border-border",
           )}
         >
           {selected ? (
-            <Check size={14} color={tokens.primaryForeground} strokeWidth={3} />
+            <Check size={14} color={tokens.brandForeground} strokeWidth={3} />
           ) : null}
         </View>
       </View>
-      <Text variant="h3" accessibilityRole="none">
+      <Text variant="headline" accessibilityRole="none">
         {title}
       </Text>
       <View className="flex-row flex-wrap items-center gap-x-4 gap-y-1">

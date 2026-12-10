@@ -111,7 +111,10 @@ export const AgendaRow = memo(function AgendaRow({
           stacked ? "flex-row items-baseline gap-1" : "min-w-16 items-end",
         )}
       >
-        <Text variant="label" className="tabular-nums text-primary">
+        <Text
+          variant="label"
+          className="tabular-nums font-semibold text-primary"
+        >
           {startClock}
         </Text>
         {dayPeriod ? (
@@ -131,9 +134,8 @@ export const AgendaRow = memo(function AgendaRow({
         ) : null}
         <View className="flex-1 gap-1.5">
           <Text
-            variant="label"
+            variant="headline"
             className={cn(
-              "font-semibold",
               feedStatusLabel !== undefined && "text-muted-foreground",
             )}
           >

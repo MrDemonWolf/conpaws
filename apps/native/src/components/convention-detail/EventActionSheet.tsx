@@ -174,7 +174,7 @@ export function EventSheetContent({
           {event.category ? (
             <Text
               variant="caption"
-              className="font-semibold uppercase tracking-wide"
+              className="font-semibold uppercase"
               style={accent ? { color: accent } : undefined}
             >
               {event.category}
@@ -209,7 +209,7 @@ export function EventSheetContent({
           <View className="flex-row gap-3">
             <Calendar size={20} color={tokens.mutedForeground} />
             <View className="flex-1">
-              <Text variant="label" selectable>
+              <Text variant="headline" selectable>
                 {dateLine}
               </Text>
               {timeLine ? (
@@ -223,7 +223,7 @@ export function EventSheetContent({
             <View className="flex-row gap-3">
               <MapPin size={20} color={tokens.mutedForeground} />
               <View className="flex-1">
-                <Text variant="label" selectable>
+                <Text variant="headline" selectable>
                   {room}
                 </Text>
                 {venue ? (
@@ -251,7 +251,7 @@ export function EventSheetContent({
             >
               <Bell size={20} color={tokens.mutedForeground} />
               <View className="flex-1">
-                <Text variant="label">
+                <Text variant="headline">
                   {reminderLabel ?? t("convention.panel.noReminder")}
                 </Text>
                 <Text variant="caption" className="text-primary">
@@ -372,7 +372,7 @@ export function EventSheetContent({
       ) : null}
       {event.description?.trim() ? (
         <View className="gap-1 px-4 pt-4">
-          <Text variant="h3">{t("convention.panel.about")}</Text>
+          <Text variant="headline">{t("convention.panel.about")}</Text>
           <Text variant="body" selectable>
             {event.description.trim()}
           </Text>
@@ -418,7 +418,7 @@ function ReminderPickerContent({
       className="flex-1 bg-card"
       contentContainerStyle={{ paddingTop: 16, paddingBottom: 32 }}
     >
-      <Text variant="label" className="px-4 pb-3" accessibilityRole="header">
+      <Text variant="headline" className="px-4 pb-3" accessibilityRole="header">
         {t("reminders.pickerTitle")}
       </Text>
       <Text variant="caption" className="px-4 pb-2">

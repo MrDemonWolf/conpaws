@@ -37,7 +37,7 @@ export function Chip({
       className={cn(
         TAP_TARGET,
         "justify-center rounded-full px-4",
-        selected ? "bg-primary" : "border border-border bg-card",
+        selected ? "bg-brand" : "border border-border bg-card",
         PRESS_DIM,
       )}
       style={{ borderCurve: "continuous", minHeight: 48, minWidth: 48 }}
@@ -45,7 +45,11 @@ export function Chip({
       <Text
         variant="label"
         numberOfLines={1}
-        className={selected ? "text-primary-foreground" : "text-foreground"}
+        className={
+          selected
+            ? "font-semibold text-brand-foreground"
+            : "font-normal text-foreground"
+        }
       >
         {label}
       </Text>

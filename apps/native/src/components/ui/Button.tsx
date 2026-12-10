@@ -33,7 +33,7 @@ interface ButtonProps {
 }
 
 const variantStyles: Record<ButtonVariant, string> = {
-  default: "bg-primary",
+  default: "bg-brand",
   secondary: "bg-secondary",
   outline: "border border-border bg-transparent",
   ghost: "bg-transparent",
@@ -41,7 +41,7 @@ const variantStyles: Record<ButtonVariant, string> = {
 };
 
 const textVariantStyles: Record<ButtonVariant, string> = {
-  default: "text-primary-foreground",
+  default: "text-brand-foreground",
   secondary: "text-secondary-foreground",
   outline: "text-foreground",
   ghost: "text-foreground",
@@ -51,12 +51,12 @@ const textVariantStyles: Record<ButtonVariant, string> = {
 const sizeStyles: Record<ButtonSize, string> = {
   sm: "px-3 py-1.5 rounded-lg",
   md: "px-4 py-2.5 rounded-xl",
-  lg: "px-6 py-3.5 rounded-xl",
+  lg: "px-6 py-3.5 rounded-full",
 };
 
 const textSizeStyles: Record<ButtonSize, string> = {
   sm: "text-footnote",
-  md: "text-subheadline",
+  md: "text-body",
   lg: "text-body",
 };
 
@@ -83,7 +83,7 @@ export function Button({
   const tokens = themeTokens[colorScheme];
   const spinnerColor =
     variant === "default"
-      ? tokens.primaryForeground
+      ? tokens.brandForeground
       : variant === "destructive"
         ? tokens.destructiveForeground
         : tokens.primary;

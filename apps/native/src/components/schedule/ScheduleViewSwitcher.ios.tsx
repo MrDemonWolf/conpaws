@@ -36,7 +36,7 @@ export function ScheduleViewSwitcher(props: ScheduleViewSwitcherProps) {
     <ReadableColumn max={SEGMENTED_MAX} className="px-4">
       <Host
         colorScheme={resolvedColorScheme}
-        seedColor={themeTokens[resolvedColorScheme].primary}
+        seedColor={themeTokens[resolvedColorScheme].brand}
         matchContents={{ vertical: true }}
         style={{ alignSelf: "stretch" }}
       >

@@ -16,14 +16,14 @@ function ActionPill({
   return (
     <View
       className={`justify-center px-5 ${
-        variant === "add" ? "bg-primary" : "bg-destructive"
+        variant === "add" ? "bg-brand" : "bg-destructive"
       }`}
     >
       <Text
         variant="body"
         className={
           variant === "add"
-            ? "text-primary-foreground font-semibold"
+            ? "text-brand-foreground font-semibold"
             : "text-destructive-foreground font-semibold"
         }
       >

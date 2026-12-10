@@ -29,8 +29,8 @@ export function OnboardingButton({
         colorScheme={resolvedColorScheme}
         seedColor={
           variant === "primary"
-            ? themeTokens.light.primary
-            : themeTokens[resolvedColorScheme].primary
+            ? themeTokens.light.brand
+            : themeTokens[resolvedColorScheme].brand
         }
         matchContents={{ vertical: true }}
         style={{ alignSelf: "stretch" }}

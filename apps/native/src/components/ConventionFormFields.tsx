@@ -288,7 +288,7 @@ export function TimeZonePickerModal({
       <SafeAreaProvider>
         <SafeView edges={["top", "bottom"]}>
           <View className="flex-row items-center justify-between gap-4 px-4 py-3">
-            <Text variant="h3">{t("convention.timeZoneSearch")}</Text>
+            <Text variant="headline">{t("convention.timeZoneSearch")}</Text>
             <Pressable
               accessibilityRole="button"
               onPress={handleClose}

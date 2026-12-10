@@ -70,8 +70,10 @@ export function DayStrip({
               <Text
                 variant="caption"
                 className={cn(
-                  "font-semibold uppercase",
-                  selected ? "text-info-foreground" : "text-muted-foreground",
+                  "uppercase",
+                  selected
+                    ? "font-semibold text-info-foreground"
+                    : "font-normal text-muted-foreground",
                 )}
               >
                 {day.weekday}
@@ -81,13 +83,15 @@ export function DayStrip({
                 accessibilityRole="none"
                 className={cn(
                   "tabular-nums",
-                  selected ? "text-info-foreground" : "text-foreground",
+                  selected
+                    ? "font-semibold text-info-foreground"
+                    : "font-normal text-foreground",
                 )}
               >
                 {day.dayNumber}
               </Text>
               {selected ? (
-                <View className="mt-0.5 h-1 w-1 rounded-full bg-primary" />
+                <View className="mt-0.5 h-1 w-1 rounded-full bg-brand" />
               ) : null}
             </Pressable>
           );
@@ -108,12 +112,12 @@ export function DayStrip({
         >
           <Text
             variant="caption"
-            className={cn(
-              "font-semibold uppercase",
-              selectedKey === allKey
-                ? "text-info-foreground"
-                : "text-muted-foreground",
-            )}
+              className={cn(
+                "uppercase",
+                selectedKey === allKey
+                  ? "font-semibold text-info-foreground"
+                  : "font-normal text-muted-foreground",
+              )}
           >
             {allLabel}
           </Text>
@@ -123,8 +127,8 @@ export function DayStrip({
             className={cn(
               "tabular-nums",
               selectedKey === allKey
-                ? "text-info-foreground"
-                : "text-foreground",
+                ? "font-semibold text-info-foreground"
+                : "font-normal text-foreground",
             )}
           >
             {allCount}

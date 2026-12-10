@@ -87,7 +87,7 @@ export function TrackedEventActivityLayout(
   // The Lock Screen banner and the Dynamic Island are dark surfaces in both
   // appearances, where the light-mode brand blue is too dim to read, so they
   // always take the bright accent.
-  const accent = "#18B7F2";
+  const accent = "#22B3EE";
   const primary = foregroundStyle({ type: "hierarchical", style: "primary" });
   const secondary = foregroundStyle({
     type: "hierarchical",
