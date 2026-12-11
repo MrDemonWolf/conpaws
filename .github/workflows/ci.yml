@@ -120,80 +120,9 @@ jobs:
       - name: Smoke-test built Worker
         working-directory: apps/web
         run: |
-          preview_log="${RUNNER_TEMP}/open-next-preview.log"
-          preview_pid=""
-
-          cleanup() {
-            if [[ -n "$preview_pid" ]]; then
-              kill "$preview_pid" 2>/dev/null || true
-            fi
-          }
-          trap cleanup EXIT
-
-          bunx opennextjs-cloudflare preview -- --port 8787 >"$preview_log" 2>&1 &
-          preview_pid=$!
-
-          ready=false
-          for _ in {1..60}; do
-            if curl --silent --fail http://127.0.0.1:8787/ >/dev/null; then
-              ready=true
-              break
-            fi
-            if ! kill -0 "$preview_pid" 2>/dev/null; then
-              cat "$preview_log"
-              exit 1
-            fi
-            sleep 1
-          done
-
-          if [[ "$ready" != "true" ]]; then
-            cat "$preview_log"
-            echo "::error title=Worker smoke test failed::Local Worker did not become ready."
-            exit 1
-          fi
-
-          curl --silent --show-error --fail http://127.0.0.1:8787/privacy >/dev/null
-
-          curl --silent --show-error --fail http://127.0.0.1:8787/api/health |
-            jq --exit-status --arg release "$GITHUB_SHA" \
-              '.ok == true and .release == $release' >/dev/null
-
-          http_status="$(
-            curl --silent --show-error \
-              --output "${RUNNER_TEMP}/waitlist-response.json" \
-              --write-out "%{http_code}" \
-              --request POST \
-              --header "content-type: application/json" \
-              --data '{"email":"ci@example.com","name":"CI","elapsedMs":3000}' \
-              http://127.0.0.1:8787/api/waitlist
-          )"
-          # The local preview Worker has no listmonk or Turnstile secrets bound, so
-          # a valid submission must fail closed rather than claim success. When
-          # the waitlist opens, this assertion does NOT change: the check proves
-          # the unconfigured path, not the production path. It would only change
-          # if the preview run were given real secrets.
-          if [[ "$http_status" != "503" ]]; then
-            cat "${RUNNER_TEMP}/waitlist-response.json"
-            echo "::error title=Waitlist fail-closed check failed::Expected HTTP 503, received $http_status."
-            exit 1
-          fi
-
-          # The code-generated SEO surfaces. These are built by robots.ts,
-          # sitemap.ts and llms.txt/route.ts, all of which can throw at request
-          # time -- a bad date, a broken hreflang map -- while lint, types and
-          # the unit tests stay perfectly green. Fetching them is the only
-          # thing that proves they render at all.
-          for path in /robots.txt /sitemap.xml /llms.txt; do
-            curl --silent --show-error --fail "http://127.0.0.1:8787${path}" >/dev/null
-          done
-
-          # The preview has no listmonk binding, so the badge count must answer
-          # null rather than 0. Zero is a claim that nobody has signed up, and
-          # an outage must never be able to make it.
-          curl --silent --show-error --fail http://127.0.0.1:8787/api/waitlist/count |
-            jq --exit-status '.count == null' >/dev/null
-
-          bun scripts/e2e.ts http://127.0.0.1:8787
+          source ../../scripts/worker-preview.sh
+          start_worker_preview 8787 / bunx opennextjs-cloudflare preview --
+          bun scripts/e2e.ts "$worker_origin"
 
           # Rendered layout check: every page at 320-1280px and with simulated
           # 200% text, menus open and closed. Fails on sideways scroll, text
@@ -201,7 +130,7 @@ jobs:
           # its control, or a fragment that lands under the sticky header
           # (e2e.ts only sees HTML; a long Norwegian hero word slipped past it).
           bunx playwright-core install --with-deps chromium-headless-shell
-          bun scripts/overflow.ts http://127.0.0.1:8787
+          bun scripts/overflow.ts "$worker_origin"
 
       - name: Test admin Worker sign-in, catalog and access
         working-directory: apps/admin
@@ -211,39 +140,9 @@ jobs:
           bun run db:migrate:local
           bun run db:seed:local
 
-          admin_log="$(mktemp "${RUNNER_TEMP}/admin-preview.XXXXXX")"
-          admin_pid=""
-
-          cleanup() {
-            if [[ -n "$admin_pid" ]]; then
-              kill "$admin_pid" 2>/dev/null || true
-            fi
-            rm -f "$admin_log"
-          }
-          trap cleanup EXIT
-
-          bunx opennextjs-cloudflare preview --ip 127.0.0.1 --port 8788 --persist-to .wrangler/state >"$admin_log" 2>&1 &
-          admin_pid=$!
-
-          ready=false
-          for _ in {1..60}; do
-            if curl --silent --fail http://127.0.0.1:8788/ >/dev/null; then
-              ready=true
-              break
-            fi
-            if ! kill -0 "$admin_pid" 2>/dev/null; then
-              echo "::error::Local admin Worker exited before readiness."
-              exit 1
-            fi
-            sleep 1
-          done
-
-          if [[ "$ready" != "true" ]]; then
-            echo "::error title=Admin smoke test failed::Local admin Worker did not become ready."
-            exit 1
-          fi
-
-          bun run test:e2e -- http://127.0.0.1:8788 "$admin_log"
+          source ../../scripts/worker-preview.sh
+          start_worker_preview 8788 / bunx opennextjs-cloudflare preview -- --persist-to .wrangler/state
+          bun run test:e2e -- "$worker_origin" "$worker_log"
 
       # The API Worker is plain Hono on workerd, so wrangler dev is the real
       # runtime. Without a migrated catalog the list route must fail closed as
@@ -251,58 +150,29 @@ jobs:
       # must be gone: the native app only ever talks to /v1 on api.conpaws.com.
       - name: Smoke-test API Worker
         working-directory: apps/api
+        shell: bash
         run: |
-          api_log="${RUNNER_TEMP}/api-dev.log"
-          api_pid=""
+          source ../../scripts/worker-preview.sh
+          start_worker_preview 8790 /health bunx wrangler dev --local --persist-to "${RUNNER_TEMP}/api-state"
 
-          cleanup() {
-            if [[ -n "$api_pid" ]]; then
-              kill "$api_pid" 2>/dev/null || true
-            fi
-          }
-          trap cleanup EXIT
-
-          bunx wrangler dev --ip 127.0.0.1 --port 8790 --persist-to "${RUNNER_TEMP}/api-state" >"$api_log" 2>&1 &
-          api_pid=$!
-
-          ready=false
-          for _ in {1..60}; do
-            if curl --silent --fail http://127.0.0.1:8790/health >/dev/null; then
-              ready=true
-              break
-            fi
-            if ! kill -0 "$api_pid" 2>/dev/null; then
-              cat "$api_log"
-              exit 1
-            fi
-            sleep 1
-          done
-
-          if [[ "$ready" != "true" ]]; then
-            cat "$api_log"
-            echo "::error title=API smoke test failed::Local API Worker did not become ready."
-            exit 1
-          fi
-
-          curl --silent --show-error --fail http://127.0.0.1:8790/health |
+          curl --silent --show-error --fail "$worker_origin/health" |
             jq --exit-status '.status == "ok"' >/dev/null
 
           list_status="$(
             curl --silent --show-error \
               --output "${RUNNER_TEMP}/api-list.json" \
               --write-out "%{http_code}" \
-              http://127.0.0.1:8790/v1/conventions
+              "$worker_origin/v1/conventions"
           )"
           if [[ "$list_status" != "503" ]] ||
             ! jq --exit-status '.error == "catalog_unavailable"' "${RUNNER_TEMP}/api-list.json" >/dev/null; then
-            cat "${RUNNER_TEMP}/api-list.json"
             echo "::error title=API fail-closed check failed::Expected a 503 catalog_unavailable body without a catalog, received $list_status."
             exit 1
           fi
 
           old_prefix_status="$(
             curl --silent --show-error --output /dev/null --write-out "%{http_code}" \
-              http://127.0.0.1:8790/api/v1/conventions
+              "$worker_origin/api/v1/conventions"
           )"
           if [[ "$old_prefix_status" != "404" ]]; then
             echo "::error title=API prefix check failed::/api/v1 must not exist on the API Worker, received $old_prefix_status."

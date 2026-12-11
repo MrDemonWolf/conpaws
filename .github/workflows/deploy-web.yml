@@ -84,6 +84,10 @@ jobs:
     env:
       RELEASE_SHA: ${{ github.event_name == 'workflow_dispatch' && inputs.sha || github.event.workflow_run.head_sha }}
       ROUTES_ENABLED: ${{ vars.PRODUCTION_ROUTES_ENABLED }}
+      HEALTH_ORIGIN: >-
+        ${{ vars.PRODUCTION_ROUTES_ENABLED == 'true'
+        && 'https://conpaws.com'
+        || 'https://conpaws.mrdemonwolf.workers.dev' }}
       WORKERS_DEV_ENABLED: ${{ vars.WORKERS_DEV_ENABLED }}
       PREVIEW_URLS_ENABLED: ${{ vars.PREVIEW_URLS_ENABLED }}
       ROLLBACK_FLOOR_SHA: ${{ vars.ROLLBACK_FLOOR_SHA }}
@@ -198,84 +202,39 @@ jobs:
           fi
           GITHUB_SHA="${CONPAWS_RELEASE_SHA:?missing verified checkout SHA}" bun run deploy "${args[@]}"
 
-      # This step used to be gated on PRODUCTION_ROUTES_ENABLED, which meant that
-      # while routes were off — the entire pre-cutover period — nothing checked a
-      # deployed Worker at all. Three deploys that threw
-      # `ReferenceError: require is not defined` on the edge passed CI green,
-      # because CI's smoke test runs `wrangler dev`, where `node:` resolution is
-      # more permissive than production. Always probe something real: the custom
-      # domain once it is attached, the workers.dev URL before that.
-      #
-      # The workers.dev branch is only probe-able because WORKERS_DEV_ENABLED is
-      # a repository variable set to true — alchemy.run.ts passes it straight to
-      # `url:`, so with the variable unset Alchemy asks Cloudflare not to serve
-      # that subdomain and this step would retry twenty times against nothing.
-      # The two settings are a pair: at cutover, PRODUCTION_ROUTES_ENABLED goes
-      # true and WORKERS_DEV_ENABLED goes false, in that order, never both false.
-      # This step REPORTS; it does not gate. It cannot roll back — that was
-      # always manual — so failing the run only ever cost time deciding whether
-      # a red X meant a broken deploy. It did not, twice, and the second time
-      # the noise hid a real outage.
-      #
-      # What actually made it red: Cloudflare Bot Fight Mode issued a Managed
-      # Challenge to the GitHub Actions runner (Azure IPs), curl cannot solve a
-      # challenge, so every attempt 403'd for the full seven minutes.
-      #
-      # Bot Fight Mode is ON again as of 2026-08-28 (verified: the zone's
-      # bot_management API reports fight_mode true), so this step may well go
-      # yellow. It reports rather than gates, so the deploy is unaffected — but
-      # the earlier reason for turning it off still stands, namely that it also
-      # challenges Googlebot. Note it CANNOT be fixed with a WAF skip rule:
-      # Bot Fight Mode runs outside the Ruleset Engine, so Skip/Bypass/Allow do
-      # nothing to it. The only per-source exemption on a Free plan is an IP
-      # Access rule, which is how Amazon SNS reaches the listmonk bounce webhook
-      # on lists.mrdemonwolf.com.
-      - name: Report live release
+      # Probe the edge even before cutover, using workers.dev while routes are off.
+      # Cloudflare can challenge Actions runners. Warn without failing the deploy
+      # or writing untrusted response bodies to the Actions log.
+      - name: Report live release and API health
         if: steps.stale.outputs.skip != 'true'
         continue-on-error: true
-        env:
-          HEALTH_ORIGIN: >-
-            ${{ vars.PRODUCTION_ROUTES_ENABLED == 'true'
-            && 'https://conpaws.com'
-            || 'https://conpaws.mrdemonwolf.workers.dev' }}
         run: |
-          # A short retry, because a fresh deploy takes a few seconds to
-          # propagate and a single probe would warn on nearly every run. Thirty
-          # seconds, not seven minutes: nothing downstream waits on the answer.
-          live=""
-          for _ in {1..6}; do
-            response="$(curl --silent --show-error --max-time 10 "$HEALTH_ORIGIN/api/health" || true)"
-            live="$(jq -r '.release // empty' <<< "$response" 2>/dev/null || true)"
-            [[ "$live" == "$RELEASE_SHA" ]] && break
-            sleep 5
-          done
+          node --input-type=module <<'NODE'
+          import { setTimeout as delay } from "node:timers/promises";
 
-          if [[ "$live" == "$RELEASE_SHA" ]]; then
-            echo "::notice title=Live release::$HEALTH_ORIGIN is serving $RELEASE_SHA"
-          else
-            echo "::warning title=Live release unconfirmed::$HEALTH_ORIGIN reported '${live:-no response}', expected $RELEASE_SHA. The deploy itself succeeded; check $HEALTH_ORIGIN/api/health and the footer hash."
-          fi
+          const { HEALTH_ORIGIN, RELEASE_SHA } = process.env;
+          async function report(label, url, matches) {
+            for (let attempt = 1; attempt <= 6; attempt++) {
+              try {
+                const response = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(10_000) });
+                if (response.status === 200 && matches(await response.json())) {
+                  console.log(`::notice title=${label}::Confirmed at ${url}`);
+                  return;
+                }
+              } catch {
+                // The edge may still be propagating or serving a non-JSON challenge.
+              }
+              if (attempt < 6) await delay(5000);
+            }
+            console.warn(`::warning title=${label} unconfirmed::Check ${url} after deployment.`);
+          }
 
-      # Same shape as the site probe above, for the API Worker: report-only.
-      # A brand-new custom domain can take a minute to issue its certificate,
-      # so the very first deploy may warn here once.
-      - name: Report API health
-        if: steps.stale.outputs.skip != 'true'
-        continue-on-error: true
-        env:
-          API_ORIGIN: https://api.conpaws.com
-        run: |
-          status=""
-          for _ in {1..6}; do
-            status="$(curl --silent --max-time 10 "$API_ORIGIN/health" | jq -r '.status // empty' 2>/dev/null || true)"
-            [[ "$status" == "ok" ]] && break
-            sleep 5
-          done
-          if [[ "$status" == "ok" ]]; then
-            echo "::notice title=API live::$API_ORIGIN/health answered ok"
-          else
-            echo "::warning title=API unconfirmed::$API_ORIGIN/health reported '${status:-no response}'. The deploy itself succeeded; check the conpaws-api Worker and its custom domain."
-          fi
+          await Promise.all([
+            report(`Live release ${RELEASE_SHA}`, `${HEALTH_ORIGIN}/api/health`,
+              body => body?.ok === true && body.release === RELEASE_SHA),
+            report("API health", "https://api.conpaws.com/health", body => body?.status === "ok"),
+          ]);
+          NODE
 
       - name: Open an issue when the deploy fails
         if: failure() && steps.stale.outputs.skip != 'true'
@@ -290,9 +249,4 @@ jobs:
       - name: Compare live security headers
         if: steps.stale.outputs.skip != 'true'
         continue-on-error: true
-        env:
-          HEALTH_ORIGIN: >-
-            ${{ vars.PRODUCTION_ROUTES_ENABLED == 'true'
-            && 'https://conpaws.com'
-            || 'https://conpaws.mrdemonwolf.workers.dev' }}
         run: bun apps/web/scripts/check-headers.ts "$HEALTH_ORIGIN"
