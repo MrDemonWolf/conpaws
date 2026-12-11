@@ -442,9 +442,11 @@ function ReminderPickerContent({
             accessibilityState={{
               checked: checkedMinutes === minutes,
             }}
-            className="flex-row items-center justify-between px-4 py-3.5 active:opacity-70"
+            className={`${TAP_TARGET} flex-row items-center gap-2 px-4 py-3.5 ${PRESS_DIM}`}
           >
-            <Text variant="body">{label}</Text>
+            <Text variant="body" className="flex-1">
+              {label}
+            </Text>
             {checkedMinutes === minutes && (
               <Text className="text-primary">✓</Text>
             )}
@@ -456,7 +458,7 @@ function ReminderPickerContent({
         onPress={onBack}
         accessibilityRole="button"
         accessibilityLabel={t("common.cancel")}
-        className="mt-2 border-border border-t px-4 py-3.5 active:opacity-70"
+        className={`${TAP_TARGET} mt-2 justify-center border-border border-t px-4 py-3.5 ${PRESS_DIM}`}
       >
         <Text variant="body" className="text-center text-muted-foreground">
           {t("common.cancel")}

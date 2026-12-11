@@ -3,9 +3,10 @@ import EventIcon from "@expo/material-symbols/event.xml";
 import UploadIcon from "@expo/material-symbols/upload.xml";
 import { Host, Icon } from "@expo/ui";
 import { useTheme } from "expo-router/react-navigation";
-import { View } from "react-native";
+import { useWindowDimensions, View } from "react-native";
 import { Button, Text } from "@/components/ui";
 import { useResolvedColorScheme } from "@/hooks/useResolvedColorScheme";
+import { STACKED_FONT_SCALE } from "@/lib/text-scale";
 
 export const EMPTY_SCHEDULE_ICON = Icon.select({
   ios: "calendar",
@@ -44,13 +45,20 @@ export function BlankConventionState({
 }: BlankConventionStateProps) {
   const colorScheme = useResolvedColorScheme();
   const { colors } = useTheme();
+  const { fontScale } = useWindowDimensions();
 
   return (
-    <View className="flex-1 justify-center px-6 py-6">
+    <View className="px-6 pt-3">
       <View className="items-center gap-3">
-        <Host colorScheme={colorScheme} matchContents pointerEvents="none">
-          <Icon name={EMPTY_SCHEDULE_ICON} size={32} color={colors.primary} />
-        </Host>
+        {fontScale < STACKED_FONT_SCALE ? (
+          <Host
+            colorScheme={colorScheme}
+            pointerEvents="none"
+            style={{ width: 32, height: 32 }}
+          >
+            <Icon name={EMPTY_SCHEDULE_ICON} size={32} color={colors.primary} />
+          </Host>
+        ) : null}
         <View className="items-center gap-1.5">
           <Text variant="h3" className="text-center">
             {title}
@@ -69,42 +77,49 @@ export function BlankConventionState({
         </View>
       </View>
       <View className="flex-row flex-wrap items-center justify-center gap-2 pt-4">
-        <Button accessibilityLabel={importLabel} size="sm" onPress={onImport}>
-          <View className="flex-row items-center gap-1.5">
-            <Host
-              colorScheme={colorScheme}
-              matchContents
-              pointerEvents="none"
-              style={{ width: 18, height: 18 }}
-            >
-              <Icon
-                name={IMPORT_SCHEDULE_ICON}
-                size={18}
-                color={colors.background}
-              />
-            </Host>
-            <Text variant="label" className="text-primary-foreground">
-              {importLabel}
-            </Text>
-          </View>
+        <Button
+          accessibilityLabel={importLabel}
+          size="sm"
+          onPress={onImport}
+          className="max-w-full gap-1.5"
+        >
+          <Host
+            colorScheme={colorScheme}
+            matchContents
+            pointerEvents="none"
+            style={{ width: 18, height: 18 }}
+          >
+            <Icon
+              name={IMPORT_SCHEDULE_ICON}
+              size={18}
+              color={colors.background}
+            />
+          </Host>
+          <Text
+            variant="label"
+            className="shrink text-center text-primary-foreground"
+          >
+            {importLabel}
+          </Text>
         </Button>
         <Button
           accessibilityLabel={addLabel}
           size="sm"
           variant="outline"
           onPress={onAdd}
+          className="max-w-full gap-1.5"
         >
-          <View className="flex-row items-center gap-1.5">
-            <Host
-              colorScheme={colorScheme}
-              matchContents
-              pointerEvents="none"
-              style={{ width: 18, height: 18 }}
-            >
-              <Icon name={ADD_EVENT_ICON} size={18} color={colors.primary} />
-            </Host>
-            <Text variant="label">{addLabel}</Text>
-          </View>
+          <Host
+            colorScheme={colorScheme}
+            matchContents
+            pointerEvents="none"
+            style={{ width: 18, height: 18 }}
+          >
+            <Icon name={ADD_EVENT_ICON} size={18} color={colors.primary} />
+          </Host>
+          <Text variant="label" className="shrink text-center">
+            {addLabel}
+          </Text>
         </Button>
       </View>
     </View>

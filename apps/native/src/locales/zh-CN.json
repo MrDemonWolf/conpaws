@@ -98,17 +98,17 @@
       "dateLabel": "日期 *",
       "startLabel": "开始 *",
       "endLabel": "结束",
-      "endAccessibility": "结束时间，可选，24 小时制 HH:mm",
+      "endAccessibility": "结束时间，可选",
       "roomLabel": "房间",
       "roomPlaceholder": "可选",
       "roomAccessibility": "活动房间，可选",
-      "timeZoneHelp": "日期和时间使用{{timeZone}}。结束时间在同一天内。",
+      "timeZoneHelp": "日期和时间使用{{timeZone}}。如果结束时间早于开始时间，活动将在第二天结束。",
       "savedAnnouncement": "{{event}}已加入你的计划。",
       "errors": {
         "title": "标题为必填项。",
         "startTimeZone": "该开始时间在展会时区中不存在。",
         "endTimeZone": "该结束时间在展会时区中不存在。",
-        "order": "结束时间必须晚于同一天的开始时间。",
+        "order": "结束时间必须晚于开始时间。",
         "save": "无法保存该活动。其他活动没有受到影响。"
       }
     },
@@ -879,6 +879,7 @@
       "offlineAvailable": "下载后可离线使用"
     },
     "providedByStaff": "由 ConPaws 工作人员提供",
+    "listedByConvention": "由展会主办方发布",
     "officialSite": "官方网站",
     "claimListing": "您是这场漫展的主办方？认领此条目",
     "officialSiteHint": "打开漫展官方网站",

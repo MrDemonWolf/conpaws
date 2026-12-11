@@ -62,9 +62,15 @@ name: Native navigation and convention action smoke
 - tapOn: "Create convention"
 - assertVisible:
     id: convention-name-input
+# SwiftUI exposes the whole row under this ID. Its lower line is editable.
 - tapOn:
     id: convention-name-input
+    point: "50%,68%"
 - inputText: "Wolf Test Draft"
+- assertVisible: "Wolf Test Draft"
+- assertVisible:
+    text: "Add"
+    enabled: true
 - tapOn: "Cancel"
 - assertVisible: "Discard changes?"
 - tapOn: "Keep Editing"

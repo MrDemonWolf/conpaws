@@ -13,6 +13,7 @@ import {
   formatMinutesLeft,
   formatMinutesUntilStart,
   formatNowHeroTimes,
+  formatShortTime,
   scheduleFormatter,
 } from "./event-time-format";
 
@@ -67,6 +68,22 @@ describe("formatEventTime", () => {
     expect(
       formatEventTime("2026-07-04T20:30:00.000Z", "UTC", "en", true),
     ).toMatch(/8:30/);
+  });
+});
+
+describe("manual event times", () => {
+  const evening = new Date(2026, 6, 4, 19, 5);
+
+  it("follows the selected clock even when it differs from the app locale", () => {
+    expect(formatShortTime(evening, "en-US", undefined, false)).toBe("19:05");
+    expect(formatShortTime(evening, "de-DE", undefined, true)).toMatch(
+      /7:05\s*PM/,
+    );
+  });
+
+  it("keeps the locale's hour cycle when the system clock is unknown", () => {
+    expect(formatShortTime(evening, "en-US-u-hc-h23")).toBe("19:05");
+    expect(formatShortTime(evening, "en-US")).toMatch(/7:05\s*PM/);
   });
 });
 

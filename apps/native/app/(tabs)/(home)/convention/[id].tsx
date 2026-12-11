@@ -249,8 +249,7 @@ export default function ConventionDetailScreen() {
       }),
     [],
   );
-  useEffect(() => () => listJump.cancel(), [listJump]);
-  const [highlightedEventId, setHighlightedEventId] = useState<string | null>(
+  const [highlightedRequest, setHighlightedRequest] = useState<string | null>(
     null,
   );
   // The highlight request last handled: the event and when it was asked for,
@@ -259,12 +258,14 @@ export default function ConventionDetailScreen() {
   const highlightRequest = highlightEventId
     ? `${highlightEventId}:${highlightAt ?? ""}`
     : null;
+  const highlightedEventId =
+    highlightedRequest === highlightRequest ? highlightEventId : null;
 
   useEffect(() => {
-    if (!highlightedEventId) return;
-    const timer = setTimeout(() => setHighlightedEventId(null), 2500);
+    if (!highlightedRequest) return;
+    const timer = setTimeout(() => setHighlightedRequest(null), 2500);
     return () => clearTimeout(timer);
-  }, [highlightedEventId]);
+  }, [highlightedRequest]);
 
   function openImportSchedule() {
     if (!tryAcquirePresentationLock(presentationLock)) return;
@@ -494,8 +495,8 @@ export default function ConventionDetailScreen() {
   const contentKind =
     sections.length > 0 ? "list" : events.length === 0 ? "blank" : "empty";
   const contentContainerStyle = useMemo(
-    () => scheduleContentStyle(contentKind, listPadding),
-    [contentKind, listPadding],
+    () => scheduleContentStyle(contentKind, listPadding, fontScale),
+    [contentKind, listPadding, fontScale],
   );
 
   const hasActiveFilters =
@@ -558,25 +559,32 @@ export default function ConventionDetailScreen() {
     setBrowse({ category: null, slotStartMs: null });
   }, [setBrowse, clearSearch]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: Changed filters invalidate a pending scroll target.
-  useEffect(() => {
-    listJump.cancel();
-  }, [listJump, filters, dropInsOnly, view]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: New navigation or user filters cancel the jump. Refreshed rows only move its target.
+  useEffect(
+    () => listJump.cancel,
+    [listJump, highlightRequest, filters, dropInsOnly, view],
+  );
 
   // Scroll once per tap to the event a reminder or Schedule tab tap named,
   // then let the pulse fade. Runs after the sections exist; a stale or
   // deleted event id is silently ignored. The browse state is reset first so
   // the row is on screen whatever was filtered before the tap.
   useEffect(() => {
-    if (!highlightEventId || scrolledToHighlight.current === highlightRequest)
+    if (
+      !convention ||
+      !listRef.current ||
+      !highlightEventId ||
+      (scrolledToHighlight.current === highlightRequest && !listJump.pending)
+    )
       return;
     const target = events.find((event) => event.id === highlightEventId);
-    if (!target) return;
+    if (!target) return listJump.cancel();
     if (view !== "all") {
       setView("all");
       return;
     }
     if (dropInsOnly && !isDropInEvent(target)) {
+      scrolledToHighlight.current = null;
       setDropInsOnly(false);
       return;
     }
@@ -591,6 +599,7 @@ export default function ConventionDetailScreen() {
       searchQuery !== query
     ) {
       // `query` is always "": the target's own day shows unsearched.
+      scrolledToHighlight.current = null;
       clearSearch();
       setBrowse(targetBrowse);
       return;
@@ -600,18 +609,21 @@ export default function ConventionDetailScreen() {
         (row) => row.id === highlightEventId,
       );
       if (itemIndex >= 0) {
-        scrolledToHighlight.current = highlightRequest;
-        setHighlightedEventId(highlightEventId);
-        listJump.jump({
+        const location = {
           sectionIndex,
           itemIndex,
           animated: true,
           viewPosition: 0.3,
-        });
+        };
+        if (listJump.pending) return listJump.retarget(location);
+        scrolledToHighlight.current = highlightRequest;
+        listJump.jump(location, () => setHighlightedRequest(highlightRequest));
         return;
       }
     }
+    listJump.cancel();
   }, [
+    convention,
     highlightEventId,
     highlightRequest,
     events,
@@ -1481,11 +1493,13 @@ export default function ConventionDetailScreen() {
       </Stack.Toolbar>
       <SectionList
         ref={listRef}
+        onScrollBeginDrag={listJump.cancel}
         onScrollToIndexFailed={listJump.onFailure}
-        // Bounce only when there is a schedule to show. Empty states must
-        // not rubber-band, but the iOS large title needs a scrollable list
-        // to lay itself into, so a populated list has to bounce.
-        alwaysBounceVertical={shouldBounceSchedule(sections, nowHeroOnly)}
+        alwaysBounceVertical={shouldBounceSchedule(
+          sections,
+          fontScale,
+          nowHeroOnly,
+        )}
         scrollEnabled={canScrollSchedule(showsHeader, fontScale)}
         sections={sections}
         keyExtractor={(row) => row.id}

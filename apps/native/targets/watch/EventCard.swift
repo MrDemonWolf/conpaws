@@ -28,7 +28,7 @@ struct EventCard<Detail: View>: View {
         }
         .font(.caption2)
         .foregroundStyle(.secondary)
-        .lineLimit(2)
+        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
       }
       .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
       .padding(.horizontal, WatchMetrics.cardInset)

@@ -21,7 +21,7 @@ export function getEventIndicatorLabels(
   };
 }
 
-interface ConventionEventRowProps {
+export interface ConventionEventRowProps {
   event: ConventionEvent;
   timeZone: string;
   locale: string;

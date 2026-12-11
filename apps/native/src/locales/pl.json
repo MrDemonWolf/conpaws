@@ -98,17 +98,17 @@
       "dateLabel": "Data *",
       "startLabel": "Początek *",
       "endLabel": "Koniec",
-      "endAccessibility": "Czas zakończenia, opcjonalny, format 24-godzinny HH:mm",
+      "endAccessibility": "Czas zakończenia, opcjonalny",
       "roomLabel": "Sala",
       "roomPlaceholder": "Opcjonalnie",
       "roomAccessibility": "Sala wydarzenia, opcjonalna",
-      "timeZoneHelp": "Data i godziny używają strefy {{timeZone}}. Czas zakończenia przypada tego samego dnia.",
+      "timeZoneHelp": "Data i godziny używają strefy {{timeZone}}. Wcześniejsza godzina zakończenia przypada na następny dzień.",
       "savedAnnouncement": "{{event}} dodano do Twojego planu.",
       "errors": {
         "title": "Tytuł jest wymagany.",
         "startTimeZone": "Ten czas rozpoczęcia nie istnieje w strefie czasowej konwentu.",
         "endTimeZone": "Ten czas zakończenia nie istnieje w strefie czasowej konwentu.",
-        "order": "Czas zakończenia musi być późniejszy niż rozpoczęcia tego samego dnia.",
+        "order": "Czas zakończenia musi być późniejszy niż czas rozpoczęcia.",
         "save": "Nie udało się zapisać wydarzenia. Inne wydarzenia nie zostały zmienione."
       }
     },
@@ -895,6 +895,7 @@
       "offlineAvailable": "Dostępne offline po pobraniu"
     },
     "providedByStaff": "Dodane przez zespół ConPaws",
+    "listedByConvention": "Dodane przez organizatorów konwentu",
     "officialSite": "Oficjalna strona",
     "claimListing": "Organizujesz ten konwent? Przejmij wpis",
     "officialSiteHint": "Otwiera stronę konwentu",

@@ -274,7 +274,7 @@ export function EventItem({
               <Text
                 variant="caption"
                 className="shrink"
-                numberOfLines={1}
+                numberOfLines={stacked ? undefined : 1}
                 ellipsizeMode="tail"
               >
                 {meta}

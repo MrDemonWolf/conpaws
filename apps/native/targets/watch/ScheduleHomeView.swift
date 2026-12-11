@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct ScheduleHomeView: View {
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.locale) private var locale
   let schedule: WatchScheduleProjection
   let isUsingSavedSchedule: Bool
@@ -154,7 +155,7 @@ struct ScheduleHomeView: View {
       Text(convention.name)
         .font(.caption.bold())
         .foregroundStyle(.secondary)
-        .lineLimit(2)
+        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
         .accessibilityAddTraits(.isHeader)
       Spacer(minLength: 0)
       if isUsingSavedSchedule {

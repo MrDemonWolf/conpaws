@@ -65,6 +65,7 @@
       "offlineAvailable": "Tilgængeligt offline efter download"
     },
     "providedByStaff": "Leveret af ConPaws-medarbejdere",
+    "listedByConvention": "Oprettet af konventets arrangører",
     "officialSite": "Officielt websted",
     "claimListing": "Arrangerer du dette con? Overtag opslaget",
     "officialSiteHint": "Åbner arrangørens websted",
@@ -169,17 +170,17 @@
       "dateLabel": "Dato *",
       "startLabel": "Start *",
       "endLabel": "Slut",
-      "endAccessibility": "Sluttidspunkt, valgfrit, 24-timers HH:mm",
+      "endAccessibility": "Sluttidspunkt, valgfrit",
       "roomLabel": "Lokale",
       "roomPlaceholder": "Valgfrit",
       "roomAccessibility": "Begivenhedens lokale, valgfrit",
-      "timeZoneHelp": "Dato og tider bruger {{timeZone}}. Sluttidspunktet er på samme dato.",
+      "timeZoneHelp": "Dato og tider bruger {{timeZone}}. Et tidligere sluttidspunkt gælder næste dag.",
       "savedAnnouncement": "{{event}} føjet til din plan.",
       "errors": {
         "title": "Titel er påkrævet.",
         "startTimeZone": "Det starttidspunkt findes ikke i konventets tidszone.",
         "endTimeZone": "Det sluttidspunkt findes ikke i konventets tidszone.",
-        "order": "Sluttidspunktet skal være senere end starttidspunktet på samme dato.",
+        "order": "Sluttidspunktet skal være senere end starttidspunktet.",
         "save": "Begivenheden kunne ikke gemmes. Dine andre begivenheder er uændrede."
       }
     },

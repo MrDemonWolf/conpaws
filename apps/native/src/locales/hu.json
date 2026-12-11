@@ -65,6 +65,7 @@
       "offlineAvailable": "Letöltés után offline is elérhető"
     },
     "providedByStaff": "A ConPaws munkatársai adták meg",
+    "listedByConvention": "A rendezvény szervezői adták hozzá",
     "officialSite": "Hivatalos webhely",
     "claimListing": "Te szervezed ezt a találkozót? Igényeld az adatlapot",
     "officialSiteHint": "Megnyitja a rendezvény webhelyét",
@@ -169,17 +170,17 @@
       "dateLabel": "Dátum *",
       "startLabel": "Kezdés *",
       "endLabel": "Befejezés",
-      "endAccessibility": "Befejezési idő, nem kötelező, 24 órás ÓÓ:pp",
+      "endAccessibility": "Befejezési idő, nem kötelező",
       "roomLabel": "Terem",
       "roomPlaceholder": "Nem kötelező",
       "roomAccessibility": "Az esemény terme, nem kötelező",
-      "timeZoneHelp": "A dátum és az időpontok időzónája: {{timeZone}}. A befejezési idő ugyanarra a napra esik.",
+      "timeZoneHelp": "A dátum és az időpontok időzónája: {{timeZone}}. A kezdésnél korábbi befejezési idő a következő napra esik.",
       "savedAnnouncement": "{{event}} hozzáadva a tervedhez.",
       "errors": {
         "title": "A cím megadása kötelező.",
         "startTimeZone": "Ez a kezdési idő nem létezik a con időzónájában.",
         "endTimeZone": "Ez a befejezési idő nem létezik a con időzónájában.",
-        "order": "A befejezési időnek ugyanazon a napon későbbre kell esnie, mint a kezdésnek.",
+        "order": "A befejezési időnek későbbre kell esnie, mint a kezdésnek.",
         "save": "Az eseményt nem sikerült menteni. A többi eseményed nem változott."
       }
     },

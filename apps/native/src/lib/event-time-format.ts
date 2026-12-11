@@ -346,8 +346,9 @@ export function formatShortTime(
   value: Date,
   locale: string,
   timeZone?: string,
+  hour12?: boolean,
 ): string {
-  return scheduleFormatter("shortTime", locale, timeZone).format(value);
+  return scheduleFormatter("shortTime", locale, timeZone, hour12).format(value);
 }
 
 /** "2 PM" / "14": the label of an hour chip, in the convention's zone. */

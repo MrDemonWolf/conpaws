@@ -98,17 +98,17 @@
       "dateLabel": "Data *",
       "startLabel": "Início *",
       "endLabel": "Fim",
-      "endAccessibility": "Hora de término, opcional, formato de 24 horas HH:mm",
+      "endAccessibility": "Hora de término, opcional",
       "roomLabel": "Sala",
       "roomPlaceholder": "Opcional",
       "roomAccessibility": "Sala do evento, opcional",
-      "timeZoneHelp": "A data e os horários usam {{timeZone}}. O horário de término é na mesma data.",
+      "timeZoneHelp": "A data e os horários usam {{timeZone}}. Se o horário de término for anterior, vale para o dia seguinte.",
       "savedAnnouncement": "{{event}} adicionado ao seu plano.",
       "errors": {
         "title": "O título é obrigatório.",
         "startTimeZone": "Essa hora de início não existe no fuso horário da convenção.",
         "endTimeZone": "Essa hora de término não existe no fuso horário da convenção.",
-        "order": "A hora de término deve ser posterior à hora de início na mesma data.",
+        "order": "A hora de término deve ser posterior à hora de início.",
         "save": "Não foi possível salvar o evento. Seus outros eventos não foram alterados."
       }
     },
@@ -879,6 +879,7 @@
       "offlineAvailable": "Disponível offline após o download"
     },
     "providedByStaff": "Fornecido pela equipe da ConPaws",
+    "listedByConvention": "Cadastro feito pela organização da convenção",
     "officialSite": "Site oficial",
     "claimListing": "Organiza esta convenção? Reivindique o cadastro",
     "officialSiteHint": "Abre o site da convenção",

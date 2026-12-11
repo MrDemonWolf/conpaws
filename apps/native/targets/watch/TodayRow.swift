@@ -62,7 +62,7 @@ struct TodayRow: View {
           Text(place)
             .font(.caption2)
             .foregroundStyle(.secondary)
-            .lineLimit(2)
+            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
             .privacySensitive()
         }
       }

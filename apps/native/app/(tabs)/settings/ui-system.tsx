@@ -564,7 +564,6 @@ export default function UiSystemScreen() {
                   inPlanLabel="In your plan"
                   selected={false}
                   overlapNote="30 min overlaps your current choice"
-                  accessibilityLabel="Late-night art jam, 4:15 PM to 5:00 PM, Studio B"
                   onSelect={() => undefined}
                 />
               </View>

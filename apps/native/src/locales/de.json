@@ -65,6 +65,7 @@
       "offlineAvailable": "Nach dem Download offline verfügbar"
     },
     "providedByStaff": "Von ConPaws-Mitarbeitenden bereitgestellt",
+    "listedByConvention": "Vom Veranstalter der Con eingetragen",
     "officialSite": "Offizielle Website",
     "claimListing": "Veranstaltest du diese Con? Eintrag übernehmen",
     "officialSiteHint": "Öffnet die Website der Veranstaltung",
@@ -169,17 +170,17 @@
       "dateLabel": "Datum *",
       "startLabel": "Beginn *",
       "endLabel": "Ende",
-      "endAccessibility": "Endzeit, optional, 24-Stunden-Format HH:mm",
+      "endAccessibility": "Endzeit, optional",
       "roomLabel": "Raum",
       "roomPlaceholder": "Optional",
       "roomAccessibility": "Eventraum, optional",
-      "timeZoneHelp": "Datum und Zeiten verwenden {{timeZone}}. Die Endzeit liegt am selben Datum.",
+      "timeZoneHelp": "Datum und Zeiten verwenden {{timeZone}}. Eine frühere Endzeit gilt für den nächsten Tag.",
       "savedAnnouncement": "{{event}} zu deinem Plan hinzugefügt.",
       "errors": {
         "title": "Ein Titel ist erforderlich.",
         "startTimeZone": "Diese Startzeit existiert in der Zeitzone der Convention nicht.",
         "endTimeZone": "Diese Endzeit existiert in der Zeitzone der Convention nicht.",
-        "order": "Die Endzeit muss am selben Datum nach der Startzeit liegen.",
+        "order": "Die Endzeit muss nach der Startzeit liegen.",
         "save": "Das Event konnte nicht gespeichert werden. Deine anderen Events wurden nicht geändert."
       }
     },

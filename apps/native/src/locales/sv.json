@@ -98,17 +98,17 @@
       "dateLabel": "Datum *",
       "startLabel": "Start *",
       "endLabel": "Slut",
-      "endAccessibility": "Sluttid, valfri, 24-timmarsformat HH:mm",
+      "endAccessibility": "Sluttid, valfri",
       "roomLabel": "Rum",
       "roomPlaceholder": "Valfritt",
       "roomAccessibility": "Evenemangsrum, valfritt",
-      "timeZoneHelp": "Datum och tider använder {{timeZone}}. Sluttiden är på samma datum.",
+      "timeZoneHelp": "Datum och tider använder {{timeZone}}. En tidigare sluttid gäller nästa dag.",
       "savedAnnouncement": "{{event}} tillagd i din plan.",
       "errors": {
         "title": "En titel krävs.",
         "startTimeZone": "Den starttiden finns inte i konventets tidszon.",
         "endTimeZone": "Den sluttiden finns inte i konventets tidszon.",
-        "order": "Sluttiden måste vara senare än starttiden på samma datum.",
+        "order": "Sluttiden måste vara senare än starttiden.",
         "save": "Evenemanget kunde inte sparas. Dina andra evenemang ändrades inte."
       }
     },
@@ -879,6 +879,7 @@
       "offlineAvailable": "Tillgängligt offline efter hämtning"
     },
     "providedByStaff": "Tillhandahållet av ConPaws personal",
+    "listedByConvention": "Inlagt av konventets arrangörer",
     "officialSite": "Officiell webbplats",
     "claimListing": "Arrangerar du detta konvent? Gör anspråk på listningen",
     "officialSiteHint": "Öppnar konventets webbplats",

@@ -98,17 +98,17 @@
       "dateLabel": "Dato *",
       "startLabel": "Start *",
       "endLabel": "Slutt",
-      "endAccessibility": "Sluttidspunkt, valgfritt, 24-timers HH:mm",
+      "endAccessibility": "Sluttidspunkt, valgfritt",
       "roomLabel": "Rom",
       "roomPlaceholder": "Valgfritt",
       "roomAccessibility": "Hendelsens rom, valgfritt",
-      "timeZoneHelp": "Dato og tider bruker {{timeZone}}. Sluttidspunktet er på samme dato.",
+      "timeZoneHelp": "Dato og tider bruker {{timeZone}}. Et tidligere sluttidspunkt gjelder neste dag.",
       "savedAnnouncement": "{{event}} lagt til i planen din.",
       "errors": {
         "title": "Tittel er obligatorisk.",
         "startTimeZone": "Det starttidspunktet finnes ikke i konventets tidssone.",
         "endTimeZone": "Det sluttidspunktet finnes ikke i konventets tidssone.",
-        "order": "Sluttidspunktet må være senere enn starttidspunktet på samme dato.",
+        "order": "Sluttidspunktet må være senere enn starttidspunktet.",
         "save": "Hendelsen kunne ikke lagres. De andre hendelsene dine er uendret."
       }
     },
@@ -879,6 +879,7 @@
       "offlineAvailable": "Tilgjengelig uten nett etter nedlasting"
     },
     "providedByStaff": "Lagt inn av ConPaws-ansatte",
+    "listedByConvention": "Lagt inn av konventets arrangører",
     "officialSite": "Offisielt nettsted",
     "claimListing": "Arrangerer du denne conen? Gjør krav på oppføringen",
     "officialSiteHint": "Åpner konventets nettsted",

@@ -98,17 +98,17 @@
       "dateLabel": "Datum *",
       "startLabel": "Start *",
       "endLabel": "Einde",
-      "endAccessibility": "Eindtijd, optioneel, 24-uursnotatie HH:mm",
+      "endAccessibility": "Eindtijd, optioneel",
       "roomLabel": "Zaal",
       "roomPlaceholder": "Optioneel",
       "roomAccessibility": "Evenementzaal, optioneel",
-      "timeZoneHelp": "Datum en tijden gebruiken {{timeZone}}. De eindtijd valt op dezelfde datum.",
+      "timeZoneHelp": "Datum en tijden gebruiken {{timeZone}}. Een eerdere eindtijd valt op de volgende dag.",
       "savedAnnouncement": "{{event}} toegevoegd aan je plan.",
       "errors": {
         "title": "Een titel is verplicht.",
         "startTimeZone": "Die starttijd bestaat niet in de tijdzone van de conventie.",
         "endTimeZone": "Die eindtijd bestaat niet in de tijdzone van de conventie.",
-        "order": "De eindtijd moet op dezelfde datum na de starttijd vallen.",
+        "order": "De eindtijd moet na de starttijd vallen.",
         "save": "Het evenement kon niet worden opgeslagen. Je andere evenementen zijn niet gewijzigd."
       }
     },
@@ -879,6 +879,7 @@
       "offlineAvailable": "Na het downloaden offline beschikbaar"
     },
     "providedByStaff": "Aangeleverd door ConPaws-medewerkers",
+    "listedByConvention": "Geplaatst door de organisatie van de conventie",
     "officialSite": "Officiële website",
     "claimListing": "Organiseer je deze con? Claim de vermelding",
     "officialSiteHint": "Opent de website van de con",

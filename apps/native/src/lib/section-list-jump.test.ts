@@ -3,39 +3,114 @@ import { createSectionListJump } from "./section-list-jump";
 
 afterEach(() => vi.useRealTimers());
 
-describe("section list jump recovery", () => {
-  it("advances measurement and retries the original section with a bound", () => {
-    vi.useFakeTimers();
-    const actions = { toLocation: vi.fn(), toOffset: vi.fn() };
-    const jump = createSectionListJump(actions);
-    const location = { sectionIndex: 4, itemIndex: 12, viewPosition: 0.3 };
-    jump.jump(location);
-    for (let attempt = 0; attempt < 5; attempt++) {
-      jump.onFailure({ index: 150, averageItemLength: 60 });
-      vi.advanceTimersByTime(250);
+// VirtualizedList reports an unmeasured index synchronously in scrollToIndex.
+// A tall row may bring only a handful more items into the render window.
+function list(measured: number[], earlierCells = 0) {
+  vi.useFakeTimers();
+  const toOffset = vi.fn();
+  const toLocation = vi.fn(({ itemIndex }: { itemIndex: number }) => {
+    const index = earlierCells + itemIndex;
+    const highestMeasuredFrameIndex = measured.shift() ?? 0;
+    if (index > highestMeasuredFrameIndex) {
+      jump.onFailure({
+        index,
+        averageItemLength: highestMeasuredFrameIndex === 0 ? 0 : 180,
+        highestMeasuredFrameIndex,
+      });
     }
-    expect(actions.toOffset).toHaveBeenCalledTimes(3);
-    expect(actions.toOffset).toHaveBeenCalledWith(9000);
-    expect(actions.toLocation).toHaveBeenCalledTimes(4);
-    expect(actions.toLocation).toHaveBeenLastCalledWith(location);
+  });
+  const jump = createSectionListJump({ toLocation, toOffset });
+  return { jump, toLocation, toOffset };
+}
+
+describe("section list jump recovery", () => {
+  it("reaches a distant large-text event as long as measurement advances", () => {
+    const { jump, toLocation, toOffset } = list([
+      10, 20, 30, 45, 45, 55, 65, 69,
+    ]);
+    const reached = vi.fn();
+    jump.jump({ sectionIndex: 0, itemIndex: 68, viewPosition: 0.3 }, reached);
+    expect(reached).not.toHaveBeenCalled();
+    vi.runAllTimers();
+    expect(toOffset).toHaveBeenCalledTimes(7);
+    expect(toOffset).toHaveBeenCalledWith(69 * 180);
+    expect(toLocation).toHaveBeenLastCalledWith({
+      sectionIndex: 0,
+      itemIndex: 69,
+      viewPosition: 0.3,
+    });
+    expect(reached).toHaveBeenCalledOnce();
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it("cancels stale retries on a new target and on unmount", () => {
-    vi.useFakeTimers();
-    const actions = { toLocation: vi.fn(), toOffset: vi.fn() };
-    const jump = createSectionListJump(actions);
-    jump.jump({ sectionIndex: 2, itemIndex: 50 });
-    jump.onFailure({ index: 100, averageItemLength: 50 });
-    const next = { sectionIndex: 0, itemIndex: 1 };
-    jump.jump(next);
-    vi.advanceTimersByTime(250);
-    expect(actions.toLocation).toHaveBeenCalledTimes(2);
-    expect(actions.toLocation).toHaveBeenLastCalledWith(next);
-    jump.onFailure({ index: 1, averageItemLength: 50 });
+  it("skips the section header and handles repeated taps on a measured first row", () => {
+    const { jump, toLocation, toOffset } = list([20, 20], 12);
+    const reached = vi.fn();
+    const first = { sectionIndex: 2, itemIndex: 0, animated: true };
+    jump.jump(first, reached);
+    jump.jump(first, reached);
+    expect(toLocation).toHaveBeenCalledTimes(2);
+    expect(toLocation).toHaveBeenLastCalledWith({ ...first, itemIndex: 1 });
+    expect(toOffset).not.toHaveBeenCalled();
+    expect(reached).toHaveBeenCalledTimes(2);
+  });
+
+  it("waits for an initial measurement and uses the whole list's offset for a later section", () => {
+    const { jump, toLocation, toOffset } = list([0, 80, 150], 137);
+    const reached = vi.fn();
+    jump.jump({ sectionIndex: 4, itemIndex: 12 }, reached);
+    expect(toOffset).not.toHaveBeenCalled();
+    vi.runAllTimers();
+    expect(toOffset).toHaveBeenCalledOnce();
+    expect(toOffset).toHaveBeenCalledWith(150 * 180);
+    expect(toLocation).toHaveBeenLastCalledWith({
+      sectionIndex: 4,
+      itemIndex: 13,
+    });
+    expect(reached).toHaveBeenCalledOnce();
+  });
+
+  it("follows a refreshed row on the existing retry without restarting measurement", () => {
+    const { jump, toLocation } = list([10, 30]);
+    const reached = vi.fn();
+    jump.jump({ sectionIndex: 0, itemIndex: 60 }, reached);
+    expect(jump.pending).toBe(true);
+    jump.retarget({ sectionIndex: 1, itemIndex: 24 });
+    expect(toLocation).toHaveBeenCalledOnce();
+    vi.runAllTimers();
+    expect(toLocation).toHaveBeenCalledTimes(2);
+    expect(toLocation).toHaveBeenLastCalledWith({
+      sectionIndex: 1,
+      itemIndex: 25,
+    });
+    expect(reached).toHaveBeenCalledOnce();
+    expect(jump.pending).toBe(false);
+  });
+
+  it("stops without highlighting when measurement stalls", () => {
+    const { jump, toOffset } = list([10, 10, 10, 10]);
+    const reached = vi.fn();
+    jump.jump({ sectionIndex: 0, itemIndex: 20 }, reached);
+    vi.runAllTimers();
+    expect(toOffset).toHaveBeenCalledTimes(3);
+    expect(reached).not.toHaveBeenCalled();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("cancels stale retries on a new target, manual scroll or unmount", () => {
+    const { jump, toLocation } = list([10, 10, 10]);
+    const stale = vi.fn();
+    const reached = vi.fn();
+    const distant = { sectionIndex: 0, itemIndex: 50 };
+    jump.jump(distant, stale);
+    jump.jump({ sectionIndex: 0, itemIndex: 1 }, reached);
+    vi.runAllTimers();
+    expect(reached).toHaveBeenCalledOnce();
+    jump.jump(distant, stale);
     jump.cancel();
     vi.runAllTimers();
-    expect(actions.toLocation).toHaveBeenCalledTimes(2);
+    expect(toLocation).toHaveBeenCalledTimes(3);
+    expect(stale).not.toHaveBeenCalled();
     expect(vi.getTimerCount()).toBe(0);
   });
 });

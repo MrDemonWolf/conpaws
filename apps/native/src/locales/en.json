@@ -2,6 +2,7 @@
   "catalog": {
     "title": "Find your convention",
     "providedByStaff": "Provided by ConPaws staff",
+    "listedByConvention": "Listed by the convention",
     "officialSite": "Official site",
     "claimListing": "Run this con? Claim it",
     "searchPlaceholder": "Search by name or city",
@@ -169,17 +170,17 @@
       "dateLabel": "Date *",
       "startLabel": "Start *",
       "endLabel": "End",
-      "endAccessibility": "End time, optional, 24-hour HH:mm",
+      "endAccessibility": "End time, optional",
       "roomLabel": "Room",
       "roomPlaceholder": "Optional",
       "roomAccessibility": "Event room, optional",
-      "timeZoneHelp": "Date and times use {{timeZone}}. End time is on the same date.",
+      "timeZoneHelp": "Date and times use {{timeZone}}. An earlier end time falls on the next day.",
       "savedAnnouncement": "{{event}} added to your plan.",
       "errors": {
         "title": "Title is required.",
         "startTimeZone": "That start time does not exist in the convention time zone.",
         "endTimeZone": "That end time does not exist in the convention time zone.",
-        "order": "End time must be later than start time on the same date.",
+        "order": "End time must be later than start time.",
         "save": "Could not save the event. Your other events were not changed."
       }
     },

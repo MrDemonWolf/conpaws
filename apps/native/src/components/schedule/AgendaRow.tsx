@@ -100,7 +100,6 @@ export const AgendaRow = memo(function AgendaRow({
       className={cn(
         "min-h-14 gap-3 border-border border-b px-4 py-3",
         stacked ? "flex-col" : "flex-row",
-        ended && "opacity-60",
         PRESS_DIM,
         className,
       )}
@@ -134,13 +133,14 @@ export const AgendaRow = memo(function AgendaRow({
             variant="label"
             className={cn(
               "font-semibold",
-              feedStatusLabel !== undefined && "text-muted-foreground",
+              (ended || feedStatusLabel !== undefined) &&
+                "text-muted-foreground",
             )}
           >
             {title}
           </Text>
           {meta ? (
-            <Text variant="caption" numberOfLines={2}>
+            <Text variant="caption" numberOfLines={stacked ? undefined : 2}>
               {meta}
             </Text>
           ) : null}

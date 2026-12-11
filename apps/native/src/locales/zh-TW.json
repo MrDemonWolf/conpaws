@@ -98,17 +98,17 @@
       "dateLabel": "日期 *",
       "startLabel": "開始 *",
       "endLabel": "結束",
-      "endAccessibility": "結束時間，選填，24 小時制 HH:mm",
+      "endAccessibility": "結束時間，選填",
       "roomLabel": "場地",
       "roomPlaceholder": "選填",
       "roomAccessibility": "活動場地，選填",
-      "timeZoneHelp": "日期與時間使用{{timeZone}}。結束時間須在同一天內。",
+      "timeZoneHelp": "日期與時間使用{{timeZone}}。若結束時間早於開始時間，活動會在隔天結束。",
       "savedAnnouncement": "{{event}}已加入你的計畫。",
       "errors": {
         "title": "標題為必填。",
         "startTimeZone": "這個開始時間在展會時區中不存在。",
         "endTimeZone": "這個結束時間在展會時區中不存在。",
-        "order": "結束時間必須晚於同一天的開始時間。",
+        "order": "結束時間必須晚於開始時間。",
         "save": "無法儲存這個活動。其他活動沒有受到影響。"
       }
     },
@@ -879,6 +879,7 @@
       "offlineAvailable": "下載後可離線使用"
     },
     "providedByStaff": "由 ConPaws 工作人員提供",
+    "listedByConvention": "由展會主辦單位刊登",
     "officialSite": "官方網站",
     "claimListing": "您是這場獸聚的主辦方？認領此條目",
     "officialSiteHint": "開啟獸聚官方網站",

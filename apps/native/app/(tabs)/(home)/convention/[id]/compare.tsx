@@ -173,7 +173,7 @@ export default function CompareSheetRoute() {
             accentColor={categoryAccentColor(card.category, colorScheme)}
             timeRange={timeRange}
             room={room}
-            summary={card.description?.trim() || undefined}
+            summary={card.description ?? undefined}
             inPlan={card.isInSchedule}
             inPlanLabel={t("convention.compare.inPlan")}
             selected={card.id === selected.id}
@@ -182,14 +182,6 @@ export default function CompareSheetRoute() {
                 ? t("convention.compare.overlapsChoice", { minutes: overlap })
                 : undefined
             }
-            accessibilityLabel={[
-              card.title,
-              timeRange,
-              room,
-              card.isInSchedule ? t("convention.compare.inPlan") : null,
-            ]
-              .filter(Boolean)
-              .join(", ")}
             onSelect={() => setSelectedId(card.id)}
           />
         );

@@ -98,17 +98,17 @@
       "dateLabel": "日付 *",
       "startLabel": "開始 *",
       "endLabel": "終了",
-      "endAccessibility": "終了時刻、任意、24時間表記HH:mm",
+      "endAccessibility": "終了時刻、任意",
       "roomLabel": "部屋",
       "roomPlaceholder": "任意",
       "roomAccessibility": "イベントの部屋、任意",
-      "timeZoneHelp": "日付と時刻には{{timeZone}}が使われます。終了時刻は同じ日付内です。",
+      "timeZoneHelp": "日付と時刻には{{timeZone}}が使われます。終了時刻が開始時刻より早い場合は、翌日になります。",
       "savedAnnouncement": "{{event}}をプランに追加しました。",
       "errors": {
         "title": "タイトルは必須です。",
         "startTimeZone": "その開始時刻はコンベンションのタイムゾーンには存在しません。",
         "endTimeZone": "その終了時刻はコンベンションのタイムゾーンには存在しません。",
-        "order": "終了時刻は同じ日付内で開始時刻より後にしてください。",
+        "order": "終了時刻は開始時刻より後にしてください。",
         "save": "イベントを保存できませんでした。他のイベントは変更されていません。"
       }
     },
@@ -879,6 +879,7 @@
       "offlineAvailable": "ダウンロード後はオフラインでも利用可能"
     },
     "providedByStaff": "ConPawsスタッフが提供",
+    "listedByConvention": "コンベンション主催者が掲載",
     "officialSite": "公式サイト",
     "claimListing": "このイベントの主催者ですか？掲載情報を申請",
     "officialSiteHint": "イベントの公式サイトを開きます",

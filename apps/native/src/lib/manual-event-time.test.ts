@@ -21,6 +21,18 @@ function localStamp(value: Date): string {
   ].join("-");
 }
 
+function overnightDance() {
+  const initial = createManualEventTimes(
+    "2026-09-04",
+    "2026-09-03",
+    "2026-09-06",
+  );
+  return updateManualEventEnd(
+    updateManualEventStart(initial, new Date(2026, 8, 4, 22)),
+    new Date(2026, 8, 4, 1),
+  );
+}
+
 describe("manual event picker times", () => {
   it("clamps the initial and selected date to the convention dates", () => {
     const initial = createManualEventTimes(
@@ -63,9 +75,7 @@ describe("manual event picker times", () => {
     const lateStart = new Date(2026, 8, 4, 16, 30);
     const afterStart = updateManualEventStart(initial, lateStart);
     expect(localStamp(afterStart.startTime)).toBe("2026-09-04-16-30");
-    expect(afterStart.endTime.getTime()).toBeGreaterThanOrEqual(
-      afterStart.startTime.getTime(),
-    );
+    expect(localStamp(afterStart.endTime)).toBe("2026-09-04-16-31");
 
     const earlierEnd = new Date(2026, 8, 4, 8);
     const clampedEnd = updateManualEventEnd(afterStart, earlierEnd);
@@ -94,6 +104,7 @@ describe("manual event picker times", () => {
     );
 
     expect(localStamp(optionalEnd.startTime)).toBe("2026-09-04-23-59");
+    expect(localStamp(optionalEnd.endTime)).toBe("2026-09-04-10-00");
     expect(includedEnd.endTime.getTime()).toBeGreaterThan(
       includedEnd.startTime.getTime(),
     );
@@ -105,15 +116,7 @@ describe("manual event picker times", () => {
   });
 
   it("rolls an end earlier in the clock than the start into the next day", () => {
-    const initial = createManualEventTimes(
-      "2026-09-04",
-      "2026-09-03",
-      "2026-09-06",
-    );
-    const dance = updateManualEventEnd(
-      updateManualEventStart(initial, new Date(2026, 8, 4, 22, 0)),
-      new Date(2026, 8, 4, 1, 0),
-    );
+    const dance = overnightDance();
 
     expect(localStamp(dance.startTime)).toBe("2026-09-04-22-00");
     expect(localStamp(dance.endTime)).toBe("2026-09-05-01-00");
@@ -123,18 +126,23 @@ describe("manual event picker times", () => {
     );
   });
 
+  it.each([
+    ["2026-09-04-01-00", 0, 30],
+    ["2026-09-04-01-01", 1, 0],
+    ["2026-09-05-01-00", 23, 0],
+  ] as const)(
+    "resolves the overnight end to %s after a start edit",
+    (expectedEnd, hour, minute) => {
+      const start = new Date(2026, 8, 4, hour, minute);
+      const moved = updateManualEventStart(overnightDance(), start);
+      expect(moved.startTime).toEqual(start);
+      expect(localStamp(moved.endTime)).toBe(expectedEnd);
+    },
+  );
+
   it("keeps an overnight event overnight when the date moves", () => {
-    const initial = createManualEventTimes(
-      "2026-09-04",
-      "2026-09-03",
-      "2026-09-06",
-    );
-    const dance = updateManualEventEnd(
-      updateManualEventStart(initial, new Date(2026, 8, 4, 22, 0)),
-      new Date(2026, 8, 4, 1, 0),
-    );
     const moved = updateManualEventDate(
-      dance,
+      overnightDance(),
       new Date(2026, 8, 5, 12),
       "2026-09-03",
       "2026-09-06",

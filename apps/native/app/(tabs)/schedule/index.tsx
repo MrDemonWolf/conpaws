@@ -308,10 +308,7 @@ export default function ScheduleScreen() {
   return (
     <View className="flex-1 bg-background" collapsable={false}>
       <SectionList
-        // Same rule as the convention schedule: an empty panel must not
-        // rubber-band, but a populated list has to scroll or the iOS large
-        // title has no content inset to lay itself into.
-        alwaysBounceVertical={shouldBounceSchedule(sections)}
+        alwaysBounceVertical={shouldBounceSchedule(sections, fontScale)}
         scrollEnabled={canScrollSchedule(sections.length > 0, fontScale)}
         sections={sections}
         keyExtractor={(row) => row.id}

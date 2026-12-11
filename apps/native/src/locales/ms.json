@@ -98,17 +98,17 @@
       "dateLabel": "Tarikh *",
       "startLabel": "Mula *",
       "endLabel": "Tamat",
-      "endAccessibility": "Waktu tamat, pilihan, format 24 jam HH:mm",
+      "endAccessibility": "Waktu tamat, pilihan",
       "roomLabel": "Bilik",
       "roomPlaceholder": "Pilihan",
       "roomAccessibility": "Bilik acara, pilihan",
-      "timeZoneHelp": "Tarikh dan waktu menggunakan {{timeZone}}. Waktu tamat adalah pada tarikh yang sama.",
+      "timeZoneHelp": "Tarikh dan waktu menggunakan {{timeZone}}. Waktu tamat yang lebih awal merujuk pada hari berikutnya.",
       "savedAnnouncement": "{{event}} ditambah ke pelan anda.",
       "errors": {
         "title": "Tajuk diperlukan.",
         "startTimeZone": "Waktu mula itu tidak wujud dalam zon waktu konvensyen.",
         "endTimeZone": "Waktu tamat itu tidak wujud dalam zon waktu konvensyen.",
-        "order": "Waktu tamat mesti lebih lewat daripada waktu mula pada tarikh yang sama.",
+        "order": "Waktu tamat mesti lebih lewat daripada waktu mula.",
         "save": "Acara tidak dapat disimpan. Acara anda yang lain tidak diubah."
       }
     },
@@ -879,6 +879,7 @@
       "offlineAvailable": "Tersedia di luar talian selepas dimuat turun"
     },
     "providedByStaff": "Disediakan oleh kakitangan ConPaws",
+    "listedByConvention": "Disenaraikan oleh penganjur konvensyen",
     "officialSite": "Laman rasmi",
     "claimListing": "Anda mengendalikan kon ini? Tuntut penyenaraian",
     "officialSiteHint": "Membuka laman web konvensyen",

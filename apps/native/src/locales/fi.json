@@ -65,6 +65,7 @@
       "offlineAvailable": "Käytettävissä ilman verkkoa lataamisen jälkeen"
     },
     "providedByStaff": "ConPawsin henkilökunnan lisäämä",
+    "listedByConvention": "Conin järjestäjien lisäämä",
     "officialSite": "Virallinen sivusto",
     "claimListing": "Järjestätkö tämän conin? Lunasta listaus",
     "officialSiteHint": "Avaa tapahtuman verkkosivun",
@@ -169,17 +170,17 @@
       "dateLabel": "Päivämäärä *",
       "startLabel": "Alkaa *",
       "endLabel": "Päättyy",
-      "endAccessibility": "Päättymisaika, valinnainen, 24 tunnin muoto HH:mm",
+      "endAccessibility": "Päättymisaika, valinnainen",
       "roomLabel": "Sali",
       "roomPlaceholder": "Valinnainen",
       "roomAccessibility": "Tapahtuman sali, valinnainen",
-      "timeZoneHelp": "Päivämäärä ja ajat käyttävät aikavyöhykettä {{timeZone}}. Päättymisaika on samana päivänä.",
+      "timeZoneHelp": "Päivämäärä ja ajat käyttävät aikavyöhykettä {{timeZone}}. Aikaisempi päättymisaika tarkoittaa seuraavaa päivää.",
       "savedAnnouncement": "{{event}} lisätty suunnitelmaasi.",
       "errors": {
         "title": "Otsikko on pakollinen.",
         "startTimeZone": "Tuota alkamisaikaa ei ole conin aikavyöhykkeellä.",
         "endTimeZone": "Tuota päättymisaikaa ei ole conin aikavyöhykkeellä.",
-        "order": "Päättymisajan on oltava alkamisaikaa myöhemmin samana päivänä.",
+        "order": "Päättymisajan on oltava alkamisaikaa myöhemmin.",
         "save": "Tapahtumaa ei voitu tallentaa. Muut tapahtumasi säilyivät ennallaan."
       }
     },

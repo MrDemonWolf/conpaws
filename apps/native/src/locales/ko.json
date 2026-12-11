@@ -98,17 +98,17 @@
       "dateLabel": "날짜 *",
       "startLabel": "시작 *",
       "endLabel": "종료",
-      "endAccessibility": "종료 시간, 선택, 24시간 형식 HH:mm",
+      "endAccessibility": "종료 시간, 선택",
       "roomLabel": "장소",
       "roomPlaceholder": "선택",
       "roomAccessibility": "이벤트 장소, 선택",
-      "timeZoneHelp": "날짜와 시간은 {{timeZone}} 기준이에요. 종료 시간은 같은 날짜 안이어야 해요.",
+      "timeZoneHelp": "날짜와 시간은 {{timeZone}} 기준이에요. 종료 시간이 시작 시간보다 이르면 다음 날에 끝나요.",
       "savedAnnouncement": "{{event}}을(를) 일정에 추가했어요.",
       "errors": {
         "title": "제목은 필수예요.",
         "startTimeZone": "그 시작 시간은 컨벤션 시간대에 존재하지 않아요.",
         "endTimeZone": "그 종료 시간은 컨벤션 시간대에 존재하지 않아요.",
-        "order": "종료 시간은 같은 날짜에서 시작 시간보다 늦어야 해요.",
+        "order": "종료 시간은 시작 시간보다 늦어야 해요.",
         "save": "이벤트를 저장하지 못했어요. 다른 이벤트는 변경되지 않았어요."
       }
     },
@@ -879,6 +879,7 @@
       "offlineAvailable": "다운로드 후 오프라인 사용 가능"
     },
     "providedByStaff": "ConPaws 직원이 제공",
+    "listedByConvention": "컨벤션 주최 측이 등록",
     "officialSite": "공식 사이트",
     "claimListing": "이 행사의 주최자인가요? 목록을 요청하세요",
     "officialSiteHint": "행사 웹사이트를 엽니다",

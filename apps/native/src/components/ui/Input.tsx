@@ -1,4 +1,5 @@
-import { TextInput, type TextInputProps, View } from "react-native";
+import type { ComponentPropsWithRef } from "react";
+import { TextInput, View } from "react-native";
 import { useResolvedColorScheme } from "@/hooks/useResolvedColorScheme";
 import { cn } from "@/lib/utils";
 import { Text } from "./Text";
@@ -17,7 +18,7 @@ function usePlaceholderTextColor(): string {
   return PLACEHOLDER_COLOR[useResolvedColorScheme()];
 }
 
-interface InputProps extends TextInputProps {
+interface InputProps extends ComponentPropsWithRef<typeof TextInput> {
   label?: string;
   error?: string;
   className?: string;

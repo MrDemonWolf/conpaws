@@ -67,6 +67,7 @@
       "offlineAvailable": "Po stažení dostupné offline"
     },
     "providedByStaff": "Poskytli pracovníci ConPaws",
+    "listedByConvention": "Přidali pořadatelé conu",
     "officialSite": "Oficiální web",
     "claimListing": "Pořádáte tuto akci? Požádejte o převzetí",
     "officialSiteHint": "Otevře web pořadatele",
@@ -171,17 +172,17 @@
       "dateLabel": "Datum *",
       "startLabel": "Začátek *",
       "endLabel": "Konec",
-      "endAccessibility": "Čas konce, volitelný, 24hodinový formát HH:mm",
+      "endAccessibility": "Čas konce, volitelný",
       "roomLabel": "Místnost",
       "roomPlaceholder": "Volitelné",
       "roomAccessibility": "Místnost události, volitelné",
-      "timeZoneHelp": "Datum a časy používají pásmo {{timeZone}}. Čas konce je ve stejný den.",
+      "timeZoneHelp": "Datum a časy používají pásmo {{timeZone}}. Pokud konec předchází začátku, připadá na další den.",
       "savedAnnouncement": "{{event}} přidán do tvého plánu.",
       "errors": {
         "title": "Název je povinný.",
         "startTimeZone": "Takový čas začátku v časovém pásmu conu neexistuje.",
         "endTimeZone": "Takový čas konce v časovém pásmu conu neexistuje.",
-        "order": "Čas konce musí být ve stejný den později než čas začátku.",
+        "order": "Čas konce musí být pozdější než čas začátku.",
         "save": "Událost se nepodařilo uložit. Ostatní události zůstaly beze změny."
       }
     },

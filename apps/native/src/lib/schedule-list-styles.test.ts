@@ -29,6 +29,12 @@ describe("scheduleContentStyle", () => {
     });
   });
 
+  it("starts blank schedules at the top at accessibility sizes", () => {
+    expect(scheduleContentStyle("blank", none, 1.6)).toMatchObject({
+      justifyContent: "flex-start",
+    });
+  });
+
   it("lays every kind into the readable column", () => {
     const column = { paddingHorizontal: 61 };
     for (const kind of ["list", "empty", "blank"] as const) {
@@ -44,17 +50,18 @@ describe("shouldBounceSchedule", () => {
     expect(canScrollSchedule(true, 1)).toBe(true);
   });
 
-  it("does not bounce an empty schedule", () => {
+  it("reserves the large title inset on empty schedules at accessibility sizes", () => {
     // The empty state is a centred panel filling the viewport. Rubber-banding
     // it under the finger reads as a broken screen rather than an empty one.
-    expect(shouldBounceSchedule([])).toBe(false);
+    expect(shouldBounceSchedule([], 1)).toBe(false);
+    expect(shouldBounceSchedule([], 1.6)).toBe(true);
   });
 
   it("bounces as soon as there is a day to show", () => {
     // A single short day still has to bounce: iOS only lays the large title
     // into the content inset of a scroll view that can scroll, so a list that
     // fits on screen without this paints the title over its first row.
-    expect(shouldBounceSchedule([{ title: "Friday", data: [] }])).toBe(true);
+    expect(shouldBounceSchedule([{ title: "Friday", data: [] }], 1)).toBe(true);
   });
 });
 
@@ -63,7 +70,7 @@ describe("showsScheduleHeader", () => {
     // The hero lives in the header and replaces the empty state. Hiding the
     // header with no rows left the Now view blank, with no way back.
     expect(showsScheduleHeader("now", 0, true)).toBe(true);
-    expect(shouldBounceSchedule([], true)).toBe(true);
+    expect(shouldBounceSchedule([], 1, true)).toBe(true);
   });
 
   it("gives an empty Plan or Now view to its centred empty state", () => {

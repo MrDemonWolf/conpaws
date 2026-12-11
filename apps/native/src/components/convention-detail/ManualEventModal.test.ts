@@ -31,6 +31,22 @@ function dateTimeFields(): string[] {
 }
 
 describe("ManualEventModal", () => {
+  it("puts the cursor back in Title and keeps its error through unrelated edits", () => {
+    const source = modalSource();
+    const [title, room] = openingTags(source, "Input");
+    expect(title).toContain("ref={titleInput}");
+    expect(room).not.toContain("ref={titleInput}");
+    expect(source).toContain(
+      'if (reason === "title") titleInput.current?.focus()',
+    );
+    expect(source).toContain('current === "title" && !title.trim()');
+    expect(source).toContain(
+      'clearError(key === "title" ? value : values.title)',
+    );
+    for (const field of dateTimeFields())
+      expect(field).toContain("clearError()");
+  });
+
   it("keeps Save on screen when the header title is long or the text is large", () => {
     // "Annuler | Ajouter un Évènement | Enregistrer" is wider than a phone,
     // and a title that neither shrinks nor wraps pushed Save past the edge.
@@ -86,5 +102,33 @@ describe("ManualEventModal", () => {
       "utf8",
     );
     expect(picker).toMatch(/range:\s*minimumDate\s*\|\|\s*maximumDate/);
+  });
+
+  it("lets distinct start and end labels wrap with larger text", () => {
+    const field = readFileSync(
+      path.join(__dirname, "NativeDateTimeField.tsx"),
+      "utf8",
+    );
+    expect(field).toContain("flex-wrap");
+    expect(field).not.toContain("numberOfLines");
+    expect(field).not.toContain("selectable");
+    const times = dateTimeFields().filter((block) =>
+      block.includes('mode="time"'),
+    );
+    expect(times[0]).toContain("manualEvent.startLabel");
+    expect(times[1]).toContain("manualEvent.endLabel");
+  });
+
+  it("keeps the Android time control and spoken value on the same clock", () => {
+    const field = readFileSync(
+      path.join(__dirname, "NativeDateTimeField.tsx"),
+      "utf8",
+    );
+    expect(field).toContain(
+      "formatShortTime(value, locale, undefined, hour12)",
+    );
+    expect(field).toMatch(
+      /is24Hour=\{\s*mode === "time" && hour12 !== undefined \? !hour12 : undefined/,
+    );
   });
 });
