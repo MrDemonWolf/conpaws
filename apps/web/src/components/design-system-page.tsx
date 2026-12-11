@@ -1,10 +1,9 @@
 import { Badge } from "@conpaws/ui/components/badge";
 import { Button, buttonVariants } from "@conpaws/ui/components/button";
 import { Card, CardContent, CardHeader } from "@conpaws/ui/components/card";
+import { CompassPaw } from "@conpaws/ui/components/compass-paw";
 import { Input } from "@conpaws/ui/components/input";
 import type { CSSProperties, ReactNode } from "react";
-
-import { CompassPaw } from "@/components/compass-paw";
 import { PageShell } from "@/components/page-shell";
 import { getMessages } from "@/i18n";
 import styles from "./design-system-page.module.css";
@@ -92,7 +91,7 @@ export function DesignSystemPage() {
           <a
             key={id}
             href={`#${id}`}
-            className="inline-flex min-h-11 items-center text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-primary hover:underline motion-reduce:transition-none"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-primary hover:underline motion-reduce:transition-none"
           >
             {label}
           </a>

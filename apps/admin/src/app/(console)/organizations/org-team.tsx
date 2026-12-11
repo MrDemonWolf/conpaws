@@ -61,7 +61,7 @@ export function OrgTeam({
             <h3 className="font-display text-base font-bold text-[#091533]">
               Confirm it's you to change this team
             </h3>
-            <p className="mt-1 text-sm leading-6 text-slate-600">
+            <p className="mt-1 text-sm leading-relaxed text-slate-600">
               Inviting, removing and changing org roles need a code from the
               last two hours. We'll email one to {actorEmail}.
             </p>
@@ -76,12 +76,12 @@ export function OrgTeam({
 
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="grid gap-5">
-          <Surface className="overflow-hidden">
+          <Surface>
             <div className="border-b border-slate-100 px-5 py-4 sm:px-7">
               <h3 className="font-display text-base font-bold text-[#091533]">
                 Team members
               </h3>
-              <p className="mt-1 text-xs leading-5 text-slate-500">
+              <p className="mt-1 text-xs leading-relaxed text-slate-500">
                 Everyone here can edit and publish {org.name}'s conventions. Org
                 owners also invite and remove people.
               </p>
@@ -128,7 +128,7 @@ export function OrgTeam({
                           name="orgRole"
                           label="Org role"
                           defaultValue={member.orgRole}
-                          className="w-36"
+                          className="w-full sm:w-[max(9rem,7em)]"
                         >
                           <option value="org_editor">Org editor</option>
                           <option value="org_owner">Org owner</option>
@@ -165,12 +165,12 @@ export function OrgTeam({
           </Surface>
 
           {canManage && invites.length > 0 ? (
-            <Surface className="overflow-hidden">
+            <Surface>
               <div className="border-b border-slate-100 px-5 py-4 sm:px-7">
                 <h3 className="font-display text-base font-bold text-[#091533]">
                   Pending invites
                 </h3>
-                <p className="mt-1 text-xs leading-5 text-slate-500">
+                <p className="mt-1 text-xs leading-relaxed text-slate-500">
                   An invite turns into team access the next time that person
                   signs in, including someone who is signed in already. The link
                   only fills in their email; they still need the code we send
@@ -253,7 +253,7 @@ export function OrgTeam({
             <h3 className="mt-3 font-display text-lg font-bold text-[#091533]">
               Invite someone to {org.name}
             </h3>
-            <p className="mt-2 text-sm leading-6 text-slate-600">
+            <p className="mt-2 text-sm leading-relaxed text-slate-600">
               We email them a link. They sign in with a code sent to that
               address; no account or password to set up. Invites last seven
               days. They can only reach {org.name}'s conventions.
@@ -272,13 +272,10 @@ export function OrgTeam({
                 name="orgRole"
                 label="Org role"
                 defaultValue="org_editor"
+                hint="Both roles can edit and publish conventions. Org owners can also invite and remove people."
               >
-                <option value="org_editor">
-                  Org editor: edit and publish conventions
-                </option>
-                <option value="org_owner">
-                  Org owner: also invite and remove people
-                </option>
+                <option value="org_editor">{orgRoleTitles.org_editor}</option>
+                <option value="org_owner">{orgRoleTitles.org_owner}</option>
               </SelectField>
               <Button type="submit">Send invite</Button>
             </form>
@@ -288,7 +285,7 @@ export function OrgTeam({
             <h3 className="font-display text-base font-bold text-[#091533]">
               Need someone added or removed?
             </h3>
-            <p className="mt-2 text-sm leading-6 text-slate-600">
+            <p className="mt-2 text-sm leading-relaxed text-slate-600">
               Org owners invite and remove people on this team. Ask one of them.
             </p>
           </Surface>

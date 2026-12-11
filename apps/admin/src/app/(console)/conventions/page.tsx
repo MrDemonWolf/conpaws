@@ -1,4 +1,3 @@
-import { Input } from "@conpaws/ui/components/input";
 import {
   Table,
   TableBody,
@@ -12,6 +11,7 @@ import {
   Banner,
   Button,
   EmptyState,
+  Field,
   formatDate,
   PageHeading,
   SelectField,
@@ -64,32 +64,40 @@ export default async function ConventionsPage({
         <form
           action="/conventions"
           method="get"
-          className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_220px_auto] sm:items-end"
+          className="flex flex-wrap items-end gap-3"
         >
-          <label htmlFor="convention-search" className="block">
-            <span className="mb-1.5 block text-sm font-semibold text-slate-800">
-              Search conventions
-            </span>
-            <Input
-              type="search"
-              id="convention-search"
-              name="q"
-              defaultValue={query}
-              placeholder="Name, location or short code"
-            />
-          </label>
-          <SelectField name="status" label="Status" defaultValue={status}>
-            <option value="all">All statuses</option>
-            <option value="draft">Draft</option>
-            <option value="published">Published</option>
-            <option value="archived">Archived</option>
-          </SelectField>
-          <Button type="submit" variant="secondary">
-            Filter
-          </Button>
+          <Field
+            label="Search conventions"
+            type="search"
+            id="convention-search"
+            name="q"
+            defaultValue={query}
+            placeholder="Name, location or short code"
+            className="flex-[3_1_16em]"
+          />
+          <div className="flex min-w-0 flex-auto flex-wrap items-end gap-3">
+            <SelectField
+              name="status"
+              label="Status"
+              defaultValue={status}
+              className="flex-[1_1_max(9rem,7em)]"
+            >
+              <option value="all">All statuses</option>
+              <option value="draft">Draft</option>
+              <option value="published">Published</option>
+              <option value="archived">Archived</option>
+            </SelectField>
+            <Button
+              type="submit"
+              variant="secondary"
+              className="grow sm:grow-0"
+            >
+              Filter
+            </Button>
+          </div>
         </form>
       </Surface>
-      <Surface className="overflow-hidden">
+      <Surface>
         {items.length === 0 ? (
           <EmptyState
             title={
@@ -119,8 +127,8 @@ export default async function ConventionsPage({
           />
         ) : (
           <>
-            <div className="hidden md:block">
-              <Table className="min-w-[720px]">
+            <div className="hidden min-[800px]:block">
+              <Table>
                 <TableHeader>
                   <tr>
                     <TableHead
@@ -207,15 +215,15 @@ export default async function ConventionsPage({
                 </TableBody>
               </Table>
             </div>
-            <ul className="divide-y divide-slate-100 md:hidden">
+            <ul className="divide-y divide-slate-100 min-[800px]:hidden">
               {items.map((item) => (
                 <li key={item.id}>
                   <a
                     href={`/conventions/${item.id}`}
                     className="block px-4 py-4 transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-sky-700"
                   >
-                    <div className="flex items-start justify-between gap-3">
-                      <span className="min-w-0 break-words font-semibold text-[#091533]">
+                    <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
+                      <span className="min-w-0 flex-1 basis-[8em] break-words font-semibold text-[#091533]">
                         {item.name}
                       </span>
                       <StatusPill status={item.status} />

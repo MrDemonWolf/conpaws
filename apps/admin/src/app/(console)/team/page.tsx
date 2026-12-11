@@ -215,7 +215,7 @@ export default async function TeamPage({
           <h2 className="font-display text-lg font-bold text-[#091533]">
             Owner permissions required
           </h2>
-          <p className="mt-2 text-sm leading-6 text-slate-600">
+          <p className="mt-2 text-sm leading-relaxed text-slate-600">
             Only an owner can view or change the team. Ask an owner if you need
             an access update.
           </p>
@@ -228,7 +228,7 @@ export default async function TeamPage({
                 <h2 className="font-display text-base font-bold text-[#091533]">
                   Confirm it's you to change the team
                 </h2>
-                <p className="mt-1 text-sm leading-6 text-slate-600">
+                <p className="mt-1 text-sm leading-relaxed text-slate-600">
                   Inviting, removing and changing roles need a code from the
                   last two hours. We'll email one to {actor.email}.
                 </p>
@@ -243,12 +243,12 @@ export default async function TeamPage({
 
           <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
             <div className="grid gap-5">
-              <Surface className="overflow-hidden">
+              <Surface>
                 <div className="border-b border-slate-100 px-5 py-4 sm:px-7">
                   <h2 className="font-display text-base font-bold text-[#091533]">
                     Team members
                   </h2>
-                  <p className="mt-1 text-xs leading-5 text-slate-500">
+                  <p className="mt-1 text-xs leading-relaxed text-slate-500">
                     Changes take effect on the next page load. Disabling someone
                     signs them out everywhere.
                   </p>
@@ -258,10 +258,10 @@ export default async function TeamPage({
                     <form
                       action={updateAdminRole}
                       key={member.email}
-                      className="grid gap-3 px-5 py-4 sm:grid-cols-[minmax(0,1fr)_130px_140px_auto] sm:items-end sm:px-7"
+                      className="grid gap-3 px-5 py-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end sm:px-7"
                     >
                       <input type="hidden" name="email" value={member.email} />
-                      <div className="min-w-0 pb-1">
+                      <div className="min-w-0 pb-1 sm:col-span-full">
                         <p className="break-all text-sm font-semibold text-[#091533]">
                           {member.displayName || "Team member"}
                         </p>
@@ -309,12 +309,12 @@ export default async function TeamPage({
               </Surface>
 
               {invites.length > 0 ? (
-                <Surface className="overflow-hidden">
+                <Surface>
                   <div className="border-b border-slate-100 px-5 py-4 sm:px-7">
                     <h2 className="font-display text-base font-bold text-[#091533]">
                       Pending invites
                     </h2>
-                    <p className="mt-1 text-xs leading-5 text-slate-500">
+                    <p className="mt-1 text-xs leading-relaxed text-slate-500">
                       An invite turns into a membership the first time that
                       person signs in. The link is safe to share: it only fills
                       in their email, and they still need the code we send them.
@@ -382,7 +382,7 @@ export default async function TeamPage({
               <h2 className="mt-3 font-display text-lg font-bold text-[#091533]">
                 Invite someone
               </h2>
-              <p className="mt-2 text-sm leading-6 text-slate-600">
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">
                 We email them a link. They sign in with a code sent to that
                 address; no account or password to set up. Invites last seven
                 days.
@@ -396,9 +396,14 @@ export default async function TeamPage({
                   placeholder="staff@example.org"
                   required
                 />
-                <SelectField name="role" label="Role" defaultValue="editor">
-                  <option value="editor">Editor: edit and publish</option>
-                  <option value="owner">Owner: also manages the team</option>
+                <SelectField
+                  name="role"
+                  label="Role"
+                  defaultValue="editor"
+                  hint="Both roles can edit and publish. Owners can also manage the team."
+                >
+                  <option value="editor">Editor</option>
+                  <option value="owner">Owner</option>
                 </SelectField>
                 <Button type="submit">Send invite</Button>
               </form>

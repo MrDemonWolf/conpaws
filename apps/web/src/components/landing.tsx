@@ -1,5 +1,5 @@
+import { CompassPaw } from "@conpaws/ui/components/compass-paw";
 import { AppPreview, type AppPreviewScreen } from "@/components/app-preview";
-import { CompassPaw } from "@/components/compass-paw";
 import { FaqSection } from "@/components/faq";
 import { JsonLd } from "@/components/json-ld";
 import { SiteFooter } from "@/components/site-footer";
@@ -72,25 +72,16 @@ export function Landing({
       id: "browse",
       title: messages.showcase.browseTitle,
       description: messages.showcase.browseDescription,
-      src: "/app-preview/browse.png",
-      darkSrc: "/app-preview/browse-dark.png",
-      alt: messages.showcase.browseDescription,
     },
     {
       id: "plan",
       title: messages.showcase.planTitle,
       description: messages.showcase.planDescription,
-      src: "/app-preview/plan.png",
-      darkSrc: "/app-preview/plan-dark.png",
-      alt: messages.showcase.planDescription,
     },
     {
       id: "reminders",
       title: messages.showcase.remindersTitle,
       description: messages.showcase.remindersDescription,
-      src: "/app-preview/reminders.png",
-      darkSrc: "/app-preview/reminders-dark.png",
-      alt: messages.showcase.remindersDescription,
     },
   ];
 
@@ -120,7 +111,7 @@ export function Landing({
       <div className="landing-page marketing-shell relative z-content isolate mx-auto max-w-[1120px] px-6 pb-[max(24px,env(safe-area-inset-bottom))]">
         <main id="main">
           <section
-            className="landing-hero grid items-center gap-8 border-b border-border py-8 sm:py-10 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-12"
+            className="landing-hero grid items-center gap-8 border-b border-border py-9 sm:py-12 md:grid-cols-[minmax(0,1fr)_216px] lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-12"
             aria-labelledby="hero-title"
           >
             <div>
@@ -129,7 +120,7 @@ export function Landing({
               </p>
               <h1
                 id="hero-title"
-                className="mt-5 text-balance font-bold text-[clamp(38px,8vw,64px)] leading-[1.06] tracking-[-0.035em]"
+                className="mt-5 text-balance font-bold text-[clamp(38px,8vw,64px)] md:text-[clamp(44px,5.6vw,64px)] leading-[1.06] tracking-[-0.035em]"
               >
                 {messages.hero.title}
                 <br />
@@ -179,7 +170,7 @@ export function Landing({
               title={messages.inside.title}
               blurb={messages.inside.blurb}
             />
-            <div className="mt-8 sm:mt-12">
+            <div className="mt-8 sm:mt-10">
               <AppPreview
                 screens={screens}
                 label={messages.showcase.label}
@@ -190,7 +181,7 @@ export function Landing({
           </section>
 
           {/* ---- feature lineup ---- */}
-          <section id="features" className="relative z-content mt-20 sm:mt-24">
+          <section id="features" className="relative z-content mt-16 sm:mt-20">
             <div className="flex items-end justify-between gap-6">
               <SectionHeading
                 eyebrow={messages.lineup.eyebrow}
@@ -238,24 +229,24 @@ export function Landing({
           </section>
 
           {/* ---- how it works ---- */}
-          <section className="relative z-content mt-20 sm:mt-24">
+          <section className="relative z-content mt-16 sm:mt-20">
             <SectionHeading
               eyebrow={messages.steps.eyebrow}
               title={messages.steps.title}
             />
-            <div className="mt-8 grid gap-3 sm:grid-cols-3">
+            <div className="mt-8 grid gap-4 md:grid-cols-3">
               {STEPS.map((step, i) => {
                 const copy = messages.steps.items[i];
                 if (!copy) return null;
                 return (
                   <div
                     key={step.n}
-                    className="landing-block group hover:-translate-y-1 rounded-2xl border border-border p-6 transition hover:border-primary/60 hover:bg-card"
+                    className="rounded-2xl border border-border bg-card p-5 lg:p-6"
                   >
-                    <span className="font-bold text-[38px] text-transparent leading-none [-webkit-text-stroke:1.5px_rgb(15_172_237/0.55)] transition group-hover:text-primary group-hover:[-webkit-text-stroke:0px]">
+                    <span className="font-tech text-3xl font-semibold leading-none text-primary">
                       {step.n}
                     </span>
-                    <h3 className="mt-4 font-bold text-xl tracking-tight">
+                    <h3 className="mt-3 font-bold text-xl tracking-tight">
                       {copy.title}
                     </h3>
                     <p className="mt-1.5 text-base text-muted-foreground leading-relaxed">
@@ -269,7 +260,7 @@ export function Landing({
 
           <section
             id="waitlist"
-            className="relative isolate mt-20 overflow-clip border-t border-border pt-12 sm:mt-24"
+            className="relative isolate mt-16 overflow-clip border-t border-border sm:mt-20"
             aria-label={messages.nav.joinWaitlist}
           >
             <Waitlist
@@ -284,7 +275,7 @@ export function Landing({
           </section>
 
           {/* ---- FAQ ---- */}
-          <section id="faq" className="relative z-content mt-20 sm:mt-24">
+          <section id="faq" className="relative z-content mt-16 sm:mt-20">
             <SectionHeading
               eyebrow={messages.faq.eyebrow}
               title={messages.faq.title}
@@ -302,7 +293,7 @@ export function Landing({
           </section>
 
           {/* ---- closing CTA ---- */}
-          <section className="relative z-content mt-20 sm:mt-28">
+          <section className="relative z-content mt-16 sm:mt-20">
             <div className="relative overflow-hidden rounded-3xl border border-border bg-card px-5 py-10 text-center sm:px-8 sm:py-16">
               <CompassPaw className="-left-10 -bottom-10 absolute h-[180px] w-[180px] rotate-[-15deg] text-primary opacity-[0.07]" />
               <CompassPaw className="-right-8 -top-12 absolute h-[160px] w-[160px] rotate-[20deg] text-primary opacity-[0.07]" />
@@ -317,7 +308,7 @@ export function Landing({
               </p>
               <a
                 href="#waitlist"
-                className="mt-8 inline-block rounded-xl bg-primary px-8 py-4 font-bold text-base text-primary-foreground uppercase tracking-[0.08em] transition hover:brightness-110 hover:shadow-[0_0_36px_rgb(15_172_237/0.35)] active:scale-[0.99]"
+                className="mt-8 inline-block rounded-xl bg-primary px-8 py-4 font-bold text-base text-primary-foreground uppercase tracking-[0.08em] motion-safe:transition hover:brightness-110 hover:shadow-[0_0_36px_rgb(15_172_237/0.35)] motion-safe:active:scale-[0.99]"
               >
                 {messages.cta.button}
               </a>

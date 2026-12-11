@@ -59,7 +59,7 @@ function FaqItem({ q, children }: { q: string; children?: ReactNode }) {
         {q}
         <span
           aria-hidden="true"
-          className="text-[18px] text-primary transition group-open:rotate-45"
+          className="text-[18px] text-primary motion-safe:transition group-open:rotate-45"
         >
           +
         </span>

@@ -20,7 +20,6 @@ html.light {
   --destructive-foreground: #ffffff;
   --border: #d4d4d4;
   --input: #737373;
-  --ring: #005575;
 }
 
 html.dark {
@@ -79,12 +78,6 @@ html.dark {
     scroll-behavior: smooth;
   }
 }
-/* Keyboard focus must be unmistakable on the dark ground — the browser
-   default is nearly invisible against it. */
-:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
-}
 
 /* Headings take the display face here rather than at ~40 call sites, so a
    future face swap stays one line and no heading can be left on the body font
@@ -120,14 +113,9 @@ h6 {
   hyphens: none;
 }
 
-/* Decoration stays behind controls. Page shells isolate these layers from
- * provider overlays; local component layers remain inside their own context.
- * Plain @theme also exposes the grain token to the pseudo-element below. */
 @theme {
-  --z-index-grain: 0;
   --z-index-content: 10;
   --z-index-badge: 20;
-  --z-index-floating: 30;
   --z-index-nav: 40;
   --z-index-menu: 50;
   --z-index-skip: 60;
@@ -156,20 +144,6 @@ body {
  * border) and keeps the previous 112px total with the 16px of breathing room. */
 html {
   scroll-padding-top: calc(var(--site-header-height, 96px) + 16px);
-}
-
-/* Reserve room when keyboard navigation scrolls a control above the thumb bar.
- * Hide the bar during menu use and text entry, including a software keyboard. */
-@media (width < 48rem) {
-  html {
-    scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom));
-  }
-  body:has(header dialog[open]) .mobile-action,
-  .marketing-shell:has(input:focus) .mobile-action,
-  body:has(header details[data-lang-menu][open]) .mobile-action {
-    visibility: hidden;
-    pointer-events: none;
-  }
 }
 
 @keyframes rise {
@@ -209,27 +183,6 @@ html {
   to {
     transform: translateX(230%) skewX(-18deg);
   }
-}
-
-/* The app previews become a swipe rail on narrow screens. Keep a restrained
-   brand-colored scrollbar so the sideways movement is discoverable even
-   without touch. */
-.phone-preview-rail {
-  scrollbar-color: rgb(15 172 237 / 0.42) transparent;
-  scrollbar-width: thin;
-}
-
-.phone-preview-rail::-webkit-scrollbar {
-  height: 4px;
-}
-
-.phone-preview-rail::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.phone-preview-rail::-webkit-scrollbar-thumb {
-  border-radius: 9999px;
-  background: rgb(15 172 237 / 0.42);
 }
 
 .badge-tilt {

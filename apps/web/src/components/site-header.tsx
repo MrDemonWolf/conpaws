@@ -1,9 +1,9 @@
-import { LAUNCH } from "@/content/launch";
+import { CompassPaw } from "@conpaws/ui/components/compass-paw";
+import { LAUNCH, pausedMode } from "@/content/launch";
 import type { Locale } from "@/i18n/config";
 import type { Messages } from "@/i18n/index";
 import { localeHref } from "@/i18n/routing";
 import { AppearancePicker } from "./appearance-picker";
-import { CompassPaw } from "./compass-paw";
 import { LanguageSwitcher } from "./language-switcher";
 import styles from "./site-header.module.css";
 import { SiteHeaderMenu } from "./site-header-menu";
@@ -37,18 +37,19 @@ export function SiteHeader({
       <span>ConPaws</span>
     </a>
   );
-  const navigation = (mobile = false) => (
-    <nav
-      aria-label={messages.nav.primaryLabel}
-      className={mobile ? styles.mobileNav : styles.desktopNav}
-    >
-      {links.map((link) => (
-        <a key={link.href} href={link.href}>
-          {link.label}
-        </a>
-      ))}
-    </nav>
-  );
+  const navigation = (mobile = false) =>
+    pausedMode ? null : (
+      <nav
+        aria-label={messages.nav.primaryLabel}
+        className={mobile ? styles.mobileNav : styles.desktopNav}
+      >
+        {links.map((link) => (
+          <a key={link.href} href={link.href}>
+            {link.label}
+          </a>
+        ))}
+      </nav>
+    );
   const waitlist = showCta ? (
     <a className={styles.waitlist} href={anchor("waitlist")}>
       {messages.nav.joinWaitlist}
@@ -58,12 +59,14 @@ export function SiteHeader({
     <>
       {navigation(true)}
       <div className={styles.mobilePreferences}>
-        <LanguageSwitcher
-          current={locale}
-          label={messages.nav.languageLabel}
-          presentation="inline"
-        />
-        <AppearancePicker labels={messages.appearance} presentation="inline" />
+        {!pausedMode && (
+          <LanguageSwitcher
+            current={locale}
+            label={messages.nav.languageLabel}
+            presentation="inline"
+          />
+        )}
+        <AppearancePicker labels={messages.appearance} />
       </div>
       {waitlist}
     </>
@@ -75,10 +78,12 @@ export function SiteHeader({
         {brand}
         <div className={styles.desktop}>
           {navigation()}
-          <LanguageSwitcher
-            current={locale}
-            label={messages.nav.languageLabel}
-          />
+          {!pausedMode && (
+            <LanguageSwitcher
+              current={locale}
+              label={messages.nav.languageLabel}
+            />
+          )}
           <AppearancePicker
             labels={messages.appearance}
             presentation="button"

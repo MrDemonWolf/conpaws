@@ -29,7 +29,7 @@ export default async function ActivityPage() {
               : "Catalog edits and publications."
         }
       />
-      <Surface className="overflow-hidden">
+      <Surface>
         {entries.length === 0 ? (
           <div className="px-6 py-12 text-center">
             <h2 className="font-display text-lg font-bold text-[#091533]">

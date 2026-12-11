@@ -6,10 +6,10 @@ import type { Messages } from "@/i18n";
 
 export function AppearancePicker({
   labels,
-  presentation = "default",
+  presentation = "inline",
 }: {
   labels: Messages["appearance"];
-  presentation?: "default" | "inline" | "button";
+  presentation?: "inline" | "button";
 }) {
   const { theme, resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
@@ -32,38 +32,16 @@ export function AppearancePicker({
     );
   }
 
-  if (presentation === "inline") {
-    return (
-      <div className="grid min-w-0 gap-2 text-base text-foreground">
-        <div className="flex min-w-0 items-center gap-3">
-          <AppearanceIcon mode={icon} />
-          <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-            {labels.label}
-          </span>
-        </div>
-        <select
-          className="min-h-[44px] w-full min-w-0 max-w-full rounded-lg border border-border bg-background px-3 py-2 text-foreground disabled:opacity-60"
-          aria-label={labels.label}
-          value={mounted ? (theme ?? "system") : "system"}
-          disabled={!mounted}
-          onChange={(event) => setTheme(event.target.value)}
-        >
-          <option value="system">{labels.system}</option>
-          <option value="light">{labels.light}</option>
-          <option value="dark">{labels.dark}</option>
-        </select>
-      </div>
-    );
-  }
-
   return (
-    <label className="flex min-w-0 max-w-full flex-wrap items-center gap-x-3 gap-y-2 text-base text-foreground">
-      <AppearanceIcon mode={icon} />
-      <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-        {labels.label}
+    <label className="grid min-w-0 gap-2 text-base text-foreground">
+      <span className="flex min-w-0 items-center gap-3">
+        <AppearanceIcon mode={icon} />
+        <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+          {labels.label}
+        </span>
       </span>
       <select
-        className="min-h-[44px] min-w-0 max-w-full rounded-lg border border-border bg-background px-3 py-2 text-foreground disabled:opacity-60"
+        className="h-[max(2.75rem,1.8em)] w-full min-w-0 max-w-full rounded-lg border border-border bg-background px-3 text-base text-foreground disabled:opacity-60"
         value={mounted ? (theme ?? "system") : "system"}
         disabled={!mounted}
         onChange={(event) => setTheme(event.target.value)}

@@ -2,12 +2,9 @@ import Image from "next/image";
 import styles from "./app-preview.module.css";
 
 export interface AppPreviewScreen {
-  id: string;
+  id: "browse" | "plan" | "reminders";
   title: string;
   description: string;
-  src: string;
-  darkSrc?: string;
-  alt: string;
 }
 
 interface AppPreviewProps {
@@ -15,6 +12,33 @@ interface AppPreviewProps {
   label: string;
   note: string;
   variant?: "hero" | "gallery";
+}
+
+function ScreenCapture({
+  screen,
+  hero = false,
+}: {
+  screen: AppPreviewScreen;
+  hero?: boolean;
+}) {
+  return (
+    <div className={styles.screen}>
+      {(["light", "dark"] as const).map((theme) => (
+        <Image
+          key={theme}
+          className={styles.image}
+          data-capture-theme={theme}
+          src={`/app-preview/${screen.id}${theme === "dark" ? "-dark" : ""}.png`}
+          alt={hero ? screen.description : ""}
+          width={440}
+          height={956}
+          sizes={hero ? "208px" : "240px"}
+          loading={hero ? "eager" : "lazy"}
+          fetchPriority={hero && theme === "light" ? "high" : undefined}
+        />
+      ))}
+    </div>
+  );
 }
 
 export function AppPreview({
@@ -28,72 +52,27 @@ export function AppPreview({
 
   if (variant === "gallery") {
     return (
-      // biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users need to focus this named scroll region to pan the screenshot rail.
-      <section className={styles.gallery} aria-label={label} tabIndex={0}>
-        {screens.map((screen) => (
-          <figure className={styles.figure} key={screen.id}>
-            <div className={styles.screen}>
-              <Image
-                className={styles.image}
-                data-capture-theme={screen.darkSrc ? "light" : undefined}
-                src={screen.src}
-                alt={screen.alt}
-                width={440}
-                height={956}
-                sizes="(max-width: 767px) 240px, 30vw"
-                loading="lazy"
-              />
-              {screen.darkSrc && (
-                <Image
-                  className={styles.image}
-                  data-capture-theme="dark"
-                  src={screen.darkSrc}
-                  alt={screen.alt}
-                  width={440}
-                  height={956}
-                  sizes="(max-width: 767px) 240px, 30vw"
-                  loading="lazy"
-                />
-              )}
-            </div>
-            <figcaption className={styles.caption}>
-              <strong>{screen.title}</strong>
-              <p>{screen.description}</p>
-              <small>{note}</small>
-            </figcaption>
-          </figure>
-        ))}
-      </section>
+      <>
+        {/* biome-ignore lint/a11y/noNoninteractiveTabindex: Keyboard users need to focus this named scroll region to pan the screenshot rail. */}
+        <section className={styles.gallery} aria-label={label} tabIndex={0}>
+          {screens.map((screen) => (
+            <figure className={styles.figure} key={screen.id}>
+              <ScreenCapture screen={screen} />
+              <figcaption className={styles.caption}>
+                <strong>{screen.title}</strong>
+                <p>{screen.description}</p>
+              </figcaption>
+            </figure>
+          ))}
+        </section>
+        <p className="mt-3 text-center text-sm text-muted-foreground">{note}</p>
+      </>
     );
   }
 
   return (
     <figure className={styles.hero}>
-      <div className={styles.screen}>
-        <Image
-          className={styles.image}
-          data-capture-theme={selected.darkSrc ? "light" : undefined}
-          src={selected.src}
-          alt={selected.alt}
-          width={440}
-          height={956}
-          sizes="184px"
-          loading="eager"
-          fetchPriority="high"
-        />
-        {selected.darkSrc && (
-          <Image
-            className={styles.image}
-            data-capture-theme="dark"
-            src={selected.darkSrc}
-            alt={selected.alt}
-            width={440}
-            height={956}
-            sizes="184px"
-            loading="eager"
-          />
-        )}
-      </div>
+      <ScreenCapture screen={selected} hero />
       <figcaption className="sr-only">
         {selected.title}. {note}
       </figcaption>

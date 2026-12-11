@@ -1,7 +1,6 @@
+import { CompassPaw } from "@conpaws/ui/components/compass-paw";
 import type { Metadata } from "next";
 import Link from "next/link";
-
-import { CompassPaw } from "@/components/compass-paw";
 import { PageShell } from "@/components/page-shell";
 import { getMessages } from "@/i18n";
 import { DEFAULT_LOCALE } from "@/i18n/config";
@@ -65,7 +64,7 @@ export default function Confirmed() {
 
         <Link
           href="/"
-          className="mt-9 inline-block rounded-xl bg-primary px-8 py-4 font-bold text-[14px] text-primary-foreground uppercase tracking-[0.14em] transition hover:shadow-[0_0_36px_rgb(15_172_237/0.35)] hover:brightness-110 active:scale-[0.99]"
+          className="mt-9 inline-block rounded-xl bg-primary px-8 py-4 font-bold text-[14px] text-primary-foreground uppercase tracking-[0.14em] motion-safe:transition hover:shadow-[0_0_36px_rgb(15_172_237/0.35)] hover:brightness-110 motion-safe:active:scale-[0.99]"
         >
           Back to the program ←
         </Link>
@@ -106,12 +105,15 @@ export default function Confirmed() {
         us, or write to{" "}
         <a
           href="mailto:hello@conpaws.com"
-          className="text-primary hover:underline"
+          className="text-primary underline underline-offset-2"
         >
           hello@conpaws.com
         </a>{" "}
         and we&rsquo;ll delete your record. See the{" "}
-        <a href="/privacy" className="text-primary hover:underline">
+        <a
+          href="/privacy"
+          className="text-primary underline underline-offset-2"
+        >
           privacy policy
         </a>{" "}
         for what we store.

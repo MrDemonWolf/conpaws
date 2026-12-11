@@ -1,17 +1,16 @@
 .hero {
   width: 100%;
-  max-width: 340px;
+  max-width: 208px;
   margin: 0 auto;
 }
 
 .screen {
   position: relative;
   width: 100%;
-  max-width: 184px;
   aspect-ratio: 440 / 956;
   overflow: hidden;
   margin: 0 auto;
-  border-radius: 4px;
+  border-radius: 12px;
   background: var(--card);
   outline: 1px solid var(--border);
   box-shadow: 0 20px 64px -32px #0009;
@@ -26,8 +25,8 @@
 .caption {
   margin-top: 12px;
   color: var(--muted-foreground);
-  font-size: 13px;
-  line-height: 1.7;
+  font-size: 14px;
+  line-height: 1.5;
   text-align: center;
 }
 
@@ -43,18 +42,15 @@
   margin: 0;
 }
 
-.caption small {
-  display: block;
-  font-size: 11px;
-}
-
 .gallery {
   display: flex;
   gap: 20px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
-  padding: 4px 2px 20px;
+  padding: 4px 2px 16px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--primary) transparent;
 }
 
 .figure {
@@ -75,5 +71,6 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 28px;
     overflow: visible;
+    padding-bottom: 0;
   }
 }

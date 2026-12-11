@@ -9,6 +9,7 @@
 :root {
   color-scheme: light;
   --admin-header-height: calc(4rem + env(safe-area-inset-top) + 1px);
+  --admin-nav-space: calc(9rem + env(safe-area-inset-bottom));
   --background: #f5f7fb;
   --foreground: #091533;
   --card: #ffffff;
@@ -18,21 +19,21 @@
   --secondary: #eef2f7;
   --secondary-foreground: #091533;
   --muted: #f1f5f9;
-  --muted-foreground: #64748b;
+  --muted-foreground: #52647d;
   --accent: #eaf7fc;
   --accent-foreground: #091533;
   --border: #dce3ec;
   --input: #7d8ba0; /* form-control borders need 3:1 (WCAG 1.4.11) on white and on --background */
-  --ring: #0faced;
   --radius: 0.75rem;
 }
 
 html {
-  color-scheme: light;
+  scroll-padding-top: calc(var(--admin-header-height) + 1rem);
+  scroll-padding-bottom: var(--admin-nav-space);
 }
 
 body {
-  min-width: 320px;
+  overflow-wrap: anywhere;
   color: var(--foreground);
   background: var(--background);
   font-family: var(--font-roboto), Arial, sans-serif;
@@ -43,22 +44,65 @@ body {
   padding-top: env(safe-area-inset-top);
 }
 
+.admin-header-panel {
+  position: absolute;
+  z-index: 30;
+  margin-top: 0.5rem;
+  max-width: calc(
+    100vw -
+    2rem -
+    env(safe-area-inset-left) -
+    env(safe-area-inset-right)
+  );
+  max-height: calc(
+    100dvh -
+    var(--admin-header-height) -
+    var(--admin-nav-space) -
+    0.5rem
+  );
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 .admin-main {
-  padding-bottom: calc(7rem + env(safe-area-inset-bottom));
+  padding-bottom: var(--admin-nav-space);
 }
 
 .admin-mobile-nav {
+  padding-left: max(0.5rem, env(safe-area-inset-left));
+  padding-right: max(0.5rem, env(safe-area-inset-right));
   padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }
 
+@media (width < 64rem) {
+  .admin-shell {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+}
+
 @media (width >= 64rem) {
+  :root {
+    --admin-nav-space: 1rem;
+  }
+
   .admin-main {
     padding-bottom: 2.5rem;
   }
 }
 
-.admin-section-nav {
-  top: var(--admin-header-height);
+@media (height < 32rem) {
+  html {
+    scroll-padding-top: 1rem;
+  }
+
+  .admin-header {
+    position: relative;
+  }
+
+  [data-offline-status] {
+    position: static;
+  }
 }
 
 h1,

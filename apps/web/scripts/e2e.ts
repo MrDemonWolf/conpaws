@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { LAUNCH } from "../src/content/launch";
 import { LOCALE_CODES } from "../src/i18n/config";
+import { releaseSha } from "../src/lib/release-sha";
 
 const origin = new URL(process.argv[2] ?? "http://127.0.0.1:8787");
 assert(
@@ -30,41 +31,47 @@ for (const path of [
   "/terms",
   "/support",
   "/confirmed",
-  "/updates",
   "/design-system",
   "/robots.txt",
-  "/sitemap.xml",
-  "/llms.txt",
-  "/api/health",
 ]) {
   await get(path);
 }
+assert.deepEqual(JSON.parse(await get("/api/health")), {
+  ok: true,
+  release: releaseSha(process.env),
+});
 assert((await get("/updates")).includes("Release notes are on their way"));
-assert((await get("/sitemap.xml")).includes("/updates"));
-assert((await get("/sitemap.xml")).includes("/design-system"));
-assert((await get("/llms.txt")).includes("/updates"));
-assert((await get("/llms.txt")).includes("/design-system"));
+for (const path of ["/sitemap.xml", "/llms.txt"]) {
+  const content = await get(path);
+  assert(
+    content.includes("/updates") && content.includes("/design-system"),
+    path,
+  );
+}
 assert.equal((await fetch(new URL("/missing-e2e-page", origin))).status, 404);
 
 for (const screen of ["browse", "plan", "reminders"]) {
-  const path = `/app-preview/${screen}.png`;
-  const response = await fetch(new URL(path, origin));
-  assert.equal(response.status, 200, path);
-  assert(response.headers.get("content-type")?.startsWith("image/png"), path);
+  for (const suffix of ["", "-dark"]) {
+    const path = `/app-preview/${screen}${suffix}.png`;
+    const response = await fetch(new URL(path, origin));
+    assert.equal(response.status, 200, path);
+    assert(response.headers.get("content-type")?.startsWith("image/png"), path);
+  }
 }
 
 const count = JSON.parse(await get("/api/waitlist/count"));
 assert.equal(count.count, null, "Unconfigured preview must not invent a count");
 const submission = await fetch(new URL("/api/waitlist", origin), {
   method: "POST",
+  redirect: "error",
   headers: { "content-type": "application/json" },
   body: JSON.stringify({
-    email: "e2e@example.com",
+    email: "e2e@example.test",
     name: "E2E",
     elapsedMs: 3000,
   }),
 });
 assert.equal(submission.status, 503, "Unconfigured preview must fail closed");
 console.log(
-  "PASS: 23 locale pages, public routes, SEO, 404, and fail-closed signup",
+  `PASS: ${LOCALE_CODES.length} locales, release stamp, routes, SEO, previews, 404 and fail-closed signup`,
 );

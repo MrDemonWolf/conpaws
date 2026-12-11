@@ -513,11 +513,25 @@ describe("the console shell", () => {
     );
   }
 
+  function navigation(page: string) {
+    return Array.from(
+      page.matchAll(/<nav aria-label="Main navigation"[^>]*>.*?<\/nav>/gs),
+      ([nav]) =>
+        Array.from(nav.matchAll(/href="([^"]+)"/g), ([, href]) => href),
+    );
+  }
+
   it("gives the platform owner the Organizations screen", async () => {
     as(OWNER);
     const page = await shell("/organizations/org-a");
-    expect(page).toContain('href="/organizations"');
-    expect(page).toContain("grid-cols-5");
+    const links = [
+      "/conventions",
+      "/overview",
+      "/organizations",
+      "/team",
+      "/activity",
+    ];
+    expect(navigation(page)).toEqual([links, links]);
     expect(page).toContain('aria-label="Account: Account, Owner"');
     expect(current(page)).toEqual(["/organizations", "/organizations"]);
   });
@@ -529,16 +543,9 @@ describe("the console shell", () => {
       'aria-label="Account: Account, Org owner · Alpha Team"',
     );
     expect(page).not.toContain('href="/organizations"');
-    expect(page).toContain("grid-cols-4");
-    for (const href of [
-      "/conventions",
-      "/overview",
-      "/team",
-      "/activity",
-      "/account",
-    ]) {
-      expect(page, href).toContain(`href="${href}"`);
-    }
+    const links = ["/conventions", "/overview", "/team", "/activity"];
+    expect(navigation(page)).toEqual([links, links]);
+    expect(page).toContain('href="/account"');
     // Their org's team page counts as Team.
     expect(current(page)).toEqual(["/team", "/team"]);
 

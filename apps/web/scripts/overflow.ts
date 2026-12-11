@@ -23,6 +23,7 @@
 // `bunx playwright-core install chromium-headless-shell` once per machine.
 import assert from "node:assert/strict";
 import { chromium, type Page } from "playwright-core";
+import { prepareTextScale } from "../../../scripts/layout";
 import { LOCALE_CODES } from "../src/i18n/config";
 
 const origin = new URL(process.argv[2] ?? "http://127.0.0.1:8789");
@@ -45,10 +46,6 @@ const paths = [
   "/confirmed",
   "/design-system",
 ];
-// The shared Button keeps shadcn's whitespace-nowrap, so the design-system
-// specimens cannot wrap at 200% yet; that reference page is checked at 100%.
-const textScalePaths = paths.filter((path) => path !== "/design-system");
-
 /** True once site-header-menu.tsx has published the header's real height. */
 const headerMeasured = () => {
   const header = document.querySelector("header");
@@ -266,6 +263,12 @@ try {
     "static",
     "Without JavaScript the header must not stick",
   );
+  assert(
+    !(await noScript
+      .getByRole("button", { name: "Menu: Open navigation" })
+      .isVisible()),
+    "Without JavaScript only the expanded navigation should be available",
+  );
   await noScript.close();
 
   const appearance = await browser.newPage({
@@ -369,6 +372,18 @@ try {
   await appearance.waitForFunction(() =>
     document.documentElement.classList.contains("dark"),
   );
+  await appearance.keyboard.press("Escape");
+  await appearance.setViewportSize({ width: 1280, height: 800 });
+  const languages = appearance
+    .locator("header details[data-lang-menu]")
+    .first();
+  await languages.locator("summary").click();
+  await languages.locator("a[data-locale]").last().press("Tab");
+  assert.equal(
+    await languages.getAttribute("open"),
+    null,
+    "Tab past the last language closes the list without trapping focus",
+  );
   await appearance.close();
 
   const layouts = [
@@ -376,7 +391,7 @@ try {
     ...TEXT_SCALE_WIDTHS.map((width) => ({
       width,
       textScale: 2,
-      paths: textScalePaths,
+      paths,
     })),
   ];
   for (const layout of layouts) {
@@ -411,25 +426,7 @@ try {
               throw error;
             },
           );
-        await page.evaluate(async () => {
-          await document.fonts.ready;
-        });
-        if (layout.textScale === 2) {
-          await page.evaluate(() => {
-            // Simulate text-only enlargement, including fixed-pixel font
-            // sizes. Snapshot first so nested relative sizes are not
-            // multiplied twice.
-            const fonts = Array.from(
-              document.querySelectorAll<HTMLElement>("body, body *"),
-              (element) => ({
-                element,
-                size: Number.parseFloat(getComputedStyle(element).fontSize),
-              }),
-            );
-            for (const { element, size } of fonts)
-              element.style.fontSize = `${size * 2}px`;
-          });
-        }
+        await page.evaluate(prepareTextScale, layout.textScale);
         await page.waitForFunction(headerMeasured).catch(() => {
           throw new Error(
             "--site-header-height never matched the header height (did the header hydrate?)",
@@ -550,6 +547,7 @@ try {
   // usable after hydration, not merely fit in the server-rendered page.
   const page = await browser.newPage({
     viewport: { width: 375, height: 812 },
+    hasTouch: true,
     reducedMotion: "reduce",
   });
   await page.goto(origin.toString(), { waitUntil: "load" });
@@ -661,6 +659,43 @@ try {
     () =>
       (document.querySelector("section[tabindex='0']")?.scrollLeft ?? 0) > 0,
   );
+
+  await page.setViewportSize({ width: 568, height: 320 });
+  await menu.tap();
+  await language.locator("summary").tap();
+  const lastLocale = language.locator("a[data-locale]").last();
+  const destination = await lastLocale.evaluate(
+    (link: HTMLAnchorElement) => link.href,
+  );
+  await lastLocale.tap();
+  await page.waitForURL(destination);
+
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto(new URL("/privacy", origin).href);
+  await page.evaluate(prepareTextScale, 2);
+  const table = page.locator("div[tabindex='0']:has(> table a)").first();
+  await table.press("ArrowRight");
+  await page.waitForFunction(
+    () =>
+      (document.querySelector("div[tabindex='0']:has(> table a)")?.scrollLeft ??
+        0) > 0,
+  );
+  await page.keyboard.press("Tab");
+  assert(
+    await table.evaluate((wrapper) => {
+      const link = document.activeElement;
+      if (!(link instanceof HTMLAnchorElement) || !wrapper.contains(link))
+        return false;
+      const rect = link.getBoundingClientRect();
+      const frame = wrapper.getBoundingClientRect();
+      return (
+        rect.left >= frame.left &&
+        rect.right <= frame.right &&
+        rect.height >= 44
+      );
+    }),
+    "Long privacy links fit the scrollable table and are reachable from the keyboard",
+  );
   await page.close();
 } finally {
   await browser.close();
@@ -670,5 +705,5 @@ try {
 
 if (failures.length) process.exit(1);
 console.log(
-  `PASS: ${paths.length} pages at ${WIDTHS.join(", ")}px and ${textScalePaths.length} pages with simulated 200% text at ${TEXT_SCALE_WIDTHS.join(" and ")}px, menus closed and open: no clipped text, labels larger than their control, sideways scroll or covered anchors; no-script, appearance, fragment, skip link, keyboard and preview controls`,
+  `PASS: ${paths.length} pages at ${WIDTHS.join(", ")}px and with simulated 200% text at ${TEXT_SCALE_WIDTHS.join(" and ")}px, menus closed and open: no clipped text, labels larger than their control, sideways scroll or covered anchors; no-script, appearance, fragment, skip link, keyboard and preview controls`,
 );

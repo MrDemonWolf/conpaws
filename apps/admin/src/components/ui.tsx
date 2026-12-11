@@ -1,10 +1,11 @@
 import { Badge } from "@conpaws/ui/components/badge";
 import { buttonVariants } from "@conpaws/ui/components/button";
-import { Card, CardContent } from "@conpaws/ui/components/card";
+import { Card, CardContent, cardClassName } from "@conpaws/ui/components/card";
 import { Input } from "@conpaws/ui/components/input";
 import { Textarea } from "@conpaws/ui/components/textarea";
+import { formControlClassName } from "@conpaws/ui/lib/form-control";
 import { cn } from "@conpaws/ui/lib/utils";
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, ChevronDown } from "lucide-react";
 import type {
   InputHTMLAttributes,
   ReactNode,
@@ -32,17 +33,17 @@ export function PageHeading({
             {eyebrow}
           </p>
         ) : null}
-        <h1 className="font-display text-3xl font-bold tracking-tight text-[#091533] sm:text-[34px]">
+        <h1 className="font-display text-[1.375rem] font-bold leading-tight tracking-tight text-[#091533] min-[360px]:text-3xl sm:text-[34px]">
           {title}
         </h1>
         {description ? (
-          <p className="mt-2 max-w-2xl text-[15px] leading-6 text-slate-600">
+          <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-slate-600">
             {description}
           </p>
         ) : null}
       </div>
       {action ? (
-        <div className="w-full shrink-0 [&>a]:w-full [&>button]:w-full sm:w-auto sm:[&>a]:w-auto sm:[&>button]:w-auto">
+        <div className="w-full max-w-full shrink-0 [&>a]:w-full [&>button]:w-full sm:w-auto sm:[&>a]:w-auto sm:[&>button]:w-auto">
           {action}
         </div>
       ) : null}
@@ -105,10 +106,7 @@ export function Surface({
     <section
       id={id}
       data-slot="card"
-      className={cn(
-        "overflow-hidden rounded-xl border border-border bg-card text-card-foreground shadow-sm",
-        className,
-      )}
+      className={cn(cardClassName, "overflow-hidden", className)}
     >
       {children}
     </section>
@@ -146,7 +144,7 @@ function LabeledControl({
   const descriptions = [errorId, hintId, describedBy].filter(Boolean).join(" ");
 
   return (
-    <div className={cn("block", className)}>
+    <div className={cn("block min-w-0", className)}>
       <label
         htmlFor={controlId}
         className="mb-1.5 block text-sm font-semibold text-slate-800"
@@ -170,7 +168,7 @@ function LabeledControl({
       {hint ? (
         <span
           id={hintId}
-          className="mt-1.5 block text-xs leading-5 text-slate-500"
+          className="mt-1.5 block text-xs leading-relaxed text-slate-500"
         >
           {hint}
         </span>
@@ -218,13 +216,22 @@ export function SelectField({
       describedBy={props["aria-describedby"]}
     >
       {(attributes) => (
-        <select
-          {...props}
-          {...attributes}
-          className="min-h-11 w-full rounded-md border border-input bg-background px-3 text-base text-foreground shadow-sm outline-none transition focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/25 md:text-sm"
-        >
-          {children}
-        </select>
+        <div className="relative">
+          <select
+            {...props}
+            {...attributes}
+            className={cn(
+              formControlClassName,
+              "h-[max(2.75rem,1.8em)] appearance-none pr-9 leading-normal forced-colors:appearance-auto",
+            )}
+          >
+            {children}
+          </select>
+          <ChevronDown
+            aria-hidden="true"
+            className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-slate-600 forced-colors:hidden"
+          />
+        </div>
       )}
     </LabeledControl>
   );
@@ -280,7 +287,7 @@ export function StatusPill({
       variant="outline"
       data-status={normalized}
       className={cn(
-        "rounded-full px-2.5 font-semibold",
+        "max-w-full shrink-0 rounded-full px-2.5 text-center leading-tight",
         label ? undefined : "capitalize",
         statusStyles[normalized] ?? statusStyles.draft,
       )}
@@ -308,7 +315,7 @@ export function Banner({
   return (
     <div
       role={tone === "error" ? "alert" : "status"}
-      className={`mb-5 rounded-lg border px-4 py-3 text-sm leading-6 ${styles}`}
+      className={`mb-5 rounded-lg border px-4 py-3 text-sm leading-relaxed ${styles}`}
     >
       {children}
     </div>
@@ -336,13 +343,13 @@ export function StatCard({
   };
   return (
     <Card className="shadow-none">
-      <CardContent className="min-h-[132px] p-4 sm:min-h-[124px] sm:p-4">
-        <div className="flex items-start justify-between gap-2">
-          <p className="pr-1 text-xs font-semibold text-slate-600 sm:text-sm">
+      <CardContent className="min-h-[132px] p-3 sm:min-h-[124px] sm:p-4">
+        <div className="flex flex-wrap-reverse items-center justify-between gap-2">
+          <p className="text-xs font-semibold text-slate-600 sm:text-sm">
             {label}
           </p>
           <span
-            className={`grid size-9 shrink-0 place-items-center rounded-lg ${tones[accent]}`}
+            className={`grid size-8 shrink-0 place-items-center rounded-lg sm:size-9 ${tones[accent]}`}
           >
             {icon ?? (
               <CalendarDays className="size-[18px]" aria-hidden="true" />
@@ -353,7 +360,7 @@ export function StatCard({
           <p className="font-display text-2xl font-bold tabular-nums leading-none text-[#091533]">
             {value}
           </p>
-          <p className="mt-1.5 text-[11px] leading-4 text-slate-500 sm:text-xs sm:leading-5">
+          <p className="mt-1.5 text-xs leading-snug text-muted-foreground">
             {detail}
           </p>
         </div>
@@ -377,7 +384,7 @@ export function EmptyState({
         <CalendarDays className="size-5" aria-hidden="true" />
       </span>
       <h3 className="text-base font-semibold text-[#091533]">{title}</h3>
-      <p className="mt-2 max-w-md text-sm leading-6 text-slate-600">
+      <p className="mt-2 max-w-md text-sm leading-relaxed text-slate-600">
         {description}
       </p>
       {action ? <div className="mt-5">{action}</div> : null}

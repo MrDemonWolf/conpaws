@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium, type Page } from "playwright-core";
+import { prepareTextScale } from "../../../scripts/layout";
 
 async function deliveredCode(log: string, address: string) {
   const prefix = `[local only] ConPaws Admin code for ${address}: `;
@@ -17,10 +18,18 @@ async function deliveredCode(log: string, address: string) {
   throw new Error("Local mailbox timeout");
 }
 
-async function signIn(page: Page, origin: URL, role: string, log: string) {
+const address = (alias: string) => `${alias}@journey.example.test`;
+
+async function signIn(
+  page: Page,
+  origin: URL,
+  alias: string,
+  log: string,
+  badge = alias,
+) {
   page.setDefaultTimeout(10_000);
   page.setDefaultNavigationTimeout(20_000);
-  const email = `${role}@journey.example.test`;
+  const email = address(alias);
   await page.goto(new URL("/conventions", origin).href);
   await page.waitForURL("**/sign-in?next=*");
   await page.getByLabel("Email address").fill(email);
@@ -28,10 +37,87 @@ async function signIn(page: Page, origin: URL, role: string, log: string) {
   await page.waitForURL("**/sign-in/code");
   await page.getByLabel("8-digit code").fill(await deliveredCode(log, email));
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await page.getByLabel("Display name").fill(`Fictional ${role}`);
+  await page.getByLabel("Display name").fill(`Fictional ${alias}`);
   await page.getByRole("button", { name: "Continue" }).click();
   await page.waitForURL("**/conventions");
-  await page.getByLabel(`Account: Fictional ${role}, ${role}`).waitFor();
+  await page.getByLabel(`Account: Fictional ${alias}, ${badge}`).waitFor();
+}
+
+async function invite(
+  page: Page,
+  alias: string,
+  orgRole?: "org_owner" | "org_editor",
+) {
+  const send = page.getByRole("button", { name: "Send invite" });
+  const form = page.locator("form").filter({ has: send });
+  await form.getByLabel("Email address").fill(address(alias));
+  if (orgRole) await form.getByLabel("Org role").selectOption(orgRole);
+  await send.click();
+  await page.waitForURL(/\?saved=invite(?:-unsent)?$/);
+}
+
+async function publish(page: Page, revision: number) {
+  await page
+    .getByLabel("Change summary")
+    .fill(`Fictional revision ${revision}`);
+  await page
+    .getByRole("button", { name: `Publish revision ${revision}` })
+    .click();
+  await page.waitForURL(`**?published=${revision}`);
+  await page.reload();
+  await page
+    .getByText(`Revision v${revision} is the current published revision.`)
+    .waitFor();
+}
+
+// A native select can truncate its label without making the page scroll.
+function statusOptionsFit(element: Element) {
+  const style = getComputedStyle(element);
+  if (!(element instanceof HTMLSelectElement) || element.selectedIndex < 0)
+    return false;
+  const context = document.createElement("canvas").getContext("2d");
+  if (!context) return false;
+  context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+  const available =
+    element.clientWidth -
+    Number.parseFloat(style.paddingLeft) -
+    Number.parseFloat(style.paddingRight);
+  return (
+    element.getBoundingClientRect().height >= 44 &&
+    Array.from(element.options).every(
+      (option) => context.measureText(option.label).width <= available,
+    )
+  );
+}
+
+function measureMobileLayout(nav: Element) {
+  const root = document.documentElement;
+  const links = Array.from(nav.querySelectorAll("a"));
+  const boxes = links.map((link) => link.getBoundingClientRect());
+  return {
+    scrolls: root.scrollWidth > root.clientWidth,
+    navigationFits:
+      links.length === 5 &&
+      links.every((link) => link.scrollWidth <= link.clientWidth + 1) &&
+      boxes.every(
+        (box, index) =>
+          box.width >= 44 &&
+          box.height >= 44 &&
+          box.left >= 0 &&
+          box.right <= root.clientWidth &&
+          box.top >= 0 &&
+          box.bottom <= root.clientHeight &&
+          boxes
+            .slice(index + 1)
+            .every(
+              (other) =>
+                box.right <= other.left ||
+                other.right <= box.left ||
+                box.bottom <= other.top ||
+                other.bottom <= box.top,
+            ),
+      ),
+  };
 }
 
 /** Run against a fresh migrated catalog with ADMIN_DEV_EMAIL unset. */
@@ -40,14 +126,12 @@ export async function workerJourney(origin: URL, log: string) {
   const browser = await chromium.launch();
   let stage = "first-owner sign-in";
   try {
-    const owner = await browser.newPage();
+    const owner = await browser.newPage({ hasTouch: true });
     await signIn(owner, origin, "owner", log);
 
     stage = "owner invite";
     await owner.goto(new URL("/team", origin).href);
-    await owner.getByLabel("Email address").fill("editor@journey.example.test");
-    await owner.getByRole("button", { name: "Send invite" }).click();
-    await owner.waitForURL(/\/team\?saved=invite(?:-unsent)?$/);
+    await invite(owner, "editor");
     await owner.reload();
     await owner.getByRole("button", { name: "Withdraw" }).waitFor();
 
@@ -67,12 +151,16 @@ export async function workerJourney(origin: URL, log: string) {
     await editor
       .getByLabel("Official organizer website")
       .fill("https://example.test/journey");
+    await editor.getByLabel("Organizer source checked").fill("2026-01-01");
     await editor.getByRole("button", { name: "Save as private draft" }).click();
     await editor.waitForURL(/\/conventions\/[0-9a-f-]{36}$/);
     await editor.reload();
     await editor.getByRole("heading", { name, exact: true }).waitFor();
 
     await editor.locator('[data-status="draft"]').first().waitFor();
+    const convention = new URL(editor.url());
+    stage = "first staff publication";
+    await publish(editor, 1);
 
     stage = "editor team permissions";
     await editor.goto(new URL("/team", origin).href);
@@ -98,8 +186,160 @@ export async function workerJourney(origin: URL, log: string) {
       await owner.getByRole("button", { name: "Withdraw" }).count(),
       0,
     );
+    stage = "organization hand-over";
+    const org = "Fictional Journey Guild";
+    await owner.goto(new URL("/organizations", origin).href);
+    await owner.getByLabel("Organization name").fill(org);
+    await owner.getByRole("button", { name: "Create organization" }).click();
+    await owner.waitForURL("**?saved=created");
+    await owner
+      .getByLabel("Convention", { exact: true })
+      .selectOption(convention.pathname.slice("/conventions/".length));
+    await owner.getByRole("button", { name: "Hand over", exact: true }).click();
+    await owner.waitForURL("**?saved=attached");
+    await invite(owner, "lead", "org_owner");
+
+    stage = "organization owner access";
+    const lead = await browser.newPage({
+      viewport: { width: 390, height: 844 },
+    });
+    await signIn(lead, origin, "lead", log, `Org owner · ${org}`);
+    assert.equal(
+      await lead.getByText("ConPaws Preview Con", { exact: false }).count(),
+      0,
+    );
+    assert.equal(
+      await lead
+        .locator('a[href="/conventions/new"], a[href="/organizations"]')
+        .count(),
+      0,
+    );
+    await lead
+      .getByRole("link", { name: new RegExp(name) })
+      .first()
+      .click();
+    await lead.waitForURL(convention.href);
+    await lead
+      .getByText(
+        /Provided by ConPaws staff.*until the next publish.*Listed by the convention/,
+      )
+      .waitFor();
+
+    stage = "organization team invite";
+    const team = new URL("/team", origin).href;
+    await lead.goto(team);
+    await invite(lead, "partner", "org_editor");
+    const partner = await browser.newPage();
+    await signIn(partner, origin, "partner", log, `Org editor · ${org}`);
+    await partner.goto(team);
+    await partner
+      .getByRole("listitem")
+      .filter({ hasText: "Fictional lead" })
+      .waitFor();
+    assert.equal(
+      await partner.getByRole("button", { name: "Send invite" }).count(),
+      0,
+    );
+
+    stage = "organization publication";
+    await partner.goto(convention.href);
+    await publish(partner, 2);
+    await partner
+      .getByText(/Public label: “Listed by the convention”/)
+      .waitFor();
+
+    stage = "organization removal and loss of access";
+    await lead.goto(team);
+    await lead
+      .getByRole("button", { name: `Remove ${address("partner")}` })
+      .click();
+    await lead.waitForURL("**?saved=removed");
+    await partner.reload();
+    await partner.waitForURL("**/sign-in?next=*");
+
+    stage = "mobile layout";
+    await owner.setViewportSize({ width: 320, height: 800 });
+    const nav = owner.getByRole("navigation", { name: "Main navigation" });
+    for (const path of [
+      "/conventions",
+      "/conventions/new",
+      "/overview",
+      "/organizations",
+      "/team",
+      "/activity",
+      "/account",
+    ]) {
+      stage = `mobile navigation to ${path}`;
+      assert((await owner.goto(new URL(path, origin).href))?.ok());
+      assert.equal(new URL(owner.url()).pathname, path);
+      for (const scale of [1, 2]) {
+        const label = `${path} at 320px with ${scale * 100}% text`;
+        stage = `mobile layout on ${label}`;
+        await owner.evaluate(prepareTextScale, scale);
+        const { scrolls, navigationFits } =
+          await nav.evaluate(measureMobileLayout);
+        stage = `document width on ${label}`;
+        assert(!scrolls);
+        stage = `navigation targets on ${label}`;
+        assert(navigationFits);
+        if (path === "/conventions") {
+          stage = `status filter on ${label}`;
+          assert(
+            await owner
+              .getByRole("combobox", { name: "Status", exact: true })
+              .evaluate(statusOptionsFit),
+          );
+          stage = `keyboard focus on the first result on ${label}`;
+          await owner
+            .getByRole("button", { name: "Filter", exact: true })
+            .press("Tab");
+          assert(
+            await owner.locator("main ul a:focus-visible").evaluate((link) => {
+              // An outside outline disappears when the card clips the row.
+              const style = getComputedStyle(link);
+              const width = Number.parseFloat(style.outlineWidth);
+              return (
+                width > 0 && Number.parseFloat(style.outlineOffset) <= -width
+              );
+            }),
+          );
+        }
+      }
+    }
+    stage = "landscape header panels";
+    await owner.setViewportSize({ width: 568, height: 320 });
+    await owner.goto(new URL("/conventions", origin).href);
+    const install = owner.getByRole("button", { name: "Install", exact: true });
+    const help = owner.getByRole("button", {
+      name: "Close install instructions",
+    });
+    const account = owner.locator('summary[aria-label^="Account:"]');
+    const signOut = owner.getByRole("button", {
+      name: "Sign out",
+      exact: true,
+    });
+    await install.tap();
+    await help.waitFor();
+    await owner.keyboard.press("Escape");
+    await help.waitFor({ state: "hidden" });
+    assert(
+      await install.evaluate((button) => button === document.activeElement),
+    );
+    await install.tap();
+    await help.waitFor();
+    await account.tap();
+    await help.waitFor({ state: "hidden" });
+    await signOut.waitFor();
+    await owner.keyboard.press("Escape");
+    await signOut.waitFor({ state: "hidden" });
+    assert(
+      await account.evaluate((button) => button === document.activeElement),
+    );
     console.log(
-      "PASS: local Worker owner setup, invite acceptance, editor permissions, draft persistence and sign-out",
+      "PASS: local admin navigation at 320px with 100% and 200% text and landscape header controls",
+    );
+    console.log(
+      "PASS: local owner setup, invites, scoped access, draft, hand-over, publication, removal and sign-out",
     );
     return (await owner.context().cookies(origin.href))
       .map(({ name, value }) => `${name}=${value}`)

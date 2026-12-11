@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Icon } from "./icons";
+import { useHeaderPanel } from "./use-header-panel";
 
 type InstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -52,7 +53,7 @@ export function PwaRuntime() {
       data-offline-status
       role="status"
       aria-live="polite"
-      className="sticky top-[var(--admin-header-height)] z-10 border-b border-amber-300 bg-amber-50 px-4 py-3 text-sm leading-5 text-amber-950 sm:px-6"
+      className="sticky top-[var(--admin-header-height)] z-10 border-b border-amber-300 bg-amber-50 px-4 py-3 text-sm leading-normal text-amber-950 sm:px-6"
     >
       <strong className="font-bold">You’re offline.</strong> Reconnect before
       saving or publishing. Private schedules aren’t cached for offline use.
@@ -67,6 +68,15 @@ export function InstallAppButton() {
   const [installed, setInstalled] = useState(false);
   const [appleMobile, setAppleMobile] = useState(false);
   const [showInstructions, setShowInstructions] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const panel = useHeaderPanel<HTMLDivElement>((_, restoreFocus) => {
+    if (showInstructions) closeInstructions(restoreFocus);
+  });
+
+  function closeInstructions(restoreFocus: boolean) {
+    setShowInstructions(false);
+    if (restoreFocus) trigger.current?.focus();
+  }
 
   useEffect(() => {
     const standalone = window.matchMedia("(display-mode: standalone)");
@@ -114,23 +124,24 @@ export function InstallAppButton() {
   }
 
   return (
-    <div className="relative shrink-0">
+    <div ref={panel} className="shrink-0 sm:relative">
       <button
+        ref={trigger}
         type="button"
         aria-expanded={showInstructions}
-        aria-controls="pwa-install-help"
+        aria-controls={showInstructions ? "pwa-install-help" : undefined}
         onClick={installOrExplain}
-        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-sky-200 bg-sky-50 px-2.5 text-xs font-semibold text-sky-950 transition hover:bg-sky-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-200 sm:px-3 sm:text-sm"
+        className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg border border-sky-200 bg-sky-50 px-2.5 text-xs font-semibold text-sky-950 transition hover:bg-sky-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-200 sm:px-3 sm:text-sm"
       >
-        <Icon name="plus" className="size-4" />
-        Install
+        <Icon name="download" className="size-4" />
+        <span className="sr-only sm:not-sr-only">Install</span>
       </button>
       {showInstructions ? (
         <div
           id="pwa-install-help"
           role="status"
           aria-live="polite"
-          className="absolute right-0 top-full z-30 mt-2 w-[min(19rem,calc(100vw-2rem))] rounded-2xl border border-slate-200 bg-white p-4 text-sm leading-5 text-slate-700 shadow-xl"
+          className="admin-header-panel right-4 top-full w-[19rem] rounded-2xl border border-slate-200 bg-white p-4 text-sm leading-normal text-slate-700 shadow-xl sm:right-0"
         >
           <div className="flex items-start justify-between gap-3">
             <p className="font-semibold text-[#091533]">
@@ -139,7 +150,7 @@ export function InstallAppButton() {
             <button
               type="button"
               aria-label="Close install instructions"
-              onClick={() => setShowInstructions(false)}
+              onClick={() => closeInstructions(true)}
               className="-mr-2 -mt-2 grid size-11 shrink-0 place-items-center rounded-lg text-lg text-slate-500 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-200"
             >
               ×

@@ -20,7 +20,7 @@ import { localeHref, publishedLocales } from "@/i18n/routing";
  *     truncated: an ellipsis would hide the current language from exactly the
  *     person who cannot read the page around it.
  *   - `hreflang` on every option, so the link says what it leads to.
- *   - Closes on Escape and on a click outside.
+ *   - Closes on Escape, outside clicks, or focus leaving the menu.
  *
  * The last one and the remembering of a choice are not in this file: they need
  * event listeners, and this component deliberately does not hydrate. They live
@@ -75,7 +75,7 @@ export function LanguageSwitcher({
         </span>
         <span
           aria-hidden="true"
-          className="shrink-0 text-primary transition group-open:rotate-180"
+          className="shrink-0 text-primary motion-safe:transition group-open:rotate-180"
         >
           ▾
         </span>

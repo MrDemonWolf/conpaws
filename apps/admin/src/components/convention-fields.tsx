@@ -136,7 +136,7 @@ export function ConventionFields({
 
       <fieldset
         id="organizer-source"
-        className="scroll-mt-36 grid gap-x-5 gap-y-4 sm:grid-cols-2"
+        className="grid gap-x-5 gap-y-4 sm:grid-cols-2"
       >
         <legend className="mb-1 w-full border-b border-slate-100 pb-3 font-display text-sm font-semibold text-[#091533]">
           Organizer and program
@@ -149,7 +149,7 @@ export function ConventionFields({
           label="Official organizer website"
           type="url"
           placeholder="https://example.org"
-          hint="Only HTTPS links are accepted. This stays in the private admin record."
+          hint="Use an HTTPS link. Attendees can see it when you publish."
           required
           className="sm:col-span-2"
         />

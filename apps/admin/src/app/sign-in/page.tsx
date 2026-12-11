@@ -107,7 +107,7 @@ export default async function SignInPage({
         </Button>
       </form>
       <EmailFromLink inputId="sign-in-email" />
-      <p className="mt-5 text-center text-xs leading-5 text-slate-500">
+      <p className="mt-5 text-center text-xs leading-relaxed text-slate-500">
         {setup
           ? "The first person to verify their email becomes the owner. After setup, access is by invitation."
           : "Only invited team members can sign in. If you need access, ask an owner to invite you."}

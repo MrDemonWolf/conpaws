@@ -82,6 +82,7 @@ if(best&&best!==D)location.replace("/"+best+location.search+location.hash);
 }
 }
 function shut(t){document.querySelectorAll("details[data-lang-menu][open]").forEach(function(d){if(!t||!d.contains(t)){d.open=false}})}
+document.addEventListener("focusin",function(e){shut(e.target)});
 document.addEventListener("click",function(e){
 var t=e.target;
 var a=t&&t.closest?t.closest("[data-locale]"):null;
