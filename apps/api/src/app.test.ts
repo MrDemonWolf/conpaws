@@ -73,28 +73,28 @@ describe("api.conpaws.com", () => {
     ).toBe(true);
   });
 
-  it("serves revision-keyed schedules with immutable caching", async () => {
-    const { database } = fakeD1([], {
-      snapshot_json: JSON.stringify(snapshot),
-    });
-    const bindings = env({ CATALOG_DB: database as unknown as D1Database });
-    const response = await app.request(
-      "/v1/editions/demo-id/schedule/2",
-      {},
-      bindings,
-    );
-    expect(response.status).toBe(200);
-    expect(await response.json()).toMatchObject({
-      revision: 2,
-      providedBy: "conpaws_staff",
-      officialUrl: snapshot.officialUrl,
-    });
-    expect(response.headers.get("cache-control")).toContain("immutable");
-    expect(
-      (await app.request("/v1/editions/demo-id/schedule/2?x=1", {}, bindings))
-        .status,
-    ).toBe(400);
-  });
+  it.each([
+    { published: undefined, expected: "conpaws_staff" },
+    { published: "organizer", expected: "organizer" },
+  ])(
+    "serves immutable revision-keyed schedules credited to $expected",
+    async ({ published, expected }) => {
+      const { database } = fakeD1([], {
+        snapshot_json: JSON.stringify({ ...snapshot, providedBy: published }),
+      });
+      const bindings = env({ CATALOG_DB: database as unknown as D1Database });
+      const path = "/v1/editions/demo-id/schedule/2";
+      const response = await app.request(path, {}, bindings);
+      expect(response.status).toBe(200);
+      expect(await response.json()).toMatchObject({
+        revision: 2,
+        providedBy: expected,
+        officialUrl: snapshot.officialUrl,
+      });
+      expect(response.headers.get("cache-control")).toContain("immutable");
+      expect((await app.request(`${path}?x=1`, {}, bindings)).status).toBe(400);
+    },
+  );
 
   it("rejects invalid revision keys and encoded aliases before D1", async () => {
     const { database, calls } = fakeD1([]);
