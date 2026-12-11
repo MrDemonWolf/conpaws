@@ -1,10 +1,11 @@
-import { Hono } from "hono";
+import { type Context, Hono } from "hono";
 import { cors } from "hono/cors";
 import type { Bindings } from "./bindings";
 import {
   getPublicPublishedRevisionSnapshot,
   getPublicPublishedSnapshot,
   listPublicPublishedSnapshots,
+  type PublicConvention,
   publicConventionSlugSchema,
 } from "./catalog";
 
@@ -19,20 +20,9 @@ import {
 
 // s-maxage is honoured by Workers Cache (enabled on the Worker in
 // alchemy.run.ts and wrangler.jsonc); max-age=0 keeps clients revalidating.
-const CATALOG_HEADERS = {
-  "Cache-Control": "public, max-age=0, s-maxage=30, stale-while-revalidate=120",
-  "X-Content-Type-Options": "nosniff",
-} as const;
-
-const NO_STORE_HEADERS = {
-  "Cache-Control": "no-store",
-  "X-Content-Type-Options": "nosniff",
-} as const;
-
-const NOT_FOUND_HEADERS = {
-  "Cache-Control": "public, max-age=0, s-maxage=30",
-  "X-Content-Type-Options": "nosniff",
-} as const;
+const CATALOG_CACHE =
+  "public, max-age=0, s-maxage=30, stale-while-revalidate=120";
+const REVISION_CACHE = "public, max-age=31536000, s-maxage=31536000, immutable";
 
 const CATALOG_ERRORS = {
   400: "invalid_request",
@@ -40,15 +30,61 @@ const CATALOG_ERRORS = {
   503: "catalog_unavailable",
 } as const;
 
-function catalogError(status: keyof typeof CATALOG_ERRORS) {
-  return Response.json(
-    { error: CATALOG_ERRORS[status] },
-    { status, headers: status === 404 ? NOT_FOUND_HEADERS : NO_STORE_HEADERS },
-  );
+function catalogJson(
+  body: unknown,
+  cacheControl = CATALOG_CACHE,
+  status = 200,
+) {
+  return Response.json(body, {
+    status,
+    headers: {
+      "Cache-Control": cacheControl,
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
 }
 
-function catalogJson(body: unknown) {
-  return Response.json(body, { headers: CATALOG_HEADERS });
+function catalogError(
+  status: keyof typeof CATALOG_ERRORS,
+  cacheControl = status === 404 ? "public, max-age=0, s-maxage=30" : "no-store",
+) {
+  return catalogJson({ error: CATALOG_ERRORS[status] }, cacheControl, status);
+}
+
+type CatalogRead = (c: Context<{ Bindings: Bindings }>) => Promise<Response>;
+
+function catalogRoute(read: CatalogRead): CatalogRead {
+  return async (c) => {
+    // Reject cache-busting variants before any D1 read, only on matched routes.
+    const { search, pathname } = new URL(c.req.url);
+    if (search) return catalogError(400);
+    if (pathname.includes("%")) return catalogError(404);
+    try {
+      return await read(c);
+    } catch {
+      return catalogError(503);
+    }
+  };
+}
+
+function bySlug(body: (convention: PublicConvention) => unknown) {
+  return catalogRoute(async (c) => {
+    const slug = publicConventionSlugSchema.safeParse(c.req.param("slug"));
+    if (!slug.success) return catalogError(404);
+    const convention = await getPublicPublishedSnapshot(c.env, slug.data);
+    return convention ? catalogJson(body(convention)) : catalogError(404);
+  });
+}
+
+function scheduleMetadata(convention: PublicConvention) {
+  return {
+    version: 1,
+    conventionId: convention.id,
+    slug: convention.slug,
+    revision: convention.revision,
+    timezone: convention.timezone,
+    status: convention.scheduleStatus,
+  };
 }
 
 export function createApp() {
@@ -68,11 +104,9 @@ export function createApp() {
     c.json({ status: "ok" }, 200, { "Cache-Control": "no-store" }),
   );
 
-  // Queries do not change catalog results; reject cache-busting variants before they fan out D1 reads.
-  app.get("/v1/conventions", async (c) => {
-    if (new URL(c.req.url).search) return catalogError(400);
-    if (new URL(c.req.url).pathname.includes("%")) return catalogError(404);
-    try {
+  app.get(
+    "/v1/conventions",
+    catalogRoute(async (c) => {
       const conventions = await listPublicPublishedSnapshots(c.env);
       return catalogJson({
         version: 1,
@@ -81,93 +115,50 @@ export function createApp() {
           sessions: [],
         })),
       });
-    } catch {
-      return catalogError(503);
-    }
-  });
+    }),
+  );
 
-  app.get("/v1/conventions/:slug", async (c) => {
-    if (new URL(c.req.url).search) return catalogError(400);
-    if (new URL(c.req.url).pathname.includes("%")) return catalogError(404);
-    const slug = publicConventionSlugSchema.safeParse(c.req.param("slug"));
-    if (!slug.success) return catalogError(404);
-    try {
-      const convention = await getPublicPublishedSnapshot(c.env, slug.data);
-      if (!convention) return catalogError(404);
-      return catalogJson({ version: 1, convention });
-    } catch {
-      return catalogError(503);
-    }
-  });
+  app.get(
+    "/v1/conventions/:slug",
+    bySlug((convention) => ({ version: 1, convention })),
+  );
 
-  app.get("/v1/conventions/:slug/schedule", async (c) => {
-    if (new URL(c.req.url).search) return catalogError(400);
-    if (new URL(c.req.url).pathname.includes("%")) return catalogError(404);
-    const slug = publicConventionSlugSchema.safeParse(c.req.param("slug"));
-    if (!slug.success) return catalogError(404);
-    try {
-      const convention = await getPublicPublishedSnapshot(c.env, slug.data);
-      if (!convention) return catalogError(404);
-      return catalogJson({
-        version: 1,
-        conventionId: convention.id,
-        slug: convention.slug,
-        revision: convention.revision,
-        timezone: convention.timezone,
-        status: convention.scheduleStatus,
-        sessions: convention.sessions,
-      });
-    } catch {
-      return catalogError(503);
-    }
-  });
+  app.get(
+    "/v1/conventions/:slug/schedule",
+    bySlug((convention) => ({
+      ...scheduleMetadata(convention),
+      sessions: convention.sessions,
+    })),
+  );
 
-  app.get("/v1/editions/:id/schedule/:revision", async (c) => {
-    if (new URL(c.req.url).search) return catalogError(400);
-    if (new URL(c.req.url).pathname.includes("%")) return catalogError(404);
-    const id = c.req.param("id");
-    const revisionText = c.req.param("revision");
-    if (!id || !/^[1-9]\d*$/.test(revisionText)) return catalogError(404);
-    const revision = Number(revisionText);
-    if (!Number.isSafeInteger(revision)) return catalogError(404);
-    try {
+  app.get(
+    "/v1/editions/:id/schedule/:revision",
+    catalogRoute(async (c) => {
+      const id = c.req.param("id");
+      const revisionText = c.req.param("revision");
+      if (!id || !revisionText || !/^[1-9]\d*$/.test(revisionText))
+        return catalogError(404);
+      const revision = Number(revisionText);
+      if (!Number.isSafeInteger(revision)) return catalogError(404);
       const convention = await getPublicPublishedRevisionSnapshot(
         c.env,
         id,
         revision,
       );
       if (!convention) return catalogError(404);
-      return Response.json(
+      return catalogJson(
         {
-          version: 1,
-          conventionId: convention.id,
-          slug: convention.slug,
-          revision: convention.revision,
-          timezone: convention.timezone,
-          status: convention.scheduleStatus,
+          ...scheduleMetadata(convention),
           providedBy: convention.providedBy,
           officialUrl: convention.officialUrl,
           sessions: convention.sessions,
         },
-        {
-          headers: {
-            "Cache-Control":
-              "public, max-age=31536000, s-maxage=31536000, immutable",
-            "X-Content-Type-Options": "nosniff",
-          },
-        },
+        REVISION_CACHE,
       );
-    } catch {
-      return catalogError(503);
-    }
-  });
-
-  app.notFound(() =>
-    Response.json(
-      { error: "not_found" },
-      { status: 404, headers: NO_STORE_HEADERS },
-    ),
+    }),
   );
+
+  app.notFound(() => catalogError(404, "no-store"));
 
   return app;
 }

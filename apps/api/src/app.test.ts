@@ -84,7 +84,11 @@ describe("api.conpaws.com", () => {
       bindings,
     );
     expect(response.status).toBe(200);
-    expect(((await response.json()) as { revision: number }).revision).toBe(2);
+    expect(await response.json()).toMatchObject({
+      revision: 2,
+      providedBy: "conpaws_staff",
+      officialUrl: snapshot.officialUrl,
+    });
     expect(response.headers.get("cache-control")).toContain("immutable");
     expect(
       (await app.request("/v1/editions/demo-id/schedule/2?x=1", {}, bindings))
@@ -98,6 +102,7 @@ describe("api.conpaws.com", () => {
     for (const path of [
       "/v1/editions/demo-id/schedule/0",
       "/v1/editions/demo-id/schedule/01",
+      "/v1/editions/demo-id/schedule/9007199254740993",
       "/v1/editions/demo-id/schedule/%32",
       "/v1/editions/%64emo-id/schedule/2",
       "/v1/conventions/demo%2Dcon",
@@ -137,6 +142,8 @@ describe("api.conpaws.com", () => {
       status: "partial",
     });
     expect(body.sessions.map((session) => session.id)).toEqual(["event-one"]);
+    expect(body).not.toHaveProperty("providedBy");
+    expect(body).not.toHaveProperty("officialUrl");
   });
 
   it("returns 404 for an unpublished slug and 503 without the catalog binding", async () => {
@@ -183,6 +190,7 @@ describe("api.conpaws.com", () => {
       "/v1/conventions?ignored=1",
       "/v1/conventions/nobody?ignored=1",
       "/v1/conventions/nobody/schedule?ignored=1",
+      "/v1/conventions/demo%2Dcon?ignored=1",
     ]) {
       const response = await app.request(path, {}, bindings);
       expect(response.status).toBe(400);
@@ -193,8 +201,24 @@ describe("api.conpaws.com", () => {
     expect(calls).toEqual([]);
   });
 
-  it("does not serve the catalog under the old /api prefix", async () => {
-    const response = await app.request("/api/v1/conventions", {}, env());
-    expect(response.status).toBe(404);
+  it("keeps catalog URL checks scoped to reads of known routes", async () => {
+    const path = "/v1/conventions?ignored=1";
+    const head = await app.request(path, { method: "HEAD" }, env());
+    expect(head.status).toBe(400);
+    expect(await head.text()).toBe("");
+    const preflight = await app.request(path, { method: "OPTIONS" }, env());
+    expect(preflight.status).toBe(204);
+    expect(preflight.headers.get("access-control-allow-methods")).toBe(
+      "GET,HEAD,OPTIONS",
+    );
+
+    for (const response of [
+      await app.request(path, { method: "POST" }, env()),
+      await app.request("/v1/unknown?ignored=1", {}, env()),
+      await app.request("/api/v1/conventions", {}, env()),
+    ]) {
+      expect(response.status).toBe(404);
+      expect(response.headers.get("cache-control")).toBe("no-store");
+    }
   });
 });
