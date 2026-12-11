@@ -312,6 +312,7 @@
   },
   "home": {
     "title": "コンベンション",
+    "shortTitle": "ホーム",
     "addConvention": "コンベンションを追加",
     "empty": {
       "title": "コンベンションはまだありません",

@@ -322,6 +322,7 @@
   },
   "home": {
     "title": "Konwenty",
+    "shortTitle": "Start",
     "addConvention": "Dodaj Konwent",
     "empty": {
       "title": "Brak konwentów",

@@ -312,6 +312,7 @@
   },
   "home": {
     "title": "컨벤션",
+    "shortTitle": "홈",
     "addConvention": "컨벤션 추가",
     "empty": {
       "title": "아직 컨벤션이 없어요",

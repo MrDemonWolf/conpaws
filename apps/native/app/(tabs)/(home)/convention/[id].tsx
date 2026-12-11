@@ -1378,7 +1378,10 @@ export default function ConventionDetailScreen() {
     <View className="flex-1 bg-background" collapsable={false}>
       <Stack.Screen
         options={{
-          title: convention.name,
+          title:
+            process.env.EXPO_OS === "android"
+              ? t("schedule.title")
+              : convention.name,
           headerLargeTitleEnabled: process.env.EXPO_OS === "ios",
           headerLargeTitleShadowVisible: false,
         }}
@@ -1500,7 +1503,10 @@ export default function ConventionDetailScreen() {
           fontScale,
           nowHeroOnly,
         )}
-        scrollEnabled={canScrollSchedule(showsHeader, fontScale)}
+        scrollEnabled={canScrollSchedule(
+          showsHeader || process.env.EXPO_OS === "android",
+          fontScale,
+        )}
         sections={sections}
         keyExtractor={(row) => row.id}
         // Rows close over values that are not part of `sections`, and
@@ -1513,6 +1519,11 @@ export default function ConventionDetailScreen() {
         stickySectionHeadersEnabled={false}
         ListHeaderComponent={
           <View>
+            {process.env.EXPO_OS === "android" ? (
+              <Text variant="h2" className="px-4 pt-2 pb-1">
+                {convention.name}
+              </Text>
+            ) : null}
             {convention ? (
               <SavedListingAttribution convention={convention} />
             ) : null}

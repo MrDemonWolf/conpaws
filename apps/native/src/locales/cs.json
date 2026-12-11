@@ -398,6 +398,7 @@
   "home": {
     "find": "Najít můj con",
     "title": "Cony",
+    "shortTitle": "Domů",
     "addConvention": "Přidat con",
     "empty": {
       "title": "Zatím žádné cony",

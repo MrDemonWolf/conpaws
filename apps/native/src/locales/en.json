@@ -384,6 +384,7 @@
   },
   "home": {
     "title": "Conventions",
+    "shortTitle": "Home",
     "find": "Find my convention",
     "addConvention": "Add convention",
     "empty": {

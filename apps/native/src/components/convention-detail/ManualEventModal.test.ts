@@ -104,6 +104,15 @@ describe("ManualEventModal", () => {
     expect(picker).toMatch(/range:\s*minimumDate\s*\|\|\s*maximumDate/);
   });
 
+  it("lets the entire optional end row toggle one accessible switch", () => {
+    const row = modalSource().match(/<Row\b.*?<\/Row>/s)?.[0];
+    expect(row).toContain('accessibilityRole="switch"');
+    expect(row).toContain("checked: includeEndTime");
+    expect(row).toContain("toggleEndTime(!includeEndTime)");
+    expect(row).toContain("onValueChange={toggleEndTime}");
+    expect(row).toContain("accessible={false}");
+  });
+
   it("lets distinct start and end labels wrap with larger text", () => {
     const field = readFileSync(
       path.join(__dirname, "NativeDateTimeField.tsx"),

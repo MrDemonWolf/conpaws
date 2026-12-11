@@ -312,6 +312,7 @@
   },
   "home": {
     "title": "Konventer",
+    "shortTitle": "Hjem",
     "addConvention": "Legg til konvent",
     "empty": {
       "title": "Ingen konventer ennå",

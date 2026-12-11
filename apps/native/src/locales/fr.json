@@ -385,6 +385,7 @@
   "home": {
     "find": "Trouver ma convention",
     "title": "Conventions",
+    "shortTitle": "Accueil",
     "addConvention": "Ajouter une Convention",
     "empty": {
       "title": "Aucune convention pour l'instant",

@@ -2,13 +2,21 @@ import { Redirect } from "expo-router";
 import { NativeTabs } from "expo-router/native-tabs";
 import { useTheme } from "expo-router/react-navigation";
 import { useTranslation } from "react-i18next";
+import { useWindowDimensions } from "react-native";
 import { useResolvedColorScheme } from "@/hooks/useResolvedColorScheme";
 import { ScreenErrorFallback } from "@/lib/error-fallback";
 import { getNativeMaterialColors } from "@/lib/native-material-colors";
 import { getCachedOnboardingFlag } from "@/lib/onboarding-storage";
+import { STACKED_FONT_SCALE } from "@/lib/text-scale";
 
 export default function TabsLayout() {
+  const { fontScale } = useWindowDimensions();
   const { t } = useTranslation();
+  const homeLabel = t(
+    process.env.EXPO_OS === "android" && fontScale >= STACKED_FONT_SCALE
+      ? "home.shortTitle"
+      : "home.title",
+  );
   const { colors } = useTheme();
   const materialColors = getNativeMaterialColors(useResolvedColorScheme());
 
@@ -32,9 +40,9 @@ export default function TabsLayout() {
       minimizeBehavior="never"
       disableTransparentOnScrollEdge
     >
-      <NativeTabs.Trigger name="(home)" accessibilityLabel={t("home.title")}>
+      <NativeTabs.Trigger name="(home)" accessibilityLabel={homeLabel}>
         <NativeTabs.Trigger.Icon sf="calendar" md="calendar_month" />
-        <NativeTabs.Trigger.Label>{t("home.title")}</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>{homeLabel}</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger
         name="schedule"

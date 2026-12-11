@@ -385,6 +385,7 @@
   "home": {
     "find": "Encuentra mi convención",
     "title": "Convenciones",
+    "shortTitle": "Inicio",
     "addConvention": "Agregar Convención",
     "empty": {
       "title": "Sin convenciones aún",

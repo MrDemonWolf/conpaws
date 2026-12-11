@@ -15,6 +15,7 @@ import {
   Card,
   Input,
   PRESS_DIM,
+  Row,
   SafeView,
   TAP_TARGET,
   Text,
@@ -95,6 +96,16 @@ function ManualEventModalContent({
     setError((current) =>
       current === "title" && !title.trim() ? current : null,
     );
+  }
+
+  function toggleEndTime(enabled: boolean) {
+    if (enabled) {
+      setTimes((current) =>
+        updateManualEventStart(current, current.startTime, true),
+      );
+    }
+    setIncludeEndTime(enabled);
+    clearError();
   }
 
   function updateValue(key: keyof ManualEventTextValues, value: string) {
@@ -312,31 +323,27 @@ function ManualEventModalContent({
                 clearError();
               }}
             />
-            <View
+            <Row
               className={cn(
-                "min-h-14 flex-row items-center justify-between gap-4 px-4 py-2",
+                "px-4 py-2",
                 includeEndTime && "border-b border-border",
               )}
+              accessibilityRole="switch"
+              accessibilityLabel={t("convention.manualEvent.endAccessibility")}
+              accessibilityState={{ checked: includeEndTime }}
+              onPress={() => toggleEndTime(!includeEndTime)}
+              trailing={
+                <Switch
+                  accessible={false}
+                  importantForAccessibility="no"
+                  focusable={false}
+                  value={includeEndTime}
+                  onValueChange={toggleEndTime}
+                />
+              }
             >
-              <Text variant="body" className="flex-1">
-                {t("convention.manualEvent.endLabel")}
-              </Text>
-              <Switch
-                value={includeEndTime}
-                onValueChange={(value) => {
-                  if (value) {
-                    setTimes((current) =>
-                      updateManualEventStart(current, current.startTime, true),
-                    );
-                  }
-                  setIncludeEndTime(value);
-                  clearError();
-                }}
-                accessibilityLabel={t(
-                  "convention.manualEvent.endAccessibility",
-                )}
-              />
-            </View>
+              <Text>{t("convention.manualEvent.endAccessibility")}</Text>
+            </Row>
             {includeEndTime ? (
               // No minimumDate: the iOS time-only picker cannot change its day,
               // so bounding it by the start blocked every overnight end.

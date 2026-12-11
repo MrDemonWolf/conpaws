@@ -312,6 +312,7 @@
   },
   "home": {
     "title": "展會",
+    "shortTitle": "首頁",
     "addConvention": "加入展會",
     "empty": {
       "title": "還沒有展會",

@@ -84,11 +84,11 @@ function localeCollator(locale: string): Intl.Collator {
 interface ConventionEmptyStateProps {
   title: string;
   subtitle: string;
-  createLabel: string;
+  actionLabel: string;
   importLabel: string;
   findLabel: string;
   onFind: () => void;
-  onCreate: () => void;
+  onAction: () => void;
   onImport: () => void;
   onAddSamples?: () => void;
   addingSamples: boolean;
@@ -99,11 +99,11 @@ interface ConventionEmptyStateProps {
 function ConventionEmptyState({
   title,
   subtitle,
-  createLabel,
+  actionLabel,
   importLabel,
   findLabel,
   onFind,
-  onCreate,
+  onAction,
   onImport,
   onAddSamples,
   addingSamples,
@@ -132,8 +132,8 @@ function ConventionEmptyState({
       {/* Sized to its label: a ghost button has no visible edge, so a
           full-width one left an invisible tap target across the screen. The
           inherited 48pt minimum height keeps the touch target. */}
-      <Button variant="ghost" onPress={onCreate} className="self-center">
-        {createLabel}
+      <Button variant="ghost" onPress={onAction} className="self-center">
+        {actionLabel}
       </Button>
       {onAddSamples ? (
         <View className="w-full gap-1 px-6">
@@ -440,6 +440,8 @@ export default function HomeScreen() {
 
   const showLoading = useDelayedLoading(isLoading || (isError && isFetching));
 
+  const archiveOnly =
+    currentConventions.length === 0 && archivedConventions.length > 0;
   const content =
     isLoading || (isError && isFetching) ? (
       showLoading ? (
@@ -461,13 +463,12 @@ export default function HomeScreen() {
           }}
         />
       </View>
-    ) : conventions.length === 0 ? (
+    ) : conventions.length === 0 || (archiveOnly && !archiveExpanded) ? (
       <ScrollView
         className="flex-1 bg-background"
         contentInsetAdjustmentBehavior="automatic"
         alwaysBounceVertical={false}
         bounces={fontScale > 1.2}
-        scrollEnabled={showSamples || fontScale > 1.2}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
           flexGrow: 1,
@@ -477,15 +478,23 @@ export default function HomeScreen() {
         }}
       >
         <ConventionEmptyState
-          title={t("home.empty.title")}
+          title={t(archiveOnly ? "home.archive.noCurrent" : "home.empty.title")}
           subtitle={t("home.empty.subtitle")}
-          createLabel={t("home.empty.cta")}
+          actionLabel={t(
+            archiveOnly ? "home.archive.showConventions" : "home.empty.cta",
+          )}
           findLabel={t("home.find")}
           onFind={handleFindConvention}
-          onCreate={handleCreateConvention}
+          onAction={
+            archiveOnly
+              ? () => setArchiveExpanded(true)
+              : handleCreateConvention
+          }
           importLabel={t("convention.importSchedule")}
           onImport={handleImportConvention}
-          onAddSamples={showSamples ? handleAddSamples : undefined}
+          onAddSamples={
+            showSamples && !archiveOnly ? handleAddSamples : undefined
+          }
           addingSamples={sampleMutation.isPending}
           sampleLabel={t("settings.preview.add")}
           sampleDescription={t("settings.preview.description")}

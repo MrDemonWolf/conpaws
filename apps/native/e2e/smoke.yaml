@@ -27,7 +27,9 @@ name: Native navigation and convention action smoke
       - tapOn: "Add convention"
       - assertVisible: "Add sample conventions"
       - tapOn: "Add sample conventions"
-- assertVisible: ".*ConPaws Preview Con.*"
+- extendedWaitUntil:
+    visible: ".*ConPaws Preview Con.*"
+    timeout: 60000
 - runFlow:
     when:
       platform: Android
@@ -38,6 +40,15 @@ name: Native navigation and convention action smoke
       platform: iOS
     commands:
       - tapOn: "Back"
+
+# A returning device can have only past samples. Reveal them without
+# modifying any saved conventions.
+- runFlow:
+    when:
+      visible: "Show archived conventions"
+    commands:
+      - tapOn: "Show archived conventions"
+      - assertVisible: ".*ConPaws Preview Con.*"
 
 # The native row menu must expose Edit and Delete. Cancel must leave the
 # convention visible, including after opening and closing the edit form.

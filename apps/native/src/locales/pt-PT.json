@@ -312,6 +312,7 @@
   },
   "home": {
     "title": "Convenções",
+    "shortTitle": "Início",
     "addConvention": "Adicionar Convenção",
     "empty": {
       "title": "Ainda sem convenções",

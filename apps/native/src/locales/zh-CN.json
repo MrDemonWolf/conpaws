@@ -312,6 +312,7 @@
   },
   "home": {
     "title": "展会",
+    "shortTitle": "首页",
     "addConvention": "添加展会",
     "empty": {
       "title": "还没有展会",

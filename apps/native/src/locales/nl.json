@@ -312,6 +312,7 @@
   },
   "home": {
     "title": "Conventies",
+    "shortTitle": "Start",
     "addConvention": "Conventie toevoegen",
     "empty": {
       "title": "Nog geen conventies",

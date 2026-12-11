@@ -312,6 +312,7 @@
   },
   "home": {
     "title": "Konvent",
+    "shortTitle": "Hem",
     "addConvention": "Lägg till Konvent",
     "empty": {
       "title": "Inga konvent ännu",
