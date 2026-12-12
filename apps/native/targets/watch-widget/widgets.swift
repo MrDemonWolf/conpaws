@@ -79,7 +79,7 @@ private struct ConPawsWatchProvider: TimelineProvider {
   }
 
   func getSnapshot(in context: Context, completion: @escaping (ConPawsWatchEntry) -> Void) {
-    let cached = ConPawsSnapshotStore.load()
+    let cached = WatchLibrary.loadForWatch()
     completion(context.isPreview
       ? .preview
       : ConPawsWatchEntry(date: .now, snapshot: cached, relevance: nil))
@@ -89,7 +89,7 @@ private struct ConPawsWatchProvider: TimelineProvider {
     in context: Context,
     completion: @escaping (Timeline<ConPawsWatchEntry>) -> Void
   ) {
-    let snapshot = ConPawsSnapshotStore.load()
+    let snapshot = WatchLibrary.loadForWatch()
     let now = Date.now
     // An entry for every moment the card reads differently, planned in
     // targets/_shared so swift-tests covers it. Around a saved panel's start

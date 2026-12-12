@@ -24,7 +24,7 @@ enum ConPawsWatchRelevance {
   /// timeline can tell when a new snapshot changed them.
   static func current(now: Date = .now) -> WidgetRelevance<Void> {
     let windows = ConPawsComplicationRelevance.windows(
-      snapshot: ConPawsSnapshotStore.load(),
+      snapshot: WatchLibrary.loadForWatch(),
       now: now
     )
     ConPawsComplicationRelevance.saveGiven(windows)
