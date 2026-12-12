@@ -1,3 +1,5 @@
+import { STACKED_FONT_SCALE } from "./text-scale";
+
 /**
  * Width rules for wide windows: iPad (full screen, Split View, Stage Manager),
  * the unfolded iPhone Duo, Android tablets and foldables.
@@ -33,6 +35,8 @@ export const PHONE_MAX_WIDTH = 480;
 
 /** Readable content column, excluding the gutters on each side. */
 export const READABLE_MAX = 680;
+/** Leave at least a small phone's reading width in each half of a split view. */
+const PANE_MIN = 320;
 /** Full-width buttons and action bars. */
 export const ACTIONS_MAX = 448;
 /** The Browse / My plan / Now segmented control. */
@@ -109,6 +113,8 @@ export interface ContentWidth {
   right: number;
   /** React Native list whose rows already provide their own gutter. */
   listPadding: InlinePadding;
+  /** Outer edges of two equal panes, or null when the rows need one column. */
+  panePadding: InlinePadding | null;
   /** React Native content that needs both the column and its gutters. */
   columnPadding: InlinePadding;
   /**
@@ -148,6 +154,19 @@ export function contentWidth(metrics: WindowMetrics): ContentWidth {
   // clear in either layout direction without wasting space opposite it.
   const paddingStart = metrics.rtl ? right : left;
   const paddingEnd = metrics.rtl ? left : right;
+  // Keep the seam at the window midpoint. A side rail on one side must not
+  // shift a card or an event's clock over the fold.
+  const half = width / 2;
+  const capInset = half - outerCap(READABLE_MAX, fontScale);
+  const panePadding =
+    roomy &&
+    fontScale < STACKED_FONT_SCALE &&
+    half - Math.max(safeLeft, safeRight) >= outerCap(PANE_MIN, fontScale)
+      ? {
+          paddingStart: Math.max(capInset, metrics.rtl ? safeRight : safeLeft),
+          paddingEnd: Math.max(capInset, metrics.rtl ? safeLeft : safeRight),
+        }
+      : null;
   const rowInset = {
     left: Math.max(GUTTER, centeredInset - safeLeft),
     right: Math.max(GUTTER, centeredInset - safeRight),
@@ -164,6 +183,7 @@ export function contentWidth(metrics: WindowMetrics): ContentWidth {
       paddingStart: paddingStart - GUTTER,
       paddingEnd: paddingEnd - GUTTER,
     },
+    panePadding,
     columnPadding: { paddingStart, paddingEnd },
     rowInset,
     formSectionMargin: roomy && centeredInset > 20 ? centeredInset : null,

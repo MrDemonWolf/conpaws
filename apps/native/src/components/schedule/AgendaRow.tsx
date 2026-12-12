@@ -86,6 +86,7 @@ export const AgendaRow = memo(function AgendaRow(
 
   const accessibilityLabel = [
     featured?.label,
+    featured?.day,
     feedStatusLabel,
     title,
     featured?.timeRange ?? localizedStart,

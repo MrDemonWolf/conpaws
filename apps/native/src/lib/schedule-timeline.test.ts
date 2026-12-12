@@ -5,8 +5,10 @@ import { agendaGapLabel } from "./agenda-labels";
 import { groupPersonalScheduleByDay } from "./personal-schedule";
 import {
   buildScheduleTimeline,
+  scheduleDetails,
   scheduleOverview,
   scheduleTimeRange,
+  splitScheduleTimeline,
 } from "./schedule-timeline";
 
 const next = {
@@ -64,6 +66,29 @@ describe("Schedule breaks across midnight", () => {
     ]);
   });
 
+  it("retains the overnight commitment when the live panel moves beside the timeline", () => {
+    const now = new Date("2026-09-05T05:05:00Z");
+    const days = groupPersonalScheduleByDay([later, first, second], now);
+    const panes = splitScheduleTimeline(
+      buildScheduleTimeline(days, now),
+      later.id,
+    );
+    expect(panes?.focus).toMatchObject({
+      day: "2026-09-04",
+      row: { id: "dance", status: "now" },
+    });
+    expect(panes?.sections).toMatchObject([
+      {
+        key: "2026-09-05",
+        data: [
+          { id: "meetup" },
+          { id: "gap:meetup:art", gap: { kind: "free", minutes: 15 } },
+          { id: "art" },
+        ],
+      },
+    ]);
+  });
+
   it("names only the overnight event from the same convention", () => {
     const now = new Date("2026-09-05T05:05:00Z");
     const other = {
@@ -79,6 +104,81 @@ describe("Schedule breaks across midnight", () => {
     expect(row?.kind === "gap" && agendaGapLabel(row.gap, i18n.t)).toBe(
       "15 min overlap · Late Dance",
     );
+  });
+});
+
+describe("Schedule on a wide display", () => {
+  const now = new Date(next.startTime);
+  const timeline = (events: (typeof next)[]) =>
+    buildScheduleTimeline(groupPersonalScheduleByDay(events, now), now);
+
+  it.each([
+    ["2026-09-05T00:45:00Z", "free"],
+    ["2026-09-05T00:30:00Z", "backToBack"],
+    ["2026-09-05T00:15:00Z", "overlap"],
+  ])(
+    "keeps the gap for a panel at %s with its preceding panel (%s)",
+    (startTime, kind) => {
+      const original = timeline([
+        next,
+        { ...later, startTime, endTime: "2026-09-05T01:30:00Z" },
+      ]);
+      const panes = splitScheduleTimeline(original, next.id);
+      expect(panes?.focus.gap?.kind).toBe(kind);
+      expect(panes?.focus.freeTime).toEqual(
+        kind === "free"
+          ? {
+              startTime: next.endTime,
+              endTime: startTime,
+              timeZone: next.timeZone,
+            }
+          : undefined,
+      );
+      expect(panes?.sections[0].data.map((row) => row.id)).toEqual(["dance"]);
+      expect(original[0].data).toHaveLength(3);
+    },
+  );
+
+  it("does not create a transition for a drop-in without a visit time", () => {
+    const allEvening = { ...later, startTime: next.endTime };
+    const panes = splitScheduleTimeline(timeline([next, allEvening]), next.id);
+    expect(panes?.focus.gap).toBeUndefined();
+    expect(panes?.sections[0].data).toMatchObject([{ id: allEvening.id }]);
+  });
+
+  it("does not strand a side column or split missing and withdrawn selections", () => {
+    expect(splitScheduleTimeline([], undefined)).toBeNull();
+    expect(splitScheduleTimeline(timeline([next]), next.id)).toBeNull();
+    expect(
+      splitScheduleTimeline(timeline([next, later]), "missing"),
+    ).toBeNull();
+    const withdrawn = {
+      ...next,
+      event: { ...next.event, feedStatus: "cancelled" as const },
+    };
+    const sections = buildScheduleTimeline(
+      groupPersonalScheduleByDay([withdrawn, later], now),
+      now,
+    );
+    expect(splitScheduleTimeline(sections, undefined)).toBeNull();
+    expect(
+      splitScheduleTimeline(sections, later.id)?.sections[0].data,
+    ).toMatchObject([{ id: next.id }]);
+  });
+
+  it("does not invent a break between conventions or for an unknown end", () => {
+    const other = { ...later, conventionId: "other" };
+    expect(
+      splitScheduleTimeline(timeline([next, other]), next.id)?.focus.gap,
+    ).toBeUndefined();
+    const days = groupPersonalScheduleByDay(
+      [{ ...next, endTime: null }, later],
+      now,
+    );
+    expect(
+      splitScheduleTimeline(buildScheduleTimeline(days, now), next.id)?.focus
+        .gap,
+    ).toBeUndefined();
   });
 });
 
@@ -123,6 +223,12 @@ describe("Schedule highlight", () => {
       new Date(next.startTime),
     );
     expect(days[0].data[0]).toBe(la);
+    const panes = splitScheduleTimeline(
+      buildScheduleTimeline(days, new Date(next.startTime)),
+      tokyo.id,
+    );
+    expect(panes?.focus.day).toBe(days[1].key);
+    expect(panes?.sections).toMatchObject([{ data: [{ id: la.id }] }]);
     expect(scheduleOverview(days)).toEqual({
       featuredId: tokyo.id,
       singleConvention: undefined,
@@ -132,6 +238,43 @@ describe("Schedule highlight", () => {
 
 const i18n = createInstance();
 await i18n.init({ lng: "en", resources: { en: { translation: en } } });
+
+describe("Schedule details beside the timeline", () => {
+  const event = {
+    ...next.event,
+    startTime: next.startTime,
+    endTime: next.endTime,
+    category: "Music",
+    room: "A",
+    description: "  Group singalong  ",
+    isAgeRestricted: false,
+    ageRating: null,
+    contentWarning: false,
+  };
+  it("uses the published duration and avoids repeated labels", () => {
+    const details = scheduleDetails(event, i18n.t);
+    expect(details.description).toBe("Group singalong");
+    expect(details.meta).toBe("Music · 1 h");
+    expect(
+      scheduleDetails({ ...event, category: event.room, endTime: null }, i18n.t)
+        .meta,
+    ).toBe("");
+    expect(
+      scheduleDetails({ ...event, endTime: later.endTime }, i18n.t).meta,
+    ).toBe("Music");
+  });
+
+  it.each([
+    { contentWarning: true },
+    { ageRating: "mature" as const },
+    { ageRating: "adult" as const },
+    { isAgeRestricted: true },
+  ])("keeps flagged descriptions inside details (%o)", (restriction) => {
+    expect(
+      scheduleDetails({ ...event, ...restriction }, i18n.t).description,
+    ).toBeUndefined();
+  });
+});
 
 describe("Schedule featured time", () => {
   it("respects the clock preference and the convention zone", () => {

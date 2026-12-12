@@ -95,6 +95,26 @@ it("announces the featured range once and keeps the event action and warnings", 
   }
 });
 
+it("gives a standalone next event its own day without repeating its time", () => {
+  const { markup, button } = renderRow({
+    timeline: {
+      first: true,
+      last: true,
+      featured: {
+        label: "Up next",
+        day: "Sunday, May 17",
+        timeRange: "6:30–7:30 PM",
+      },
+    },
+    status: "upcoming",
+  });
+  expect(button.accessibilityLabel).toBe(
+    "Up next, Sunday, May 17, Meetup, 6:30–7:30 PM, Hall A",
+  );
+  expect(markup).toContain("Sunday, May 17");
+  expect(markup).not.toContain("Until");
+});
+
 describe.each([
   { name: "Schedule", timeline: { first: true, last: true } },
   { name: "My Plan", timeline: undefined },

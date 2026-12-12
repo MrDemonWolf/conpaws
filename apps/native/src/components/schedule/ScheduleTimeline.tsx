@@ -13,7 +13,8 @@ import type { AgendaRowProps } from "./AgendaRow";
 export interface TimelinePosition {
   first: boolean;
   last: boolean;
-  featured?: { label: string; timeRange: string };
+  /** A separate day label means this event is beside the list, outside its day heading. */
+  featured?: { label: string; timeRange: string; day?: string };
 }
 
 // Each virtualized row draws its own segment. Gaps use the same clock width
@@ -80,14 +81,18 @@ export function TimelineEvent({
     themeTokens[useResolvedColorScheme()];
   const { featured } = position;
   if (featured) {
+    const expanded = !!featured.day;
     return (
       <View
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
-        className="flex-row items-center gap-2 rounded-[20px] bg-primary px-4 py-3.5"
+        className={cn(
+          "flex-row items-center gap-2 rounded-[20px] bg-primary",
+          expanded ? "p-5" : "px-4 py-3.5",
+        )}
         style={{ borderCurve: "continuous" }}
       >
-        <View className="flex-1 gap-1.5">
+        <View className={cn("flex-1", expanded ? "gap-3" : "gap-1.5")}>
           <View className="flex-row items-center gap-2">
             <Star
               size={15}
@@ -95,13 +100,17 @@ export function TimelineEvent({
               color={primaryForeground}
             />
             <Text
-              variant="caption"
+              variant={expanded ? "label" : "caption"}
               className="shrink font-semibold text-primary-foreground"
             >
               {featured.label}
+              {featured.day ? ` · ${featured.day}` : null}
             </Text>
           </View>
-          <Text variant="h3" className="font-bold text-primary-foreground">
+          <Text
+            variant={expanded ? "h2" : "h3"}
+            className="font-bold text-primary-foreground"
+          >
             {row.title}
           </Text>
           {row.contextLabel ? (
@@ -109,11 +118,16 @@ export function TimelineEvent({
               {row.contextLabel}
             </Text>
           ) : null}
-          <View className="flex-row flex-wrap gap-x-4 gap-y-2 pt-0.5">
+          <View
+            className={cn(
+              "gap-2 pt-0.5",
+              !expanded && "flex-row flex-wrap gap-x-4",
+            )}
+          >
             <View className="max-w-full flex-row items-center gap-1.5">
-              <Clock size={15} color={primaryForeground} />
+              <Clock size={expanded ? 18 : 15} color={primaryForeground} />
               <Text
-                variant="caption"
+                variant={expanded ? "body" : "caption"}
                 className="shrink font-semibold text-primary-foreground tabular-nums"
               >
                 {featured.timeRange}
@@ -121,9 +135,9 @@ export function TimelineEvent({
             </View>
             {row.room ? (
               <View className="max-w-full flex-row items-center gap-1.5">
-                <MapPin size={15} color={primaryForeground} />
+                <MapPin size={expanded ? 18 : 15} color={primaryForeground} />
                 <Text
-                  variant="caption"
+                  variant={expanded ? "body" : "caption"}
                   className="shrink font-semibold text-primary-foreground"
                 >
                   {row.room}

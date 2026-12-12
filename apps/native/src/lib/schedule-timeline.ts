@@ -1,10 +1,11 @@
 import { tzOffset } from "@date-fns/tz";
 import type { TFunction } from "i18next";
 import type { ConventionEvent } from "@/db/schema";
-import { buildAgendaRows } from "./agenda-gaps";
+import { type AgendaRowItem, buildAgendaRows } from "./agenda-gaps";
 import { conventionDayKey } from "./convention-time";
 import {
   eventEndDayOffset,
+  formatEventDuration,
   formatEventEndTime,
   scheduleFormatter,
 } from "./event-time-format";
@@ -13,7 +14,7 @@ import {
   type PersonalScheduleEntry,
   spansMultipleConventions,
 } from "./personal-schedule";
-import { isTimedSession } from "./schedule-browse";
+import { isTimedSession, timedSessionMinutes } from "./schedule-browse";
 
 type VisibleEntry = PersonalScheduleEntry & {
   event: Pick<ConventionEvent, "feedStatus" | "title">;
@@ -38,6 +39,89 @@ export function buildScheduleTimeline<T extends VisibleEntry>(
       }),
     };
   });
+}
+
+export interface ScheduleSection<T extends PersonalScheduleEntry> {
+  key: string;
+  data: AgendaRowItem<T>[];
+}
+
+/** Extra context for the open layout. A warning keeps the description inside
+ * event details, and a drop-in's opening hours are not the length of a visit. */
+export function scheduleDetails(
+  event: Pick<
+    ConventionEvent,
+    | "title"
+    | "room"
+    | "category"
+    | "description"
+    | "contentWarning"
+    | "isAgeRestricted"
+    | "ageRating"
+    | "startTime"
+    | "endTime"
+    | "feedStatus"
+  >,
+  t: TFunction,
+) {
+  const minutes = timedSessionMinutes(event);
+  const category = event.category?.trim();
+  const sensitive =
+    event.contentWarning ||
+    event.isAgeRestricted ||
+    event.ageRating === "adult" ||
+    event.ageRating === "mature";
+  return {
+    meta: [
+      category !== event.room?.trim() && category !== event.title.trim()
+        ? category
+        : null,
+      minutes ? formatEventDuration(minutes, t) : null,
+    ]
+      .filter(Boolean)
+      .join(" · "),
+    description: sensitive ? undefined : event.description?.trim(),
+  };
+}
+
+/** Split only after building the entire timeline. A featured event may still
+ * affect a later break, even on the following day. Keep its own gap beside it. */
+export function splitScheduleTimeline<T extends PersonalScheduleEntry>(
+  sections: ScheduleSection<T>[],
+  featuredId: string | undefined,
+) {
+  if (!featuredId) return null;
+  for (const section of sections) {
+    const index = section.data.findIndex(
+      (row) => row.kind === "agenda" && row.id === featuredId,
+    );
+    if (index < 0) continue;
+    const row = section.data[index];
+    if (row.kind !== "agenda") return null;
+    const after = section.data[index + 1];
+    const gap = after?.kind === "gap" ? after.gap : undefined;
+    // In two panes the next start is no longer immediately below this break.
+    // Anchor free time to the published clocks, never to a rounded duration.
+    const following = section.data[index + 2];
+    const freeTime =
+      gap?.kind === "free" && row.entry.endTime && following?.kind === "agenda"
+        ? {
+            startTime: row.entry.endTime,
+            endTime: following.entry.startTime,
+            timeZone: row.entry.timeZone,
+          }
+        : undefined;
+    const rest = section.data.slice();
+    rest.splice(index, gap ? 2 : 1);
+    const remaining = sections.flatMap((day) => {
+      if (day !== section) return [day];
+      return rest.length ? [{ ...day, data: rest }] : [];
+    });
+    return remaining.length
+      ? { focus: { day: section.key, row, gap, freeTime }, sections: remaining }
+      : null;
+  }
+  return null;
 }
 
 /** The visible days already exclude finished events. Local dates can be out
@@ -67,7 +151,11 @@ export function scheduleOverview(
 /** Keep the localized day period in its own language's position. A range
  * crossing midnight needs the ending weekday, even within a single hour. */
 export function scheduleTimeRange(
-  { startTime, endTime, timeZone }: PersonalScheduleEntry,
+  {
+    startTime,
+    endTime,
+    timeZone,
+  }: Pick<PersonalScheduleEntry, "startTime" | "endTime" | "timeZone">,
   locale: string,
   hour12: boolean | undefined,
   t: TFunction,

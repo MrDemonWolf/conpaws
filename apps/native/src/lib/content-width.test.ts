@@ -157,6 +157,57 @@ describe("caps", () => {
   });
 });
 
+describe("two readable panes", () => {
+  it.each([
+    [834, 1210],
+    [1210, 834],
+    [800, 1280],
+    [1280, 800],
+    [951, 669],
+  ])("keeps both halves of a %dx%d window available", (width, height) => {
+    expect(contentWidth(metrics(width, height)).panePadding).toEqual({
+      paddingStart: 0,
+      paddingEnd: 0,
+    });
+  });
+
+  it.each([
+    [466, 678, 1],
+    [956, 440, 1],
+    [960, 599, 1],
+    [600, 920, 1],
+    [834, 1210, 1.35],
+    [1210, 834, 1.6],
+    [1600, 1000, 2],
+  ])("stacks at %dx%d and text scale %s", (width, height, fontScale) => {
+    expect(
+      contentWidth(metrics(width, height, { fontScale })).panePadding,
+    ).toBeNull();
+  });
+
+  it("clears the side controls without moving the middle across the fold", () => {
+    const open = metrics(951, 669, { safeRight: 84 });
+    expect(contentWidth(open).panePadding).toEqual({
+      paddingStart: 0,
+      paddingEnd: 84,
+    });
+    expect(contentWidth({ ...open, rtl: true }).panePadding).toEqual({
+      paddingStart: 84,
+      paddingEnd: 0,
+    });
+    expect(contentWidth({ ...open, fontScale: 1.35 }).panePadding).toBeNull();
+    expect(contentWidth({ ...open, width: 768 }).panePadding).toBeNull();
+  });
+
+  it("caps each half independently on a very large display", () => {
+    const edge = 960 - outerCap(READABLE_MAX, 1);
+    expect(contentWidth(metrics(1920, 1080)).panePadding).toEqual({
+      paddingStart: edge,
+      paddingEnd: edge,
+    });
+  });
+});
+
 describe("the readable column", () => {
   it("centres a 680pt column on an iPad Pro 11-inch in portrait", () => {
     const layout = contentWidth(metrics(834, 1210));
