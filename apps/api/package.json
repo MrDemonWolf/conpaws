@@ -9,6 +9,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@conpaws/catalog": "workspace:*",
     "hono": "^4.13.23",
     "zod": "^4.6.7"
   },

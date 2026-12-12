@@ -52,6 +52,53 @@ describe("published convention data", () => {
     expect(calls[0]?.sql).not.toContain("c.slug");
   });
 
+  it("validates a full program without constructing a formatter per event", () => {
+    const sessions = Array.from({ length: 100 }, (_, index) => ({
+      ...snapshot.sessions[0],
+      id: `event-${index}`,
+    }));
+    const formatter = vi.spyOn(Intl, "DateTimeFormat");
+    try {
+      const result = parsePublicSnapshot(
+        JSON.stringify({ ...snapshot, sessions }),
+      );
+      expect(result.sessions).toHaveLength(100);
+      expect(formatter.mock.calls.length).toBeLessThanOrEqual(2);
+    } finally {
+      formatter.mockRestore();
+    }
+  });
+
+  it("does not reuse a valid minute across zones or skip the end time", () => {
+    const at = (timezone: string, startsAt: string, endsAt: string) =>
+      parsePublicSnapshot(
+        JSON.stringify({
+          ...snapshot,
+          timezone,
+          startsOn: startsAt.slice(0, 10),
+          endsOn: endsAt.slice(0, 10),
+          sessions: [{ ...snapshot.sessions[0], startsAt, endsAt }],
+        }),
+      );
+    const start = "2026-10-04T01:30";
+    const end = "2026-10-04T02:15";
+    expect(at("UTC", start, end).sessions).toHaveLength(1);
+    expect(() => at("Australia/Lord_Howe", start, end)).toThrow(
+      "public schema",
+    );
+    expect(
+      at("Australia/Lord_Howe", start, "2026-10-04T02:30").sessions,
+    ).toHaveLength(1);
+    expect(
+      at("America/New_York", "2026-11-01T01:10", "2026-11-01T01:40").sessions,
+    ).toHaveLength(1);
+    expect(() =>
+      parsePublicSnapshot(
+        JSON.stringify({ ...snapshot, sessions: [], timezone: "Not/AZone" }),
+      ),
+    ).toThrow("public schema");
+  });
+
   it("rejects malformed stored snapshots rather than returning guessed data", () => {
     expect(() => parsePublicSnapshot("not json")).toThrow("valid JSON");
     expect(() =>

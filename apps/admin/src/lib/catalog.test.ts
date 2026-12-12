@@ -6,9 +6,17 @@ import {
   orgMemberInputSchema,
   samePublishedRevision,
   scheduleEventInputSchema,
+  todayInTimezone,
   toPublicConvention,
 } from "./catalog";
 import { isOrgRole } from "./org-roles";
+
+it("uses the convention day for publication and UTC for an unknown zone", () => {
+  const date = new Date("2027-01-01T01:45:00Z");
+  expect(todayInTimezone("America/Chicago", date)).toBe("2026-12-31");
+  expect(todayInTimezone("Asia/Kathmandu", date)).toBe("2027-01-01");
+  expect(todayInTimezone("Not/AZone", date)).toBe("2027-01-01");
+});
 
 it.each([
   ["org_owner", true],
@@ -46,6 +54,20 @@ const validConvention = {
 };
 
 describe("convention catalog validation", () => {
+  it("blocks publication if a stored convention has an unknown time zone", () => {
+    const convention = conventionInputSchema.parse({
+      ...validConvention,
+      sourceVerifiedAt: "2026-11-01",
+    });
+    expect(
+      getPublicationIssues({
+        convention: { ...convention, timezone: "Not/AZone" },
+        sessions: [],
+        today: "2026-11-02",
+      }),
+    ).toContain("Choose a valid IANA time zone.");
+  });
+
   it("accepts valid convention details and rejects impossible dates or insecure links", () => {
     expect(conventionInputSchema.safeParse(validConvention).success).toBe(true);
     expect(

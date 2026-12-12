@@ -22,6 +22,7 @@
       "name": "@conpaws/admin",
       "version": "0.1.0",
       "dependencies": {
+        "@conpaws/catalog": "workspace:*",
         "@conpaws/ui": "workspace:*",
         "drizzle-orm": "^0.45.4",
         "lucide-react": "^1.83.0",
@@ -48,6 +49,7 @@
       "name": "@conpaws/api",
       "version": "0.1.0",
       "dependencies": {
+        "@conpaws/catalog": "workspace:*",
         "hono": "^4.13.23",
         "zod": "^4.6.7",
       },
@@ -162,6 +164,14 @@
         "typescript": "~7.0.2",
         "vitest": "^5.1.2",
         "wrangler": "4.169.0",
+      },
+    },
+    "packages/catalog": {
+      "name": "@conpaws/catalog",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@conpaws/config": "workspace:*",
+        "typescript": "~7.0.2",
       },
     },
     "packages/config": {
@@ -555,6 +565,8 @@
     "@conpaws/admin": ["@conpaws/admin@workspace:apps/admin"],
 
     "@conpaws/api": ["@conpaws/api@workspace:apps/api"],
+
+    "@conpaws/catalog": ["@conpaws/catalog@workspace:packages/catalog"],
 
     "@conpaws/config": ["@conpaws/config@workspace:packages/config"],
 
