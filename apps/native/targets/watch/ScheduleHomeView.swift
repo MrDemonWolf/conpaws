@@ -52,7 +52,13 @@ struct ScheduleHomeView: View {
             header(convention)
           }
 
-          if case .finished = schedule.state {
+          if schedule.hasPartialPhonePlan {
+            Text(strings.library.incompletePlan)
+              .font(.footnote)
+              .foregroundStyle(.secondary)
+              .fixedSize(horizontal: false, vertical: true)
+              .padding(.horizontal, WatchMetrics.cardInset)
+          } else if case .finished = schedule.state {
             FinishedStatusView(convention: convention, now: schedule.now, strings: strings)
           }
 

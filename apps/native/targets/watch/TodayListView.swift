@@ -33,7 +33,7 @@ struct TodayListView: View {
 
   private func list(_ rows: [WatchTodayRow], in convention: ConPawsConventionSnapshot) -> some View {
     let gaps = WatchAgendaGap.beforeRows(rows, in: convention.calendar,
-      truncated: schedule.savedPlanTruncated, includingEarlierEvents: convention.events)
+      truncated: schedule.hasPartialPhonePlan, includingEarlierEvents: convention.events)
     return ScrollViewReader { proxy in
       List(rows) { row in
         let event = row.event
@@ -72,6 +72,14 @@ struct TodayListView: View {
   }
 
   @ViewBuilder private var emptyState: some View {
+    if schedule.hasPartialPhonePlan {
+      EmptyScheduleView(title: strings.library.myPlan, message: strings.library.incompletePlan, library: strings)
+    } else {
+      completeEmptyState
+    }
+  }
+
+  @ViewBuilder private var completeEmptyState: some View {
     switch schedule.state {
     case .noConvention:
       EmptyScheduleView(
@@ -87,7 +95,7 @@ struct TodayListView: View {
       )
     case .noPicks:
       EmptyScheduleView(title: strings.noPicksTitle,
-        message: downloadID == nil ? strings.noPicksWatchMessage : strings.library.noPlan, library: strings)
+        message: strings.watchPlanHint(downloaded: downloadID != nil, incomplete: false), library: strings)
     case .finished:
       // Not "No more panels today": that was wrong on every day after the
       // convention, and this screen is about today's list.

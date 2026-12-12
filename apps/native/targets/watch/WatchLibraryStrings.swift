@@ -13,6 +13,13 @@ extension ConPawsStrings {
   var library: WatchLibraryStrings {
     WatchLibraryStrings.table(for: language)
   }
+
+  /// A phone transfer may have room for the convention but none of its
+  /// events. A download always has its own complete set of local picks.
+  func watchPlanHint(downloaded: Bool, incomplete: Bool) -> String {
+    if downloaded { return library.noPlan }
+    return incomplete ? library.incompletePlan : noPicksWatchMessage
+  }
 }
 
 /// The Watch library distinguishes schedules synced from iPhone from downloads
@@ -60,6 +67,7 @@ struct WatchLibraryStrings: Sendable {
   let noPlan: String
   let chooseHint: String
   let syncHint: String
+  let incompletePlan: String
   let retry: String
 
   /// Keep the phone catalog's named placeholders so translation order and
@@ -165,6 +173,7 @@ struct WatchLibraryStrings: Sendable {
     noPlan: "Save events from the schedule to see them here.",
     chooseHint: "Choose a convention from your iPhone or download one here.",
     syncHint: "Open ConPaws on your iPhone to sync your saved conventions.",
+    incompletePlan: "Some events may be missing. See your full plan on iPhone.",
     retry: "Try again"
   )
 
@@ -211,6 +220,7 @@ struct WatchLibraryStrings: Sendable {
     noPlan: "Guarda eventos del horario para verlos aquí.",
     chooseHint: "Elige una convención de tu iPhone o descarga una aquí.",
     syncHint: "Abre ConPaws en tu iPhone para sincronizar tus convenciones guardadas.",
+    incompletePlan: "Pueden faltar eventos. Consulta tu plan completo en el iPhone.",
     retry: "Reintentar"
   )
 
@@ -257,6 +267,7 @@ struct WatchLibraryStrings: Sendable {
     noPlan: "Guarda eventos de la agenda para verlos aquí.",
     chooseHint: "Elige una convención de tu iPhone o descarga una aquí.",
     syncHint: "Abre ConPaws en tu iPhone para sincronizar tus convenciones guardadas.",
+    incompletePlan: "Puede que falten eventos. Consulta tu plan completo en el iPhone.",
     retry: "Reintentar"
   )
 
@@ -303,6 +314,7 @@ struct WatchLibraryStrings: Sendable {
     noPlan: "Salve eventos da programação para vê-los aqui.",
     chooseHint: "Escolha uma convenção do seu iPhone ou baixe uma aqui.",
     syncHint: "Abra o ConPaws no seu iPhone para sincronizar suas convenções salvas.",
+    incompletePlan: "Alguns eventos podem não aparecer. Veja seu plano completo no iPhone.",
     retry: "Tentar de novo"
   )
 
@@ -349,6 +361,7 @@ struct WatchLibraryStrings: Sendable {
     noPlan: "Guarda eventos do programa para os veres aqui.",
     chooseHint: "Escolhe uma convenção do teu iPhone ou transfere uma aqui.",
     syncHint: "Abre o ConPaws no iPhone para sincronizar as tuas convenções guardadas.",
+    incompletePlan: "Podem faltar eventos. Vê o teu plano completo no iPhone.",
     retry: "Tentar novamente"
   )
 
@@ -395,6 +408,7 @@ struct WatchLibraryStrings: Sendable {
     noPlan: "スケジュールからイベントを保存すると、ここに表示されます。",
     chooseHint: "iPhoneのコンベンションを選ぶか、ここでダウンロードしてください。",
     syncHint: "保存したコンベンションを同期するには、iPhoneでConPawsを開いてください。",
+    incompletePlan: "一部のイベントが表示されない場合があります。全予定はiPhoneで確認できます。",
     retry: "再試行"
   )
 
@@ -441,6 +455,7 @@ struct WatchLibraryStrings: Sendable {
     noPlan: "從行程中儲存活動，就能在這裡查看。",
     chooseHint: "選擇 iPhone 上的展會，或在這裡下載。",
     syncHint: "請在 iPhone 上開啟 ConPaws，同步你儲存的展會。",
+    incompletePlan: "部分活動可能未顯示。請在 iPhone 上查看完整行程。",
     retry: "重試"
   )
 
@@ -487,6 +502,7 @@ struct WatchLibraryStrings: Sendable {
     noPlan: "从日程中保存活动，即可在这里查看。",
     chooseHint: "选择 iPhone 上的展会，或在这里下载。",
     syncHint: "请在 iPhone 上打开 ConPaws，同步你保存的展会。",
+    incompletePlan: "部分活动可能未显示。请在 iPhone 上查看完整日程。",
     retry: "重试"
   )
 
@@ -533,6 +549,7 @@ struct WatchLibraryStrings: Sendable {
     noPlan: "일정표에서 이벤트를 저장하면 여기에 표시됩니다.",
     chooseHint: "iPhone에 있는 컨벤션을 선택하거나 여기에서 다운로드하세요.",
     syncHint: "저장한 컨벤션을 동기화하려면 iPhone에서 ConPaws를 여세요.",
+    incompletePlan: "일부 행사가 보이지 않을 수 있어요. iPhone에서 전체 일정을 확인하세요.",
     retry: "다시 시도"
   )
 
@@ -579,6 +596,7 @@ struct WatchLibraryStrings: Sendable {
     noPlan: "Speichere Events im Zeitplan, um sie hier zu sehen.",
     chooseHint: "Wähle eine Convention vom iPhone oder lade hier eine herunter.",
     syncHint: "Öffne ConPaws auf dem iPhone, um gespeicherte Conventions zu synchronisieren.",
+    incompletePlan: "Es können Events fehlen. Den ganzen Plan findest du auf dem iPhone.",
     retry: "Erneut versuchen"
   )
 
@@ -625,6 +643,7 @@ struct WatchLibraryStrings: Sendable {
     noPlan: "Enregistrez des événements du programme pour les voir ici.",
     chooseHint: "Choisissez une convention de votre iPhone ou téléchargez-en une ici.",
     syncHint: "Ouvrez ConPaws sur l’iPhone pour synchroniser vos conventions enregistrées.",
+    incompletePlan: "Des événements peuvent manquer. Consultez le planning complet sur l’iPhone.",
     retry: "Réessayer"
   )
 
@@ -671,6 +690,7 @@ struct WatchLibraryStrings: Sendable {
     noPlan: "Zapisz wydarzenia z programu, aby je tu zobaczyć.",
     chooseHint: "Wybierz konwent z iPhone’a lub pobierz go tutaj.",
     syncHint: "Otwórz ConPaws na iPhonie, aby zsynchronizować zapisane konwenty.",
+    incompletePlan: "Może brakować wydarzeń. Pełny plan znajdziesz na iPhonie.",
     retry: "Spróbuj ponownie"
   )
 
@@ -717,6 +737,7 @@ struct WatchLibraryStrings: Sendable {
     noPlan: "Salva gli eventi del programma per vederli qui.",
     chooseHint: "Scegli una convention dall’iPhone o scaricane una qui.",
     syncHint: "Apri ConPaws sull’iPhone per sincronizzare le convention salvate.",
+    incompletePlan: "Potrebbero mancare eventi. Vedi il piano completo su iPhone.",
     retry: "Riprova"
   )
 
@@ -763,6 +784,7 @@ struct WatchLibraryStrings: Sendable {
     noPlan: "Bewaar evenementen uit het programma om ze hier te zien.",
     chooseHint: "Kies een conventie van je iPhone of download er hier een.",
     syncHint: "Open ConPaws op je iPhone om je opgeslagen conventies te synchroniseren.",
+    incompletePlan: "Er kunnen evenementen ontbreken. Bekijk je hele planning op je iPhone.",
     retry: "Opnieuw proberen"
   )
 
@@ -809,6 +831,7 @@ struct WatchLibraryStrings: Sendable {
     noPlan: "Simpan acara daripada jadual untuk melihatnya di sini.",
     chooseHint: "Pilih konvensyen daripada iPhone anda atau muat turun di sini.",
     syncHint: "Buka ConPaws pada iPhone anda untuk menyegerakkan konvensyen yang disimpan.",
+    incompletePlan: "Sesetengah acara mungkin tiada. Lihat jadual penuh anda pada iPhone.",
     retry: "Cuba lagi"
   )
 
@@ -855,6 +878,7 @@ struct WatchLibraryStrings: Sendable {
     noPlan: "Spara evenemang från schemat för att se dem här.",
     chooseHint: "Välj ett konvent från din iPhone eller hämta ett här.",
     syncHint: "Öppna ConPaws på din iPhone för att synka dina sparade konvent.",
+    incompletePlan: "Vissa evenemang kan saknas. Se hela ditt schema på iPhone.",
     retry: "Försök igen"
   )
 
@@ -901,6 +925,7 @@ struct WatchLibraryStrings: Sendable {
     noPlan: "Gem begivenheder fra programmet for at se dem her.",
     chooseHint: "Vælg et konvent fra din iPhone, eller download et her.",
     syncHint: "Åbn ConPaws på din iPhone for at synkronisere dine gemte konventer.",
+    incompletePlan: "Nogle arrangementer kan mangle. Se hele din plan på iPhone.",
     retry: "Prøv igen"
   )
 
@@ -947,6 +972,7 @@ struct WatchLibraryStrings: Sendable {
     noPlan: "Lagre hendelser fra programmet for å se dem her.",
     chooseHint: "Velg et konvent fra iPhonen din, eller last ned et her.",
     syncHint: "Åpne ConPaws på iPhonen din for å synkronisere de lagrede konventene dine.",
+    incompletePlan: "Noen arrangementer kan mangle. Se hele planen på iPhone.",
     retry: "Prøv igjen"
   )
 
@@ -993,6 +1019,7 @@ struct WatchLibraryStrings: Sendable {
     noPlan: "Tallenna tapahtumia ohjelmasta, niin näet ne täällä.",
     chooseHint: "Valitse con iPhonesta tai lataa se täältä.",
     syncHint: "Synkronoi tallentamasi conit avaamalla ConPaws iPhonessa.",
+    incompletePlan: "Osa tapahtumista voi puuttua. Katso koko ohjelmasi iPhonesta.",
     retry: "Yritä uudelleen"
   )
 
@@ -1039,6 +1066,7 @@ struct WatchLibraryStrings: Sendable {
     noPlan: "Ulož si události z programu a uvidíš je tady.",
     chooseHint: "Vyber con z iPhonu nebo si ho stáhni tady.",
     syncHint: "Otevři ConPaws na iPhonu a synchronizuj své uložené cony.",
+    incompletePlan: "Některé akce mohou chybět. Celý plán najdeš na iPhonu.",
     retry: "Zkusit znovu"
   )
 
@@ -1085,6 +1113,7 @@ struct WatchLibraryStrings: Sendable {
     noPlan: "Ments eseményeket a programból, hogy itt lásd őket.",
     chooseHint: "Válassz egy cont az iPhone-odról, vagy tölts le egyet itt.",
     syncHint: "A mentett conok szinkronizálásához nyisd meg a ConPawst az iPhone-odon.",
+    incompletePlan: "Néhány esemény hiányozhat. A teljes tervedet az iPhone-on láthatod.",
     retry: "Újra"
   )
 
@@ -1131,6 +1160,7 @@ struct WatchLibraryStrings: Sendable {
     noPlan: "Збережіть події з розкладу, щоб бачити їх тут.",
     chooseHint: "Виберіть конвент з iPhone або завантажте його тут.",
     syncHint: "Відкрийте ConPaws на iPhone, щоб синхронізувати збережені конвенти.",
+    incompletePlan: "Деякі події можуть не відображатися. Повний план дивіться на iPhone.",
     retry: "Повторити"
   )
 
@@ -1177,6 +1207,7 @@ struct WatchLibraryStrings: Sendable {
     noPlan: "Сохраните события из расписания, чтобы видеть их здесь.",
     chooseHint: "Выберите конвент с iPhone или скачайте его здесь.",
     syncHint: "Откройте ConPaws на iPhone, чтобы синхронизировать сохранённые конвенты.",
+    incompletePlan: "Могут отображаться не все события. Полный план доступен на iPhone.",
     retry: "Повторить"
   )
 }

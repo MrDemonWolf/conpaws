@@ -21,8 +21,8 @@ struct WatchConventionView: View {
   var body: some View {
     let source = download.map { WatchSource.download($0.id) } ?? .phone(convention.id)
     let rows = WatchTodayRow.merging(saved: convention.events, withdrawn: convention.withdrawn ?? [])
-    let gaps = WatchAgendaGap.beforeRows(rows, in: convention.calendar,
-      truncated: download == nil && store.snapshot.savedPlanTruncated == true)
+    let incomplete = download == nil && store.snapshot.hasPartialPhonePlan
+    let gaps = WatchAgendaGap.beforeRows(rows, in: convention.calendar, truncated: incomplete)
     List {
       VStack(alignment: .leading, spacing: 3) {
         Text(verbatim: convention.name).font(.headline)
@@ -59,8 +59,8 @@ struct WatchConventionView: View {
       }
 
       Section(words.myPlan) {
-        if rows.isEmpty {
-          Text(download == nil ? store.snapshot.strings.noPicksWatchMessage : words.noPlan)
+        if incomplete || rows.isEmpty {
+          Text(store.snapshot.strings.watchPlanHint(downloaded: download != nil, incomplete: incomplete))
             .font(.footnote).foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
         }

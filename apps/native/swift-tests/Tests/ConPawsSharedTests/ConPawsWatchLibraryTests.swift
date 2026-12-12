@@ -87,6 +87,31 @@ struct ConPawsWatchLibraryTests {
     #expect(raw.handledCommandIds == ["receipt"])
   }
 
+  @Test func aShortenedPhonePlanIsDifferentFromFirstLaunchAndEmptyLocalPicks() throws {
+    #expect(!WatchScheduleProjection(snapshot: .empty, now: now).hasPartialPhonePlan)
+    let library = WatchLibrary(selection: .phone("empty"))
+    let complete = library.displaying(phone)
+    let words = complete.strings
+    #expect(!complete.hasPartialPhonePlan)
+    #expect(words.watchPlanHint(downloaded: false, incomplete: false) == words.noPicksWatchMessage)
+
+    var partial = phone
+    partial.savedPlanTruncated = true
+    let plan = WatchScheduleProjection(snapshot: library.displaying(partial), now: now)
+    guard case .noPicks = plan.state else {
+      Issue.record("Expected the selected convention with no transferred events")
+      return
+    }
+    #expect(plan.hasPartialPhonePlan)
+    #expect(words.watchPlanHint(downloaded: false, incomplete: plan.hasPartialPhonePlan)
+      == words.library.incompletePlan)
+
+    let copy = try download(program([session("local", after: 30)]))
+    let local = WatchLibrary(selection: .download(copy.id), downloads: [copy])
+    #expect(!local.displaying(partial).hasPartialPhonePlan)
+    #expect(words.watchPlanHint(downloaded: true, incomplete: partial.hasPartialPhonePlan) == words.library.noPlan)
+  }
+
   @Test func aPartialPhoneSyncFallsBackWithoutForgettingThePin() throws {
     let raw = phone
     var library = WatchLibrary(selection: .phone("second"))

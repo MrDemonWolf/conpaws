@@ -24,15 +24,15 @@ struct NoPicksOptionsView: View {
       LazyVStack(alignment: .leading, spacing: WatchMetrics.cardSpacing) {
         // The title alone: "Choose panels in ConPaws on your iPhone" sent the
         // wearer to the phone from directly above panels they can add here.
-        Text(strings.noPicksTitle)
+        Text(schedule.hasPartialPhonePlan ? strings.library.myPlan : strings.noPicksTitle)
           .font(.headline)
           .multilineTextAlignment(.center)
           .frame(maxWidth: .infinity)
           .padding(.horizontal, 6)
           .accessibilityAddTraits(.isHeader)
 
-        if options.isEmpty {
-          Text(downloadID == nil ? strings.noPicksWatchMessage : strings.library.noPlan)
+        if schedule.hasPartialPhonePlan || options.isEmpty {
+          Text(strings.watchPlanHint(downloaded: downloadID != nil, incomplete: schedule.hasPartialPhonePlan))
             .font(.caption)
             .foregroundStyle(.secondary)
             .multilineTextAlignment(.center)

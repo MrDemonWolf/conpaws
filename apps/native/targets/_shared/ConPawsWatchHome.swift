@@ -92,6 +92,12 @@ extension WatchRoute {
   }
 }
 
+extension ConPawsSnapshot {
+  /// A first launch also marks removals as unconfirmed, but no phone has sent
+  /// a plan yet. Only show the warning for a real, shortened transfer.
+  var hasPartialPhonePlan: Bool { generatedAtMs > 0 && savedPlanTruncated == true }
+}
+
 /// The Home and Today screens' panels at one moment, projected once per tick
 /// so every section reads the same answer.
 struct WatchScheduleProjection {
@@ -100,7 +106,7 @@ struct WatchScheduleProjection {
 
   let now: Date
   let state: ConPawsScheduleState
-  let savedPlanTruncated: Bool
+  let hasPartialPhonePlan: Bool
   /// Up to `laterLimit` saved events after Up Next, soonest first.
   let laterEvents: [ConPawsEventSnapshot]
   /// Every saved event starting today in the convention's time zone, the ones
@@ -129,7 +135,7 @@ struct WatchScheduleProjection {
     )
     self.now = now
     self.state = state
-    savedPlanTruncated = snapshot.savedPlanTruncated == true
+    hasPartialPhonePlan = snapshot.hasPartialPhonePlan
 
     guard let convention = state.convention else {
       laterEvents = []

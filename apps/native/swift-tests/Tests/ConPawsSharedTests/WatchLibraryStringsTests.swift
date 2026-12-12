@@ -41,6 +41,8 @@ struct WatchLibraryStringsTests {
     #expect(library.remove != library.deleteDownload)
     #expect(library.downloadHint != library.deleteHint)
     #expect(library.noPlan != library.noEvents)
+    #expect(library.incompletePlan != library.noPlan)
+    #expect(library.incompletePlan != library.syncHint)
     #expect(library.noEvents != library.partial)
     #expect(library.allCancelled != library.noEvents)
     #expect(library.allCancelled != library.loadError)
@@ -117,6 +119,7 @@ struct WatchLibraryStringsTests {
     #expect(library.myPlan == "My plan")
     #expect(library.allDays == "All days")
     #expect(library.syncHint == "Open ConPaws on your iPhone to sync your saved conventions.")
+    #expect(library.incompletePlan == "Some events may be missing. See your full plan on iPhone.")
     #expect(library.loadError == "Couldn’t open the schedule.")
     #expect(library.checkFailed == "Couldn’t update. Your saved schedule is still available.")
     #expect(library.partial == "More events may be added.")
@@ -134,7 +137,7 @@ private extension WatchLibraryStrings {
   var messages: [String] {
     [
       catalogError, automaticHint, downloadHint, offline, noConventions, noEvents, storageError, deleteHint,
-      noPlan, allCancelled, chooseHint, loadError, checkFailed, partial, syncHint,
+      noPlan, allCancelled, chooseHint, loadError, checkFailed, partial, syncHint, incompletePlan,
     ]
   }
 }

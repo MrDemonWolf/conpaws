@@ -35,8 +35,8 @@ struct WatchRootView: View {
     switch schedule.state {
     case .noConvention:
       EmptyScheduleView(
-        title: strings.noScheduleTitle,
-        message: strings.library.chooseHint,
+        title: schedule.hasPartialPhonePlan ? strings.library.myPlan : strings.noScheduleTitle,
+        message: schedule.hasPartialPhonePlan ? strings.library.incompletePlan : strings.library.chooseHint,
         library: strings
       )
     case .countdown(let convention):
@@ -56,7 +56,7 @@ struct WatchRootView: View {
       // saved panels the convention withdrew: with every one withdrawn the
       // plan has nothing live, and this is the only screen left to reach them.
       let options = convention.optionsThisHour(at: now)
-      if schedule.isOverWithoutPicks {
+      if schedule.isOverWithoutPicks && !schedule.hasPartialPhonePlan {
         EmptyScheduleView(
           title: strings.nothingUpcomingTitle,
           message: strings.nothingUpcomingMessage,
@@ -65,8 +65,8 @@ struct WatchRootView: View {
         )
       } else if options.isEmpty, !schedule.hasWithdrawnToShow {
         EmptyScheduleView(
-          title: downloadID == nil ? strings.noPicksTitle : convention.name,
-          message: downloadID == nil ? strings.noPicksWatchMessage : strings.library.noPlan,
+          title: downloadID != nil || schedule.hasPartialPhonePlan ? convention.name : strings.noPicksTitle,
+          message: strings.watchPlanHint(downloaded: downloadID != nil, incomplete: schedule.hasPartialPhonePlan),
           library: strings
         )
       } else {
