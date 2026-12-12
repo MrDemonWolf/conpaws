@@ -84,7 +84,7 @@ struct WatchLibraryStringsTests {
     #expect(words.label(for: .free(15)) == "15 min free")
     #expect(words.label(for: .overlap(15)) == "15 min overlap")
     let overnight = WatchAgendaGap.overlap(15, sourceTitle: "Night Dance")
-    #expect(words.label(for: overnight) == "15 min overlap · Night Dance")
+    #expect(words.label(for: overnight) == "15 min overlap\nNight Dance")
     #expect(words.label(for: overnight, hideTitles: true) == "15 min overlap")
     #expect(words.label(for: .backToBack) == "Back-to-back")
   }

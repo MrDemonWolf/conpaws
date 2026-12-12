@@ -70,7 +70,7 @@ struct WatchLibraryStrings: Sendable {
     case .overlap(let minutes, let sourceTitle):
       let duration = gapOverlap.replacingOccurrences(of: "{{minutes}}", with: String(minutes))
       guard !hideTitles, let sourceTitle else { return duration }
-      return "\(duration) · \(sourceTitle)"
+      return "\(duration)\n\(sourceTitle)"
     case .free(let total):
       let hours = total / 60
       let minutes = total % 60
