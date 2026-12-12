@@ -119,6 +119,64 @@ function measureMobileLayout(nav: Element) {
   };
 }
 
+function sessionControlsFit(form: Element) {
+  const viewport = document.documentElement.clientWidth;
+  const times = form.querySelectorAll('input[type="date"], input[type="time"]');
+  const controls = form.querySelectorAll(
+    "input:not([type=hidden]), textarea, select, button",
+  );
+  return (
+    document.documentElement.scrollWidth <= viewport &&
+    times.length === 4 &&
+    Array.from(times).every(
+      (field) => field.scrollWidth <= field.clientWidth + 1,
+    ) &&
+    Array.from(controls).every((field) => {
+      const box = field.getBoundingClientRect();
+      return box.height >= 44 && box.left >= 0 && box.right <= viewport;
+    })
+  );
+}
+
+type SessionLabels = { title: string; room: string };
+
+async function editSessionLabels(
+  page: Page,
+  convention: URL,
+  current: SessionLabels,
+  next: SessionLabels,
+) {
+  // A full navigation checks persistence and gives each save its own URL change.
+  await page.goto(convention.href);
+  await page.evaluate(setRootFontSize, 32);
+  await page
+    .locator("#schedule summary")
+    .filter({ hasText: current.title })
+    .tap();
+  const form = page.getByRole("form", {
+    name: `Edit ${current.title}`,
+    exact: true,
+  });
+  for (const [key, label] of [
+    ["title", "Session title"],
+    ["room", "Room"],
+  ] as const) {
+    const field = form.getByLabel(label);
+    assert.equal(await field.inputValue(), current[key]);
+    await field.fill(next[key]);
+    assert(
+      await field.evaluate(
+        (control) =>
+          control.scrollWidth <= control.clientWidth + 1 &&
+          control.scrollHeight <= control.clientHeight + 1,
+      ),
+    );
+  }
+  assert(await form.evaluate(sessionControlsFit));
+  await form.getByRole("button", { name: "Save session" }).tap();
+  await page.waitForURL("**?saved=session");
+}
+
 async function setRootFontSize(px: number) {
   document.documentElement.style.fontSize = `${px}px`;
   window.scrollTo(0, 0);
@@ -302,6 +360,29 @@ export async function workerJourney(origin: URL, log: string) {
       await session.getByLabel(`${label} date`).fill(value.slice(0, 10));
       await session.getByLabel(`${label} time`).fill(value.slice(11));
     }
+    stage = "keep the session draft when a time or date is reversed";
+    const startDate = session.getByLabel("Start date");
+    const endDate = session.getByLabel("End date");
+    await endDate.fill(journey.session.startsAt.slice(0, 10));
+    assert.equal(
+      await session.locator("input:invalid").getAttribute("name"),
+      "endsAtTime",
+    );
+    await startDate.fill(journey.session.endsAt.slice(0, 10));
+    await session.getByRole("button", { name: "Add session" }).tap();
+    await session.locator('input[name="endsAtDate"]:invalid:focus').waitFor();
+    assert.equal(
+      await session.getByLabel("Session title").inputValue(),
+      journey.session.title,
+    );
+    assert.equal(
+      await session.getByLabel("Room").inputValue(),
+      journey.session.room,
+    );
+    await startDate.fill(journey.session.startsAt.slice(0, 10));
+    await endDate.fill(journey.session.endsAt.slice(0, 10));
+    assert.equal(await session.locator("input:invalid").count(), 0);
+
     stage = "mobile session controls";
     for (const [width, size] of [
       [320, 32],
@@ -309,28 +390,7 @@ export async function workerJourney(origin: URL, log: string) {
     ] as const) {
       await partner.setViewportSize({ width, height: 844 });
       await partner.evaluate(setRootFontSize, size);
-      assert(
-        await session.evaluate((form) => {
-          const viewport = document.documentElement.clientWidth;
-          const times = form.querySelectorAll(
-            'input[type="date"], input[type="time"]',
-          );
-          const controls = form.querySelectorAll(
-            "input:not([type=hidden]), textarea, button",
-          );
-          return (
-            document.documentElement.scrollWidth <= viewport &&
-            times.length === 4 &&
-            Array.from(times).every(
-              (field) => field.scrollWidth <= field.clientWidth + 1,
-            ) &&
-            Array.from(controls).every((field) => {
-              const box = field.getBoundingClientRect();
-              return box.height >= 44 && box.left >= 0 && box.right <= viewport;
-            })
-          );
-        }),
-      );
+      assert(await session.evaluate(sessionControlsFit));
     }
     await session.getByRole("button", { name: "Add session" }).tap();
     await partner.waitForURL("**?saved=session");
@@ -340,6 +400,23 @@ export async function workerJourney(origin: URL, log: string) {
       .filter({ hasText: "Jul 18, 2031 23:30 – Jul 19, 2031 00:15" })
       .waitFor();
 
+    stage = "large text in the session editor";
+    const atLimit = {
+      title: `${"Lantern ".repeat(17)}Hall`,
+      room: `${"Willow ".repeat(14)}AB`,
+    };
+    await partner.setViewportSize({ width: 320, height: 680 });
+    await editSessionLabels(partner, convention, journey.session, atLimit);
+    stage = "persist and restore the original session text";
+    await editSessionLabels(partner, convention, atLimit, journey.session);
+    await partner.reload();
+    await partner
+      .locator("#schedule summary")
+      .filter({ hasText: journey.session.title })
+      .filter({ hasText: journey.session.room })
+      .waitFor();
+
+    await partner.setViewportSize({ width: 390, height: 844 });
     stage = "organization publication";
     await partner.locator("#setup-details summary").tap();
     await partner.getByLabel("Program schedule").selectOption("partial");
