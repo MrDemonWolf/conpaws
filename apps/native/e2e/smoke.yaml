@@ -128,4 +128,34 @@ name: Native navigation and convention action smoke
 - assertVisible:
     id: haptics-switch
 - tapOn: "Schedule"
-- assertVisible: "Schedule"
+# A tab label alone is visible even when its screen never opened. Sample
+# dates persist across runs, so exercise both the plan and caught-up routes.
+- extendedWaitUntil:
+    visible: ".*ConPaws Preview Con.*"
+    timeout: 15000
+- runFlow:
+    when:
+      notVisible: "View convention"
+    commands:
+      - tapOn:
+          id: "schedule-event-conpaws-preview-event-.*"
+          index: 0
+      - extendedWaitUntil:
+          visible:
+            id: "convention-event-conpaws-preview-event-.*"
+          timeout: 15000
+      - tapOn: "Schedule"
+      - assertVisible:
+          id: "schedule-event-conpaws-preview-event-.*"
+- runFlow:
+    when:
+      visible: "View convention"
+    commands:
+      - tapOn: "View convention"
+      - extendedWaitUntil:
+          visible:
+            id: browse-drop-ins
+          timeout: 15000
+      - assertVisible: ".*ConPaws Preview Con.*"
+      - tapOn: "Schedule"
+      - assertVisible: "View convention"
