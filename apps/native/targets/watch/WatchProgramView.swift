@@ -29,12 +29,14 @@ struct WatchProgramView: View {
         switch phase {
         case .loaded(let file, let days) where file == download.fileID:
           if days.isEmpty {
-            CenteredScrollView { Text(words.noEvents) }
+            // A valid download contains sessions. Only a revision that
+            // cancelled every one can leave the grouped schedule empty.
+            WatchProgramNotice(store: store, download: download, reason: .allCancelled)
           } else {
             schedule(days, in: download.convention)
           }
         case .failed(let file) where file == download.fileID:
-          WatchFileRecovery(store: store, download: download)
+          WatchProgramNotice(store: store, download: download, reason: .unreadable)
         default:
           ProgressView(words.loading)
             .task(id: download.fileID) {

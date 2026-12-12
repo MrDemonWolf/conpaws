@@ -37,7 +37,7 @@ struct WatchSessionView: View {
         case .loaded(let id, let event) where id == download.fileID:
           detail(event, in: download, saved: false)
         case .failed(let id) where id == download.fileID:
-          WatchFileRecovery(store: store, download: download)
+          WatchProgramNotice(store: store, download: download, reason: .unreadable)
         case .withdrawn(let id, let status) where id == download.fileID:
           CenteredScrollView {
             Text(store.snapshot.strings.withdrawnStrings.label(for: status))

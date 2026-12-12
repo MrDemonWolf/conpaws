@@ -163,18 +163,22 @@ struct WatchRefreshControl: View {
   }
 }
 
-/// Save the wearer a trip through My Conventions to repair a missing file.
-/// The refresh button is explicit: opening a local plan never needs a network.
-struct WatchFileRecovery: View {
+/// Keep updates one tap away. Opening a local plan never needs a network.
+struct WatchProgramNotice: View {
+  enum Reason { case unreadable, allCancelled }
+
   @ObservedObject var store: WatchScheduleStore
   let download: WatchDownload
+  let reason: Reason
   @State private var refreshing = false
 
   var body: some View {
+    let words = store.snapshot.strings.library
     CenteredScrollView {
       VStack(spacing: WatchMetrics.cardSpacing) {
-        Text(store.snapshot.strings.library.loadError)
-        WatchRefreshControl(store: store, download: download, refreshing: $refreshing, repairing: true)
+        Text(reason == .allCancelled ? words.allCancelled : words.loadError)
+        WatchRefreshControl(store: store, download: download, refreshing: $refreshing,
+          repairing: reason == .unreadable)
       }
       .lineLimit(nil)
       .multilineTextAlignment(.center)

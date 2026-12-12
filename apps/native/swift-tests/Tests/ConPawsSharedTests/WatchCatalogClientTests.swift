@@ -48,6 +48,8 @@ struct WatchCatalogClientTests {
     #expect(update.sessions.count == 2)
     #expect(update.sessions.map(\.isCancelled) == [true, true])
     #expect(update.isValid)
+    let days = try await WatchProgramDay.group(update.sessions, in: Calendar(identifier: .gregorian))
+    #expect(days.isEmpty)
   }
 
   @Test func localTimesSurviveDownloadAndCacheRoundTrip() async throws {

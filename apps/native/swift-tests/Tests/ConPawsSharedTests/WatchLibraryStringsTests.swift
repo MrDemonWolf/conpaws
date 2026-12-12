@@ -42,6 +42,8 @@ struct WatchLibraryStringsTests {
     #expect(library.downloadHint != library.deleteHint)
     #expect(library.noPlan != library.noEvents)
     #expect(library.noEvents != library.partial)
+    #expect(library.allCancelled != library.noEvents)
+    #expect(library.allCancelled != library.loadError)
     #expect(library.myPlan != library.allEvents)
     #expect(library.allDays != library.allEvents)
     let failures = [library.catalogError, library.offline, library.storageError, library.loadError, library.checkFailed]
@@ -129,7 +131,7 @@ private extension WatchLibraryStrings {
   var messages: [String] {
     [
       catalogError, automaticHint, downloadHint, offline, noConventions, noEvents, storageError, deleteHint,
-      noPlan, chooseHint, loadError, checkFailed, partial, syncHint,
+      noPlan, allCancelled, chooseHint, loadError, checkFailed, partial, syncHint,
     ]
   }
 }
