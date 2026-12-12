@@ -68,6 +68,10 @@ describe("buildBrowseSections", () => {
       TZ,
     );
     expect(sections.map((section) => section.key)).toEqual(["drop-ins"]);
+    expect(sections[0]?.heading).toEqual({ kind: "none" });
+    expect(
+      buildBrowseSections(selection, { dayKey: null }, TZ).at(-1)?.heading,
+    ).toEqual({ kind: "dropIns" });
     expect(sections[0]?.data.map((row) => row.id)).toEqual(["market"]);
     expect(
       buildBrowseSections(selection, { dayKey: null }, TZ).length,

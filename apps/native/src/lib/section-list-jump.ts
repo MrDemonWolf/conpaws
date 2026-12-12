@@ -27,6 +27,7 @@ interface Highlight {
   id: string;
   highlightEventId?: string;
   highlightAt?: string;
+  dropIns?: "1";
 }
 
 // Repeated query parameters can arrive as new arrays on every render. Keep
@@ -36,15 +37,22 @@ export function readHighlight(
     id,
     highlightEventId,
     highlightAt,
+    dropIns,
   }: {
     id: string;
     highlightEventId?: unknown;
     highlightAt?: unknown;
+    dropIns?: unknown;
   },
   now = Date.now(),
 ): Highlight {
   return {
     id: typeof id === "string" ? id : "",
+    dropIns:
+      dropIns === "1" &&
+      !(typeof highlightEventId === "string" && highlightEventId)
+        ? "1"
+        : undefined,
     highlightEventId:
       typeof highlightEventId === "string" ? highlightEventId : undefined,
     highlightAt:
@@ -64,10 +72,11 @@ export function readHighlight(
 export function latestHighlight(current: Highlight, incoming: Highlight) {
   if (current.id !== incoming.id) return incoming;
   if (
-    (current.highlightEventId === incoming.highlightEventId &&
+    (current.dropIns === incoming.dropIns &&
+      current.highlightEventId === incoming.highlightEventId &&
       current.highlightAt === incoming.highlightAt) ||
-    (current.highlightEventId &&
-      incoming.highlightEventId &&
+    ((current.highlightEventId || current.dropIns) &&
+      (incoming.highlightEventId || incoming.dropIns) &&
       Number(current.highlightAt) > Number(incoming.highlightAt))
   ) {
     return current;

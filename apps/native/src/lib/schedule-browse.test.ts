@@ -11,6 +11,7 @@ import {
   hourSlotsFor,
   isDropInEvent,
   matchesHourSlot,
+  nextDropInDay,
   normalizeSearchQuery,
   selectBrowseEvents,
 } from "./schedule-browse";
@@ -118,6 +119,37 @@ describe("conventionDayKeys", () => {
 });
 
 describe("dayCounts and defaultBrowseDay", () => {
+  it("counts only drop-ins for their filter's spoken day labels", () => {
+    const overnight = event("overnight", at(18, 22), at(19, 4));
+    expect([...dayCounts([welcome, overnight, market], TZ, "dropIns")]).toEqual(
+      [
+        ["2026-09-18", 1],
+        ["2026-09-19", 1],
+      ],
+    );
+  });
+
+  it("opens a running overnight room on its convention start day before later options", () => {
+    const late = event("overnight", at(18, 22), at(19, 4));
+    const visits = [market, late];
+    expect(nextDropInDay(visits, TZ, Date.parse(at(19, 1)))).toBe("2026-09-18");
+    expect(nextDropInDay(visits, TZ, Date.parse(at(19, 4)))).toBe("2026-09-19");
+  });
+
+  it("ignores withdrawn, invalid, timed and finished sessions when opening drop-ins", () => {
+    const now = Date.parse(at(19, 18));
+    const invalid = event("invalid", "bad date", at(19, 23));
+    const removed = event("removed", at(19, 17), at(19, 23), {
+      feedStatus: "removed",
+    });
+    const cancelled = event("cancelled", at(19, 18), at(19, 23), {
+      feedStatus: "cancelled",
+    });
+    const entries = [market, invalid, removed, cancelled, farewell];
+    expect(nextDropInDay(entries, TZ, now)).toBeNull();
+    const tomorrow = event("future", at(20, 10), at(20, 16));
+    expect(nextDropInDay([...entries, tomorrow], TZ, now)).toBe("2026-09-20");
+  });
   it("counts timed events per day and ignores drop-ins", () => {
     const counts = dayCounts(panels, TZ);
     expect(counts.get("2026-09-18")).toBe(1);

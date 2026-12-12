@@ -137,18 +137,42 @@ export function conventionDayKeys(
   return [...keys].sort();
 }
 
-/** How many timed events start on each convention day. */
+/** The day strip announces counts for the kind of event being browsed. */
 export function dayCounts(
   events: readonly Pick<BrowseEvent, "startTime" | "endTime">[],
   timeZone: string,
+  kind: "timed" | "dropIns" = "timed",
 ): Map<string, number> {
   const counts = new Map<string, number>();
   for (const event of events) {
-    if (!hasValidStart(event) || isDropInEvent(event)) continue;
+    if (!hasValidStart(event) || isDropInEvent(event) !== (kind === "dropIns"))
+      continue;
     const key = conventionDayKey(event.startTime, timeZone);
     counts.set(key, (counts.get(key) ?? 0) + 1);
   }
   return counts;
+}
+
+/** Browse groups by start day. An overnight room can still be open even
+ * when its start belongs to yesterday in the convention's time zone. */
+export function nextDropInDay(
+  events: readonly Pick<BrowseEvent, "startTime" | "endTime" | "feedStatus">[],
+  timeZone: string,
+  now: number,
+): string | null {
+  let first = Infinity;
+  for (const event of events) {
+    if (
+      event.feedStatus !== null ||
+      !isDropInEvent(event) ||
+      effectiveEndMs(event) <= now
+    )
+      continue;
+    first = Math.min(first, startMs(event));
+  }
+  return Number.isFinite(first)
+    ? conventionDayKey(new Date(first), timeZone)
+    : null;
 }
 
 /**

@@ -410,7 +410,7 @@ export default function ScheduleScreen() {
             if (id) {
               router.push({
                 pathname: "/convention/[id]",
-                params: { id, dropIns: "1" },
+                params: { id, dropIns: "1", highlightAt: String(Date.now()) },
               });
             } else {
               router.navigate("/(tabs)/(home)");

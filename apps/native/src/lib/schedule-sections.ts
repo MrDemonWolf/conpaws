@@ -110,7 +110,8 @@ export function buildBrowseSections<T extends BrowseEvent>(
   if (selection.dropIns.length > 0) {
     sections.push({
       key: "drop-ins",
-      heading: { kind: "dropIns" },
+      // A filtered list already names the active filter above the rows.
+      heading: { kind: filters.dropInsOnly ? "none" : "dropIns" },
       overlapsById: new Map(),
       data: selection.dropIns.map((event) => ({
         kind: "dropIn",

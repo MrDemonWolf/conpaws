@@ -36,6 +36,30 @@ describe("returning to a convention from Schedule", () => {
     expect(latestHighlight(selected, { ...second })).toBe(second);
   });
 
+  it("reopens drop-ins after clearing them and ignores replays in either direction", () => {
+    const link = { id: "con", dropIns: "1", highlightAt: "1000" };
+    const initial = readHighlight(link, 1200);
+    expect(initial.dropIns).toBe("1");
+    expect(latestHighlight(initial, first)).toBe(initial);
+    const repeat = readHighlight({ ...link, highlightAt: "1200" }, 1200);
+    expect(latestHighlight(initial, repeat)).toBe(repeat);
+    expect(latestHighlight(second, initial)).toBe(second);
+    expect(latestHighlight(second, repeat)).toBe(repeat);
+    expect(latestHighlight(repeat, initial)).toBe(repeat);
+    expect(latestHighlight(initial, { id: "con" })).toEqual({ id: "con" });
+  });
+
+  it("keeps a specific event authoritative over a conflicting drop-in filter", () => {
+    expect(readHighlight({ ...first, dropIns: "1" }, 1200)).toEqual(first);
+    expect(
+      readHighlight({ id: "con", dropIns: ["1"] }).dropIns,
+    ).toBeUndefined();
+    const base = { id: "con" };
+    const legacy = readHighlight({ ...base, dropIns: "1" });
+    expect(latestHighlight(base, legacy)).toBe(legacy);
+    expect(latestHighlight(legacy, base)).toBe(base);
+  });
+
   it("accepts fresh repeat taps, other conventions and untimed links", () => {
     for (const next of [
       { ...second, highlightAt: "1200" },
