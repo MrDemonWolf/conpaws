@@ -15,7 +15,7 @@ type SiteHeaderProps = {
   showWaitlist?: boolean;
 };
 
-/** Render outside the page's constrained shell so the opaque header spans it. */
+/** Render outside the page's constrained shell so the header spans it. */
 export function SiteHeader({
   locale,
   messages,
@@ -32,7 +32,7 @@ export function SiteHeader({
     { href: "/updates", label: messages.nav.updates },
   ];
   const brand = (
-    <a className={styles.brand} href={home}>
+    <a className={styles.brand} href={home} aria-label="ConPaws">
       <CompassPaw className={styles.mark} />
       <span>ConPaws</span>
     </a>
@@ -58,50 +58,48 @@ export function SiteHeader({
   const mobileContent = (
     <>
       {navigation(true)}
-      <div className={styles.mobilePreferences}>
-        {!pausedMode && (
-          <LanguageSwitcher
-            current={locale}
-            label={messages.nav.languageLabel}
-            presentation="inline"
-          />
-        )}
-        <AppearancePicker labels={messages.appearance} />
-      </div>
       {waitlist}
     </>
   );
 
   return (
-    <header className={styles.header}>
+    <header
+      className={homePage ? `${styles.header} program-sky` : styles.header}
+    >
       <div className={styles.inner}>
         {brand}
-        <div className={styles.desktop}>
+        <div className={styles.actions}>
           {navigation()}
-          {!pausedMode && (
-            <LanguageSwitcher
-              current={locale}
-              label={messages.nav.languageLabel}
+          <div className={styles.preferences}>
+            {!pausedMode && (
+              <LanguageSwitcher
+                current={locale}
+                label={messages.nav.languageLabel}
+              />
+            )}
+            <AppearancePicker
+              labels={messages.appearance}
+              presentation="button"
             />
-          )}
-          <AppearancePicker
-            labels={messages.appearance}
-            presentation="button"
-          />
+          </div>
           {waitlist}
+          {!pausedMode && (
+            <SiteHeaderMenu
+              brand={brand}
+              menuLabel={messages.nav.menu}
+              openLabel={messages.nav.openMenu}
+              closeLabel={messages.nav.closeMenu}
+            >
+              {mobileContent}
+            </SiteHeaderMenu>
+          )}
         </div>
-        <SiteHeaderMenu
-          brand={brand}
-          menuLabel={messages.nav.menu}
-          openLabel={messages.nav.openMenu}
-          closeLabel={messages.nav.closeMenu}
-        >
-          {mobileContent}
-        </SiteHeaderMenu>
       </div>
-      <noscript>
-        <div className={styles.noScript}>{mobileContent}</div>
-      </noscript>
+      {!pausedMode && (
+        <noscript>
+          <div className={styles.noScript}>{mobileContent}</div>
+        </noscript>
+      )}
     </header>
   );
 }

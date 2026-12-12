@@ -2,8 +2,8 @@
   "meta": {
     "title": "ConPaws — o teu companheiro de convenções furry",
     "titleTemplate": "%s · ConPaws",
-    "description": "Importa o programa de uma convenção, monta o teu, recebe lembretes — tudo a funcionar offline. iOS e Android.",
-    "descriptionShort": "Importa o programa de uma convenção, monta o teu, recebe lembretes — tudo a funcionar offline.",
+    "description": "Planeia o teu fim de semana na convenção furry com o ConPaws. Marca favoritos, define lembretes e consulta o programa guardado sem internet. iOS e Android.",
+    "descriptionShort": "Planeia o teu fim de semana na convenção furry com o ConPaws. Marca favoritos, define lembretes e consulta o programa guardado sem internet.",
     "ogImageAlt": "ConPaws"
   },
   "nav": {
@@ -39,9 +39,8 @@
     ]
   },
   "inside": {
-    "eyebrow": "Uma espreitadela",
-    "title": "O teu fim de semana inteiro, num polegar",
-    "blurb": "Ilustrações fiéis dos ecrãs reais. O programa que montas é o programa que vês — sem feeds, sem algoritmo, sem puxar-para-atualizar.",
+    "title": "O teu fim de semana sempre à mão",
+    "blurb": "Vê o que se segue, consulta os eventos guardados e define lembretes mesmo sem Wi‑Fi.",
     "frameSchedule": "Monta o teu fim de semana",
     "frameEvent": "Nunca percas nada",
     "frameOffline": "Wi-Fi opcional"
@@ -90,8 +89,7 @@
     }
   },
   "lineup": {
-    "eyebrow": "Programa de hoje",
-    "title": "Feito para o chão da convenção",
+    "title": "Feito a pensar na convenção",
     "dayCounter": "Dia 1 de ∞",
     "tags": {
       "Core": "Essencial",
@@ -100,13 +98,13 @@
     },
     "items": [
       {
-        "title": "Importa qualquer programa",
-        "body": "Larga um ficheiro .ics ou cola um link do Sched. Volta a importar mais tarde sem perderes o que escolheste.",
+        "title": "Importa um programa",
+        "body": "Escolhe um ficheiro .ics ou cola um link do Sched. Volta a importar mais tarde sem perderes o que escolheste.",
         "room": "Sala principal"
       },
       {
         "title": "Lembretes inteligentes",
-        "body": "Um aviso antes dos eventos que escolheres. Mais nada, nunca.",
+        "body": "Escolhe os eventos e com que antecedência queres receber os lembretes.",
         "room": "Sala de painel 2"
       },
       {
@@ -116,7 +114,7 @@
       },
       {
         "title": "Funciona offline",
-        "body": "Está tudo no teu telemóvel. O Wi-Fi da convenção ir abaixo à hora de ponta passou a ser problema de outra pessoa.",
+        "body": "O programa fica guardado no teu telemóvel. Consulta a hora e a sala mesmo sem Wi‑Fi.",
         "room": "Em todo o lado"
       }
     ]
@@ -131,7 +129,6 @@
     ]
   },
   "steps": {
-    "eyebrow": "Como funciona",
     "title": "Três passos, zero configuração",
     "items": [
       {
@@ -144,29 +141,28 @@
       },
       {
         "title": "Monta o teu fim de semana",
-        "body": "Marca o que quiseres. Avisamos-te antes de começar."
+        "body": "Marca os eventos que te interessam com uma estrela e define lembretes antes do início."
       }
     ]
   },
   "faq": {
-    "eyebrow": "Balcão da organização",
-    "title": "Perguntas, respondidas",
+    "title": "Perguntas frequentes",
     "items": [
       {
         "q": "É grátis?",
-        "a": "Sim. O programa, as importações, os lembretes e o modo offline são grátis. Está previsto mais tarde um upgrade ConPaws+ com extras — nada do que vês aqui passa para trás dele."
+        "a": "Sim. O programa, a importação, os lembretes e a utilização sem internet são e continuarão a ser gratuitos. No futuro, planeamos disponibilizar funcionalidades adicionais no ConPaws+."
       },
       {
         "q": "Preciso de uma conta?",
-        "a": "Não. O ConPaws funciona totalmente sem uma. O teu programa fica no teu telemóvel, não nos nossos servidores."
+        "a": "Não. Podes usar o ConPaws sem conta. O teu programa pessoal fica guardado no telemóvel."
       },
       {
         "q": "E se o Wi-Fi da convenção for abaixo?",
-        "a": "Não acontece nada. O ConPaws é offline primeiro: tudo continua a funcionar sem uma única barra num Dealers' Den na cave."
+        "a": "O programa guardado, os favoritos e os lembretes continuam disponíveis sem ligação à internet. Para descarregar um programa ou atualizá-lo através de uma ligação, precisas de internet."
       },
       {
         "q": "Com que convenções funciona?",
-        "a": "Com qualquer uma que publique um calendário `.ics` ou uma página no [Sched](https://sched.com) — o que cobre a maioria das convenções furry. Para as restantes, podes montar o programa à mão."
+        "a": "Procura a tua convenção no catálogo do ConPaws. Também podes importar um calendário `.ics`, usar um link do [Sched](https://sched.com) ou criar o teu programa à mão."
       },
       {
         "id": "launch-timing",
@@ -180,9 +176,8 @@
     ]
   },
   "cta": {
-    "eyebrow": "Fila de inscrição",
     "title": "O teu crachá está à espera na receção",
-    "body": "Entra na lista de espera e recebes exatamente um e-mail quando a beta abrir — mais nada, nunca.",
+    "body": "Entra na lista de espera e confirma o teu endereço de e-mail. Quando a beta começar, enviamos-te um único e-mail com o convite.",
     "button": "Entrar na fila →"
   },
   "footer": {
@@ -194,20 +189,26 @@
     "designSystem": "Sistema de design"
   },
   "waitlist": {
+    "storePreview": "Pré-visualização",
     "badgeOpen": "Lista de espera da beta aberta",
     "badgeSoon": "Lista de espera da beta em breve",
     "title": "O teu programa de con, tratado.",
     "titleAccent": "programa de con",
-    "body": "Importa o programa de uma convenção, monta o teu, recebe lembretes — tudo offline, porque o Wi-Fi da convenção nunca está.",
+    "body": "Importa o programa do Sched ou de um ficheiro .ics e marca os favoritos com uma estrela. O teu plano e os lembretes funcionam mesmo sem internet.",
     "nameLabel": "O teu nome ou fursona",
     "emailLabel": "E-mail",
     "namePlaceholder": "Luna Starfall",
     "emailPlaceholder": "tu@exemplo.pt",
-    "honeypotLabel": "Empresa",
-    "submit": "Inscrever na beta →",
+    "submit": "Inscrever-me na beta →",
     "submitting": "A registar…",
     "submitClosed": "Inscrições abrem em breve",
     "errorGeneric": "Algo correu mal.",
+    "errorEmail": "Introduz um endereço de e-mail válido.",
+    "errorName": "Confirma o nome no teu crachá e tenta novamente.",
+    "errorLimit": "Demasiadas tentativas. Tenta novamente daqui a uma hora.",
+    "errorVerification": "Não foi possível verificar a tua inscrição. Tenta novamente.",
+    "errorUnavailable": "As inscrições estão temporariamente indisponíveis. Tenta novamente daqui a alguns minutos.",
+    "errorSize": "O texto é demasiado longo. Encurta-o e tenta novamente.",
     "errorRetry": "Algo correu mal. Tentar de novo?",
     "doneTitle": "Vê o teu e-mail.",
     "doneBody": "O link de confirmação chega se este endereço for novo na lista. Se não chegar nada, pode já estar inscrito ou ter cancelado a subscrição.",
@@ -224,7 +225,7 @@
         "body": "O teu lugar está guardado. Não voltamos a escrever até a beta estar mesmo aberta."
       },
       {
-        "title": "Um e-mail, depois um convite",
+        "title": "Um e-mail com o teu convite",
         "body": "Quando os testes no TestFlight e no Play arrancarem, recebes o link — iOS e Android em conjunto."
       },
       {
@@ -257,10 +258,11 @@
     ]
   },
   "hero": {
-    "eyebrow": "O teu guia para convenções furry",
+    "sample": "Programa de exemplo",
+    "hint": "Toca numa estrela",
     "title": "O programa da tua con.",
     "titleAccent": "Pronto mesmo sem ligação.",
-    "body": "Encontra a tua convenção ou importa o programa. Marca com uma estrela os painéis que queres ver, deixa tempo para explorar e mantém o teu plano mesmo quando o Wi-Fi da con falhar.",
+    "body": "Marca os teus painéis e encontros de fursuiters com uma estrela. Encontra a próxima sala mesmo sem Wi‑Fi.",
     "secondary": "Dá uma vista de olhos",
     "platforms": "Em desenvolvimento · iOS e Android"
   },
@@ -270,7 +272,7 @@
     "browseTitle": "Programação",
     "browseDescription": "Explora o programa completo da convenção.",
     "planTitle": "Meu plano",
-    "planDescription": "Reúne os painéis que escolheste em Meu plano.",
+    "planDescription": "Vê todos os eventos que escolheste num só lugar.",
     "remindersTitle": "Lembretes",
     "remindersDescription": "Escolhe um lembrete predefinido ou configura um para cada atividade."
   }

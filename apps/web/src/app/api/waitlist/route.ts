@@ -8,6 +8,7 @@ import { type WaitlistInsert, waitlist } from "../../../db/schema";
 import { readBodyWithLimit } from "../../../lib/body-limit";
 import { CONSENT_COPY } from "../../../lib/consent";
 import { readListmonkConfig } from "../../../lib/listmonk";
+import { signupValidation } from "../../../lib/signup-feedback";
 import { MIN_ELAPSED_MS } from "../../../lib/signup-timing";
 import { verifyTurnstile } from "../../../lib/turnstile";
 import {
@@ -158,9 +159,7 @@ export async function POST(request: Request) {
       error.issues.some((issue) => issue.path[0] === "name");
     return Response.json(
       {
-        error: nameFailed
-          ? "Names can use letters, numbers, spaces, apostrophes and hyphens."
-          : "That email doesn't look right.",
+        error: nameFailed ? signupValidation.name : signupValidation.email,
       },
       { status: 400 },
     );
@@ -219,7 +218,7 @@ export async function POST(request: Request) {
 
   if (!(await verifyTurnstile(turnstileSecret, parsed.turnstileToken, ip))) {
     return Response.json(
-      { error: "We couldn't verify that you're human. Please try again." },
+      { error: signupValidation.verification },
       { status: 400 },
     );
   }

@@ -30,7 +30,7 @@ function fragmentTarget() {
   }
 }
 
-/** Only dialog behavior hydrates; the locale list stays server-rendered. */
+/** The mobile navigation dialog and the shared header's scroll offsets. */
 export function SiteHeaderMenu({
   brand,
   menuLabel,
@@ -48,8 +48,7 @@ export function SiteHeaderMenu({
   // The header grows to extra rows for long locale labels and enlarged text,
   // so no constant scroll offset can clear it. Publish the measured height as
   // --site-header-height on <html>: index.css turns it into scroll-padding and
-  // scripts/overflow.ts waits for it. It lives here because this is the
-  // header's only client component. A fresh navigation to a fragment has
+  // scripts/overflow.ts waits for it. A fresh navigation to a fragment has
   // already scrolled with the CSS fallback by the time this runs, so re-apply
   // it once; reloads and history navigation keep their restored position.
   useEffect(() => {
@@ -110,29 +109,10 @@ export function SiteHeaderMenu({
   const handleKeyDown = (event: KeyboardEvent<HTMLDialogElement>) => {
     const element = dialog.current;
     if (!element) return;
-    const language = element.querySelector<HTMLDetailsElement>(
-      "details[data-lang-menu][open]",
-    );
-    if (event.key === "Escape" && language) {
-      // One Escape closes the language disclosure; the next closes navigation.
-      event.preventDefault();
-      event.stopPropagation();
-      language.open = false;
-      language.querySelector("summary")?.focus();
-      return;
-    }
     if (event.key !== "Tab") return;
     const targets = Array.from(
-      element.querySelectorAll<HTMLElement>(
-        "a[href], button:not([disabled]), select:not([disabled]), summary",
-      ),
-    ).filter((target) => {
-      const details = target.closest("details");
-      return (
-        (!details || details.open || target.tagName === "SUMMARY") &&
-        target.getClientRects().length > 0
-      );
-    });
+      element.querySelectorAll<HTMLElement>("a[href], button:not([disabled])"),
+    ).filter((target) => target.getClientRects().length > 0);
     const first = targets[0];
     const last = targets.at(-1);
     if (
@@ -205,13 +185,12 @@ export function SiteHeaderMenu({
         ref={trigger}
         className={styles.menuButton}
         type="button"
-        aria-label={`${menuLabel}: ${openLabel}`}
+        aria-label={openLabel}
         aria-haspopup="dialog"
         aria-controls={id}
         aria-expanded={open}
         onClick={show}
       >
-        <span>{menuLabel}</span>
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
           <path d="M4 7h16M4 12h16M4 17h16" />
         </svg>

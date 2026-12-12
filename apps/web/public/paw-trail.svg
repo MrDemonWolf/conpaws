@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="319 18 151 135" fill="none">
+  <defs>
+    <path id="spark" d="M0-10C1-2 2-1 10 0 2 1 1 2 0 10-1 2-2 1-10 0-2-1-1-2 0-10Z"/>
+    <g id="paw">
+      <ellipse cx="-8" cy="-2" rx="2.45" ry="3.7" transform="rotate(-28 -8 -2)"/>
+      <ellipse cx="-3" cy="-7" rx="2.55" ry="3.85" transform="rotate(-9 -3 -7)"/>
+      <ellipse cx="3" cy="-7" rx="2.55" ry="3.85" transform="rotate(9 3 -7)"/>
+      <ellipse cx="8" cy="-2" rx="2.45" ry="3.7" transform="rotate(28 8 -2)"/>
+      <path d="M-7 6C-7 3-3-2 0-2S7 3 7 6 4 9 0 8-7 11-7 6Z"/>
+    </g>
+  </defs>
+  <g fill="#69e5ff">
+    <use href="#spark" transform="translate(335 58) scale(.7)"/>
+    <use href="#spark" transform="translate(442 34) scale(.48)"/>
+    <use href="#spark" transform="translate(455 137) scale(1.16)"/>
+    <use href="#paw" transform="translate(416 105) rotate(7) scale(.9)"/>
+    <use href="#paw" transform="translate(397 75) rotate(-26) scale(1.19)"/>
+    <use href="#paw" transform="translate(407 32) rotate(16) scale(.7)"/>
+  </g>
+</svg>

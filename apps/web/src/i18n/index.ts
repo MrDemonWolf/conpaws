@@ -123,7 +123,6 @@ export function getMessages(
     },
     cta: {
       ...messages.cta,
-      eyebrow: "iOS · Android",
       title: messages.waitlist.title,
       body: messages.waitlist.body,
       button: messages.steps.items[0]?.title ?? messages.waitlist.title,

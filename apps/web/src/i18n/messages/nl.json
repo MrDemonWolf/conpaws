@@ -2,8 +2,8 @@
   "meta": {
     "title": "ConPaws — je metgezel voor furry-conventions",
     "titleTemplate": "%s · ConPaws",
-    "description": "Importeer het programma van een convention, stel je eigen samen, krijg herinneringen — allemaal offline. iOS en Android.",
-    "descriptionShort": "Importeer het programma van een convention, stel je eigen samen, krijg herinneringen — allemaal offline.",
+    "description": "Plan je weekend op een furryconventie met ConPaws. Geef favorieten een ster, stel herinneringen in en bekijk je opgeslagen programma offline. iOS en Android.",
+    "descriptionShort": "Plan je weekend op een furryconventie met ConPaws. Geef favorieten een ster, stel herinneringen in en bekijk je opgeslagen programma offline.",
     "ogImageAlt": "ConPaws"
   },
   "nav": {
@@ -39,9 +39,8 @@
     ]
   },
   "inside": {
-    "eyebrow": "Een kijkje binnen",
-    "title": "Je hele weekend, met één duim",
-    "blurb": "Getrouwe illustraties van de echte schermen. Het programma dat je samenstelt is het programma dat je ziet — geen feed, geen algoritme, geen trek-om-te-verversen.",
+    "title": "Je hele weekend bij de hand",
+    "blurb": "Bekijk wat er op de planning staat, vind je opgeslagen activiteiten en stel herinneringen in, ook zonder wifi.",
     "frameSchedule": "Stel je weekend samen",
     "frameEvent": "Mis nooit iets",
     "frameOffline": "Wifi optioneel"
@@ -90,8 +89,7 @@
     }
   },
   "lineup": {
-    "eyebrow": "Programma van vandaag",
-    "title": "Gemaakt voor de convention zelf",
+    "title": "Gemaakt voor je conventieweekend",
     "dayCounter": "Dag 1 van ∞",
     "tags": {
       "Core": "Basis",
@@ -100,13 +98,13 @@
     },
     "items": [
       {
-        "title": "Importeer elk programma",
-        "body": "Sleep een .ics-bestand erin of plak een Sched-link. Later opnieuw importeren zonder te verliezen wat je hebt gekozen.",
+        "title": "Importeer een programma",
+        "body": "Kies een .ics-bestand of plak een Sched-link. Als je het programma later opnieuw importeert, blijven je keuzes bewaard.",
         "room": "Grote zaal"
       },
       {
         "title": "Slimme herinneringen",
-        "body": "Een seintje vóór de programmaonderdelen die jij kiest. Verder niets, nooit.",
+        "body": "Kies voor welke activiteiten je een herinnering wilt en hoelang van tevoren.",
         "room": "Panelzaal 2"
       },
       {
@@ -116,7 +114,7 @@
       },
       {
         "title": "Werkt offline",
-        "body": "Alles staat op je telefoon. Dat de wifi op de con het begeeft op het drukste moment is nu iemand anders zijn probleem.",
+        "body": "Je programma staat op je telefoon. Bekijk de tijd en de zaal ook als de wifi uitvalt.",
         "room": "Overal"
       }
     ]
@@ -131,7 +129,6 @@
     ]
   },
   "steps": {
-    "eyebrow": "Hoe het werkt",
     "title": "Drie stappen, nul instellingen",
     "items": [
       {
@@ -144,29 +141,28 @@
       },
       {
         "title": "Stel je weekend samen",
-        "body": "Geef een ster aan wat je wilt. Wij tikken je op tijd op de schouder."
+        "body": "Geef je favoriete activiteiten een ster en stel in wanneer je een herinnering wilt."
       }
     ]
   },
   "faq": {
-    "eyebrow": "Balie van de organisatie",
-    "title": "Vragen, beantwoord",
+    "title": "Veelgestelde vragen",
     "items": [
       {
         "q": "Is het gratis?",
-        "a": "Ja. Het programma, imports, herinneringen en offline-modus zijn gratis. Later komt er een ConPaws+-upgrade met extra's — niets van wat je hier ziet verdwijnt daarachter."
+        "a": "Ja. Het programma, importeren, herinneringen en offline gebruik zijn en blijven gratis. We willen later extra functies aanbieden via ConPaws+."
       },
       {
         "q": "Heb ik een account nodig?",
-        "a": "Nee. ConPaws werkt volledig zonder. Je programma staat op je telefoon, niet op onze servers."
+        "a": "Nee. Je kunt ConPaws zonder account gebruiken. Je persoonlijke programma blijft op je telefoon."
       },
       {
         "q": "En als de wifi op de con uitvalt?",
-        "a": "Er gebeurt niets. ConPaws is offline-first: alles blijft werken met nul streepjes in een Dealers' Den in de kelder."
+        "a": "Je opgeslagen programma, favorieten en herinneringen werken ook offline. Je hebt internet nodig om een programma te downloaden of via een link bij te werken."
       },
       {
         "q": "Met welke conventions werkt het?",
-        "a": "Met elke die een `.ics`-agenda of een [Sched](https://sched.com)-pagina publiceert — dat is het merendeel van de furry-conventions. Voor de rest kun je zelf een programma samenstellen."
+        "a": "Zoek je conventie op in de catalogus van ConPaws. Je kunt ook een `.ics`-agenda importeren, een [Sched](https://sched.com)-link gebruiken of zelf een programma maken."
       },
       {
         "id": "launch-timing",
@@ -180,9 +176,8 @@
     ]
   },
   "cta": {
-    "eyebrow": "Registratierij",
     "title": "Je badge ligt klaar bij de balie",
-    "body": "Zet je op de wachtlijst en je krijgt precies één mail wanneer de bèta opengaat — verder niets, nooit.",
+    "body": "Meld je aan voor de wachtlijst en bevestig je e-mailadres. Zodra de bèta van start gaat, krijg je één e-mail met je uitnodiging.",
     "button": "Sluit aan in de rij →"
   },
   "footer": {
@@ -194,20 +189,26 @@
     "designSystem": "Designsysteem"
   },
   "waitlist": {
+    "storePreview": "Voorbeeld",
     "badgeOpen": "Bèta-wachtlijst open",
     "badgeSoon": "Bèta-wachtlijst binnenkort",
     "title": "Je conprogramma, geregeld.",
     "titleAccent": "conprogramma",
-    "body": "Importeer het programma van een convention, stel je eigen samen, krijg herinneringen — allemaal offline, want de wifi op de con is dat nooit.",
+    "body": "Importeer het programma uit Sched of een .ics-bestand en geef je favorieten een ster. Je planning en herinneringen werken ook offline.",
     "nameLabel": "Je naam of fursona",
     "emailLabel": "E-mail",
     "namePlaceholder": "Luna Starfall",
     "emailPlaceholder": "jij@voorbeeld.nl",
-    "honeypotLabel": "Bedrijf",
     "submit": "Aanmelden voor de bèta →",
     "submitting": "Aanmelden…",
     "submitClosed": "Aanmelding opent binnenkort",
     "errorGeneric": "Er ging iets mis.",
+    "errorEmail": "Vul een geldig e-mailadres in.",
+    "errorName": "Controleer de naam op je badge en probeer het opnieuw.",
+    "errorLimit": "Te veel pogingen. Probeer het over een uur opnieuw.",
+    "errorVerification": "We konden je aanmelding niet verifiëren. Probeer het opnieuw.",
+    "errorUnavailable": "Aanmelden is tijdelijk niet mogelijk. Probeer het over een paar minuten opnieuw.",
+    "errorSize": "Je tekst is te lang. Kort de tekst in en probeer het opnieuw.",
     "errorRetry": "Er ging iets mis. Opnieuw proberen?",
     "doneTitle": "Check je inbox.",
     "doneBody": "Een bevestigingslink komt aan als dit adres nieuw is op de lijst. Als er niets binnenkomt, ben je misschien al aangemeld of afgemeld.",
@@ -224,7 +225,7 @@
         "body": "Je plek staat vast. We mailen je pas weer wanneer de bèta echt open is."
       },
       {
-        "title": "Eén mail, dan een uitnodiging",
+        "title": "Eén e-mail met je uitnodiging",
         "body": "Zodra TestFlight en Play-testing live gaan, krijg je de link — iOS en Android tegelijk."
       },
       {
@@ -257,10 +258,11 @@
     ]
   },
   "hero": {
-    "eyebrow": "Je maatje voor furryconventies",
+    "sample": "Voorbeeldprogramma",
+    "hint": "Tik op een ster",
     "title": "Jouw conprogramma.",
-    "titleAccent": "Ook offline klaar.",
-    "body": "Zoek je conventie of importeer het programma. Geef de onderdelen die je wilt zien een ster, houd tijd over om rond te kijken en behoud je plan als de wifi op de con uitvalt.",
+    "titleAccent": "Ook offline beschikbaar.",
+    "body": "Geef panels en fursuitmeetings een ster. Vind de volgende zaal ook als de wifi uitvalt.",
     "secondary": "Neem een kijkje",
     "platforms": "In ontwikkeling · iOS en Android"
   },

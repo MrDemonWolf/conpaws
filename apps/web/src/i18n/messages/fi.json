@@ -2,8 +2,8 @@
   "meta": {
     "title": "ConPaws — kumppanisi furry-coneissa",
     "titleTemplate": "%s · ConPaws",
-    "description": "Tuo tapahtuman ohjelma, kokoa omasi, saa muistutukset — kaikki toimii offline-tilassa. iOS ja Android.",
-    "descriptionShort": "Tuo tapahtuman ohjelma, kokoa omasi, saa muistutukset — kaikki toimii offline-tilassa.",
+    "description": "Suunnittele coniviikonloppusi ConPawsilla. Merkitse suosikkisi, aseta muistutuksia ja selaa tallennettua ohjelmaa ilman verkkoyhteyttä. iOS ja Android.",
+    "descriptionShort": "Suunnittele coniviikonloppusi ConPawsilla. Merkitse suosikkisi, aseta muistutuksia ja selaa tallennettua ohjelmaa ilman verkkoyhteyttä.",
     "ogImageAlt": "ConPaws"
   },
   "nav": {
@@ -39,9 +39,8 @@
     ]
   },
   "inside": {
-    "eyebrow": "Kurkistus sisään",
-    "title": "Koko viikonloppu, yhdellä peukalolla",
-    "blurb": "Kuvitukset oikeista näkymistä, piirrettynä vastaamaan niitä. Kokoamasi ohjelma on se ohjelma, jonka näet — ei syötettä, ei algoritmia, ei vedä-päivittääksesi.",
+    "title": "Koko viikonloppu yhdellä silmäyksellä",
+    "blurb": "Tarkista, mitä on luvassa, selaa tallentamiasi ohjelmanumeroita ja aseta muistutuksia myös ilman verkkoyhteyttä.",
     "frameSchedule": "Kokoa viikonloppusi",
     "frameEvent": "Älä missaa mitään",
     "frameOffline": "Wi-Fi valinnainen"
@@ -90,7 +89,6 @@
     }
   },
   "lineup": {
-    "eyebrow": "Tämän päivän ohjelma",
     "title": "Tehty tapahtumakäyttöön",
     "dayCounter": "Päivä 1 / ∞",
     "tags": {
@@ -100,13 +98,13 @@
     },
     "items": [
       {
-        "title": "Tuo mikä tahansa ohjelma",
-        "body": "Pudota .ics-tiedosto tai liitä Sched-linkki. Tuo myöhemmin uudelleen menettämättä valintojasi.",
+        "title": "Tuo ohjelma",
+        "body": "Valitse .ics-tiedosto tai liitä Sched-linkki. Valintasi säilyvät, kun tuot ohjelman uudelleen.",
         "room": "Pääsali"
       },
       {
         "title": "Fiksut muistutukset",
-        "body": "Tönäisy ennen valitsemiasi ohjelmanumeroita. Ei mitään muuta, koskaan.",
+        "body": "Valitse, mistä ohjelmanumeroista haluat muistutuksen ja kuinka paljon ennen alkua.",
         "room": "Paneelihuone 2"
       },
       {
@@ -116,7 +114,7 @@
       },
       {
         "title": "Toimii offline-tilassa",
-        "body": "Kaikki on puhelimessasi. Se, että tapahtuman Wi-Fi kaatuu ruuhka-aikaan, on nyt jonkun muun ongelma.",
+        "body": "Ohjelmasi tallentuu puhelimeesi. Voit tarkistaa ajan ja paikan myös ilman verkkoyhteyttä.",
         "room": "Kaikkialla"
       }
     ]
@@ -131,7 +129,6 @@
     ]
   },
   "steps": {
-    "eyebrow": "Näin se toimii",
     "title": "Kolme askelta, ei asetuksia",
     "items": [
       {
@@ -144,29 +141,28 @@
       },
       {
         "title": "Kokoa viikonloppusi",
-        "body": "Tähditä mitä haluat. Tönäisemme ennen kuin se alkaa."
+        "body": "Merkitse kiinnostavat ohjelmanumerot tähdellä ja aseta muistutukset ennen niiden alkua."
       }
     ]
   },
   "faq": {
-    "eyebrow": "Järjestäjien tiski",
     "title": "Kysymyksiä ja vastauksia",
     "items": [
       {
         "q": "Onko se ilmainen?",
-        "a": "Kyllä. Ohjelma, tuonnit, muistutukset ja offline-tila ovat ilmaisia. ConPaws+-päivitys lisäominaisuuksineen on suunnitteilla myöhemmin — mikään täällä näkyvä ei siirry sen taakse."
+        "a": "Kyllä. Ohjelma, tuonti, muistutukset ja käyttö ilman verkkoyhteyttä ovat nyt ja jatkossakin ilmaisia. Suunnittelemme lisätoimintoja myöhemmin julkaistavaan ConPaws+-versioon."
       },
       {
         "q": "Tarvitsenko tilin?",
-        "a": "Et. ConPaws toimii täysin ilman tiliä. Ohjelmasi asuu puhelimessasi, ei meidän palvelimillamme."
+        "a": "Et. Voit käyttää ConPawsia ilman tiliä. Oma ohjelmasi tallennetaan puhelimeesi."
       },
       {
         "q": "Entä jos tapahtuman Wi-Fi kaatuu?",
-        "a": "Ei mitään. ConPaws on offline ensin: kaikki toimii edelleen ilman yhtään palkkia kellarin Dealers' Denissä."
+        "a": "Tallennettu ohjelma, tähdellä merkityt tapahtumat ja muistutukset toimivat edelleen. Tarvitset verkkoyhteyden, kun lataat uuden ohjelman tai päivität ohjelman linkistä."
       },
       {
         "q": "Minkä tapahtumien kanssa se toimii?",
-        "a": "Kaikkien, jotka julkaisevat `.ics`-kalenterin tai [Sched](https://sched.com)-sivun — mikä kattaa useimmat furry-tapahtumat. Muille voit koota ohjelman käsin."
+        "a": "Etsi tapahtumasi ConPawsin tapahtumaluettelosta. Voit myös tuoda kalenterin `.ics`-tiedostosta, käyttää [Sched](https://sched.com)-linkkiä tai koota ohjelman itse."
       },
       {
         "id": "launch-timing",
@@ -180,9 +176,8 @@
     ]
   },
   "cta": {
-    "eyebrow": "Ilmoittautumisjono",
     "title": "Badgesi odottaa vastaanotossa",
-    "body": "Liity jonotuslistalle, niin saat tasan yhden sähköpostin kun beta avautuu — ei mitään muuta, koskaan.",
+    "body": "Liity jonotuslistalle ja vahvista sähköpostiosoitteesi. Kun beta alkaa, lähetämme sinulle yhden kutsuviestin sähköpostitse.",
     "button": "Mene jonoon →"
   },
   "footer": {
@@ -194,20 +189,26 @@
     "designSystem": "Designjärjestelmä"
   },
   "waitlist": {
+    "storePreview": "Esikatselu",
     "badgeOpen": "Betan jonotuslista auki",
     "badgeSoon": "Betan jonotuslista aukeaa pian",
     "title": "Tapahtuman ohjelmasi, järjestyksessä.",
     "titleAccent": "Tapahtuman ohjelmasi",
-    "body": "Tuo tapahtuman ohjelma, kokoa omasi, saa muistutukset — kaikki offline-tilassa, koska tapahtuman Wi-Fi ei koskaan ole.",
+    "body": "Tuo ohjelma Sched-palvelusta tai .ics-tiedostosta ja merkitse suosikkisi tähdellä. Oma suunnitelmasi ja muistutukset toimivat myös ilman verkkoyhteyttä.",
     "nameLabel": "Nimesi tai fursonasi",
     "emailLabel": "Sähköposti",
     "namePlaceholder": "Luna Starfall",
     "emailPlaceholder": "sina@esimerkki.fi",
-    "honeypotLabel": "Yritys",
     "submit": "Ilmoittaudu betaan →",
     "submitting": "Ilmoittaudutaan…",
     "submitClosed": "Ilmoittautuminen aukeaa pian",
     "errorGeneric": "Jokin meni pieleen.",
+    "errorEmail": "Anna kelvollinen sähköpostiosoite.",
+    "errorName": "Tarkista nimikyltin nimi ja yritä uudelleen.",
+    "errorLimit": "Liian monta yritystä. Yritä uudelleen tunnin kuluttua.",
+    "errorVerification": "Ilmoittautumistasi ei voitu vahvistaa. Yritä uudelleen.",
+    "errorUnavailable": "Ilmoittautuminen ei juuri nyt onnistu. Yritä uudelleen muutaman minuutin kuluttua.",
+    "errorSize": "Kirjoittamasi teksti on liian pitkä. Lyhennä sitä ja yritä uudelleen.",
     "errorRetry": "Jokin meni pieleen. Yritetäänkö uudelleen?",
     "doneTitle": "Tarkista sähköpostisi.",
     "doneBody": "Vahvistuslinkki tulee, jos osoite on uusi listalla. Jos mitään ei tule, se voi olla jo liittynyt tai perunut tilauksen.",
@@ -224,7 +225,7 @@
         "body": "Paikkasi on varattu. Emme lähetä sähköpostia uudelleen ennen kuin beta on oikeasti auki."
       },
       {
-        "title": "Yksi sähköposti, sitten kutsu",
+        "title": "Yksi kutsuviesti",
         "body": "Kun TestFlight- ja Play-testaus alkaa, saat linkin — iOS ja Android yhtä aikaa."
       },
       {
@@ -257,10 +258,11 @@
     ]
   },
   "hero": {
-    "eyebrow": "Kumppanisi furrytapahtumiin",
+    "sample": "Esimerkkiohjelma",
+    "hint": "Napauta tähteä",
     "title": "Tapahtumasi ohjelma.",
-    "titleAccent": "Valmiina myös offline-tilassa.",
-    "body": "Etsi tapahtumasi tai tuo sen ohjelma. Merkitse kiinnostavat ohjelmanumerot tähdellä, jätä aikaa kiertelyyn ja pidä suunnitelmasi mukana, vaikka tapahtuman Wi-Fi katkeaisi.",
+    "titleAccent": "Myös ilman nettiä.",
+    "body": "Merkitse paneelit ja fursuit-tapaamiset tähdellä. Löydät seuraavan salin myös ilman verkkoyhteyttä.",
     "secondary": "Tutustu sovellukseen",
     "platforms": "Kehitteillä · iOS ja Android"
   },

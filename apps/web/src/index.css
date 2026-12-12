@@ -249,11 +249,22 @@ html {
     0 2px 8px rgb(0 0 0 / 0.45);
 }
 
-/* Keep the hero's artwork inside its own section. */
-.landing-hero {
-  position: relative;
-  overflow: clip;
+/* The convention map and its navigation share a night sky in both themes.
+   Menus inherit the same text, control and surface pairs as the header. */
+@utility program-sky {
+  color-scheme: dark;
+  --background: #091533;
+  --foreground: #ffffff;
+  --muted-foreground: #d3e5f5;
+  --card: #102344;
+  --card-foreground: #ffffff;
+  --accent: #193859;
+  --border: #33506f;
+  --primary: #66e4ff;
+  --primary-foreground: #041f2e;
+  --ring: var(--primary);
 }
+
 .waitlist-motion {
   transition:
     transform 180ms ease,

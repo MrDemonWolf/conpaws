@@ -2,8 +2,8 @@
   "meta": {
     "title": "ConPaws — twój towarzysz na konwentach furry",
     "titleTemplate": "%s · ConPaws",
-    "description": "Zaimportuj plan konwentu, ułóż własny, odbieraj przypomnienia — wszystko działa offline. iOS i Android.",
-    "descriptionShort": "Zaimportuj plan konwentu, ułóż własny, odbieraj przypomnienia — wszystko działa offline.",
+    "description": "Zaplanuj weekend na konwencie furry z ConPaws. Oznacz ulubione wydarzenia, ustaw przypomnienia i sprawdzaj zapisany program offline. iOS i Android.",
+    "descriptionShort": "Zaplanuj weekend na konwencie furry z ConPaws. Oznacz ulubione wydarzenia, ustaw przypomnienia i sprawdzaj zapisany program offline.",
     "ogImageAlt": "ConPaws"
   },
   "nav": {
@@ -39,9 +39,8 @@
     ]
   },
   "inside": {
-    "eyebrow": "Zajrzyj do środka",
-    "title": "Cały weekend, jednym kciukiem",
-    "blurb": "Ilustracje prawdziwych ekranów, odwzorowane wiernie. Plan, który ułożysz, to plan, który widzisz — bez feedu, bez algorytmu, bez pociągnij-by-odświeżyć.",
+    "title": "Cały weekend pod ręką",
+    "blurb": "Sprawdź, co będzie dalej, przejrzyj zapisane wydarzenia i ustaw przypomnienia nawet bez Wi‑Fi.",
     "frameSchedule": "Ułóż swój weekend",
     "frameEvent": "Nie przegap niczego",
     "frameOffline": "Wi-Fi opcjonalne"
@@ -90,8 +89,7 @@
     }
   },
   "lineup": {
-    "eyebrow": "Dzisiejszy program",
-    "title": "Zrobione na warunki konwentowe",
+    "title": "Z myślą o konwentach",
     "dayCounter": "Dzień 1 z ∞",
     "tags": {
       "Core": "Podstawa",
@@ -100,13 +98,13 @@
     },
     "items": [
       {
-        "title": "Zaimportuj dowolny plan",
-        "body": "Przeciągnij plik .ics albo wklej link do Sched. Zaimportuj ponownie później, nie tracąc tego, co już wybrałeś.",
+        "title": "Zaimportuj program",
+        "body": "Wybierz plik .ics lub wklej link do Sched. Przy ponownym imporcie zachowasz wybrane wydarzenia.",
         "room": "Sala główna"
       },
       {
-        "title": "Mądre przypomnienia",
-        "body": "Sygnał przed wydarzeniami, które sam wybierzesz. Nic poza tym, nigdy.",
+        "title": "Inteligentne przypomnienia",
+        "body": "Wybierz wydarzenia i określ, ile czasu przed rozpoczęciem chcesz dostać przypomnienie.",
         "room": "Sala panelowa 2"
       },
       {
@@ -116,7 +114,7 @@
       },
       {
         "title": "Działa offline",
-        "body": "Wszystko jest w twoim telefonie. To, że konwentowe Wi-Fi pada w godzinach szczytu, to już nie twój problem.",
+        "body": "Program zapisuje się w telefonie. Sprawdź godzinę i salę nawet bez Wi‑Fi.",
         "room": "Wszędzie"
       }
     ]
@@ -131,7 +129,6 @@
     ]
   },
   "steps": {
-    "eyebrow": "Jak to działa",
     "title": "Trzy kroki, zero konfiguracji",
     "items": [
       {
@@ -144,29 +141,28 @@
       },
       {
         "title": "Ułóż swój weekend",
-        "body": "Zaznacz, co chcesz. Damy znać, zanim się zacznie."
+        "body": "Oznacz gwiazdką interesujące cię wydarzenia i ustaw przypomnienia przed ich rozpoczęciem."
       }
     ]
   },
   "faq": {
-    "eyebrow": "Punkt organizacyjny",
     "title": "Pytania i odpowiedzi",
     "items": [
       {
         "q": "Czy to darmowe?",
-        "a": "Tak. Plan, importy, przypomnienia i tryb offline są darmowe. W przyszłości planujemy ulepszenie ConPaws+ z dodatkami — nic z tego, co widzisz tutaj, nie trafi za płatną ścianę."
+        "a": "Tak. Program, import, przypomnienia i tryb offline są i pozostaną bezpłatne. W przyszłości planujemy udostępnić dodatkowe funkcje w ramach ConPaws+."
       },
       {
         "q": "Czy potrzebuję konta?",
-        "a": "Nie. ConPaws działa w pełni bez konta. Twój plan żyje w twoim telefonie, nie na naszych serwerach."
+        "a": "Nie. Z ConPaws możesz korzystać bez konta. Twój osobisty plan jest zapisany na telefonie."
       },
       {
         "q": "Co, jeśli konwentowe Wi-Fi padnie?",
-        "a": "Nic się nie stanie. ConPaws działa offline przede wszystkim: każda funkcja działa dalej przy zerowym zasięgu w piwnicznym Dealers' Den."
+        "a": "Zapisany program, ulubione wydarzenia i przypomnienia działają także offline. Połączenie z internetem jest potrzebne do pobrania programu lub zaktualizowania go z linku."
       },
       {
         "q": "Z jakimi konwentami działa?",
-        "a": "Z każdym, który publikuje kalendarz `.ics` albo stronę [Sched](https://sched.com) — a to większość konwentów furry. Dla pozostałych możesz ułożyć plan ręcznie."
+        "a": "Wyszukaj swój konwent w katalogu ConPaws. Możesz też zaimportować kalendarz `.ics`, użyć linku do [Sched](https://sched.com) albo ułożyć program ręcznie."
       },
       {
         "id": "launch-timing",
@@ -180,9 +176,8 @@
     ]
   },
   "cta": {
-    "eyebrow": "Kolejka do rejestracji",
     "title": "Twój identyfikator czeka w recepcji",
-    "body": "Dołącz do listy oczekujących, a dostaniesz dokładnie jednego maila, gdy otworzy się beta — nic poza tym, nigdy.",
+    "body": "Dołącz do listy oczekujących i potwierdź adres e-mail. Gdy ruszy beta, wyślemy ci jedną wiadomość z zaproszeniem.",
     "button": "Ustaw się w kolejce →"
   },
   "footer": {
@@ -194,20 +189,26 @@
     "designSystem": "System projektowy"
   },
   "waitlist": {
+    "storePreview": "Podgląd",
     "badgeOpen": "Lista oczekujących na betę otwarta",
     "badgeSoon": "Lista oczekujących na betę wkrótce",
     "title": "Twój plan konwentu, ogarnięty.",
     "titleAccent": "plan konwentu",
-    "body": "Zaimportuj plan konwentu, ułóż własny, odbieraj przypomnienia — wszystko offline, bo konwentowe Wi-Fi nigdy nie działa.",
+    "body": "Zaimportuj program z serwisu Sched lub pliku .ics i oznacz ulubione wydarzenia gwiazdką. Twój plan i przypomnienia działają też offline.",
     "nameLabel": "Twoje imię lub fursona",
     "emailLabel": "E-mail",
     "namePlaceholder": "Luna Starfall",
     "emailPlaceholder": "ty@przyklad.pl",
-    "honeypotLabel": "Firma",
     "submit": "Zapisz się na betę →",
     "submitting": "Zapisywanie…",
     "submitClosed": "Zapisy wkrótce ruszają",
     "errorGeneric": "Coś poszło nie tak.",
+    "errorEmail": "Podaj prawidłowy adres e-mail.",
+    "errorName": "Sprawdź imię na identyfikatorze i spróbuj ponownie.",
+    "errorLimit": "Zbyt wiele prób. Spróbuj ponownie za godzinę.",
+    "errorVerification": "Nie udało się zweryfikować zgłoszenia. Spróbuj ponownie.",
+    "errorUnavailable": "Zapisy są chwilowo niedostępne. Spróbuj ponownie za kilka minut.",
+    "errorSize": "Tekst jest za długi. Skróć go i spróbuj ponownie.",
     "errorRetry": "Coś poszło nie tak. Spróbować ponownie?",
     "doneTitle": "Sprawdź skrzynkę.",
     "doneBody": "Link potwierdzający przychodzi, gdy ten adres jest nowy na liście. Jeśli nic nie przyjdzie, może być już zapisany albo wypisany.",
@@ -224,7 +225,7 @@
         "body": "Twoje miejsce jest zarezerwowane. Nie napiszemy ponownie, dopóki beta naprawdę się nie otworzy."
       },
       {
-        "title": "Jeden mail, potem zaproszenie",
+        "title": "Jeden e-mail z zaproszeniem",
         "body": "Gdy ruszą testy na TestFlight i Play, dostaniesz link — iOS i Android razem."
       },
       {
@@ -257,10 +258,11 @@
     ]
   },
   "hero": {
-    "eyebrow": "Twój towarzysz na konwentach furry",
+    "sample": "Przykładowy program",
+    "hint": "Dotknij gwiazdki",
     "title": "Twój program konwentu.",
     "titleAccent": "Gotowy także offline.",
-    "body": "Znajdź swój konwent lub zaimportuj jego program. Oznacz gwiazdką to, co Cię interesuje, zostaw czas na zwiedzanie i miej plan pod ręką, nawet gdy konwentowe Wi-Fi zawiedzie.",
+    "body": "Oznacz gwiazdką panele i spotkania fursuiterów. Znajdź kolejną salę nawet bez Wi‑Fi.",
     "secondary": "Zajrzyj do środka",
     "platforms": "W przygotowaniu · iOS i Android"
   },

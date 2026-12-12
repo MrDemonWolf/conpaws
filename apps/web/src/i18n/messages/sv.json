@@ -2,8 +2,8 @@
   "meta": {
     "title": "ConPaws — din följeslagare på furrykonvent",
     "titleTemplate": "%s · ConPaws",
-    "description": "Importera ett konvents program, bygg ditt eget, få påminnelser — allt fungerar offline. iOS och Android.",
-    "descriptionShort": "Importera ett konvents program, bygg ditt eget, få påminnelser — allt fungerar offline.",
+    "description": "Planera din helg på ett furrykonvent med ConPaws. Stjärnmärk favoriter, ställ in påminnelser och se ditt sparade schema offline. iOS och Android.",
+    "descriptionShort": "Planera din helg på ett furrykonvent med ConPaws. Stjärnmärk favoriter, ställ in påminnelser och se ditt sparade schema offline.",
     "ogImageAlt": "ConPaws"
   },
   "nav": {
@@ -39,9 +39,8 @@
     ]
   },
   "inside": {
-    "eyebrow": "En titt inuti",
-    "title": "Hela helgen, med en tumme",
-    "blurb": "Illustrationer av de riktiga skärmarna, tecknade för att stämma. Programmet du bygger är programmet du ser — inget flöde, ingen algoritm, ingen dra-för-att-uppdatera.",
+    "title": "Hela helgen nära till hands",
+    "blurb": "Se vad som står på tur, hitta dina sparade programpunkter och ställ in påminnelser även utan wifi.",
     "frameSchedule": "Bygg din helg",
     "frameEvent": "Missa aldrig något",
     "frameOffline": "Wi-Fi valfritt"
@@ -90,8 +89,7 @@
     }
   },
   "lineup": {
-    "eyebrow": "Dagens program",
-    "title": "Byggt för konventsgolvet",
+    "title": "Skapat för konventet",
     "dayCounter": "Dag 1 av ∞",
     "tags": {
       "Core": "Bas",
@@ -100,13 +98,13 @@
     },
     "items": [
       {
-        "title": "Importera vilket program som helst",
-        "body": "Släpp in en .ics-fil eller klistra in en Sched-länk. Importera om senare utan att förlora det du valt.",
+        "title": "Importera ett schema",
+        "body": "Välj en .ics-fil eller klistra in en Sched-länk. Importera om senare utan att förlora det du valt.",
         "room": "Stora salen"
       },
       {
         "title": "Smarta påminnelser",
-        "body": "En knuff innan de programpunkter du väljer. Inget annat, någonsin.",
+        "body": "Välj vilka programpunkter du vill få en påminnelse om och hur långt i förväg.",
         "room": "Panelsal 2"
       },
       {
@@ -116,7 +114,7 @@
       },
       {
         "title": "Fungerar offline",
-        "body": "Allt bor i din telefon. Att konventets Wi-Fi dör när det är som mest folk är någon annans problem nu.",
+        "body": "Schemat sparas på mobilen. Kolla tid och plats även när wifi ligger nere.",
         "room": "Överallt"
       }
     ]
@@ -131,7 +129,6 @@
     ]
   },
   "steps": {
-    "eyebrow": "Så funkar det",
     "title": "Tre steg, noll konfiguration",
     "items": [
       {
@@ -140,33 +137,32 @@
       },
       {
         "title": "Välj ditt konvent",
-        "body": "Importera dess program, eller börja ett från noll."
+        "body": "Importera schemat eller skapa ett eget från grunden."
       },
       {
         "title": "Bygg din helg",
-        "body": "Stjärnmärk det du vill. Vi knuffar dig innan det börjar."
+        "body": "Stjärnmärk det du vill gå på och ställ in påminnelser före start."
       }
     ]
   },
   "faq": {
-    "eyebrow": "Funktionärsdisken",
-    "title": "Frågor, besvarade",
+    "title": "Frågor och svar",
     "items": [
       {
         "q": "Är det gratis?",
-        "a": "Ja. Programmet, importerna, påminnelserna och offlineläget är gratis. En ConPaws+-uppgradering med extrafunktioner är planerad längre fram — inget av det du ser här flyttar bakom den."
+        "a": "Ja. Schemat, import, påminnelser och offlineåtkomst är och förblir gratis. Vi planerar att erbjuda fler funktioner i ConPaws+ längre fram."
       },
       {
         "q": "Behöver jag ett konto?",
-        "a": "Nej. ConPaws fungerar helt utan. Ditt program bor i din telefon, inte på våra servrar."
+        "a": "Nej. Du kan använda ConPaws utan konto. Din personliga plan sparas på mobilen."
       },
       {
         "q": "Vad händer om konventets Wi-Fi dör?",
-        "a": "Ingenting. ConPaws är offline först: varje funktion fortsätter fungera med noll staplar i en Dealers' Den i källaren."
+        "a": "Ditt sparade schema, dina favoriter och dina påminnelser fungerar även offline. Du behöver internet för att ladda ner ett schema eller uppdatera det via en länk."
       },
       {
         "q": "Vilka konvent fungerar det med?",
-        "a": "Alla som publicerar en `.ics`-kalender eller en [Sched](https://sched.com)-sida — vilket täcker de flesta furrykonvent. Du kan också bygga ett program för hand för de övriga."
+        "a": "Sök efter ditt konvent i ConPaws katalog. Du kan också importera en `.ics`-kalender, använda en [Sched](https://sched.com)-länk eller skapa schemat själv."
       },
       {
         "id": "launch-timing",
@@ -180,9 +176,8 @@
     ]
   },
   "cta": {
-    "eyebrow": "Registreringskön",
     "title": "Din badge väntar i receptionen",
-    "body": "Gå med på väntelistan så får du exakt ett mejl när betan öppnar — inget annat, någonsin.",
+    "body": "Ställ dig på väntelistan och bekräfta din e-postadress. När betan öppnar skickar vi ett enda mejl med din inbjudan.",
     "button": "Ställ dig i kön →"
   },
   "footer": {
@@ -194,20 +189,26 @@
     "designSystem": "Designsystem"
   },
   "waitlist": {
+    "storePreview": "Förhandsvisning",
     "badgeOpen": "Väntelistan för betan är öppen",
     "badgeSoon": "Väntelistan för betan öppnar snart",
     "title": "Ditt konventsschema, ordnat.",
     "titleAccent": "konventsschema",
-    "body": "Importera ett konvents program, bygg ditt eget, få påminnelser — allt offline, för det är konventets Wi-Fi aldrig.",
+    "body": "Importera schemat från Sched eller en .ics-fil och stjärnmärk dina favoriter. Din plan och dina påminnelser fungerar även offline.",
     "nameLabel": "Ditt namn eller fursona",
     "emailLabel": "E-post",
     "namePlaceholder": "Luna Starfall",
     "emailPlaceholder": "du@exempel.se",
-    "honeypotLabel": "Företag",
     "submit": "Anmäl dig till betan →",
     "submitting": "Anmäler…",
     "submitClosed": "Anmälan öppnar snart",
     "errorGeneric": "Något gick fel.",
+    "errorEmail": "Ange en giltig e-postadress.",
+    "errorName": "Kontrollera namnet på din namnbricka och försök igen.",
+    "errorLimit": "För många försök. Försök igen om en timme.",
+    "errorVerification": "Vi kunde inte verifiera din anmälan. Försök igen.",
+    "errorUnavailable": "Det går inte att anmäla sig just nu. Försök igen om några minuter.",
+    "errorSize": "Texten är för lång. Korta ner den och försök igen.",
     "errorRetry": "Något gick fel. Försöka igen?",
     "doneTitle": "Kolla inkorgen.",
     "doneBody": "En bekräftelselänk kommer om adressen är ny på listan. Om inget kommer kan den redan vara anmäld eller avanmäld.",
@@ -224,7 +225,7 @@
         "body": "Din plats är reserverad. Vi mejlar inte igen förrän betan verkligen är öppen."
       },
       {
-        "title": "Ett mejl, sedan en inbjudan",
+        "title": "Ett mejl med din inbjudan",
         "body": "När TestFlight och Play-testningen drar igång får du länken — iOS och Android samtidigt."
       },
       {
@@ -257,10 +258,11 @@
     ]
   },
   "hero": {
-    "eyebrow": "Din följeslagare på furry-konvent",
+    "sample": "Exempelschema",
+    "hint": "Tryck på en stjärna",
     "title": "Ditt konventsprogram.",
     "titleAccent": "Redo även offline.",
-    "body": "Hitta ditt konvent eller importera programmet. Stjärnmärk det du vill uppleva, lämna tid att strosa och behåll din plan även när konventets Wi-Fi sviker.",
+    "body": "Stjärnmärk panelsamtal och fursuitträffar. Hitta nästa sal även när wifi slutar fungera.",
     "secondary": "Ta en titt",
     "platforms": "Under utveckling · iOS och Android"
   },

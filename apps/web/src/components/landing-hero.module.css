@@ -1,0 +1,344 @@
+.hero {
+  display: grid;
+  grid-template-areas: "intro" "demo" "actions";
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  isolation: isolate;
+}
+
+/* The schedule overlaps the map's lower edge on small screens. */
+.map {
+  grid-area: intro;
+  justify-self: stretch;
+  z-index: -1;
+  margin-block-end: -5rem;
+  margin-inline: calc(50% - 50vw);
+  background:
+    var(--background) url("/con-trail.svg") top right / auto 100% no-repeat;
+}
+
+.intro {
+  grid-area: intro;
+  container-type: inline-size;
+  width: min(100%, 32rem);
+  padding-block: clamp(1.5rem, 8vw, 3rem) 1.5rem;
+  color: var(--foreground);
+}
+
+.intro h1 {
+  font-size: clamp(2rem, 11.2vw, 3.5rem);
+  line-height: 1.04;
+  font-weight: 800;
+  letter-spacing: -0.032em;
+  text-wrap: balance;
+}
+
+/* Let the graphic shrink first. Longer translations need the whole line. */
+.title {
+  display: grid;
+  grid-template-columns: minmax(min-content, 72%) minmax(0, 1fr);
+}
+
+.title span {
+  max-width: 100cqi;
+  overflow-wrap: break-word;
+}
+
+.title::after {
+  content: "";
+  margin-inline-start: 0.15em;
+  background: url("/paw-trail.svg") right center / contain no-repeat;
+}
+
+/* "Konventprogram" is one word in the Scandinavian catalogs. */
+@media (width < 56rem) {
+  .intro:lang(da, nb, sv) h1 {
+    font-size: clamp(1.875rem, 9.4vw, 3.5rem);
+  }
+}
+
+.intro p {
+  max-width: 41ch;
+  margin-block-start: 1rem;
+  font-size: clamp(1rem, 2vw, 1.125rem);
+  line-height: 1.5;
+  text-wrap: pretty;
+  color: var(--muted-foreground);
+}
+
+.demo {
+  container: demo / inline-size;
+  grid-area: demo;
+  width: min(100%, 32rem);
+  min-inline-size: 0;
+  align-self: center;
+  color: var(--foreground);
+  background: var(--background);
+  border-radius: 1rem;
+  box-shadow: 0 14px 40px -12px rgb(5 45 77 / 24%);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  --inset: clamp(12px, 4.6vw, 24px);
+}
+
+html[class~="dark"] .demo {
+  background: var(--card);
+}
+
+.day,
+.summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 0.875rem var(--inset);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.day {
+  background: color-mix(in srgb, #0faced 13%, var(--background));
+  color: var(--primary);
+  border-radius: inherit;
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.day strong {
+  display: block;
+  color: var(--foreground);
+  font-size: 1.25rem;
+  letter-spacing: -0.025em;
+}
+
+.session {
+  position: relative;
+  display: grid;
+  grid-template-columns: 5em minmax(0, 1fr) 24px;
+  align-items: center;
+  gap: 10px;
+  min-height: 4.25rem;
+  padding: 0.75rem var(--inset);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.session strong {
+  letter-spacing: -0.02em;
+}
+
+.time,
+.room {
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+.time {
+  font-weight: 600;
+}
+
+.room {
+  display: block;
+  margin-block-start: 2px;
+}
+
+.session svg {
+  color: var(--muted-foreground);
+  fill: none;
+}
+
+.session input:checked + svg {
+  color: var(--primary);
+  fill: currentColor;
+}
+
+.session:has(:focus-visible) {
+  outline: 3px solid var(--ring);
+  outline-offset: -3px;
+}
+
+@media (hover: hover) {
+  .session:hover {
+    background: color-mix(in srgb, var(--primary) 7%, transparent);
+  }
+}
+
+.summary {
+  color: var(--muted-foreground);
+}
+
+.summary output {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.actions {
+  grid-area: actions;
+  width: min(100%, 32rem);
+  margin-block-start: 1.5rem;
+  text-align: center;
+}
+
+.actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  color: var(--primary);
+}
+
+.actions a:first-child {
+  width: 100%;
+  padding: 0.875rem 1.25rem;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 1.125rem;
+}
+
+.actions p {
+  margin-block-start: 0.875rem;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+@media (scripting: none) {
+  .summary output {
+    display: none;
+  }
+}
+
+@container demo (max-width: 16em) {
+  .session {
+    grid-template-columns: minmax(0, 1fr) 24px;
+    row-gap: 2px;
+  }
+
+  .session svg {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+}
+
+@media (max-width: 22rem), (max-height: 43rem) and (max-width: 30rem) {
+  .intro {
+    padding-block: 1rem;
+  }
+
+  .intro h1 {
+    font-size: clamp(2rem, 10.5vw, 2.5rem);
+  }
+
+  .intro p {
+    margin-block-start: 0.75rem;
+  }
+
+  .day,
+  .summary {
+    padding-block: 0.5rem;
+  }
+
+  .session {
+    min-height: 3.5rem;
+    font-size: 0.875rem;
+    padding-block: 0.5rem;
+  }
+
+  .time {
+    font-size: 0.8125rem;
+  }
+
+  .actions {
+    margin-block-start: 1rem;
+  }
+
+  .actions a:first-child {
+    padding-block: 0.75rem;
+    font-size: 1rem;
+  }
+}
+
+@media (min-width: 56rem) {
+  .hero {
+    --space: clamp(3rem, 6vw, 5rem);
+    grid-template-areas: "intro demo" "actions demo";
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    column-gap: clamp(2rem, 4vw, 4rem);
+    padding-block: var(--space);
+  }
+
+  .map {
+    grid-area: 1 / 1 / -1 / -1;
+    margin-block: calc(-1 * var(--space));
+    position: relative;
+  }
+
+  /* Follow the map just outside the schedule, or above it on small laptops. */
+  .map::after {
+    content: "";
+    position: absolute;
+    top: 0.4rem;
+    right: 1.5rem;
+    width: var(--space);
+    height: calc(var(--space) - 0.8rem);
+    background: url("/paw-trail.svg") center / contain no-repeat;
+  }
+
+  .intro {
+    width: 100%;
+    padding-block: 0;
+    align-self: end;
+  }
+
+  .intro h1 {
+    font-size: clamp(2.65rem, 5vw, 3.625rem);
+  }
+
+  .title {
+    display: block;
+  }
+
+  .title::after {
+    content: none;
+  }
+
+  .demo {
+    --inset: 1.5rem;
+  }
+
+  .session {
+    min-height: 4.875rem;
+    font-size: 1rem;
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    justify-self: start;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+    margin-block-start: 1.875rem;
+    text-align: start;
+  }
+
+  .actions a:first-child {
+    width: auto;
+    padding-inline: 2rem;
+  }
+
+  .actions p {
+    order: 1;
+    flex-basis: 100%;
+    margin-block-start: 0;
+  }
+}
+
+@media (min-width: 82rem) {
+  .map::after {
+    top: 20%;
+    right: clamp(0.75rem, 25vw - 20rem, 7rem);
+    width: clamp(5rem, 30vw - 19.75rem, 8rem);
+    height: 9rem;
+  }
+}

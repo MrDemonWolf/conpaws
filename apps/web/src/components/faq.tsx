@@ -31,7 +31,7 @@ function Answer({ text }: { text: string }) {
               key={i}
               href={part.href}
               rel="noopener"
-              className="text-primary underline-offset-2 hover:underline"
+              className="text-primary underline underline-offset-2 hover:decoration-2"
             >
               {part.value}
             </a>

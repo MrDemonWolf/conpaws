@@ -20,13 +20,13 @@ export function SiteFooter({
 
   return (
     <footer className="relative z-content mt-24 border-border border-t pt-8">
-      <div className="flex flex-wrap items-center justify-between gap-6">
-        <p className="font-tech text-[11px] text-muted-foreground uppercase tracking-[0.18em]">
+      <div className="flex flex-wrap items-center justify-between gap-4 text-sm text-muted-foreground">
+        <p>
           {messages.footer.copyright.replace("{year}", String(year))}{" "}
           <a
             href="https://www.mrdemonwolf.com"
             rel="noopener"
-            className="text-primary transition hover:underline"
+            className="text-primary underline underline-offset-2 hover:decoration-2"
           >
             {messages.footer.company}
           </a>
@@ -35,7 +35,7 @@ export function SiteFooter({
         {!pausedMode && (
           <nav
             aria-label={messages.nav.footerLabel}
-            className="-my-3 flex flex-wrap gap-x-5 font-tech text-[12px] text-muted-foreground uppercase tracking-[0.18em]"
+            className="flex flex-wrap gap-x-5 font-medium"
           >
             <a href="/updates" className={footerLink}>
               {UPDATES_LABEL[locale]}

@@ -3,10 +3,11 @@
 import { env } from "@conpaws/env/web";
 import { CompassPaw } from "@conpaws/ui/components/compass-paw";
 import Script from "next/script";
-import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { LAUNCH, type LaunchConfig } from "@/content/launch";
 import type { Messages } from "@/i18n";
 import { CONSENT_COPY } from "../lib/consent";
+import { signupFeedbackKey } from "../lib/signup-feedback";
 import { MIN_ELAPSED_MS } from "../lib/signup-timing";
 import { Badge } from "./badge";
 import { BADGE_NAME_MAX_LENGTH, limitBadgeName } from "./badge-name";
@@ -59,7 +60,7 @@ export function Waitlist({
   const [name, setName] = useState("");
   const feedbackRef = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<Status>("idle");
-  const [errorMessage, setErrorMessage] = useState<ReactNode>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // The submitting control is disabled or replaced. Keep the answer in focus.
   useEffect(() => {
@@ -121,15 +122,7 @@ export function Waitlist({
         return;
       }
       const body = await res.json().catch(() => null);
-      setErrorMessage(
-        body?.error === "closed" ? (
-          messages.closedNotice
-        ) : typeof body?.error === "string" && body.error ? (
-          <span lang="en">{body.error}</span>
-        ) : (
-          messages.errorGeneric
-        ),
-      );
+      setErrorMessage(messages[signupFeedbackKey(res.status, body?.error)]);
     } catch {
       setErrorMessage(messages.errorRetry);
     }
@@ -206,7 +199,7 @@ export function Waitlist({
                 >
                   {label}
                   <span className="ml-2 font-tech text-[10px] uppercase tracking-[0.14em]">
-                    preview
+                    {messages.storePreview}
                   </span>
                 </span>
               ),

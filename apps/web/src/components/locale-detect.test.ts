@@ -20,7 +20,12 @@ describe("storedLocaleTarget", () => {
 function runLocaleScript(stored: string | null) {
   const handlers = new Map<string, (event: unknown) => void>();
   const focus = vi.fn();
-  const language = { open: true, querySelector: () => ({ focus }) };
+  const inside = {};
+  const language = {
+    open: true,
+    contains: (target: unknown) => target === inside,
+    querySelector: () => ({ focus }),
+  };
   const html = renderToStaticMarkup(createElement(LocaleDetect));
   const script = html.match(/<script>([\s\S]*)<\/script>/)?.[1];
   if (!script) throw new Error("Missing locale script");
@@ -33,10 +38,10 @@ function runLocaleScript(stored: string | null) {
       addEventListener: (name: string, handler: (event: unknown) => void) =>
         handlers.set(name, handler),
       querySelector: () => (language.open ? language : null),
-      querySelectorAll: () => [],
+      querySelectorAll: () => (language.open ? [language] : []),
     },
   });
-  return { handlers, language, focus };
+  return { handlers, language, focus, inside };
 }
 
 describe("locale disclosure dismissal", () => {
@@ -46,7 +51,19 @@ describe("locale disclosure dismissal", () => {
     expect(handlers.has("keydown")).toBe(true);
   });
 
-  it("consumes Escape so closing the language picker does not cancel its dialog", () => {
+  it.each(["click", "focusin"])(
+    "dismisses only on an outside %s without stealing focus",
+    (event) => {
+      const { handlers, language, focus, inside } = runLocaleScript("en");
+      handlers.get(event)?.({ target: inside });
+      expect(language.open).toBe(true);
+      handlers.get(event)?.({ target: {} });
+      expect(language.open).toBe(false);
+      expect(focus).not.toHaveBeenCalled();
+    },
+  );
+
+  it("consumes Escape and restores focus to the globe", () => {
     const { handlers, language, focus } = runLocaleScript(null);
     const preventDefault = vi.fn();
     handlers.get("keydown")?.({ key: "Escape", preventDefault });
