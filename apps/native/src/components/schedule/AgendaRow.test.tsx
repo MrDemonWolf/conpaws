@@ -1,8 +1,12 @@
+import { createInstance } from "i18next";
 import type { ComponentProps, ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import type { PressableProps } from "react-native";
+import { I18nextProvider } from "react-i18next";
+import type { GestureResponderEvent, PressableProps } from "react-native";
 import { describe, expect, it, vi } from "vitest";
+import de from "@/locales/de.json";
 import { AgendaRow } from "./AgendaRow";
+import { ScheduleDays } from "./ScheduleDays";
 import { TimelineGap } from "./ScheduleTimeline";
 
 const { pressable, dimensions } = vi.hoisted(() => ({
@@ -26,7 +30,8 @@ vi.mock("lucide-react-native", () => ({
   MapPin: "i",
   Star: "i",
 }));
-vi.mock("@/components/ui", () => ({
+vi.mock("@/components/ui", async () => ({
+  Row: (await import("@/components/ui/Row")).Row,
   Text: ({ children }: { children: ReactNode }) => <span>{children}</span>,
   Badge: ({ label }: { label: string }) => <b>{label}</b>,
   PRESS_DIM: "",
@@ -34,6 +39,46 @@ vi.mock("@/components/ui", () => ({
 vi.mock("@/hooks/useResolvedColorScheme", () => ({
   useResolvedColorScheme: () => "dark",
 }));
+
+it("labels shortcuts with full dates and overnight finishes and links only reachable days", async () => {
+  const i18n = createInstance();
+  await i18n.init({ lng: "de", resources: { de: { translation: de } } });
+  const last = {
+    id: "dance",
+    conventionId: "preview",
+    conventionName: "Preview",
+    timeZone: "Europe/Berlin",
+    startTime: "2026-09-04T21:30:00Z",
+    endTime: "2026-09-04T22:30:00Z",
+    event: { title: "Private event", feedStatus: null },
+  };
+  const onJump = vi.fn();
+  pressable.mockClear();
+  const markup = renderToStaticMarkup(
+    <I18nextProvider i18n={i18n}>
+      <ScheduleDays
+        days={[
+          { key: "2026-09-03", count: 1, targetId: undefined, last: undefined },
+          { key: "2026-09-04", count: 2, targetId: "first", last },
+        ]}
+        locale="de-DE"
+        hour12={false}
+        onJump={onJump}
+      />
+    </I18nextProvider>,
+  );
+  expect(markup).toContain("1 gespeichert");
+  expect(markup).not.toContain("Private event");
+  expect(pressable).toHaveBeenCalledOnce();
+  const button = pressable.mock.calls[0][0];
+  expect(button.accessibilityRole).toBe("button");
+  expect(button.testID).toBe("schedule-day-2026-09-04");
+  expect(button.accessibilityLabel).toMatch(
+    /Freitag, 4\. September, 2 gespeichert, Bis Sa\.? 00:30/,
+  );
+  button.onPress?.({} as GestureResponderEvent);
+  expect(onJump).toHaveBeenCalledWith("first");
+});
 
 function renderRow(
   props: Partial<ComponentProps<typeof AgendaRow>>,
