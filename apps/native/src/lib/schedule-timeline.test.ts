@@ -264,6 +264,19 @@ describe("Schedule details beside the timeline", () => {
     ).toBe("Music");
   });
 
+  it("keeps the next break reachable even with a long imported description", () => {
+    const preview = (description: string) =>
+      scheduleDetails({ ...event, description }, i18n.t).description;
+    expect(preview("  Bring  pencils.\n\nMeet in Studio A.  ")).toBe(
+      "Bring pencils. Meet in Studio A.",
+    );
+    expect(preview(event.title)).toBeUndefined();
+    expect(preview("  ")).toBeUndefined();
+    const start = `${"a".repeat(99)}🐾`;
+    expect(preview(start)).toBe(start);
+    expect(preview(start.padEnd(50_000, "z"))).toBe(`${start}…`);
+  });
+
   it.each([
     { contentWarning: true },
     { ageRating: "mature" as const },

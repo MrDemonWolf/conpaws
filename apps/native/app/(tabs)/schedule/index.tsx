@@ -410,6 +410,7 @@ export default function ScheduleScreen() {
     <View className="flex-1 flex-row bg-background" collapsable={false}>
       {focus && panePadding ? (
         <ScrollView
+          key={focus.row.id}
           testID="schedule-focus"
           className="flex-1"
           contentInsetAdjustmentBehavior="automatic"

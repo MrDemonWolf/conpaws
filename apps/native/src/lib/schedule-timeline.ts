@@ -2,6 +2,7 @@ import { tzOffset } from "@date-fns/tz";
 import type { TFunction } from "i18next";
 import type { ConventionEvent } from "@/db/schema";
 import { type AgendaRowItem, buildAgendaRows } from "./agenda-gaps";
+import { agendaExcerpt } from "./agenda-labels";
 import { conventionDayKey } from "./convention-time";
 import {
   eventEndDayOffset,
@@ -80,7 +81,9 @@ export function scheduleDetails(
     ]
       .filter(Boolean)
       .join(" · "),
-    description: sensitive ? undefined : event.description?.trim(),
+    description: sensitive
+      ? undefined
+      : agendaExcerpt(event.title, event.description),
   };
 }
 

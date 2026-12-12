@@ -2,6 +2,7 @@ import { Check, Clock, MapPin } from "lucide-react-native";
 import { Pressable, View } from "react-native";
 import { Badge, PRESS_DIM, Text } from "@/components/ui";
 import { useResolvedColorScheme } from "@/hooks/useResolvedColorScheme";
+import { agendaExcerpt } from "@/lib/agenda-labels";
 import { themeTokens } from "@/lib/theme-tokens";
 import { cn } from "@/lib/utils";
 
@@ -36,11 +37,7 @@ export function CompareCard({
 }: CompareCardProps) {
   const scheme = useResolvedColorScheme();
   const tokens = themeTokens[scheme];
-  // Use the same short excerpt for speech and large text. A line limit would
-  // hide more of the comparison as the font grows.
-  const text = description?.trim().replace(/\s+/g, " ");
-  const summary =
-    text === title ? undefined : text?.replace(/^(.{100}).+$/u, "$1…");
+  const summary = agendaExcerpt(title, description);
   const accessibilityLabel = [
     title,
     timeRange,

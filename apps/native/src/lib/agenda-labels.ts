@@ -6,6 +6,13 @@
 import type { TFunction } from "i18next";
 import { type AgendaGap, type AgendaStatus, splitMinutes } from "./agenda-gaps";
 
+/** Use the same excerpt for speech and enlarged text. Details keep the full copy. */
+export function agendaExcerpt(title: string, description?: string | null) {
+  const text = description?.trim().replace(/\s+/g, " ");
+  if (!text || text === title.trim().replace(/\s+/g, " ")) return undefined;
+  return text.replace(/^(.{100}).+$/u, "$1…");
+}
+
 /** The text of a gap row between two saved events. */
 export function agendaGapLabel(gap: AgendaGap, t: TFunction): string {
   if (gap.kind === "backToBack") return t("convention.plan.gap.backToBack");
