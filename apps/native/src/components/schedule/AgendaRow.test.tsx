@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import type { PressableProps } from "react-native";
 import { describe, expect, it, vi } from "vitest";
 import { AgendaRow } from "./AgendaRow";
+import { TimelineGap } from "./ScheduleTimeline";
 
 const { pressable, dimensions } = vi.hoisted(() => ({
   pressable: vi.fn((_props: PressableProps) => {}),
@@ -17,7 +18,10 @@ vi.mock("react-native", () => ({
   },
 }));
 vi.mock("lucide-react-native", () => ({
+  ArrowRight: () => null,
   ChevronRight: "i",
+  Coffee: () => null,
+  TriangleAlert: () => null,
   Clock: "i",
   MapPin: "i",
   Star: "i",
@@ -142,4 +146,18 @@ it("keeps the My Plan long press and active badge outside the timeline", () => {
   );
   expect(markup).toContain(">Now<");
   expect(markup).toContain(">6:30</span><span>PM<");
+});
+
+describe("schedule breaks", () => {
+  it.each([
+    { gap: { kind: "free", minutes: 90 }, label: "1 h 30 min free" },
+    { gap: { kind: "backToBack" }, label: "Back-to-back" },
+    { gap: { kind: "overlap", minutes: 20 }, label: "20 min overlap" },
+  ] as const)("shows $label once without an event action", ({ gap, label }) => {
+    dimensions.fontScale = 2;
+    pressable.mockClear();
+    const row = renderToStaticMarkup(<TimelineGap gap={gap} label={label} />);
+    expect(row.split(label)).toHaveLength(2);
+    expect(pressable).not.toHaveBeenCalled();
+  });
 });

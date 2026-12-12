@@ -47,7 +47,7 @@ export const AgendaGapRow = memo(function AgendaGapRow({
           variant="label"
           className={cn(
             "shrink tabular-nums",
-            overlap ? "text-destructive" : "text-muted-foreground",
+            overlap ? "text-destructive" : "text-foreground opacity-75",
           )}
         >
           {label}
