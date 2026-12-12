@@ -8,6 +8,20 @@ export interface ScheduleImportPolicyInput {
   cancelledEventCount: number;
 }
 
+/** Only a complete feed can remove existing rows by omitting them. */
+export function isEmptyScheduleUpdate(
+  conventionId: string | undefined,
+  sourceUrl: string | null,
+  sourceEventCount: number,
+): boolean {
+  return (
+    !!conventionId &&
+    conventionId !== "new" &&
+    sourceUrl !== null &&
+    sourceEventCount === 0
+  );
+}
+
 export function canApplyScheduleImport({
   conventionId,
   sourceUrl,
@@ -17,11 +31,8 @@ export function canApplyScheduleImport({
 }: ScheduleImportPolicyInput): boolean {
   if (selectedEventCount > 0) return true;
 
-  const isExistingConvention = !!conventionId && conventionId !== "new";
-  if (!isExistingConvention) return false;
-  if (cancelledEventCount > 0) return true;
-
-  return sourceUrl !== null && sourceEventCount === 0;
+  if (cancelledEventCount > 0) return !!conventionId && conventionId !== "new";
+  return isEmptyScheduleUpdate(conventionId, sourceUrl, sourceEventCount);
 }
 
 /**

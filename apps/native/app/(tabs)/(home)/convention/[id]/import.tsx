@@ -50,6 +50,7 @@ import { runImportOnce } from "@/lib/import-lock";
 import {
   canApplyScheduleImport,
   importNeedsTimeZone,
+  isEmptyScheduleUpdate,
   isIcsFileName,
   parseIcsPreferringFeedTimeZone,
 } from "@/lib/import-policy";
@@ -557,11 +558,7 @@ export default function ImportScreen() {
       return false;
     }
 
-    const isEmptyAuthoritativeUpdate =
-      id !== "new" &&
-      preview.sourceUrl !== null &&
-      reparsed.events.length === 0;
-    if (isEmptyAuthoritativeUpdate) {
+    if (isEmptyScheduleUpdate(id, preview.sourceUrl, reparsed.events.length)) {
       let removalCount: number;
       try {
         const existingEvents = await eventsRepo.getByConventionId(id);
@@ -720,10 +717,7 @@ export default function ImportScreen() {
     : false;
   const isEmptyAuthoritativeUpdate =
     !!preview &&
-    !!id &&
-    id !== "new" &&
-    preview.sourceUrl !== null &&
-    preview.events.length === 0;
+    isEmptyScheduleUpdate(id, preview.sourceUrl, preview.events.length);
   const closeImport = () => {
     if (router.canGoBack()) {
       router.back();
@@ -964,9 +958,11 @@ export default function ImportScreen() {
                   </ListItem>
                 ) : null}
               </FieldGroup.Section>
-              <FieldGroup.SectionFooter>
-                <NativeText>{t("import.previewFooter")}</NativeText>
-              </FieldGroup.SectionFooter>
+              {!isEmptyAuthoritativeUpdate ? (
+                <FieldGroup.SectionFooter>
+                  <NativeText>{t("import.previewFooter")}</NativeText>
+                </FieldGroup.SectionFooter>
+              ) : null}
 
               <FieldGroup.Section title={t("import.timeZone.sectionTitle")}>
                 {timeZoneFields}
