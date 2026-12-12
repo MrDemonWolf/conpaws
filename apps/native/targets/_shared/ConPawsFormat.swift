@@ -32,10 +32,23 @@ enum ConPawsFormat {
     in convention: ConPawsConventionSnapshot,
     locale: Locale
   ) -> String {
+    timeRange(from: event.startDate, until: event.endDate, in: convention, locale: locale)
+  }
+
+  /// A midnight crossing is easy to miss, especially on a 24-hour clock.
+  static func timeRange(
+    from start: Date, until end: Date?, in convention: ConPawsConventionSnapshot, locale: Locale
+  ) -> String {
     let formatter = timeFormatter(in: convention, locale: locale)
-    let start = formatter.string(from: event.startDate)
-    guard let end = event.endDate else { return start }
-    return "\(start)–\(formatter.string(from: end))"
+    let first = formatter.string(from: start)
+    guard let end else { return first }
+    let last = formatter.string(from: end)
+    if !convention.calendar.isDate(start, inSameDayAs: end) {
+      var day = Date.FormatStyle.dateTime.weekday(.abbreviated).locale(locale)
+      day.timeZone = convention.timeZone
+      return "\(first)–\(end.formatted(day)) \(last)"
+    }
+    return "\(first)–\(last)"
   }
 
   /// "Reminder at 1:50 PM · 10 min before", from the offset the user chose,

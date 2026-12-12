@@ -34,16 +34,24 @@ struct WatchLibraryStringsTests {
     #expect(library.fromPhone.contains(phone))
     #expect(library.automaticHint.contains(phone))
     #expect(library.chooseHint.contains(phone))
+    #expect(library.syncHint.contains(language == .pl ? "iPhonie" : phone))
+    #expect(library.syncHint.contains("ConPaws"))
+    #expect(library.syncHint != library.chooseHint)
     #expect(library.fromPhone != library.onWatch)
     #expect(library.remove != library.deleteDownload)
     #expect(library.downloadHint != library.deleteHint)
     #expect(library.noPlan != library.noEvents)
-    #expect(library.offline != library.storageError)
+    #expect(library.noEvents != library.partial)
+    #expect(library.myPlan != library.allEvents)
+    #expect(library.allDays != library.allEvents)
+    let failures = [library.catalogError, library.offline, library.storageError, library.loadError, library.checkFailed]
+    #expect(Set(failures).count == failures.count)
   }
 
   @Test(arguments: ConPawsLanguage.allCases)
   func shortLabelsAndExplanations(language: ConPawsLanguage) {
     let library = ConPawsStrings.table(for: language).library
+    #expect(library.catalog.count <= 10)
     for label in library.labels {
       #expect(label.count <= 28, "\(language.rawValue) label: \(label)")
     }
@@ -69,21 +77,27 @@ struct WatchLibraryStringsTests {
     #expect(library.remove == "Remove from plan")
     #expect(library.deleteDownload == "Delete download")
     #expect(library.deleteHint == "This removes the schedule and its saved events from this Watch.")
+    #expect(library.myPlan == "My plan")
+    #expect(library.allDays == "All days")
+    #expect(library.syncHint == "Open ConPaws on your iPhone to sync your saved conventions.")
+    #expect(library.loadError == "Couldn’t open the schedule.")
+    #expect(library.checkFailed == "Couldn’t update. Your saved schedule is still available.")
+    #expect(library.partial == "More events may be added.")
   }
 }
 
 private extension WatchLibraryStrings {
   var labels: [String] {
     [
-      myConventions, automatic, showOnWatch, showingNow, fromPhone, onWatch, findConvention,
-      download, refresh, allEvents, save, remove, deleteDownload, stored, loading, updated, retry,
+      catalog, myConventions, automatic, showOnWatch, showingNow, fromPhone, onWatch, findConvention,
+      download, refresh, allEvents, myPlan, allDays, save, remove, deleteDownload, stored, loading, updated, retry,
     ]
   }
 
   var messages: [String] {
     [
-      automaticHint, downloadHint, offline, noConventions, noEvents, storageError, deleteHint,
-      noPlan, chooseHint,
+      catalogError, automaticHint, downloadHint, offline, noConventions, noEvents, storageError, deleteHint,
+      noPlan, chooseHint, loadError, checkFailed, partial, syncHint,
     ]
   }
 }

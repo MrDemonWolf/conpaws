@@ -17,6 +17,8 @@ extension ConPawsStrings {
 /// and picks stored only on the watch. Keep both sources clear in every language.
 struct WatchLibraryStrings: Sendable {
   let language: ConPawsLanguage
+  let catalog: String
+  let catalogError: String
   let myConventions: String
   let automatic: String
   let automaticHint: String
@@ -28,6 +30,8 @@ struct WatchLibraryStrings: Sendable {
   let download: String
   let refresh: String
   let allEvents: String
+  let myPlan: String
+  let allDays: String
   let save: String
   let remove: String
   let deleteDownload: String
@@ -39,9 +43,13 @@ struct WatchLibraryStrings: Sendable {
   let loading: String
   let updated: String
   let storageError: String
+  let loadError: String
+  let checkFailed: String
+  let partial: String
   let deleteHint: String
   let noPlan: String
   let chooseHint: String
+  let syncHint: String
   let retry: String
 
   static func table(for language: ConPawsLanguage) -> WatchLibraryStrings {
@@ -74,6 +82,8 @@ struct WatchLibraryStrings: Sendable {
 
   private static let en = WatchLibraryStrings(
     language: .en,
+    catalog: "Catalog",
+    catalogError: "Couldn’t load the catalog.",
     myConventions: "My Conventions",
     automatic: "Automatic",
     automaticHint: "Show the next convention from your iPhone.",
@@ -85,6 +95,8 @@ struct WatchLibraryStrings: Sendable {
     download: "Download schedule",
     refresh: "Check for updates",
     allEvents: "All events",
+    myPlan: "My plan",
+    allDays: "All days",
     save: "Save on Watch",
     remove: "Remove from plan",
     deleteDownload: "Delete download",
@@ -96,14 +108,20 @@ struct WatchLibraryStrings: Sendable {
     loading: "Loading…",
     updated: "Up to date",
     storageError: "Couldn’t save. Try again.",
+    loadError: "Couldn’t open the schedule.",
+    checkFailed: "Couldn’t update. Your saved schedule is still available.",
+    partial: "More events may be added.",
     deleteHint: "This removes the schedule and its saved events from this Watch.",
     noPlan: "Save events from the schedule to see them here.",
     chooseHint: "Choose a convention from your iPhone or download one here.",
+    syncHint: "Open ConPaws on your iPhone to sync your saved conventions.",
     retry: "Try again"
   )
 
   private static let es419 = WatchLibraryStrings(
     language: .es419,
+    catalog: "Catálogo",
+    catalogError: "No se pudo cargar el catálogo.",
     myConventions: "Mis convenciones",
     automatic: "Automático",
     automaticHint: "Muestra la próxima convención de tu iPhone.",
@@ -115,6 +133,8 @@ struct WatchLibraryStrings: Sendable {
     download: "Descargar horario",
     refresh: "Buscar actualizaciones",
     allEvents: "Todos los eventos",
+    myPlan: "Mi plan",
+    allDays: "Todos los días",
     save: "Guardar en el reloj",
     remove: "Quitar del plan",
     deleteDownload: "Borrar descarga",
@@ -126,14 +146,20 @@ struct WatchLibraryStrings: Sendable {
     loading: "Cargando…",
     updated: "Al día",
     storageError: "No se pudo guardar. Inténtalo de nuevo.",
+    loadError: "No se pudo abrir el horario.",
+    checkFailed: "No se pudo actualizar. Tu horario guardado sigue disponible.",
+    partial: "Es posible que se agreguen más eventos.",
     deleteHint: "Se borrarán de este reloj el horario y los eventos que guardaste.",
     noPlan: "Guarda eventos del horario para verlos aquí.",
     chooseHint: "Elige una convención de tu iPhone o descarga una aquí.",
+    syncHint: "Abre ConPaws en tu iPhone para sincronizar tus convenciones guardadas.",
     retry: "Reintentar"
   )
 
   private static let esES = WatchLibraryStrings(
     language: .esES,
+    catalog: "Catálogo",
+    catalogError: "No se ha podido cargar el catálogo.",
     myConventions: "Mis convenciones",
     automatic: "Automático",
     automaticHint: "Muestra la próxima convención de tu iPhone.",
@@ -145,6 +171,8 @@ struct WatchLibraryStrings: Sendable {
     download: "Descargar agenda",
     refresh: "Buscar actualizaciones",
     allEvents: "Todos los eventos",
+    myPlan: "Mi plan",
+    allDays: "Todos los días",
     save: "Guardar en el reloj",
     remove: "Quitar del plan",
     deleteDownload: "Eliminar descarga",
@@ -156,14 +184,20 @@ struct WatchLibraryStrings: Sendable {
     loading: "Cargando…",
     updated: "Al día",
     storageError: "No se ha podido guardar. Vuelve a intentarlo.",
+    loadError: "No se ha podido abrir la agenda.",
+    checkFailed: "No se ha podido actualizar. Tu agenda guardada sigue disponible.",
+    partial: "Puede que se añadan más eventos.",
     deleteHint: "Se eliminarán de este reloj la agenda y los eventos guardados.",
     noPlan: "Guarda eventos de la agenda para verlos aquí.",
     chooseHint: "Elige una convención de tu iPhone o descarga una aquí.",
+    syncHint: "Abre ConPaws en tu iPhone para sincronizar tus convenciones guardadas.",
     retry: "Reintentar"
   )
 
   private static let ptBR = WatchLibraryStrings(
     language: .ptBR,
+    catalog: "Catálogo",
+    catalogError: "Não foi possível carregar o catálogo.",
     myConventions: "Minhas convenções",
     automatic: "Automático",
     automaticHint: "Mostra a próxima convenção do seu iPhone.",
@@ -175,6 +209,8 @@ struct WatchLibraryStrings: Sendable {
     download: "Baixar programação",
     refresh: "Buscar atualizações",
     allEvents: "Todos os eventos",
+    myPlan: "Meu plano",
+    allDays: "Todos os dias",
     save: "Salvar no relógio",
     remove: "Remover do plano",
     deleteDownload: "Excluir download",
@@ -186,14 +222,20 @@ struct WatchLibraryStrings: Sendable {
     loading: "Carregando…",
     updated: "Em dia",
     storageError: "Não foi possível salvar. Tente de novo.",
+    loadError: "Não foi possível abrir a programação.",
+    checkFailed: "Não foi possível atualizar. A programação salva continua disponível.",
+    partial: "Mais eventos poderão ser adicionados.",
     deleteHint: "A programação e os eventos salvos serão excluídos deste relógio.",
     noPlan: "Salve eventos da programação para vê-los aqui.",
     chooseHint: "Escolha uma convenção do seu iPhone ou baixe uma aqui.",
+    syncHint: "Abra o ConPaws no seu iPhone para sincronizar suas convenções salvas.",
     retry: "Tentar de novo"
   )
 
   private static let ptPT = WatchLibraryStrings(
     language: .ptPT,
+    catalog: "Catálogo",
+    catalogError: "Não foi possível carregar o catálogo.",
     myConventions: "As minhas convenções",
     automatic: "Automático",
     automaticHint: "Mostra a próxima convenção do teu iPhone.",
@@ -205,6 +247,8 @@ struct WatchLibraryStrings: Sendable {
     download: "Transferir programa",
     refresh: "Procurar atualizações",
     allEvents: "Todos os eventos",
+    myPlan: "Meu plano",
+    allDays: "Todos os dias",
     save: "Guardar no relógio",
     remove: "Remover do plano",
     deleteDownload: "Apagar transferência",
@@ -216,14 +260,20 @@ struct WatchLibraryStrings: Sendable {
     loading: "A carregar…",
     updated: "Atualizado",
     storageError: "Não foi possível guardar. Tenta de novo.",
+    loadError: "Não foi possível abrir o programa.",
+    checkFailed: "Não foi possível atualizar. O programa guardado continua disponível.",
+    partial: "Poderão ser adicionados mais eventos.",
     deleteHint: "O programa e os eventos guardados serão apagados deste relógio.",
     noPlan: "Guarda eventos do programa para os veres aqui.",
     chooseHint: "Escolhe uma convenção do teu iPhone ou transfere uma aqui.",
+    syncHint: "Abre o ConPaws no iPhone para sincronizar as tuas convenções guardadas.",
     retry: "Tentar novamente"
   )
 
   private static let ja = WatchLibraryStrings(
     language: .ja,
+    catalog: "カタログ",
+    catalogError: "カタログを読み込めませんでした。",
     myConventions: "マイコンベンション",
     automatic: "自動",
     automaticHint: "iPhoneの次のコンベンションを表示します。",
@@ -235,6 +285,8 @@ struct WatchLibraryStrings: Sendable {
     download: "スケジュールをダウンロード",
     refresh: "更新を確認",
     allEvents: "すべてのイベント",
+    myPlan: "マイプラン",
+    allDays: "全日",
     save: "Watchに保存",
     remove: "プランから外す",
     deleteDownload: "ダウンロードを削除",
@@ -246,14 +298,20 @@ struct WatchLibraryStrings: Sendable {
     loading: "読み込み中…",
     updated: "最新です",
     storageError: "保存できませんでした。再試行してください。",
+    loadError: "スケジュールを開けませんでした。",
+    checkFailed: "更新できませんでした。保存済みのスケジュールは引き続き利用できます。",
+    partial: "今後イベントが追加される場合があります。",
     deleteHint: "このWatchからスケジュールと保存したイベントが削除されます。",
     noPlan: "スケジュールからイベントを保存すると、ここに表示されます。",
     chooseHint: "iPhoneのコンベンションを選ぶか、ここでダウンロードしてください。",
+    syncHint: "保存したコンベンションを同期するには、iPhoneでConPawsを開いてください。",
     retry: "再試行"
   )
 
   private static let zhTW = WatchLibraryStrings(
     language: .zhTW,
+    catalog: "目錄",
+    catalogError: "無法載入目錄。",
     myConventions: "我的展會",
     automatic: "自動",
     automaticHint: "顯示 iPhone 上的下一場展會。",
@@ -265,6 +323,8 @@ struct WatchLibraryStrings: Sendable {
     download: "下載行程",
     refresh: "檢查更新",
     allEvents: "所有活動",
+    myPlan: "我的計畫",
+    allDays: "全部日期",
     save: "儲存至手錶",
     remove: "從計畫中移除",
     deleteDownload: "刪除下載項目",
@@ -276,14 +336,20 @@ struct WatchLibraryStrings: Sendable {
     loading: "載入中…",
     updated: "已是最新版本",
     storageError: "無法儲存。請再試一次。",
+    loadError: "無法開啟行程。",
+    checkFailed: "無法更新。你仍可查看已儲存的行程。",
+    partial: "之後可能會新增更多活動。",
     deleteHint: "這會從這支手錶刪除行程和已儲存的活動。",
     noPlan: "從行程中儲存活動，就能在這裡查看。",
     chooseHint: "選擇 iPhone 上的展會，或在這裡下載。",
+    syncHint: "請在 iPhone 上開啟 ConPaws，同步你儲存的展會。",
     retry: "重試"
   )
 
   private static let zhCN = WatchLibraryStrings(
     language: .zhCN,
+    catalog: "目录",
+    catalogError: "无法加载目录。",
     myConventions: "我的展会",
     automatic: "自动",
     automaticHint: "显示 iPhone 上的下一场展会。",
@@ -295,6 +361,8 @@ struct WatchLibraryStrings: Sendable {
     download: "下载日程",
     refresh: "检查更新",
     allEvents: "所有活动",
+    myPlan: "我的计划",
+    allDays: "全部日期",
     save: "保存到手表",
     remove: "从计划中移除",
     deleteDownload: "删除下载项",
@@ -306,14 +374,20 @@ struct WatchLibraryStrings: Sendable {
     loading: "加载中…",
     updated: "已是最新版本",
     storageError: "无法保存。请重试。",
+    loadError: "无法打开日程。",
+    checkFailed: "无法更新。你仍可查看已保存的日程。",
+    partial: "后续可能会添加更多活动。",
     deleteHint: "这会从这块手表中删除日程和已保存的活动。",
     noPlan: "从日程中保存活动，即可在这里查看。",
     chooseHint: "选择 iPhone 上的展会，或在这里下载。",
+    syncHint: "请在 iPhone 上打开 ConPaws，同步你保存的展会。",
     retry: "重试"
   )
 
   private static let ko = WatchLibraryStrings(
     language: .ko,
+    catalog: "목록",
+    catalogError: "행사 목록을 불러오지 못했어요.",
     myConventions: "내 컨벤션",
     automatic: "자동",
     automaticHint: "iPhone에 있는 다음 컨벤션을 표시합니다.",
@@ -325,6 +399,8 @@ struct WatchLibraryStrings: Sendable {
     download: "일정표 다운로드",
     refresh: "업데이트 확인",
     allEvents: "모든 이벤트",
+    myPlan: "내 일정",
+    allDays: "전체 날짜",
     save: "시계에 저장",
     remove: "내 일정에서 제거",
     deleteDownload: "다운로드 삭제",
@@ -336,14 +412,20 @@ struct WatchLibraryStrings: Sendable {
     loading: "불러오는 중…",
     updated: "최신 상태",
     storageError: "저장하지 못했습니다. 다시 시도하세요.",
+    loadError: "일정표를 열 수 없습니다.",
+    checkFailed: "업데이트하지 못했습니다. 저장한 일정표는 계속 이용할 수 있습니다.",
+    partial: "이벤트가 더 추가될 수 있습니다.",
     deleteHint: "이 시계에서 일정표와 저장한 이벤트가 삭제됩니다.",
     noPlan: "일정표에서 이벤트를 저장하면 여기에 표시됩니다.",
     chooseHint: "iPhone에 있는 컨벤션을 선택하거나 여기에서 다운로드하세요.",
+    syncHint: "저장한 컨벤션을 동기화하려면 iPhone에서 ConPaws를 여세요.",
     retry: "다시 시도"
   )
 
   private static let de = WatchLibraryStrings(
     language: .de,
+    catalog: "Katalog",
+    catalogError: "Der Katalog konnte nicht geladen werden.",
     myConventions: "Meine Conventions",
     automatic: "Automatisch",
     automaticHint: "Zeigt die nächste Convention von deinem iPhone.",
@@ -355,6 +437,8 @@ struct WatchLibraryStrings: Sendable {
     download: "Zeitplan herunterladen",
     refresh: "Nach Updates suchen",
     allEvents: "Alle Events",
+    myPlan: "Mein Plan",
+    allDays: "Alle Tage",
     save: "Auf Watch speichern",
     remove: "Aus dem Plan entfernen",
     deleteDownload: "Download löschen",
@@ -366,14 +450,20 @@ struct WatchLibraryStrings: Sendable {
     loading: "Laden…",
     updated: "Aktuell",
     storageError: "Sichern fehlgeschlagen. Versuch es erneut.",
+    loadError: "Der Zeitplan konnte nicht geöffnet werden.",
+    checkFailed: "Update fehlgeschlagen. Dein gespeicherter Zeitplan bleibt verfügbar.",
+    partial: "Weitere Veranstaltungen können hinzukommen.",
     deleteHint: "Der Zeitplan und gespeicherte Events werden von dieser Watch gelöscht.",
     noPlan: "Speichere Events im Zeitplan, um sie hier zu sehen.",
     chooseHint: "Wähle eine Convention vom iPhone oder lade hier eine herunter.",
+    syncHint: "Öffne ConPaws auf dem iPhone, um gespeicherte Conventions zu synchronisieren.",
     retry: "Erneut versuchen"
   )
 
   private static let fr = WatchLibraryStrings(
     language: .fr,
+    catalog: "Catalogue",
+    catalogError: "Impossible de charger le catalogue.",
     myConventions: "Mes conventions",
     automatic: "Automatique",
     automaticHint: "Affiche la prochaine convention de votre iPhone.",
@@ -385,6 +475,8 @@ struct WatchLibraryStrings: Sendable {
     download: "Télécharger le programme",
     refresh: "Vérifier les mises à jour",
     allEvents: "Tous les événements",
+    myPlan: "Mon plan",
+    allDays: "Tous les jours",
     save: "Enregistrer sur la montre",
     remove: "Retirer du plan",
     deleteDownload: "Supprimer le téléchargement",
@@ -396,14 +488,20 @@ struct WatchLibraryStrings: Sendable {
     loading: "Chargement…",
     updated: "À jour",
     storageError: "Enregistrement impossible. Réessayez.",
+    loadError: "Impossible d’ouvrir le programme.",
+    checkFailed: "Échec de la mise à jour. Votre programme enregistré reste disponible.",
+    partial: "D’autres événements pourront être ajoutés.",
     deleteHint: "Le programme et les événements enregistrés seront retirés de cette montre.",
     noPlan: "Enregistrez des événements du programme pour les voir ici.",
     chooseHint: "Choisissez une convention de votre iPhone ou téléchargez-en une ici.",
+    syncHint: "Ouvrez ConPaws sur l’iPhone pour synchroniser vos conventions enregistrées.",
     retry: "Réessayer"
   )
 
   private static let pl = WatchLibraryStrings(
     language: .pl,
+    catalog: "Katalog",
+    catalogError: "Nie udało się wczytać katalogu.",
     myConventions: "Moje konwenty",
     automatic: "Automatycznie",
     automaticHint: "Pokaż następny konwent z iPhone’a.",
@@ -415,6 +513,8 @@ struct WatchLibraryStrings: Sendable {
     download: "Pobierz program",
     refresh: "Sprawdź aktualizacje",
     allEvents: "Wszystkie wydarzenia",
+    myPlan: "Mój plan",
+    allDays: "Wszystkie dni",
     save: "Zapisz na zegarku",
     remove: "Usuń z planu",
     deleteDownload: "Usuń pobrany program",
@@ -426,14 +526,20 @@ struct WatchLibraryStrings: Sendable {
     loading: "Wczytywanie…",
     updated: "Aktualny program",
     storageError: "Nie udało się zapisać. Spróbuj ponownie.",
+    loadError: "Nie udało się otworzyć programu.",
+    checkFailed: "Aktualizacja nie powiodła się. Zapisany program jest nadal dostępny.",
+    partial: "Mogą pojawić się kolejne wydarzenia.",
     deleteHint: "Z tego zegarka znikną program i zapisane wydarzenia.",
     noPlan: "Zapisz wydarzenia z programu, aby je tu zobaczyć.",
     chooseHint: "Wybierz konwent z iPhone’a lub pobierz go tutaj.",
+    syncHint: "Otwórz ConPaws na iPhonie, aby zsynchronizować zapisane konwenty.",
     retry: "Spróbuj ponownie"
   )
 
   private static let it = WatchLibraryStrings(
     language: .it,
+    catalog: "Catalogo",
+    catalogError: "Impossibile caricare il catalogo.",
     myConventions: "Le mie convention",
     automatic: "Automatico",
     automaticHint: "Mostra la prossima convention dell’iPhone.",
@@ -445,6 +551,8 @@ struct WatchLibraryStrings: Sendable {
     download: "Scarica il programma",
     refresh: "Verifica aggiornamenti",
     allEvents: "Tutti gli eventi",
+    myPlan: "Il mio piano",
+    allDays: "Tutti i giorni",
     save: "Salva su Watch",
     remove: "Rimuovi dal piano",
     deleteDownload: "Elimina download",
@@ -456,14 +564,20 @@ struct WatchLibraryStrings: Sendable {
     loading: "Caricamento…",
     updated: "Aggiornato",
     storageError: "Salvataggio non riuscito. Riprova.",
+    loadError: "Impossibile aprire il programma.",
+    checkFailed: "Aggiornamento non riuscito. Il programma salvato è ancora disponibile.",
+    partial: "Potrebbero essere aggiunti altri eventi.",
     deleteHint: "Il programma e gli eventi salvati verranno eliminati da questo Watch.",
     noPlan: "Salva gli eventi del programma per vederli qui.",
     chooseHint: "Scegli una convention dall’iPhone o scaricane una qui.",
+    syncHint: "Apri ConPaws sull’iPhone per sincronizzare le convention salvate.",
     retry: "Riprova"
   )
 
   private static let nl = WatchLibraryStrings(
     language: .nl,
+    catalog: "Catalogus",
+    catalogError: "Laden van de catalogus is mislukt.",
     myConventions: "Mijn conventies",
     automatic: "Automatisch",
     automaticHint: "Toon de volgende conventie van je iPhone.",
@@ -475,6 +589,8 @@ struct WatchLibraryStrings: Sendable {
     download: "Programma downloaden",
     refresh: "Zoek naar updates",
     allEvents: "Alle evenementen",
+    myPlan: "Mijn plan",
+    allDays: "Alle dagen",
     save: "Bewaar op Watch",
     remove: "Uit plan verwijderen",
     deleteDownload: "Download verwijderen",
@@ -486,14 +602,20 @@ struct WatchLibraryStrings: Sendable {
     loading: "Laden…",
     updated: "Bijgewerkt",
     storageError: "Opslaan mislukt. Probeer het opnieuw.",
+    loadError: "Het programma kon niet worden geopend.",
+    checkFailed: "Bijwerken mislukt. Je opgeslagen programma blijft beschikbaar.",
+    partial: "Er kunnen nog evenementen bijkomen.",
     deleteHint: "Het programma en de bewaarde evenementen verdwijnen van deze Watch.",
     noPlan: "Bewaar evenementen uit het programma om ze hier te zien.",
     chooseHint: "Kies een conventie van je iPhone of download er hier een.",
+    syncHint: "Open ConPaws op je iPhone om je opgeslagen conventies te synchroniseren.",
     retry: "Opnieuw proberen"
   )
 
   private static let ms = WatchLibraryStrings(
     language: .ms,
+    catalog: "Katalog",
+    catalogError: "Katalog tidak dapat dimuatkan.",
     myConventions: "Konvensyen saya",
     automatic: "Automatik",
     automaticHint: "Papar konvensyen seterusnya daripada iPhone anda.",
@@ -505,6 +627,8 @@ struct WatchLibraryStrings: Sendable {
     download: "Muat turun jadual",
     refresh: "Semak kemas kini",
     allEvents: "Semua acara",
+    myPlan: "Pelan saya",
+    allDays: "Semua hari",
     save: "Simpan pada jam",
     remove: "Keluarkan daripada pelan",
     deleteDownload: "Padam muat turun",
@@ -516,14 +640,20 @@ struct WatchLibraryStrings: Sendable {
     loading: "Memuatkan…",
     updated: "Terkini",
     storageError: "Gagal menyimpan. Cuba lagi.",
+    loadError: "Jadual tidak dapat dibuka.",
+    checkFailed: "Kemas kini gagal. Jadual yang disimpan masih tersedia.",
+    partial: "Acara lain mungkin ditambah.",
     deleteHint: "Jadual dan acara yang disimpan akan dipadam daripada jam ini.",
     noPlan: "Simpan acara daripada jadual untuk melihatnya di sini.",
     chooseHint: "Pilih konvensyen daripada iPhone anda atau muat turun di sini.",
+    syncHint: "Buka ConPaws pada iPhone anda untuk menyegerakkan konvensyen yang disimpan.",
     retry: "Cuba lagi"
   )
 
   private static let sv = WatchLibraryStrings(
     language: .sv,
+    catalog: "Katalog",
+    catalogError: "Det gick inte att läsa in katalogen.",
     myConventions: "Mina konvent",
     automatic: "Automatiskt",
     automaticHint: "Visa nästa konvent från din iPhone.",
@@ -535,6 +665,8 @@ struct WatchLibraryStrings: Sendable {
     download: "Hämta schema",
     refresh: "Sök efter uppdateringar",
     allEvents: "Alla evenemang",
+    myPlan: "Min plan",
+    allDays: "Alla dagar",
     save: "Spara på klockan",
     remove: "Ta bort från planen",
     deleteDownload: "Radera hämtningen",
@@ -546,14 +678,20 @@ struct WatchLibraryStrings: Sendable {
     loading: "Läser in…",
     updated: "Uppdaterat",
     storageError: "Kunde inte spara. Försök igen.",
+    loadError: "Det gick inte att öppna schemat.",
+    checkFailed: "Uppdateringen misslyckades. Ditt sparade schema finns kvar.",
+    partial: "Fler evenemang kan tillkomma.",
     deleteHint: "Schemat och sparade evenemang tas bort från den här klockan.",
     noPlan: "Spara evenemang från schemat för att se dem här.",
     chooseHint: "Välj ett konvent från din iPhone eller hämta ett här.",
+    syncHint: "Öppna ConPaws på din iPhone för att synka dina sparade konvent.",
     retry: "Försök igen"
   )
 
   private static let da = WatchLibraryStrings(
     language: .da,
+    catalog: "Katalog",
+    catalogError: "Kataloget kunne ikke indlæses.",
     myConventions: "Mine konventer",
     automatic: "Automatisk",
     automaticHint: "Vis det næste konvent fra din iPhone.",
@@ -565,6 +703,8 @@ struct WatchLibraryStrings: Sendable {
     download: "Download program",
     refresh: "Søg efter opdateringer",
     allEvents: "Alle begivenheder",
+    myPlan: "Min plan",
+    allDays: "Alle dage",
     save: "Gem på uret",
     remove: "Fjern fra planen",
     deleteDownload: "Slet download",
@@ -576,14 +716,20 @@ struct WatchLibraryStrings: Sendable {
     loading: "Indlæser…",
     updated: "Opdateret",
     storageError: "Kunne ikke gemme. Prøv igen.",
+    loadError: "Programmet kunne ikke åbnes.",
+    checkFailed: "Opdateringen mislykkedes. Dit gemte program er stadig tilgængeligt.",
+    partial: "Der kan komme flere arrangementer.",
     deleteHint: "Programmet og de gemte begivenheder fjernes fra dette ur.",
     noPlan: "Gem begivenheder fra programmet for at se dem her.",
     chooseHint: "Vælg et konvent fra din iPhone, eller download et her.",
+    syncHint: "Åbn ConPaws på din iPhone for at synkronisere dine gemte konventer.",
     retry: "Prøv igen"
   )
 
   private static let nb = WatchLibraryStrings(
     language: .nb,
+    catalog: "Katalog",
+    catalogError: "Kunne ikke laste inn katalogen.",
     myConventions: "Mine konventer",
     automatic: "Automatisk",
     automaticHint: "Vis neste konvent fra iPhonen din.",
@@ -595,6 +741,8 @@ struct WatchLibraryStrings: Sendable {
     download: "Last ned program",
     refresh: "Se etter oppdateringer",
     allEvents: "Alle hendelser",
+    myPlan: "Min plan",
+    allDays: "Alle dager",
     save: "Lagre på klokken",
     remove: "Fjern fra planen",
     deleteDownload: "Slett nedlasting",
@@ -606,14 +754,20 @@ struct WatchLibraryStrings: Sendable {
     loading: "Laster inn…",
     updated: "Oppdatert",
     storageError: "Kunne ikke lagre. Prøv igjen.",
+    loadError: "Kunne ikke åpne programmet.",
+    checkFailed: "Kunne ikke oppdatere. Det lagrede programmet er fortsatt tilgjengelig.",
+    partial: "Det kan komme flere arrangementer.",
     deleteHint: "Programmet og lagrede hendelser fjernes fra denne klokken.",
     noPlan: "Lagre hendelser fra programmet for å se dem her.",
     chooseHint: "Velg et konvent fra iPhonen din, eller last ned et her.",
+    syncHint: "Åpne ConPaws på iPhonen din for å synkronisere de lagrede konventene dine.",
     retry: "Prøv igjen"
   )
 
   private static let fi = WatchLibraryStrings(
     language: .fi,
+    catalog: "Luettelo",
+    catalogError: "Luetteloa ei voitu ladata.",
     myConventions: "Omat conit",
     automatic: "Automaattinen",
     automaticHint: "Näytä seuraava con iPhonesta.",
@@ -625,6 +779,8 @@ struct WatchLibraryStrings: Sendable {
     download: "Lataa ohjelma",
     refresh: "Tarkista päivitykset",
     allEvents: "Kaikki tapahtumat",
+    myPlan: "Oma suunnitelma",
+    allDays: "Kaikki päivät",
     save: "Tallenna kelloon",
     remove: "Poista suunnitelmasta",
     deleteDownload: "Poista lataus",
@@ -636,14 +792,20 @@ struct WatchLibraryStrings: Sendable {
     loading: "Ladataan…",
     updated: "Ajan tasalla",
     storageError: "Tallennus epäonnistui. Yritä uudelleen.",
+    loadError: "Ohjelmaa ei voitu avata.",
+    checkFailed: "Päivitys epäonnistui. Tallentamasi ohjelma on yhä käytettävissä.",
+    partial: "Ohjelmaan voi tulla lisää tapahtumia.",
     deleteHint: "Ohjelma ja tallennetut tapahtumat poistuvat tästä kellosta.",
     noPlan: "Tallenna tapahtumia ohjelmasta, niin näet ne täällä.",
     chooseHint: "Valitse con iPhonesta tai lataa se täältä.",
+    syncHint: "Synkronoi tallentamasi conit avaamalla ConPaws iPhonessa.",
     retry: "Yritä uudelleen"
   )
 
   private static let cs = WatchLibraryStrings(
     language: .cs,
+    catalog: "Katalog",
+    catalogError: "Katalog se nepodařilo načíst.",
     myConventions: "Moje cony",
     automatic: "Automaticky",
     automaticHint: "Zobrazí příští con z iPhonu.",
@@ -655,6 +817,8 @@ struct WatchLibraryStrings: Sendable {
     download: "Stáhnout program",
     refresh: "Zjistit aktualizace",
     allEvents: "Všechny události",
+    myPlan: "Můj plán",
+    allDays: "Všechny dny",
     save: "Uložit do hodinek",
     remove: "Odebrat z plánu",
     deleteDownload: "Smazat stažený program",
@@ -666,14 +830,20 @@ struct WatchLibraryStrings: Sendable {
     loading: "Načítání…",
     updated: "Aktuální",
     storageError: "Uložení se nezdařilo. Zkus to znovu.",
+    loadError: "Program se nepodařilo otevřít.",
+    checkFailed: "Aktualizace se nezdařila. Uložený program je stále dostupný.",
+    partial: "Mohou přibýt další akce.",
     deleteHint: "Z těchto hodinek se smažou program i uložené události.",
     noPlan: "Ulož si události z programu a uvidíš je tady.",
     chooseHint: "Vyber con z iPhonu nebo si ho stáhni tady.",
+    syncHint: "Otevři ConPaws na iPhonu a synchronizuj své uložené cony.",
     retry: "Zkusit znovu"
   )
 
   private static let hu = WatchLibraryStrings(
     language: .hu,
+    catalog: "Katalógus",
+    catalogError: "Nem sikerült betölteni a katalógust.",
     myConventions: "Saját conok",
     automatic: "Automatikus",
     automaticHint: "Az iPhone-on lévő következő cont mutatja.",
@@ -685,6 +855,8 @@ struct WatchLibraryStrings: Sendable {
     download: "Program letöltése",
     refresh: "Frissítések keresése",
     allEvents: "Minden esemény",
+    myPlan: "Tervem",
+    allDays: "Minden nap",
     save: "Mentés az órára",
     remove: "Eltávolítás a tervből",
     deleteDownload: "Letöltés törlése",
@@ -696,14 +868,20 @@ struct WatchLibraryStrings: Sendable {
     loading: "Betöltés…",
     updated: "Naprakész",
     storageError: "A mentés sikertelen. Próbáld újra.",
+    loadError: "A programot nem sikerült megnyitni.",
+    checkFailed: "Sikertelen frissítés. A mentett program továbbra is elérhető.",
+    partial: "További események is bekerülhetnek a programba.",
     deleteHint: "A program és a mentett események törlődnek erről az óráról.",
     noPlan: "Ments eseményeket a programból, hogy itt lásd őket.",
     chooseHint: "Válassz egy cont az iPhone-odról, vagy tölts le egyet itt.",
+    syncHint: "A mentett conok szinkronizálásához nyisd meg a ConPawst az iPhone-odon.",
     retry: "Újra"
   )
 
   private static let uk = WatchLibraryStrings(
     language: .uk,
+    catalog: "Каталог",
+    catalogError: "Не вдалося завантажити каталог.",
     myConventions: "Мої конвенти",
     automatic: "Автоматично",
     automaticHint: "Показувати наступний конвент з iPhone.",
@@ -715,6 +893,8 @@ struct WatchLibraryStrings: Sendable {
     download: "Завантажити розклад",
     refresh: "Перевірити оновлення",
     allEvents: "Усі події",
+    myPlan: "Мій план",
+    allDays: "Усі дні",
     save: "Зберегти на годиннику",
     remove: "Прибрати з плану",
     deleteDownload: "Видалити завантаження",
@@ -726,14 +906,20 @@ struct WatchLibraryStrings: Sendable {
     loading: "Завантаження…",
     updated: "Розклад актуальний",
     storageError: "Не вдалося зберегти. Спробуйте ще раз.",
+    loadError: "Не вдалося відкрити розклад.",
+    checkFailed: "Не вдалося оновити розклад. Збережений розклад і далі доступний.",
+    partial: "Можуть додатися нові події.",
     deleteHint: "Розклад і збережені події буде видалено з цього годинника.",
     noPlan: "Збережіть події з розкладу, щоб бачити їх тут.",
     chooseHint: "Виберіть конвент з iPhone або завантажте його тут.",
+    syncHint: "Відкрийте ConPaws на iPhone, щоб синхронізувати збережені конвенти.",
     retry: "Повторити"
   )
 
   private static let ru = WatchLibraryStrings(
     language: .ru,
+    catalog: "Каталог",
+    catalogError: "Не удалось загрузить каталог.",
     myConventions: "Мои конвенты",
     automatic: "Автоматически",
     automaticHint: "Показывать следующий конвент с iPhone.",
@@ -745,6 +931,8 @@ struct WatchLibraryStrings: Sendable {
     download: "Скачать расписание",
     refresh: "Проверить обновления",
     allEvents: "Все события",
+    myPlan: "Мой план",
+    allDays: "Все дни",
     save: "Сохранить на часах",
     remove: "Убрать из плана",
     deleteDownload: "Удалить загрузку",
@@ -756,9 +944,13 @@ struct WatchLibraryStrings: Sendable {
     loading: "Загрузка…",
     updated: "Расписание актуально",
     storageError: "Не удалось сохранить. Попробуйте ещё раз.",
+    loadError: "Не удалось открыть расписание.",
+    checkFailed: "Не удалось обновить расписание. Сохранённое расписание по-прежнему доступно.",
+    partial: "Могут появиться новые события.",
     deleteHint: "С этих часов удалятся расписание и сохранённые события.",
     noPlan: "Сохраните события из расписания, чтобы видеть их здесь.",
     chooseHint: "Выберите конвент с iPhone или скачайте его здесь.",
+    syncHint: "Откройте ConPaws на iPhone, чтобы синхронизировать сохранённые конвенты.",
     retry: "Повторить"
   )
 }

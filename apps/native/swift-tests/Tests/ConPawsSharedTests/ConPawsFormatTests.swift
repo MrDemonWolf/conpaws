@@ -81,6 +81,15 @@ struct ConPawsFormatTests {
     #expect(ConPawsFormat.timeRange(panel, in: convention, locale: snapshot.locale) == "14:00–15:30")
   }
 
+  @Test func overnightRangeNamesTheNextLocalDayEvenWhenUTCDoesNotChange() {
+    let panel = event(from: 1_795_239_000, until: 1_795_242_600)
+    let text = ConPawsFormat.timeRange(panel, in: convention, locale: english)
+    #expect(text == "11:30\u{202F}PM–Sat 12:30\u{202F}AM")
+    let germanText = ConPawsFormat.timeRange(panel, in: convention, locale: german)
+    #expect(germanText.hasPrefix("23:30–Sa"))
+    #expect(germanText.hasSuffix("00:30"))
+  }
+
   // MARK: Day labels
 
   @Test func dayLabelIsNilForTodayInTheConventionsZone() {
