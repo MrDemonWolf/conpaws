@@ -415,6 +415,37 @@ export async function workerJourney(origin: URL, log: string) {
     };
     await partner.setViewportSize({ width: 320, height: 680 });
     await editSessionLabels(partner, convention, journey.session, atLimit);
+    stage =
+      "reject oversized session fields without changing the saved session";
+    for (const [field, limit] of [
+      ["title", 140],
+      ["room", 100],
+      ["description", 1000],
+    ] as const) {
+      await partner.goto(convention.href);
+      await partner
+        .locator("#schedule summary")
+        .filter({ hasText: atLimit.title })
+        .tap();
+      const form = partner.getByRole("form", {
+        name: `Edit ${atLimit.title}`,
+        exact: true,
+      });
+      const input = form.locator(`[name="${field}"]`);
+      const excess = "X".repeat(limit + 1);
+      await input.fill(excess);
+      assert.equal(await input.inputValue(), excess.slice(0, limit));
+      // Bypass only the browser constraint to exercise the authenticated action.
+      await input.evaluate((node) => node.removeAttribute("maxlength"));
+      await input.fill(excess);
+      assert.equal(await input.inputValue(), excess);
+      await form.getByRole("button", { name: "Save session" }).tap();
+      await partner.waitForURL(
+        (url) =>
+          url.searchParams.get("error") === "invalid-event" &&
+          url.searchParams.get("field") === field,
+      );
+    }
     stage = "persist and restore the original session text";
     await editSessionLabels(partner, convention, atLimit, journey.session);
     await partner.reload();
