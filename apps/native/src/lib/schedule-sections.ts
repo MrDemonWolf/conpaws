@@ -80,7 +80,7 @@ function groupByDay<T extends BrowseEvent>(
 
 export function buildBrowseSections<T extends BrowseEvent>(
   selection: BrowseSelection<T>,
-  filters: Pick<BrowseFilters, "dayKey"> & { dropInsOnly?: boolean },
+  filters: Pick<BrowseFilters, "dayKey" | "dropInsOnly">,
   timeZone: string,
 ): ScheduleSection<T>[] {
   const sections: ScheduleSection<T>[] = [];

@@ -216,6 +216,44 @@ describe("hour slots", () => {
 describe("selectBrowseEvents", () => {
   const all = { dayKey: null, slotStartMs: null, category: null, query: "" };
 
+  it("keeps drop-in totals, days and results in sync when narrowing the list", () => {
+    const lounge = event("lounge", at(18, 22), at(19, 3), {
+      category: "Community",
+    });
+    const options = [...panels, lounge];
+    const filter = {
+      ...all,
+      dropInsOnly: true,
+      slotStartMs: Date.parse(at(19, 14)),
+    };
+    expect(selectBrowseEvents(options, filter, TZ)).toEqual({
+      rows: [],
+      dropIns: [lounge, market],
+      dayCount: 2,
+      total: 2,
+    });
+    expect(
+      selectBrowseEvents(options, { ...filter, category: "Art" }, TZ),
+    ).toEqual({
+      rows: [],
+      dropIns: [market],
+      dayCount: 1,
+      total: 2,
+    });
+    expect(
+      selectBrowseEvents(
+        options,
+        { ...filter, dayKey: "2026-09-18", query: "market" },
+        TZ,
+      ),
+    ).toEqual({
+      rows: [],
+      dropIns: [],
+      dayCount: 0,
+      total: 1,
+    });
+  });
+
   it("keeps every day when no day is selected, drop-ins aside", () => {
     const result = selectBrowseEvents(panels, all, TZ);
     expect(result.rows.map((row) => row.id)).toEqual([

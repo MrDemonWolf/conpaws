@@ -474,21 +474,17 @@ export default function ConventionDetailScreen() {
       slotStartMs,
       category: activeCategory,
       query: searchQuery,
+      dropInsOnly,
     }),
-    [effectiveDay, slotStartMs, activeCategory, searchQuery],
+    [effectiveDay, slotStartMs, activeCategory, searchQuery, dropInsOnly],
   );
   const selection = useMemo(
     () => selectBrowseEvents(events, filters, conventionTimeZone),
     [events, filters, conventionTimeZone],
   );
   const browseSections = useMemo(
-    () =>
-      buildBrowseSections(
-        selection,
-        { ...filters, dropInsOnly },
-        conventionTimeZone,
-      ),
-    [selection, filters, dropInsOnly, conventionTimeZone],
+    () => buildBrowseSections(selection, filters, conventionTimeZone),
+    [selection, filters, conventionTimeZone],
   );
   const agendaSections = useMemo(
     () =>
@@ -578,7 +574,7 @@ export default function ConventionDetailScreen() {
   // biome-ignore lint/correctness/useExhaustiveDependencies: New navigation or user filters cancel the jump. Refreshed rows only move its target.
   useEffect(
     () => listJump.cancel,
-    [listJump, isFocused, highlightRequest, filters, dropInsOnly, view],
+    [listJump, isFocused, highlightRequest, filters, view],
   );
 
   // Scroll once per tap to the event a reminder or Schedule tab tap named,
@@ -1060,13 +1056,6 @@ export default function ConventionDetailScreen() {
         : t("convention.browse.headingDay", {
             day: formatDayKeyWeekday(effectiveDay, locale),
           });
-  const browseDayCount = dropInsOnly
-    ? new Set(
-        selection.dropIns.map((event) =>
-          conventionDayKey(event.startTime, conventionTimeZone),
-        ),
-      ).size
-    : selection.dayCount;
   const browseCount = selection.rows.length + selection.dropIns.length;
   // The selected drop-in chip already includes the number of matches.
   const optionsLabel = dropInsOnly
@@ -1080,10 +1069,10 @@ export default function ConventionDetailScreen() {
   const daysLabel =
     effectiveDay === null
       ? t(
-          browseDayCount === 1
+          selection.dayCount === 1
             ? "convention.browse.daysOne"
             : "convention.browse.daysMany",
-          { count: browseDayCount },
+          { count: selection.dayCount },
         )
       : "";
   const summary: ConventionScheduleHeaderProps["summary"] =

@@ -275,6 +275,7 @@ export interface BrowseFilters {
   slotStartMs: number | null;
   category: string | null;
   query: string;
+  dropInsOnly?: boolean;
 }
 
 export interface BrowseSelection<T extends BrowseEvent> {
@@ -282,7 +283,7 @@ export interface BrowseSelection<T extends BrowseEvent> {
   rows: T[];
   /** Drop-in programming for the selected day(s), after category and search. */
   dropIns: T[];
-  /** Timed events matching day/slot plus drop-ins on that day, before search/category. */
+  /** Matches for the day, hour and event type, before search/category. */
   total: number;
   /** Distinct days among all visible options, for the all-days heading. */
   dayCount: number;
@@ -307,42 +308,35 @@ export function selectBrowseEvents<T extends BrowseEvent>(
   timeZone: string,
 ): BrowseSelection<T> {
   const query = normalizeSearchQuery(filters.query);
-  const onDay = (event: T) =>
-    filters.dayKey === null ||
-    conventionDayKey(event.startTime, timeZone) === filters.dayKey;
-  const inCategory = (event: T) =>
-    filters.category === null || event.category === filters.category;
-
-  const valid = events.filter(hasValidStart);
-  const timed = valid.filter((event) => !isDropInEvent(event));
-
-  const byDayAndSlot = timed.filter(
-    (event) =>
-      onDay(event) &&
-      (filters.slotStartMs === null ||
-        matchesHourSlot(event, filters.slotStartMs)),
-  );
-  const rows = byDayAndSlot
-    .filter((event) => inCategory(event) && matchesSearch(event, query))
-    .sort(compareByStart);
-
-  const dropInsOnDay = valid.filter(
-    (event) => isDropInEvent(event) && onDay(event),
-  );
-  const dropIns = dropInsOnDay
-    .filter((event) => inCategory(event) && matchesSearch(event, query))
-    .sort(compareByStart);
-
-  const days = new Set(
-    [...rows, ...dropIns].map((event) =>
-      conventionDayKey(event.startTime, timeZone),
-    ),
-  );
+  const rows: T[] = [];
+  const dropIns: T[] = [];
+  const days = new Set<string>();
+  let total = 0;
+  for (const event of events) {
+    if (!hasValidStart(event)) continue;
+    const dropIn = isDropInEvent(event);
+    if (!dropIn) {
+      if (filters.dropInsOnly) continue;
+      if (
+        filters.slotStartMs !== null &&
+        !matchesHourSlot(event, filters.slotStartMs)
+      )
+        continue;
+    }
+    const day = conventionDayKey(event.startTime, timeZone);
+    if (filters.dayKey !== null && filters.dayKey !== day) continue;
+    total++;
+    if (filters.category !== null && filters.category !== event.category)
+      continue;
+    if (!matchesSearch(event, query)) continue;
+    days.add(day);
+    (dropIn ? dropIns : rows).push(event);
+  }
 
   return {
-    rows,
-    dropIns,
-    total: byDayAndSlot.length + dropInsOnDay.length,
+    rows: rows.sort(compareByStart),
+    dropIns: dropIns.sort(compareByStart),
+    total,
     dayCount: days.size,
   };
 }
