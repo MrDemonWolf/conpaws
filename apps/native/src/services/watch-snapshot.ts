@@ -403,6 +403,7 @@ export interface WatchExtrasOptions {
    * the ids: at most 50 short entries.
    */
   commandOutcomes?: Readonly<Record<string, WatchCommandOutcome>>;
+  /** Optional extras budget for testing the degradation order. */
   maxBytes?: number;
 }
 
@@ -426,6 +427,101 @@ function handledReceipts(
 }
 
 /**
+ * Even after removing every extra, a big personal schedule can exceed the
+ * transfer limit. Reserve the convention picker first, including empty cons.
+ * The phone doesn't know which one the wearer chose, so each gets its
+ * current and next picks before one large schedule can claim the rest.
+ */
+function fitSavedSchedule(
+  snapshot: WidgetSnapshot & ReturnType<typeof handledReceipts>,
+  nowMs: number,
+): string {
+  const output = { ...snapshot, conventions: [] as WatchConventionSnapshot[] };
+  const bytes = (value: unknown) => utf8ByteLength(JSON.stringify(value));
+  // Actual command ids are UUIDs. Even malformed, long receipts must not
+  // block the transfer. Keep the ids ahead of the optional reasons.
+  if (bytes(output) > WATCH_PAYLOAD_MAX_BYTES) delete output.commandOutcomes;
+  while (
+    output.handledCommandIds?.length &&
+    bytes(output) > WATCH_PAYLOAD_MAX_BYTES
+  )
+    output.handledCommandIds.shift();
+  let remaining = WATCH_PAYLOAD_MAX_BYTES - bytes(output);
+  function append<T>(list: T[], item: T): boolean {
+    // The empty array brackets are already paid for. Count only its new
+    // contents and comma, avoiding a full re-encode per saved panel.
+    const cost = bytes(item) + (list.length > 0 ? 1 : 0);
+    if (cost > remaining) return false;
+    remaining -= cost;
+    list.push(item);
+    return true;
+  }
+
+  // A library with hundreds of convention names can itself fill the cap.
+  // Reserve the automatic selection's picks before packing that list.
+  const primary =
+    snapshot.conventions.find(
+      (convention) =>
+        convention.startAtMs <= nowMs &&
+        convention.events.length > 0 &&
+        watchLastActiveMs(convention) >= nowMs,
+    ) ?? snapshot.conventions[0];
+  const ordered = primary
+    ? [primary, ...snapshot.conventions.filter((item) => item !== primary)]
+    : [];
+  const plans = ordered.flatMap(({ events, ...details }) => {
+    const kept: WatchEventSnapshot[] = [];
+    if (!append(output.conventions, { ...details, events: kept })) return [];
+    // Match ConPawsScheduleResolver: latest-starting current panel, then
+    // earliest upcoming. Keep a finished plan distinct from no picks.
+    let current: WatchEventSnapshot | undefined;
+    let next: WatchEventSnapshot | undefined;
+    for (const event of events) {
+      if (event.startAtMs > nowMs) {
+        next = event;
+        break;
+      }
+      if (
+        !hasEnded(event, nowMs) &&
+        (!current || event.startAtMs > current.startAtMs)
+      )
+        current = event;
+    }
+    const picks = current || next ? [current, next] : [events.at(-1)];
+    const keepPicks = () => {
+      for (const event of picks) {
+        if (event && !append(kept, event)) append(kept, withoutSummary(event));
+      }
+    };
+    if (output.conventions.length === 1) keepPicks();
+    return [{ events, kept, picks, keepPicks }];
+  });
+
+  for (const plan of plans.slice(1)) plan.keepPicks();
+  for (const { events, kept, picks } of plans) {
+    for (const event of events) {
+      if (!picks.includes(event) && !hasEnded(event, nowMs))
+        append(kept, withoutSummary(event));
+    }
+  }
+  for (const { events, kept, picks } of plans) {
+    // The Watch's Today view can still show completed events.
+    for (let index = events.length - 1; index >= 0; index--) {
+      const event = events[index];
+      if (event && !picks.includes(event) && hasEnded(event, nowMs))
+        append(kept, withoutSummary(event));
+    }
+    kept.sort(
+      (a, b) => a.startAtMs - b.startAtMs || a.title.localeCompare(b.title),
+    );
+  }
+  output.conventions.sort(
+    (a, b) => a.startAtMs - b.startAtMs || a.name.localeCompare(b.name),
+  );
+  return JSON.stringify(output);
+}
+
+/**
  * The JSON handed to the native module's `publishSnapshot`: the snapshot
  * without its phone presentation, plus the Watch extras on iOS.
  *
@@ -445,10 +541,8 @@ function handledReceipts(
  * descriptions of saved panels that have ended, then the withdrawn panels
  * that have ended, then the latest-starting options, then every description,
  * including those of a convention past its end, and last the withdrawn
- * panels still to come. At worst the result is the payload the Watch
- * received before any of this existed, less the conventions it can no longer
- * show, plus the ids of the commands the phone has handled and their
- * outcomes.
+ * panels still to come. Only when saved rows alone exceed the transfer
+ * limit do we trim the personal schedule itself.
  */
 export function withWatchExtras(
   snapshot: WidgetSnapshot,
@@ -583,6 +677,7 @@ export function withWatchExtras(
   json = serialize();
   if (overBy() <= 0) return json;
 
+  const detailed = conventions;
   conventions = conventions.map((convention) => ({
     ...convention,
     events: convention.events.map(withoutSummary),
@@ -594,5 +689,14 @@ export function withWatchExtras(
   // is what keeps the wearer from walking to an empty room. Without them the
   // Watch drops the panel unmarked, as it did before they were sent.
   conventions = conventions.map((convention) => withWithdrawn(convention, []));
-  return serialize();
+  json = serialize();
+  if (utf8ByteLength(json) <= WATCH_PAYLOAD_MAX_BYTES) return json;
+  return fitSavedSchedule(
+    {
+      ...base,
+      ...handled,
+      conventions: detailed.map((convention) => withWithdrawn(convention, [])),
+    },
+    nowMs,
+  );
 }

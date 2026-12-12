@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Convention, ConventionEvent } from "@/db/schema";
+import { withWatchExtras } from "./watch-snapshot";
 import {
   buildWidgetPresentation,
   buildWidgetSnapshot,
@@ -224,6 +225,55 @@ describe("buildWidgetSnapshot", () => {
     // Archiving cancels the convention's reminders and refuses tracking, so
     // the widget and Watch must not offer it as the next thing to go to.
     expect(snapshot.conventions.map(({ id }) => id)).toEqual(["con-2"]);
+  });
+
+  it("syncs current and future conventions with and without picks for Watch selection", () => {
+    const future = {
+      ...convention,
+      startDate: "2026-10-01",
+      endDate: "2026-10-03",
+    };
+    const saved = {
+      ...event("future-pick", "2026-10-02T15:00:00-05:00", true),
+      conventionId: "future",
+      description: "See the gallery.",
+    };
+    const source = new Map([
+      [convention.id, [event("today", "2026-09-03T15:00:00-05:00", true)]],
+      [saved.conventionId, [saved]],
+    ]);
+    const nowMs = Date.parse("2026-09-03T12:00:00-05:00");
+    const snapshot = buildWidgetSnapshot(
+      [
+        convention,
+        { ...convention, id: "empty" },
+        { ...future, id: "future" },
+        { ...future, id: "future-empty" },
+        { ...future, id: "archive", archivedAt: "2026-07-30" },
+      ],
+      source,
+      "en",
+      nowMs,
+      "24",
+    );
+    const watch = withWatchExtras(snapshot, source, {
+      os: "ios",
+      nowMs,
+      toOption: () => null,
+    });
+    expect(JSON.parse(watch)).toMatchObject({
+      schemaVersion: 2,
+      timeFormat: "24",
+      conventions: [
+        { id: convention.id, events: [{ id: "today" }] },
+        { id: "empty", events: [] },
+        {
+          id: "future",
+          events: [{ id: saved.id, summary: saved.description }],
+        },
+        { id: "future-empty", events: [] },
+      ],
+    });
   });
 
   it("clamps inverted convention dates and nulls an inverted event end", () => {
