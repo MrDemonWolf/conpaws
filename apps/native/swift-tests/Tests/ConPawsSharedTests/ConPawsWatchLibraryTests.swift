@@ -197,6 +197,31 @@ struct ConPawsWatchLibraryTests {
     #expect(!String(decoding: data, as: UTF8.self).contains("receipt"))
   }
 
+  @Test func aHealthyDownloadStaysFreshForOneWeekFromItsLastCheck() throws {
+    let event = session("local", after: 45)
+    let local = try download(program([event])).editing(event.event, save: true)
+    let library = WatchLibrary(selection: .download(local.id), downloads: [local])
+    let snapshot = library.displaying(phone)
+    let afterThirtyOneMinutes = now.addingTimeInterval(31 * 60)
+    let afterOneWeek = now.addingTimeInterval(7 * 86_400)
+
+    #expect(ConPawsSnapshotAge.generatedDate(of: snapshot) == now)
+    #expect(!ConPawsSnapshotAge.isStale(snapshot, now: afterThirtyOneMinutes))
+    #expect(!ConPawsComplicationProjection(snapshot: snapshot, now: afterThirtyOneMinutes).isStale)
+    #expect(!ConPawsSnapshotAge.isStale(snapshot, now: afterOneWeek.addingTimeInterval(-1)))
+    #expect(ConPawsSnapshotAge.isStale(snapshot, now: afterOneWeek))
+  }
+
+  @Test func phonePlansStillGoStaleAfterThirtyMinutes() {
+    let afterThirtyOneMinutes = now.addingTimeInterval(31 * 60)
+    let sources: [WatchSource] = [.automatic, .phone("second")]
+    for source in sources {
+      let snapshot = WatchLibrary(selection: source).displaying(phone)
+      #expect(ConPawsSnapshotAge.isStale(snapshot, now: afterThirtyOneMinutes))
+      #expect(!ConPawsSnapshotAge.isCountdownStale(snapshot, now: afterThirtyOneMinutes))
+    }
+  }
+
   @Test func anUnlistedProgramKeepsTheOfflinePlanUntilTheSameRevisionIsRechecked() throws {
     let index = URL.temporaryDirectory.appending(path: UUID().uuidString)
     defer { try? FileManager.default.removeItem(at: index) }

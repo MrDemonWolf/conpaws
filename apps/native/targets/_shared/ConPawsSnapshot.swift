@@ -29,7 +29,7 @@ struct ConPawsSnapshot: Codable, Sendable {
   /// optional, and decoded without ever throwing (see
   /// `ConPawsCommandOutcomes`), so every older payload still decodes.
   var commandOutcomes: ConPawsCommandOutcomes?
-  /// Set only on the Watch's local projection of a download that needs rechecking.
+  /// Set on the Watch's local projection of a download, whether it needs rechecking or not.
   var downloadNeedsRecheck: Bool?
 
   /// What the targets show before the phone has sent a snapshot they can
@@ -368,7 +368,7 @@ extension ConPawsEventSnapshot {
 enum ConPawsSnapshotAge {
   static let staleAfter: TimeInterval = 30 * 60
 
-  /// When the phone made `snapshot`, or nil when it holds no conventions:
+  /// When the phone made `snapshot` or the Watch checked its download, or nil when it holds no conventions:
   /// with no plan there is no age to show or go stale. Every rule below
   /// starts here, so none can treat the empty snapshot differently.
   static func generatedDate(of snapshot: ConPawsSnapshot) -> Date? {
@@ -376,9 +376,8 @@ enum ConPawsSnapshotAge {
     return Date(timeIntervalSince1970: snapshot.generatedAtMs / 1_000)
   }
 
-  /// The moment `snapshot` turns stale, or nil when it never does: a week
-  /// after the phone made it while the screen only counts down to a
-  /// convention (`countdownStaleAfter`), half an hour after otherwise.
+  /// The moment `snapshot` turns stale, or nil when it never does. Healthy
+  /// downloads and phone countdowns get a week. Other phone plans get half an hour.
   ///
   /// The one rule the Watch app, the complication's entries and the timeline
   /// that places those entries all read. When each kept its own copy, a change
@@ -387,7 +386,8 @@ enum ConPawsSnapshotAge {
   static func staleDate(of snapshot: ConPawsSnapshot, countingDown: Bool = false) -> Date? {
     guard let generated = generatedDate(of: snapshot) else { return nil }
     if snapshot.downloadNeedsRecheck == true { return generated }
-    return generated.addingTimeInterval(countingDown ? countdownStaleAfter : staleAfter)
+    let interval = countingDown || snapshot.downloadNeedsRecheck == false ? countdownStaleAfter : staleAfter
+    return generated.addingTimeInterval(interval)
   }
 
   static func isStale(_ snapshot: ConPawsSnapshot, now: Date) -> Bool {

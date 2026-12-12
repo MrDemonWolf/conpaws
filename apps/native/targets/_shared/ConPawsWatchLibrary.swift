@@ -91,7 +91,7 @@ struct WatchLibrary: Codable, Equatable, Sendable {
     return ConPawsSnapshot(schemaVersion: 2, generatedAtMs: timestamp,
       localeIdentifier: phone.localeIdentifier, conventions: [convention], timeFormat: phone.timeFormat,
       savedPlanTruncated: activeDownload == nil ? phone.savedPlanTruncated : nil,
-      downloadNeedsRecheck: activeDownload?.unpublishedRevision != nil || activeDownload?.notListed == true)
+      downloadNeedsRecheck: activeDownload.map { $0.unpublishedRevision != nil || $0.notListed == true })
   }
 
   static var file: URL {
