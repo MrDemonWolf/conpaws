@@ -101,6 +101,64 @@ function list(measured: number[], earlierCells = 0) {
   return { jump, toLocation, toOffset };
 }
 
+describe("switching between one and two schedule columns", () => {
+  const sections = [
+    { data: [{ kind: "agenda", id: "first" }] },
+    {
+      data: [
+        { kind: "gap", id: "break" },
+        { kind: "agenda", id: "event" },
+        { kind: "agenda", id: "next" },
+      ],
+    },
+  ];
+
+  it("waits for layout and restores the first surviving event below its date", () => {
+    const { jump, toLocation } = list([20]);
+    jump.onViewableItemsChanged({
+      viewableItems: ["removed", "break", "event", "next"].map((key) => ({
+        key,
+      })),
+    });
+    jump.restoreSchedule(sections, "first");
+    expect(toLocation).not.toHaveBeenCalled();
+    jump.onContentSizeChange();
+    vi.runAllTimers();
+    expect(toLocation).toHaveBeenCalledExactlyOnceWith({
+      sectionIndex: 1,
+      itemIndex: 2,
+      animated: false,
+      viewPosition: 0.25,
+    });
+    expect(jump.pending).toBe(false);
+  });
+
+  it.each([["first", "event"], ["removed"], ["break"], []])(
+    "leaves the start alone when there is no later event to restore (%s)",
+    (...keys) => {
+      const { jump, toLocation } = list([]);
+      jump.onViewableItemsChanged({
+        viewableItems: keys.map((key) => ({ key })),
+      });
+      jump.restoreSchedule(sections, "first");
+      jump.onContentSizeChange();
+      vi.runAllTimers();
+      expect(toLocation).not.toHaveBeenCalled();
+    },
+  );
+
+  it("lets the reader's own scroll cancel restoration before measurement", () => {
+    const { jump, toLocation } = list([]);
+    jump.onViewableItemsChanged({ viewableItems: [{ key: "event" }] });
+    jump.restoreSchedule(sections, "first");
+    jump.cancel();
+    jump.onContentSizeChange();
+    vi.runAllTimers();
+    expect(toLocation).not.toHaveBeenCalled();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+});
+
 describe("section list jump recovery", () => {
   it("reaches a distant large-text event as long as measurement advances", () => {
     const { jump, toLocation, toOffset } = list([

@@ -76,8 +76,11 @@ export function createSectionListJump(actions: {
   toLocation: (location: Location) => void;
   toOffset: (offset: number) => void;
 }) {
-  let target: { location: Location; id: string; onVisible: () => void } | null =
-    null;
+  let target: {
+    location: Location;
+    id: string;
+    onVisible?: () => void;
+  } | null = null;
   let visible: readonly { key: string }[] = [];
   let corrections = 0;
   let highestMeasured = -1;
@@ -114,7 +117,7 @@ export function createSectionListJump(actions: {
         if (request !== target) return;
         if (visible.some((row) => row.key === request.id)) {
           cancel();
-          request.onVisible();
+          request.onVisible?.();
           return;
         }
         if (corrections >= 3) {
@@ -139,8 +142,21 @@ export function createSectionListJump(actions: {
     timer = setTimeout(attempt, 32);
   }
 
+  function begin(location: Location, id: string, onVisible?: () => void) {
+    cancel();
+    target = { location, id, onVisible };
+    corrections = 0;
+    highestMeasured = -1;
+    attempts = 0;
+    deadline = setTimeout(cancel, 15_000);
+  }
+
   return {
     cancel,
+    jump(location: Location, id: string, onVisible: () => void) {
+      begin(location, id, onVisible);
+      attempt();
+    },
     onContentSizeChange: retryAfterLayout,
     onViewableItemsChanged({
       viewableItems,
@@ -160,14 +176,26 @@ export function createSectionListJump(actions: {
     retarget(location: Location) {
       if (target) target.location = location;
     },
-    jump(location: Location, id: string, onVisible: () => void) {
+    // After a change in columns, offsets and indices refer to different
+    // rows. Follow the first event still in the list, never a gap or date.
+    restoreSchedule(
+      sections: readonly { data: readonly { id: string; kind: string }[] }[],
+      previousFirstId: string | undefined,
+    ) {
       cancel();
-      target = { location, id, onVisible };
-      corrections = 0;
-      highestMeasured = -1;
-      attempts = 0;
-      deadline = setTimeout(cancel, 15_000);
-      attempt();
+      const keys = new Set(visible.map((row) => row.key));
+      visible = [];
+      if (!previousFirstId || !keys.size || keys.has(previousFirstId)) return;
+      const row = findSectionRow(
+        sections,
+        (item) => item.kind === "agenda" && keys.has(item.id),
+      );
+      if (!row) return;
+      const { id, ...indices } = row;
+      // The new native sticky headers haven't attached to the scroll view
+      // yet. Its first content measurement starts the jump.
+      begin({ ...indices, animated: false, viewPosition: 0.25 }, id);
+      waitingForLayout = true;
     },
     onFailure(info: {
       index: number;

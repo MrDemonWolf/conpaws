@@ -3,7 +3,7 @@ import { Icon } from "@expo/ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   AppState,
@@ -32,6 +32,7 @@ import type { ConventionEvent } from "@/db/schema";
 import { useContentWidth } from "@/hooks/useContentWidth";
 import { useNotificationPermission } from "@/hooks/useNotificationPermission";
 import { useResolvedColorScheme } from "@/hooks/useResolvedColorScheme";
+import { useSectionListJump } from "@/hooks/useSectionListJump";
 import type { AgendaRowItem } from "@/lib/agenda-gaps";
 import { agendaGapLabel } from "@/lib/agenda-labels";
 import { agendaRowProps } from "@/lib/agenda-row";
@@ -68,6 +69,10 @@ import {
 } from "@/lib/schedule-timeline";
 import { localizedTimeZoneName } from "@/lib/time-zone-name";
 
+// A change of day can leave only the end of the previous event in view
+// while the next sticky heading slides in. Keep that event as an anchor.
+const SPLIT_VIEWABILITY = { itemVisiblePercentThreshold: 0 };
+
 const EMPTY_ICON = Icon.select({
   ios: "star",
   android: StarIcon,
@@ -97,6 +102,7 @@ export default function ScheduleScreen() {
   // scale is part of `extraData` so those cells are rebuilt.
   const { fontScale } = useWindowDimensions();
   const headerHeight = useHeaderHeight();
+  const { listJump, listProps } = useSectionListJump<ScheduleRow, DaySection>();
   // On a wide window the list lays its rows into a readable column; zero on a
   // phone in portrait.
   const { listPadding, panePadding } = useContentWidth();
@@ -133,8 +139,9 @@ export default function ScheduleScreen() {
       return () => {
         clearInterval(interval);
         subscription.remove();
+        listJump.cancel();
       };
-    }, [queryClient]),
+    }, [queryClient, listJump]),
   );
 
   const entries = useMemo<ScheduleEntry[]>(() => {
@@ -206,6 +213,15 @@ export default function ScheduleScreen() {
   );
   const sections = panes?.sections ?? timeline;
   const focus = panes?.focus;
+  const split = !!focus;
+  const firstId = sections[0]?.data[0]?.id;
+  const layout = useRef({ split, firstId });
+  useLayoutEffect(() => {
+    if (layout.current.split !== split) {
+      listJump.restoreSchedule(sections, layout.current.firstId);
+    }
+    layout.current = { split, firstId };
+  }, [split, firstId, listJump, sections]);
   const contentKind = sections.length === 0 ? "empty" : "list";
   const contentContainerStyle = useMemo(
     () =>
@@ -436,6 +452,13 @@ export default function ScheduleScreen() {
         </ScrollView>
       ) : null}
       <SectionList<ScheduleRow, DaySection>
+        // Changing sticky headers in place can leave a date floating over
+        // its events. Rebuild only when the number of columns changes.
+        key={split ? "columns" : "single"}
+        {...listProps}
+        viewabilityConfig={
+          split ? SPLIT_VIEWABILITY : listProps.viewabilityConfig
+        }
         className="flex-1"
         // Sticky dates attach to the list's top edge. The secondary pane must
         // start below the translucent iOS bar, including while it collapses.
@@ -453,12 +476,12 @@ export default function ScheduleScreen() {
         // are not part of `sections`, and VirtualizedList reuses cached cells
         // whenever the data identity is unchanged. A joined string rather than
         // an object so the identity only changes when one of these does.
-        extraData={`${locale}|${hour12}|${!!focus}|${showConventionName}|${fontScale}|${featuredId ?? ""}|${colorScheme}`}
+        extraData={`${locale}|${hour12}|${showConventionName}|${fontScale}|${featuredId ?? ""}|${colorScheme}`}
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={contentContainerStyle}
         // The other pane keeps the next event's date visible even when this
         // list has reached a later day. Keep both dates in view.
-        stickySectionHeadersEnabled={!!focus}
+        stickySectionHeadersEnabled={split}
         ListHeaderComponent={focus ? undefined : header}
         renderSectionHeader={renderSectionHeader}
         renderItem={({ item, index, section }) =>
