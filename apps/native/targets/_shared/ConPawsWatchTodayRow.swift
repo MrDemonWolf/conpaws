@@ -55,19 +55,30 @@ enum WatchAgendaGap: Equatable, Sendable {
   case backToBack
   case overlap(Int)
 
+  // Match DROP_IN_MIN_DURATION_MS in schedule-browse.ts. Long opening
+  // hours are not a timed commitment. Phone picks carry the shorter visit.
+  private static func isTimed(_ event: ConPawsEventSnapshot) -> Bool {
+    guard let end = event.endAtMs else { return true }
+    return end - event.startAtMs < 4 * 3_600_000
+  }
+
   /// Key by the next event so its gap stays above its row. Never infer
   /// free time from an incomplete transfer or an unpublished end time.
   static func beforeRows(
-    _ rows: [WatchTodayRow], in calendar: Calendar, truncated: Bool
+    _ rows: [WatchTodayRow], in calendar: Calendar, truncated: Bool,
+    includingEarlierEvents events: [ConPawsEventSnapshot] = []
   ) -> [String: Self] {
-    guard !truncated else { return [:] }
+    guard !truncated, rows.count > 1, let first = rows.first?.event.startDate else { return [:] }
     var gaps: [String: Self] = [:]
-    var busyUntil = Date.distantPast
+    // Today hides yesterday's rows. A late panel can still occupy time
+    // between two of today's events, even after a shorter panel ends.
+    var busyUntil = events.lazy.filter { $0.startDate < first && isTimed($0) }
+      .compactMap(\.endDate).max() ?? .distantPast
     for (left, right) in zip(rows, rows.dropFirst()) {
-      guard case .saved(let previous) = left, let end = previous.endDate,
-        end > previous.startDate else { continue }
+      guard case .saved(let previous) = left, isTimed(previous),
+        let end = previous.endDate, end > previous.startDate else { continue }
       busyUntil = max(busyUntil, end)
-      guard case .saved(let next) = right,
+      guard case .saved(let next) = right, isTimed(next),
         calendar.isDate(previous.startDate, inSameDayAs: next.startDate),
         let minutes = Int(exactly: (next.startDate.timeIntervalSince(busyUntil) / 60).rounded())
       else { continue }

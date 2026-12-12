@@ -331,6 +331,47 @@ struct WithdrawnPanelTests {
       ["short": .overlap(5), "later": .free(15)])
   }
 
+  @Test func todayKeepsThePreviousEveningBusyUntilItsRealEnd() {
+    let midnight = convention(saved: [], withdrawn: nil).calendar.startOfDay(for: now).timeIntervalSince1970
+    let plan = convention(saved: [
+      event("overnight", from: midnight - 3600, length: 10_800),
+      event("short", from: midnight + 600, length: 600),
+      event("overlap", from: midnight + 2700, length: 900),
+      event("next", from: midnight + 8100),
+    ], withdrawn: [
+      .init(event: event("cancelled", from: midnight - 1800, length: 14_400), status: .cancelled),
+    ])
+    let schedule = WatchScheduleProjection(snapshot: snapshot(plan), now: now)
+    let rows = schedule.todayRows
+    #expect(rows.map(\.id) == ["short", "overlap", "next"])
+    #expect(WatchAgendaGap.beforeRows(rows, in: plan.calendar, truncated: false,
+      includingEarlierEvents: plan.events) ==
+      ["overlap": .overlap(15), "next": .free(15)])
+    #expect(WatchAgendaGap.beforeRows(rows, in: plan.calendar, truncated: true,
+      includingEarlierEvents: plan.events).isEmpty)
+    let all = WatchTodayRow.merging(saved: plan.events, withdrawn: plan.withdrawn ?? [])
+    #expect(WatchAgendaGap.beforeRows(all, in: plan.calendar, truncated: false) ==
+      ["overlap": .overlap(15), "next": .free(15)])
+  }
+
+  @Test func dropInHoursDoNotBlockTheWholeDay() {
+    let calendar = convention(saved: [], withdrawn: nil).calendar
+    let midnight = calendar.startOfDay(for: now).timeIntervalSince1970
+    let saved = [
+      event("gaming", from: midnight - 3600, length: 14_400),
+      event("early", from: midnight + 600, length: 600),
+      event("art", from: midnight + 2700, length: 900),
+      event("hall", from: midnight + 3600, length: 14_400),
+      event("tour", from: midnight + 4500, length: 900),
+      event("photo", from: midnight + 5400, length: 900),
+    ]
+    let rows = WatchTodayRow.merging(saved: saved, withdrawn: [])
+    let expected: [String: WatchAgendaGap] = ["art": .free(25), "photo": .backToBack]
+    #expect(WatchAgendaGap.beforeRows(rows, in: calendar, truncated: false) == expected)
+    #expect(WatchAgendaGap.beforeRows(Array(rows.dropFirst()), in: calendar,
+      truncated: false, includingEarlierEvents: saved) == expected)
+  }
+
   @Test func noMadeUpBreakForWithdrawnSessionsOrMissingEndTimes() {
     let calendar = Calendar(identifier: .gregorian)
     let t = calendar.startOfDay(for: now).timeIntervalSince1970 + 3600

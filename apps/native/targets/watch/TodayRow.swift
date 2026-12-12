@@ -57,7 +57,7 @@ struct TodayRow: View {
           .frame(width: 3)
           .accessibilityHidden(true)
       }
-      VStack(alignment: .leading, spacing: 2) {
+      VStack(alignment: .leading, spacing: dynamicTypeSize.isAccessibilitySize ? 0 : 2) {
         Text(event.title)
           // Struck through as well as labelled below, so a withdrawn panel
           // never reads as one still on.

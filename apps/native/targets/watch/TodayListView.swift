@@ -33,7 +33,7 @@ struct TodayListView: View {
 
   private func list(_ rows: [WatchTodayRow], in convention: ConPawsConventionSnapshot) -> some View {
     let gaps = WatchAgendaGap.beforeRows(rows, in: convention.calendar,
-      truncated: schedule.savedPlanTruncated)
+      truncated: schedule.savedPlanTruncated, includingEarlierEvents: convention.events)
     return ScrollViewReader { proxy in
       List(rows) { row in
         let event = row.event
