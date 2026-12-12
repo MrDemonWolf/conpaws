@@ -38,7 +38,9 @@ for (const path of [
 }
 assert.deepEqual(JSON.parse(await get("/api/health")), {
   ok: true,
-  release: releaseSha(process.env),
+  // CI builds the triggering commit. A stale rollback override must fail
+  // this check even when the build and the test see the same environment.
+  release: process.env.GITHUB_SHA ?? releaseSha(process.env),
 });
 assert((await get("/updates")).includes("Release notes are on their way"));
 for (const path of ["/sitemap.xml", "/llms.txt"]) {
