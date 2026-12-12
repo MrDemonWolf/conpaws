@@ -56,6 +56,9 @@ final class WatchScheduleStore: NSObject, ObservableObject {
   private override init() {
     super.init()
     loadLibrary(reload: false)
+    if canWriteLibrary && FileManager.default.fileExists(atPath: WatchLibrary.file.path) {
+      programs.removeInterruptedDownloads(keeping: Set(library.downloads.map(\.fileID)))
+    }
     pendingCommands = ConPawsPendingCommands.load()
     // Kept for the buttons, but no buzz: nothing on screen asked yet.
     settlePendingCommands(against: snapshot, now: Date(), tellsWearer: false)

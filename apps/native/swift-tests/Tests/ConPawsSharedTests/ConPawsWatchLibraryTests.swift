@@ -406,6 +406,19 @@ struct ConPawsWatchLibraryTests {
     await #expect(throws: CocoaError.self) { try await storage.program(for: first) }
   }
 
+  @Test func cleanupOnlyRemovesUnreferencedProgramFiles() async throws {
+    let folder = URL.temporaryDirectory.appending(path: UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let storage = WatchProgramStorage(directory: folder)
+    let content = program([session("keep", after: 10)])
+    let saved = try await storage.stage(content)
+    _ = try await storage.stage(content)
+    try Data().write(to: folder.appending(path: "other.json"))
+    storage.removeInterruptedDownloads(keeping: [saved])
+    let remaining = try FileManager.default.contentsOfDirectory(atPath: folder.path)
+    #expect(Set(remaining) == [saved.uuidString + ".json", "other.json"])
+  }
+
   @Test func aMissingProgramCanBeRepairedWithoutDiscardingThePlan() async throws {
     let folder = URL.temporaryDirectory.appending(path: UUID().uuidString)
     defer { try? FileManager.default.removeItem(at: folder) }

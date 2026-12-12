@@ -150,6 +150,20 @@ actor WatchProgramStorage {
     directory.appending(path: id.uuidString + ".json")
   }
 
+  // Run before any download can stage a file, never during a library reload.
+  nonisolated func removeInterruptedDownloads(keeping ids: Set<UUID>) {
+    let manager = FileManager.default
+    guard let files = try? manager.contentsOfDirectory(at: directory, includingPropertiesForKeys: [.isRegularFileKey])
+    else { return }
+    for file in files {
+      guard let id = UUID(uuidString: file.deletingPathExtension().lastPathComponent),
+        file.lastPathComponent == id.uuidString + ".json", !ids.contains(id),
+        (try? file.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true
+      else { continue }
+      try? manager.removeItem(at: file)
+    }
+  }
+
   func stage(_ program: WatchCatalogProgram) throws -> UUID {
     try Task.checkCancellation()
     guard program.isValid else { throw CocoaError(.fileReadCorruptFile) }
