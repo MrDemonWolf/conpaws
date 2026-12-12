@@ -178,11 +178,22 @@ describe("schedule validation feedback", () => {
     catalog.exec(
       "UPDATE conventions SET published_revision = 1, status = 'draft' WHERE id = 'con'",
     );
-    expect(await render({})).not.toContain("LIVE");
+    const draft = await render({ published: "1" });
+    expect(draft).not.toContain("LIVE");
+    expect(draft).not.toContain("Live v1");
+    expect(draft).not.toContain("is the current published revision");
+    expect(draft).toContain("Previous revision");
     catalog.exec(
       "UPDATE conventions SET status = 'published' WHERE id = 'con'",
     );
-    expect(await render({})).toContain("LIVE");
+    const saved = await render({ saved: "session" });
+    expect(saved).toContain("LIVE");
+    expect(saved).toContain("Live v1");
+    expect(saved).toContain("Unpublished edits");
+    expect(saved).toContain("Attendees still see v1.");
+    expect(await render({ published: "1" })).toContain(
+      "is the current published revision",
+    );
   });
 
   it("reopens the edited session on its page, including edits started from search results", async () => {

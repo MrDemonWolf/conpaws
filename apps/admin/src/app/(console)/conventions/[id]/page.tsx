@@ -163,6 +163,7 @@ export default async function ConventionWorkspacePage({
   const liveRevision = revisions.find(
     (revision) => revision.revision === currentRevision,
   );
+  const isLive = convention.status === "published" && Boolean(liveRevision);
   const currentSnapshot = buildPublicSnapshot({
     convention,
     sessions,
@@ -184,7 +185,7 @@ export default async function ConventionWorkspacePage({
   // The live revision keeps the label it was published with; the draft's
   // listing source (set only by the hand-over) takes over on the next publish.
   const liveLabel =
-    convention.status === "published" && parsedLiveSnapshot
+    isLive && parsedLiveSnapshot
       ? providedByLabels[parsedLiveSnapshot.providedBy]
       : null;
   const nextLabel = providedByLabels[convention.listingSource];
@@ -227,7 +228,7 @@ export default async function ConventionWorkspacePage({
   const pageError =
     messageForKey(errorMessages, errorKey) ?? adminErrorMessage(errorKey);
   const showLiveRevision =
-    Boolean(liveRevision) &&
+    isLive &&
     (query.published === String(currentRevision) ||
       query.restored === String(currentRevision));
   const saved =
@@ -247,7 +248,21 @@ export default async function ConventionWorkspacePage({
         eyebrow={`Convention · ${convention.slug}`}
         title={convention.name}
         description={`${convention.city}, ${convention.region || convention.country} · ${formatDate(convention.startsOn)}–${formatDate(convention.endsOn)} · ${convention.timezone}`}
-        action={<StatusPill status={convention.status} />}
+        action={
+          isLive ? (
+            <div className="flex flex-wrap gap-2">
+              <StatusPill
+                status="published"
+                label={`Live v${currentRevision}`}
+              />
+              {hasUnpublishedChanges ? (
+                <StatusPill status="draft" label="Unpublished edits" />
+              ) : null}
+            </div>
+          ) : (
+            <StatusPill status={convention.status} />
+          )
+        }
       />
       {pageError ? <Banner tone="error">{pageError}</Banner> : null}
       {showLiveRevision ? (
@@ -258,9 +273,13 @@ export default async function ConventionWorkspacePage({
       {saved ? (
         <Banner tone="success">
           {saved === "session"
-            ? "Schedule changes saved as a private draft."
-            : "Convention details saved as a private draft."}{" "}
-          Publish a new revision when it is ready for attendees.
+            ? "Schedule saved."
+            : "Convention details saved."}{" "}
+          {isLive
+            ? hasUnpublishedChanges
+              ? `Attendees still see v${currentRevision}. Publish to share your edits.`
+              : `Your draft matches live version v${currentRevision}.`
+            : "This draft is private until you publish it."}
         </Banner>
       ) : null}
 
@@ -326,8 +345,7 @@ export default async function ConventionWorkspacePage({
                     Convention details
                   </span>
                   <span className="mt-1 block text-pretty text-xs leading-relaxed text-slate-500">
-                    Changes here update your private draft. The attendee copy
-                    remains on its published revision.
+                    Edits stay private until you publish.
                   </span>
                 </span>
                 <span className="flex shrink-0 items-center gap-2 text-xs font-semibold text-slate-600">
@@ -584,21 +602,25 @@ export default async function ConventionWorkspacePage({
                 Publication status
               </h2>
               <p className="mt-1 text-xs leading-relaxed text-slate-500">
-                Published snapshots are immutable. A correction creates the next
-                revision.
+                Publishing creates a new version. Earlier versions stay in the
+                revision history.
               </p>
             </div>
             <div className="p-5">
               <div className="flex items-center justify-between gap-3">
                 <span className="text-sm text-slate-600">
-                  Current published revision
+                  {isLive
+                    ? "Live revision"
+                    : currentRevision
+                      ? "Previous revision"
+                      : "Listing status"}
                 </span>
                 {currentRevision ? (
                   <span className="font-mono text-lg font-bold tabular-nums text-[#091533]">
                     v{currentRevision}
                   </span>
                 ) : (
-                  <StatusPill status="draft" />
+                  <StatusPill status={convention.status} />
                 )}
               </div>
               <div className="mt-3 flex items-center justify-between gap-3 text-xs text-slate-500">
@@ -612,7 +634,9 @@ export default async function ConventionWorkspacePage({
                 >
                   {hasUnpublishedChanges
                     ? "Changes to publish"
-                    : "Matches live copy"}
+                    : isLive
+                      ? "Matches live copy"
+                      : "Matches previous revision"}
                 </span>
               </div>
               <div className="mt-4 rounded-xl bg-slate-50 p-3 text-xs leading-relaxed text-slate-600">
@@ -697,8 +721,7 @@ export default async function ConventionWorkspacePage({
                       <span className="font-mono text-sm font-bold tabular-nums text-[#091533]">
                         v{revision.revision}
                       </span>
-                      {convention.status === "published" &&
-                      revision.revision === convention.publishedRevision ? (
+                      {isLive && revision.revision === currentRevision ? (
                         <span className="text-[11px] font-bold text-emerald-700">
                           LIVE
                         </span>

@@ -69,6 +69,11 @@ async function publish(page: Page, revision: number) {
   await page
     .getByText(`Revision v${revision} is the current published revision.`)
     .waitFor();
+  await page.getByText(`Live v${revision}`, { exact: true }).waitFor();
+  assert.equal(
+    await page.getByText("Unpublished edits", { exact: true }).count(),
+    0,
+  );
 }
 
 // The entire status label and count must remain visible when the chips wrap.
@@ -394,6 +399,9 @@ export async function workerJourney(origin: URL, log: string) {
     }
     await session.getByRole("button", { name: "Add session" }).tap();
     await partner.waitForURL("**?saved=session");
+    await partner.getByText("Live v1", { exact: true }).waitFor();
+    await partner.getByText("Unpublished edits", { exact: true }).waitFor();
+    await partner.getByText(/Attendees still see v1\./).waitFor();
     await partner
       .locator("#schedule summary")
       .filter({ hasText: journey.session.title })
