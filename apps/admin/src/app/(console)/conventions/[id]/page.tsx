@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { ConventionFields } from "../../../../components/convention-fields";
 import { Icon } from "../../../../components/icons";
+import { SessionFields } from "../../../../components/session-fields";
 import {
   Banner,
   Button,
@@ -11,7 +12,6 @@ import {
   SelectField,
   StatusPill,
   Surface,
-  TextAreaField,
 } from "../../../../components/ui";
 import {
   adminErrorMessage,
@@ -68,8 +68,11 @@ const errorMessages: Record<string, string> = {
     "This convention changed while you were restoring. Reload and try again.",
 };
 
-function dateTime(value: string) {
-  return value.replace("T", " ");
+function sessionRange(start: string, end: string) {
+  const startDate = start.slice(0, 10);
+  const endDate = end.slice(0, 10);
+  const nextDate = startDate === endDate ? "" : `${formatDate(endDate)} `;
+  return `${formatDate(startDate)} ${start.slice(11)} – ${nextDate}${end.slice(11)}`;
 }
 
 function parseRevisionSnapshot(json: string) {
@@ -421,7 +424,7 @@ export default async function ConventionWorkspacePage({
                     id={`session-${event.id}`}
                     open={event.id === activeSessionId}
                     name={`schedule-${convention.id}`}
-                    className="group px-[16px] py-3 sm:px-7 sm:py-4"
+                    className="group px-3 py-3 sm:px-7 sm:py-4"
                   >
                     <summary className="flex min-h-12 cursor-pointer list-none flex-wrap items-center justify-between gap-3 rounded-xl py-2 outline-none focus-visible:ring-4 focus-visible:ring-sky-200 [&::-webkit-details-marker]:hidden">
                       <span className="grid min-w-0 flex-[1_1_14rem] gap-1">
@@ -429,7 +432,7 @@ export default async function ConventionWorkspacePage({
                           {event.title}
                         </span>
                         <span className="text-xs leading-relaxed text-slate-600">
-                          {dateTime(event.startsAt)}–{event.endsAt.slice(11)}
+                          {sessionRange(event.startsAt, event.endsAt)}
                           <span className="mx-1.5">·</span>
                           {event.room || "Room to be assigned"}
                         </span>
@@ -447,6 +450,7 @@ export default async function ConventionWorkspacePage({
                     </summary>
                     <form
                       action={updateScheduleEvent}
+                      aria-label={`Edit ${event.title}`}
                       className="grid gap-3 pb-2 pt-4 sm:pt-5"
                     >
                       <input
@@ -466,55 +470,19 @@ export default async function ConventionWorkspacePage({
                         value={convention.updatedAt}
                       />
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="text-xs font-bold uppercase tracking-[0.12em] text-slate-500">
-                          {dateTime(event.startsAt)}–{event.endsAt.slice(11)}{" "}
+                        <p className="text-xs font-semibold leading-relaxed text-slate-600">
+                          {sessionRange(event.startsAt, event.endsAt)}{" "}
                           <span className="font-normal normal-case">
                             {convention.timezone}
                           </span>
                         </p>
                         <StatusPill status={event.status} />
                       </div>
-                      <div className="grid gap-3 sm:grid-cols-2">
-                        <Field
-                          name="title"
-                          label="Session title"
-                          error={sessionFieldError("title", event.id)}
-                          defaultValue={event.title}
-                          required
-                          minLength={2}
-                          maxLength={140}
-                        />
-                        <Field
-                          name="room"
-                          label="Room"
-                          error={sessionFieldError("room", event.id)}
-                          defaultValue={event.room}
-                          maxLength={100}
-                        />
-                        <Field
-                          name="startsAt"
-                          label="Starts (local time)"
-                          error={sessionFieldError("startsAt", event.id)}
-                          type="datetime-local"
-                          defaultValue={event.startsAt}
-                          required
-                        />
-                        <Field
-                          name="endsAt"
-                          label="Ends (local time)"
-                          error={sessionFieldError("endsAt", event.id)}
-                          type="datetime-local"
-                          defaultValue={event.endsAt}
-                          required
-                        />
-                      </div>
-                      <TextAreaField
-                        name="description"
-                        label="Description"
-                        error={sessionFieldError("description", event.id)}
-                        defaultValue={event.description}
-                        maxLength={1000}
-                        rows={2}
+                      <SessionFields
+                        event={event}
+                        convention={convention}
+                        fieldError={sessionFieldError}
+                        dateError={errorKey === "event-date"}
                       />
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <SelectField
@@ -577,7 +545,8 @@ export default async function ConventionWorkspacePage({
             <form
               action={createScheduleEvent}
               id="add-session"
-              className="grid gap-4 bg-[#f8fafc] p-5 sm:p-7"
+              aria-labelledby="add-session-heading"
+              className="grid gap-4 bg-[#f8fafc] px-3 py-5 sm:p-7"
             >
               <input type="hidden" name="conventionId" value={convention.id} />
               <input
@@ -586,52 +555,20 @@ export default async function ConventionWorkspacePage({
                 value={convention.updatedAt}
               />
               <div>
-                <h3 className="text-sm font-bold text-[#091533]">
+                <h3
+                  id="add-session-heading"
+                  className="text-sm font-bold text-[#091533]"
+                >
                   Add a session
                 </h3>
                 <p className="mt-1 text-xs leading-relaxed text-slate-500">
-                  Use the published program’s wording and local start/end times.
+                  Use local time in {convention.timezone}.
                 </p>
               </div>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <Field
-                  name="title"
-                  label="Session title"
-                  error={sessionFieldError("title")}
-                  placeholder="Opening ceremony"
-                  required
-                  minLength={2}
-                  maxLength={140}
-                />
-                <Field
-                  name="room"
-                  label="Room"
-                  error={sessionFieldError("room")}
-                  placeholder="Main stage"
-                  maxLength={100}
-                />
-                <Field
-                  name="startsAt"
-                  label="Starts (local time)"
-                  error={sessionFieldError("startsAt")}
-                  type="datetime-local"
-                  required
-                />
-                <Field
-                  name="endsAt"
-                  label="Ends (local time)"
-                  error={sessionFieldError("endsAt")}
-                  type="datetime-local"
-                  required
-                />
-              </div>
-              <TextAreaField
-                name="description"
-                label="Description"
-                error={sessionFieldError("description")}
-                placeholder="What attendees need to know"
-                maxLength={1000}
-                rows={2}
+              <SessionFields
+                convention={convention}
+                fieldError={sessionFieldError}
+                dateError={errorKey === "event-date"}
               />
               <div className="flex justify-end">
                 <Button type="submit" variant="secondary">

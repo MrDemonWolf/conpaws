@@ -41,13 +41,27 @@ function conventionValues(formData: FormData) {
   });
 }
 
+function sessionMinute(formData: FormData, name: "startsAt" | "endsAt") {
+  const date = `${name}Date`;
+  const time = `${name}Time`;
+  // A form opened before the split still posts one local timestamp.
+  if (!formData.has(date) && !formData.has(time))
+    return formString(formData, name);
+  return `${formString(formData, date)}T${formString(formData, time)}`;
+}
+
+// The growing fields wrap long text. Keep pasted line breaks out of list labels.
+function sessionLabel(formData: FormData, name: "title" | "room") {
+  return formString(formData, name).replace(/[\r\n]+/g, " ");
+}
+
 function eventValues(formData: FormData) {
   return scheduleEventInputSchema.safeParse({
-    title: formString(formData, "title"),
+    title: sessionLabel(formData, "title"),
     description: formString(formData, "description"),
-    room: formString(formData, "room"),
-    startsAt: formString(formData, "startsAt"),
-    endsAt: formString(formData, "endsAt"),
+    room: sessionLabel(formData, "room"),
+    startsAt: sessionMinute(formData, "startsAt"),
+    endsAt: sessionMinute(formData, "endsAt"),
     status: formString(formData, "status") || "scheduled",
   });
 }

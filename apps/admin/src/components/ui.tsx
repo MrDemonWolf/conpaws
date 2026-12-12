@@ -199,7 +199,18 @@ export function Field({
       id={props.id}
       describedBy={props["aria-describedby"]}
     >
-      {(attributes) => <Input {...props} {...attributes} />}
+      {(attributes) => (
+        <Input
+          {...props}
+          {...attributes}
+          // Flex layout pushes the native picker offscreen at large text sizes.
+          className={
+            props.type === "date" || props.type === "time"
+              ? "block px-2"
+              : undefined
+          }
+        />
+      )}
     </LabeledControl>
   );
 }

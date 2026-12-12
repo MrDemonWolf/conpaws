@@ -175,6 +175,23 @@ export async function workerJourney(origin: URL, log: string) {
       .getByLabel("Official organizer website")
       .fill("https://example.test/journey");
     await editor.getByLabel("Organizer source checked").fill("2026-01-01");
+    stage = "large text in convention setup";
+    const desktop = editor.viewportSize();
+    assert(desktop);
+    await editor.setViewportSize({ width: 320, height: 680 });
+    await editor.evaluate(setRootFontSize, 32);
+    assert(
+      await editor
+        .locator('input[type="date"], input[name="timezone"]')
+        .evaluateAll(
+          (fields) =>
+            fields.length === 4 &&
+            fields.every((field) => field.scrollWidth <= field.clientWidth + 1),
+        ),
+    );
+    await editor.setViewportSize(desktop);
+    await editor.evaluate(setRootFontSize, 16);
+    stage = "save private catalog draft";
     await editor.getByRole("button", { name: "Save as private draft" }).click();
     await editor.waitForURL(/\/conventions\/[0-9a-f-]{36}$/);
     await editor.reload();
@@ -275,33 +292,52 @@ export async function workerJourney(origin: URL, log: string) {
 
     stage = "organizer adds an overnight session";
     await partner.goto(convention.href);
-    const session = partner.locator("#add-session");
+    const session = partner.getByRole("form", { name: "Add a session" });
     await session.getByLabel("Session title").fill(journey.session.title);
     await session.getByLabel("Room").fill(journey.session.room);
-    await session
-      .getByLabel("Starts (local time)")
-      .fill(journey.session.startsAt);
-    await session.getByLabel("Ends (local time)").fill(journey.session.endsAt);
+    for (const [label, value] of [
+      ["Start", journey.session.startsAt],
+      ["End", journey.session.endsAt],
+    ] as const) {
+      await session.getByLabel(`${label} date`).fill(value.slice(0, 10));
+      await session.getByLabel(`${label} time`).fill(value.slice(11));
+    }
     stage = "mobile session controls";
-    assert(
-      await session.evaluate((form) => {
-        const width = document.documentElement.clientWidth;
-        return (
-          document.documentElement.scrollWidth <= width &&
-          Array.from(
-            form.querySelectorAll("input:not([type=hidden]), textarea, button"),
-          ).every((field) => {
-            const box = field.getBoundingClientRect();
-            return box.height >= 44 && box.left >= 0 && box.right <= width;
-          })
-        );
-      }),
-    );
+    for (const [width, size] of [
+      [320, 32],
+      [390, 16],
+    ] as const) {
+      await partner.setViewportSize({ width, height: 844 });
+      await partner.evaluate(setRootFontSize, size);
+      assert(
+        await session.evaluate((form) => {
+          const viewport = document.documentElement.clientWidth;
+          const times = form.querySelectorAll(
+            'input[type="date"], input[type="time"]',
+          );
+          const controls = form.querySelectorAll(
+            "input:not([type=hidden]), textarea, button",
+          );
+          return (
+            document.documentElement.scrollWidth <= viewport &&
+            times.length === 4 &&
+            Array.from(times).every(
+              (field) => field.scrollWidth <= field.clientWidth + 1,
+            ) &&
+            Array.from(controls).every((field) => {
+              const box = field.getBoundingClientRect();
+              return box.height >= 44 && box.left >= 0 && box.right <= viewport;
+            })
+          );
+        }),
+      );
+    }
     await session.getByRole("button", { name: "Add session" }).tap();
     await partner.waitForURL("**?saved=session");
     await partner
       .locator("#schedule summary")
       .filter({ hasText: journey.session.title })
+      .filter({ hasText: "Jul 18, 2031 23:30 – Jul 19, 2031 00:15" })
       .waitFor();
 
     stage = "organization publication";
