@@ -209,9 +209,14 @@ function addWidgetResource(project, filename) {
     isBuildFile: true,
     targetUuid,
   });
+  // Pods can add a second ExpoWidgetsTarget group for ExpoModulesProvider.
+  // Only the extension's own group points to the widget directory.
+  const groupId = project.findPBXGroupKey({ path: "ExpoWidgetsTarget" });
   const fileRef = project
-    .pbxGroupByName("ExpoWidgetsTarget")
-    .children.find((child) => child.comment === filename).value;
+    .getPBXGroupByKey(groupId)
+    ?.children.find((child) => child.comment === filename)?.value;
+  if (!fileRef)
+    throw new Error(`Missing ExpoWidgetsTarget/${filename} in Xcode project.`);
   const buildFiles = project.pbxBuildFileSection();
   const buildFileId = Object.keys(buildFiles).find(
     (key) => buildFiles[key]?.fileRef === fileRef,
