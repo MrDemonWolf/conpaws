@@ -283,6 +283,10 @@ export async function workerJourney(origin: URL, log: string) {
 
     stage = "mobile layout";
     await owner.setViewportSize({ width: 320, height: 800 });
+    const statusFilter = owner.getByRole("combobox", {
+      name: "Status",
+      exact: true,
+    });
     const nav = owner.getByRole("navigation", { name: "Main navigation" });
     for (const path of [
       "/conventions",
@@ -308,11 +312,7 @@ export async function workerJourney(origin: URL, log: string) {
         assert(navigationFits);
         if (path === "/conventions") {
           stage = `status filter on ${label}`;
-          assert(
-            await owner
-              .getByRole("combobox", { name: "Status", exact: true })
-              .evaluate(statusOptionsFit),
-          );
+          assert(await statusFilter.evaluate(statusOptionsFit));
           stage = `keyboard focus on the first result on ${label}`;
           await owner
             .getByRole("button", { name: "Filter", exact: true })
@@ -327,6 +327,30 @@ export async function workerJourney(origin: URL, log: string) {
               );
             }),
           );
+        }
+      }
+    }
+    // A heading can break mid-word without causing horizontal scroll.
+    for (const path of ["/conventions", "/organizations"]) {
+      await owner.goto(new URL(path, origin).href);
+      for (const width of [320, 390, 640]) {
+        stage = `page heading on ${path} at ${width}px with a 32px root font`;
+        await owner.setViewportSize({ width, height: 800 });
+        await owner.evaluate(setRootFontSize, 32);
+        assert(
+          await owner.locator("main h1").evaluate((heading) => {
+            const line = Number.parseFloat(
+              getComputedStyle(heading).lineHeight,
+            );
+            return (
+              heading.scrollHeight <= line + 1 &&
+              heading.scrollWidth <= heading.clientWidth + 1
+            );
+          }),
+        );
+        if (path === "/conventions") {
+          stage = `status labels at ${width}px with a 32px root font`;
+          assert(await statusFilter.evaluate(statusOptionsFit));
         }
       }
     }
@@ -406,7 +430,7 @@ export async function workerJourney(origin: URL, log: string) {
       stage = `focused filters at ${width}×${height} with a 32px root font`;
       await owner.getByRole("searchbox").focus();
       for (const control of [
-        owner.getByRole("combobox", { name: "Status", exact: true }),
+        statusFilter,
         owner.getByRole("button", { name: "Filter", exact: true }),
       ]) {
         await owner.keyboard.press("Tab");

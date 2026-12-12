@@ -26,24 +26,24 @@ export function PageHeading({
   action?: ReactNode;
 }) {
   return (
-    <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-7 flex flex-col gap-4 @min-[38em]/page:flex-row @min-[38em]/page:items-end @min-[38em]/page:justify-between">
       <div className="min-w-0">
         {eyebrow ? (
-          <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.16em] text-sky-800">
+          <p className="mb-2 text-[0.6875rem] font-bold uppercase tracking-[0.16em] text-sky-800">
             {eyebrow}
           </p>
         ) : null}
-        <h1 className="font-display text-[1.375rem] font-bold leading-tight tracking-tight text-[#091533] min-[360px]:text-3xl sm:text-[34px]">
+        <h1 className="font-display text-xl font-bold leading-tight tracking-tight text-balance text-[#091533] @min-[10em]/page:text-[1.375rem] @min-[20em]/page:text-3xl @min-[38em]/page:text-[2.125rem]">
           {title}
         </h1>
         {description ? (
-          <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-slate-600">
+          <p className="mt-2 max-w-2xl text-[0.9375rem] leading-relaxed text-slate-600">
             {description}
           </p>
         ) : null}
       </div>
       {action ? (
-        <div className="w-full max-w-full shrink-0 [&>a]:w-full [&>button]:w-full sm:w-auto sm:[&>a]:w-auto sm:[&>button]:w-auto">
+        <div className="max-w-full shrink-0 @max-[38em]/page:*:w-full">
           {action}
         </div>
       ) : null}
@@ -222,7 +222,7 @@ export function SelectField({
             {...attributes}
             className={cn(
               formControlClassName,
-              "h-[max(2.75rem,1.8em)] appearance-none pr-9 leading-normal forced-colors:appearance-auto",
+              "h-[max(44px,1.8em)] appearance-none pr-9 leading-normal forced-colors:appearance-auto",
             )}
           >
             {children}

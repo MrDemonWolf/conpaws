@@ -217,7 +217,7 @@ export function ConsoleShell({
       <main
         id="admin-content"
         tabIndex={-1}
-        className="admin-main mx-auto w-full max-w-[1360px] px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10"
+        className="admin-main @container/page mx-auto w-full max-w-[1360px] px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10"
       >
         {children}
       </main>

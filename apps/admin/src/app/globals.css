@@ -43,6 +43,7 @@ body {
 /* Scale the labels, but keep 44px targets, icons and gaps at their usual
    size. The reserved bottom space fits two rows at 200% text. */
 .admin-header,
+.admin-main,
 .admin-mobile-nav {
   --spacing: 4px;
 }
@@ -129,7 +130,7 @@ h4 {
 input,
 select,
 textarea {
-  font-size: 16px;
+  font-size: max(16px, 1rem);
 }
 
 ::selection {
