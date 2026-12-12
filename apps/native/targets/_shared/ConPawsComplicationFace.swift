@@ -376,15 +376,23 @@ enum ConPawsComplicationFace {
       lines = withRoom(timing, event, redacted: redacted)
     case .noPicks:
       symbol = nil
-      lines = [strings.noPicksComplication, strings.complication.inlineNoPicks]
+      lines = statusLines(strings.noPicksTitle, fallback: strings.complication.inlineNoPicks)
     case .finished:
       symbol = nil
       lines = [strings.finishedComplication, strings.complication.inlineFinished]
-    case .ended, .noConvention:
+    case .noConvention:
+      symbol = nil
+      lines = statusLines(strings.noConventionComplication, fallback: strings.noConventionTitle)
+    case .ended:
       symbol = nil
       lines = projection.status(strings: strings).map { [$0.title] } ?? []
     }
     return Inline(symbol: projection.isStale ? staleSymbol : symbol, lines: lines)
+  }
+
+  /// In some languages the full heading is already the shortest wording.
+  private static func statusLines(_ heading: String, fallback: String) -> [String] {
+    fallback.count < heading.count ? [heading, fallback] : [heading]
   }
 
   /// "2:00 PM · Hall A" then "2:00 PM", or the time alone when the room may

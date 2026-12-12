@@ -32,14 +32,34 @@ struct ComplicationStringsTests {
     #expect(strings.inlineFinished != english.inlineFinished)
   }
 
-  /// The inline slot above the time on a 41 mm face holds about this many
-  /// characters; the status headings these stand in for run to 32.
+  @Test(arguments: ConPawsLanguage.allCases)
+  func emptyCardsCanBeOpenedOnWatch(language: ConPawsLanguage) throws {
+    let strings = ConPawsStrings.table(for: language)
+    let locale = Locale(identifier: language.rawValue)
+    let now = FaceFixture.local(21, 12)
+    let empty = ConPawsComplicationProjection(snapshot: .empty(localeIdentifier: language.rawValue), now: now)
+    let noPicks = FaceFixture.projection([], at: now)
+    for (card, title) in [(empty, strings.noConventionComplication), (noPicks, strings.noPicksTitle)] {
+      let status = try #require(card.status(strings: strings))
+      #expect(status.title == title)
+      #expect(status.detail == strings.noConventionTitle)
+      #expect(status.detail.contains("ConPaws"))
+      let lines = ConPawsComplicationFace.inline(card, strings: strings, locale: locale, redacted: true).lines
+      #expect(lines.first == title)
+      #expect(Set(lines).count == lines.count)
+      let shortest = try #require(lines.last)
+      #expect(shortest.count <= 18)
+      #expect((lines + [status.detail]).allSatisfy { !$0.contains("iPhone") })
+    }
+  }
+
+  /// The inline slot above the time on a 41 mm face holds about this many characters.
   @Test(arguments: ConPawsLanguage.allCases)
   func inlineStatusFitsTheSlot(language: ConPawsLanguage) {
     let strings = ConPawsComplicationStrings.table(for: language)
     let full = ConPawsStrings.table(for: language)
     for (short, heading) in [
-      (strings.inlineNoPicks, full.noPicksComplication),
+      (strings.inlineNoPicks, full.noPicksTitle),
       (strings.inlineFinished, full.finishedComplication),
     ] {
       #expect(short.isEmpty == false)

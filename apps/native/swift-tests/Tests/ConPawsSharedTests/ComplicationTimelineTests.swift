@@ -168,8 +168,7 @@ struct ComplicationTimelineTests {
   // MARK: After the convention
 
   /// Once every saved convention has ended, the card says so. It used to
-  /// read "No more panels today" every day for weeks after the convention,
-  /// or "Add panels on iPhone" for one that was over.
+  /// read "No more panels today" every day for weeks after the convention.
   @Test(arguments: [true, false])
   func aConventionThatHasEndedSaysNothingIsUpcoming(withPanels: Bool) throws {
     let panels = withPanels ? [event("closing", from: local(23, 15), until: local(23, 16))] : []
@@ -208,7 +207,7 @@ struct ComplicationTimelineTests {
     let empty = snapshot([], generatedAt: local(23, 12))
     #expect(
       ConPawsComplicationProjection(snapshot: empty, now: local(23, 12)).status(strings: english)
-        == .init(title: "Add panels on iPhone", detail: "No panels picked")
+        == .init(title: "No panels picked", detail: "Open ConPaws")
     )
   }
 

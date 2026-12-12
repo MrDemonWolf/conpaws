@@ -8,8 +8,8 @@
 
 import Foundation
 
-/// What the Watch complication shows at one moment, resolved from the snapshot
-/// the phone last sent. Foundation-only, so swift-tests can cover it; the views
+/// What the Watch complication shows at one moment, resolved from the latest
+/// saved snapshot. Foundation-only, so swift-tests can cover it; the views
 /// that draw each state stay in targets/watch-widget.
 struct ConPawsComplicationProjection {
   enum State {
@@ -20,8 +20,7 @@ struct ConPawsComplicationProjection {
     case finished(ConPawsConventionSnapshot)
     case noPicks(ConPawsConventionSnapshot)
     /// Every saved convention is over, and the resolver fell back to the
-    /// one that ended last. "No more panels today" and "Add panels on
-    /// iPhone" were wrong on every day after it.
+    /// one that ended last.
     case ended(ConPawsConventionSnapshot)
     case noConvention
   }
@@ -70,11 +69,11 @@ struct ConPawsComplicationProjection {
     case .finished:
       Status(title: strings.finishedComplication, detail: strings.finishedTitle)
     case .noPicks:
-      Status(title: strings.noPicksComplication, detail: strings.noPicksTitle)
+      Status(title: strings.noPicksTitle, detail: strings.noConventionTitle)
     case .ended:
       Status(title: strings.nothingUpcomingTitle, detail: strings.nothingUpcomingMessage)
     case .noConvention:
-      Status(title: strings.noConventionComplication, detail: strings.openOnIphone)
+      Status(title: strings.noConventionComplication, detail: strings.noConventionTitle)
     case .comingUp, .leave, .next, .current:
       nil
     }

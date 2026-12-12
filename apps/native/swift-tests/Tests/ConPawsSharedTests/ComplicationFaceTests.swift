@@ -233,7 +233,7 @@ struct ComplicationFaceTests {
     #expect(Face.bezel(countdown, strings: strings, redacted: true) == .init(text: "FurCon", isPrivate: false))
     let status = FaceFixture.projection([], at: FaceFixture.local(21, 12))
     #expect(
-      Face.bezel(status, strings: strings, redacted: true) == .init(text: "Add panels on iPhone", isPrivate: false)
+      Face.bezel(status, strings: strings, redacted: true) == .init(text: "No panels picked", isPrivate: false)
     )
   }
 
@@ -377,14 +377,13 @@ struct ComplicationFaceTests {
     )
   }
 
-  /// A status heading runs to 32 characters in German, so the two long ones
-  /// fall back to a few words when the slot cannot hold them.
+  /// Longer status headings fall back to a few words when the slot is narrow.
   @Test func inlineStatusIsItsTitleThenAShortLineAndAStalePlanSwapsTheSymbol() {
     let now = FaceFixture.local(21, 12)
     let fresh = FaceFixture.projection([], at: now)
     #expect(
       Face.inline(fresh, strings: strings, locale: locale, redacted: false)
-        == .init(symbol: nil, lines: ["Add panels on iPhone", "No panels yet"])
+        == .init(symbol: nil, lines: ["No panels picked", "No panels yet"])
     )
     let finished = FaceFixture.projection([FaceFixture.artJam], at: FaceFixture.local(21, 15))
     #expect(
