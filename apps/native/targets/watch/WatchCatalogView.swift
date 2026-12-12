@@ -19,7 +19,8 @@ struct WatchCatalogView: View {
 
   @State private var entries: [WatchCatalogEntry] = []
   @State private var request: Request? = .index
-  @State private var failure: (entryID: String?, message: String)?
+  @State private var indexFailure: String?
+  @State private var downloadFailures: [String: String] = [:]
   @State private var cancelledIDs = Set<String>()
 
   private var strings: WatchLibraryStrings { store.snapshot.strings.library }
@@ -69,10 +70,10 @@ struct WatchCatalogView: View {
           ProgressView().accessibilityHidden(true)
           Text(strings.loading)
         } else {
-          Text(failure?.message ?? strings.noConventions)
+          Text(indexFailure ?? strings.noConventions)
             .fixedSize(horizontal: false, vertical: true)
           Button {
-            failure = nil
+            indexFailure = nil
             request = .index
           } label: {
             Text(strings.retry)
@@ -99,11 +100,10 @@ struct WatchCatalogView: View {
       card(entry, status: strings.loading, icon: "hourglass")
     } else {
       let cancelled = cancelledIDs.contains(entry.id)
-      let message = failure?.entryID == entry.id ? failure?.message : nil
+      let message = downloadFailures[entry.id]
       let status = cancelled ? strings.refresh : (message == nil ? strings.download : strings.retry)
       Button {
         guard request == nil else { return }
-        failure = nil
         request = .download(entry)
       } label: {
         card(entry, status: status,
@@ -157,33 +157,34 @@ struct WatchCatalogView: View {
         guard current else { return }
         entries = catalog
       case .download(let entry):
-        // A later revision may restore sessions under a different slug.
-        let candidate = cancelledIDs.contains(entry.id)
-          ? try await WatchCatalogClient().currentEntry(id: entry.id, revision: entry.revision)
-          : entry
+        let rechecking = cancelledIDs.contains(entry.id) || downloadFailures[entry.id] != nil
+        let candidate = try await WatchCatalogClient().downloadCandidate(entry, rechecking: rechecking)
         guard current else { return }
         try await store.download(candidate)
         guard current else { return }
         cancelledIDs.remove(entry.id)
+        downloadFailures.removeValue(forKey: entry.id)
         path = [.conventions, .download(entry.id)]
       }
     } catch WatchCatalogClient.ScheduleError.unpublished(let updated) {
       guard current, let index = entries.firstIndex(where: { $0.id == updated.id }) else { return }
       entries[index] = updated
       cancelledIDs.remove(updated.id)
+      downloadFailures.removeValue(forKey: updated.id)
       AccessibilityNotification.Announcement(strings.noEvents).post()
     } catch WatchCatalogClient.ScheduleError.allCancelled {
       guard current, case .download(let entry) = action else { return }
       cancelledIDs.insert(entry.id)
+      downloadFailures.removeValue(forKey: entry.id)
       AccessibilityNotification.Announcement(strings.allCancelled).post()
     } catch {
       guard current else { return }
       if !(error is CancellationError), (error as? URLError)?.code != .cancelled {
         let message = strings.catalogFailure(error, loadingIndex: action == .index)
         if case .download(let entry) = action {
-          failure = (entry.id, message)
+          downloadFailures[entry.id] = message
         } else {
-          failure = (nil, message)
+          indexFailure = message
         }
         AccessibilityNotification.Announcement(message).post()
       }

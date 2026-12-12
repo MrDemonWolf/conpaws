@@ -71,6 +71,20 @@ struct WatchCatalogClientTests {
     #expect(restored.sessions.filter { !$0.isCancelled }.map(\.id) == ["night"])
   }
 
+  @Test(arguments: ["missing", "changed-id"])
+  func retryFindsTheSameEditionAfterItsSlugChanges(oldSlug: String) async throws {
+    let original = entry(oldSlug)
+    let initial = try await client.downloadCandidate(original, rechecking: false)
+    #expect(initial == original)
+    await #expect(throws: URLError.self) { try await client.program(for: initial) }
+
+    let candidate = try await client.downloadCandidate(original, rechecking: true)
+    #expect(candidate.id == original.id)
+    #expect(candidate.slug == "sample-lakeside")
+    let program = try await client.program(for: candidate)
+    #expect(program.entry == candidate)
+  }
+
   @Test func localTimesSurviveDownloadAndCacheRoundTrip() async throws {
     let entries = try await client.list()
     let entry = try #require(entries.first)

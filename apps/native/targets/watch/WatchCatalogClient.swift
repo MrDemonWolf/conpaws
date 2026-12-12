@@ -160,6 +160,15 @@ struct WatchCatalogClient: Sendable {
     return entry
   }
 
+  /// The first download can use the open catalog. A retry checks the stable
+  /// ID again because the old slug may have moved or been assigned elsewhere.
+  func downloadCandidate(
+    _ entry: WatchCatalogEntry, rechecking: Bool
+  ) async throws -> WatchCatalogEntry {
+    guard rechecking else { return entry }
+    return try await currentEntry(id: entry.id, revision: entry.revision)
+  }
+
   private func detail(for entry: WatchCatalogEntry) async throws
     -> (entry: WatchCatalogEntry, edition: Detail.Edition)
   {
