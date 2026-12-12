@@ -5,6 +5,20 @@ interface Location {
   viewPosition?: number;
 }
 
+/** Row indices here exclude the heading. Only the native jump adds it. */
+export function findSectionRow<Row extends { id: string }>(
+  sections: readonly { data: readonly Row[] }[],
+  matches: (row: Row) => boolean,
+) {
+  for (const [sectionIndex, section] of sections.entries()) {
+    const itemIndex = section.data.findIndex(matches);
+    if (itemIndex >= 0) {
+      return { sectionIndex, itemIndex, id: section.data[itemIndex].id };
+    }
+  }
+  return null;
+}
+
 interface Highlight {
   id: string;
   highlightEventId?: string;

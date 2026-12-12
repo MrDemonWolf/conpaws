@@ -65,6 +65,7 @@ import { useEventScheduleMutations } from "@/hooks/useEventScheduleMutations";
 import { useNotificationPermission } from "@/hooks/useNotificationPermission";
 import { useResolvedColorScheme } from "@/hooks/useResolvedColorScheme";
 import { useScheduleRefresh } from "@/hooks/useScheduleRefresh";
+import { useSectionListJump } from "@/hooks/useSectionListJump";
 import { agendaGapLabel } from "@/lib/agenda-labels";
 import { agendaRowProps } from "@/lib/agenda-row";
 import { categoryAccentColor } from "@/lib/category-color";
@@ -131,7 +132,7 @@ import {
   type ScheduleSection,
 } from "@/lib/schedule-sections";
 import {
-  createSectionListJump,
+  findSectionRow,
   latestHighlight,
   readHighlight,
 } from "@/lib/section-list-jump";
@@ -152,10 +153,6 @@ const VIEW_LABEL_KEYS: Record<ScheduleView, string> = {
   mine: "convention.views.mine",
   now: "convention.views.now",
 };
-
-// A sliver under a translucent bar is not enough for a highlight. A row
-// taller than the viewport at large text sizes must still be reachable.
-const HIGHLIGHT_VIEWABILITY = { viewAreaCoveragePercentThreshold: 25 };
 
 export default function ConventionDetailScreen() {
   const isFocused = useIsFocused();
@@ -249,18 +246,8 @@ export default function ConventionDetailScreen() {
     }, []),
   );
 
-  const listRef = useRef<SectionList<Row, Section>>(null);
-  const listJump = useMemo(
-    () =>
-      createSectionListJump({
-        toLocation: (location) => listRef.current?.scrollToLocation(location),
-        toOffset: (y) =>
-          listRef.current
-            ?.getScrollResponder()
-            ?.scrollTo({ y, animated: false }),
-      }),
-    [],
-  );
+  const { listJump, listProps } = useSectionListJump<Row, Section>();
+  const listRef = listProps.ref;
   const [highlightedRequest, setHighlightedRequest] = useState<string | null>(
     null,
   );
@@ -609,26 +596,16 @@ export default function ConventionDetailScreen() {
       setBrowse(targetBrowse);
       return;
     }
-    for (let sectionIndex = 0; sectionIndex < sections.length; sectionIndex++) {
-      const itemIndex = sections[sectionIndex].data.findIndex(
-        (row) => row.id === highlightEventId,
-      );
-      if (itemIndex >= 0) {
-        const location = {
-          sectionIndex,
-          itemIndex,
-          animated: true,
-          viewPosition: 0.3,
-        };
-        if (listJump.pending) return listJump.retarget(location);
-        scrolledToHighlight.current = highlightRequest;
-        listJump.jump(location, highlightEventId, () =>
-          setHighlightedRequest(highlightRequest),
-        );
-        return;
-      }
-    }
-    listJump.cancel();
+    const row = findSectionRow(
+      sections,
+      (item) => item.id === highlightEventId,
+    );
+    if (!row) return listJump.cancel();
+    const { id, ...indices } = row;
+    const location = { ...indices, animated: true, viewPosition: 0.3 };
+    if (listJump.pending) return listJump.retarget(location);
+    scrolledToHighlight.current = highlightRequest;
+    listJump.jump(location, id, () => setHighlightedRequest(highlightRequest));
   }, [
     isFocused,
     convention,
@@ -646,6 +623,7 @@ export default function ConventionDetailScreen() {
     setBrowse,
     clearSearch,
     listJump,
+    listRef,
   ]);
 
   const renderItem = useCallback(
@@ -1476,12 +1454,7 @@ export default function ConventionDetailScreen() {
         ) : null}
       </Stack.Toolbar>
       <SectionList
-        ref={listRef}
-        onScrollBeginDrag={listJump.cancel}
-        onContentSizeChange={listJump.onContentSizeChange}
-        onScrollToIndexFailed={listJump.onFailure}
-        onViewableItemsChanged={listJump.onViewableItemsChanged}
-        viewabilityConfig={HIGHLIGHT_VIEWABILITY}
+        {...listProps}
         alwaysBounceVertical={shouldBounceSchedule(
           sections,
           fontScale,

@@ -1,9 +1,29 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   createSectionListJump,
+  findSectionRow,
   latestHighlight,
   readHighlight,
 } from "./section-list-jump";
+
+describe("finding an event across days", () => {
+  const days = [
+    { data: [] },
+    { data: [{ id: "workshop" }, { id: "break" }, { id: "dance" }] },
+  ];
+
+  it("counts gap rows and leaves the header to the native jump", () => {
+    expect(findSectionRow(days, (row) => row.id === "dance")).toEqual({
+      sectionIndex: 1,
+      itemIndex: 2,
+      id: "dance",
+    });
+  });
+
+  it("ignores missing or filtered events", () => {
+    expect(findSectionRow(days, (row) => row.id === "gone")).toBeNull();
+  });
+});
 
 describe("returning to a convention from Schedule", () => {
   const first = { id: "con", highlightEventId: "fri", highlightAt: "900" };
