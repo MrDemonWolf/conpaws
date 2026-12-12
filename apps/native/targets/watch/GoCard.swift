@@ -8,72 +8,136 @@
 
 import SwiftUI
 
-/// Up Next while its reminder's leave window is open (`WatchGoWindow`), first
-/// on Home: the live wait, then where to go in large type, then what it is.
-/// Home draws it in place of that panel's Up Next card.
-///
-/// The room and the title are `privacySensitive` one by one, never the card,
-/// which holds the timer: wrist-down the eyebrow and the timer stay readable.
-struct GoCard<Value: View>: View {
-  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-  let eyebrow: String
+/// The same card stays in place when the reminder fires. Its pin becomes
+/// a bell, and Double Tap opens the event until it starts.
+struct GoCard: View {
+  @Environment(\.locale) private var locale
   let event: ConPawsEventSnapshot
-  let conventionID: String
-  /// Whether Double Tap opens the panel. A scene has one primary action, so
-  /// only while Home is on top: a pushed screen keeps the gesture for itself.
-  let opensOnDoubleTap: Bool
-  @ViewBuilder var value: Value
+  let convention: ConPawsConventionSnapshot
+  let now: Date
+  let strings: ConPawsStrings
+  let isUsingSavedSchedule: Bool
+  let inGoWindow: Bool
+  let isOnTop: Bool
 
   var body: some View {
-    NavigationLink(value: WatchRoute.event(conventionID: conventionID, eventID: event.id)) {
-      VStack(alignment: .leading, spacing: 2) {
-        // The bell the complication's leave card draws: the reminder has
-        // fired, and this is the panel it was for.
-        HStack(spacing: 3) {
-          Image(systemName: "bell")
-            .accessibilityHidden(true)
-          Text(eyebrow)
+    HeroCard(event: event, conventionID: convention.id) {
+      if let countdown = WatchEventCountdown(
+        from: now, to: event.startDate, timeZone: convention.timeZone, strings: strings
+      ) {
+        EventWait(
+          countdown: countdown,
+          start: event.startDate,
+          now: now,
+          calendar: convention.calendar,
+          isStale: isUsingSavedSchedule
+        )
+        .accessibilityLabel(strings.remaining(countdown.spoken))
+      }
+    } detail: {
+      TimeAndPlace(
+        time: ConPawsFormat.nextEventTime(
+          event.startDate, relativeTo: now, in: convention, locale: locale, strings: strings
+        ),
+        place: event.shortPlace,
+        showsBell: inGoWindow
+      )
+      if let reminder = ConPawsFormat.upcomingReminderTime(
+        event, now: now, in: convention, locale: locale, strings: strings
+      ), let spoken = ConPawsFormat.upcomingReminderAt(
+        event, now: now, in: convention, locale: locale, strings: strings
+      ) {
+        Label(reminder, systemImage: "bell")
+          .font(.caption2)
+          .fixedSize(horizontal: false, vertical: true)
+          .accessibilityLabel(spoken)
+      }
+    }
+    .modifier(DoubleTapOpens(isEnabled: inGoWindow && isOnTop))
+  }
+}
+
+private struct EventWait: View {
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @ScaledMetric(relativeTo: .largeTitle) private var numberSize: CGFloat = 50
+  let countdown: WatchEventCountdown
+  let start: Date
+  let now: Date
+  let calendar: Calendar
+  let isStale: Bool
+
+  var body: some View {
+    let layout = dynamicTypeSize.isAccessibilitySize
+      ? AnyLayout(VStackLayout(spacing: 4))
+      : AnyLayout(HStackLayout(spacing: 10))
+    layout {
+      Group {
+        if isStale {
+          Image(systemName: ConPawsComplicationFace.staleSymbol)
+            .font(.title)
+        } else {
+          ClockRing(
+            progress: countdown.progress,
+            start: calendar.dateComponents([.hour, .minute], from: start)
+          )
         }
-        .font(.caption2.bold())
-        .foregroundStyle(Color.accentColor)
-        // Directly under its eyebrow, as on the Up Next card, so "STARTS IN"
-        // and the timer read as one phrase.
-        value
-          .font(.title3.bold())
+      }
+      .frame(width: 38, height: 38)
+      .accessibilityHidden(true)
+
+      if start.timeIntervalSince(now) <= 60 {
+        // Let the system tick only the final minute. The rest of Home
+        // continues to refresh on its existing minute timeline.
+        Text(timerInterval: now...start, countsDown: true)
+          .font(.largeTitle.bold())
           .monospacedDigit()
-          .foregroundStyle(Color.accentColor)
           .lineLimit(1)
           .minimumScaleFactor(0.7)
-        // The room is what a glance across a hall needs, so it is the
-        // largest line. A long one wraps before it shrinks.
-        if let place = event.shortPlace {
-          Text(place)
-            .font(.title2.bold())
-            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
-            .minimumScaleFactor(0.7)
-            .privacySensitive()
-        }
-        Text(event.title)
+      } else {
+        let count = countdown.count
+        let size = countdown.remainder == nil ? numberSize : numberSize * 0.78
+        let number = Text(count.value).font(.system(size: size, weight: .bold, design: .rounded))
+        let unit = Text(countdown.inlineUnit).font(.title3.bold())
+        let suffix = countdown.remainder.map { "  \($0)" } ?? ""
+        Text("\(number)\(unit)\(suffix)")
           .font(.headline)
-          .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
-          .privacySensitive()
+          .monospacedDigit()
+          .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+          .minimumScaleFactor(0.65)
       }
-      .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-      .padding(.horizontal, WatchMetrics.cardInset)
-      .padding(.vertical, 9)
-      .cardBackground(Color.accentColor.opacity(0.22))
-      .contentShape(.rect)
     }
-    .buttonStyle(.plain)
-    .modifier(DoubleTapOpens(isEnabled: opensOnDoubleTap))
-    // The highlight Double Tap draws follows the control's shape.
-    .clipShape(.rect(cornerRadius: WatchMetrics.cornerRadius, style: .continuous))
     .accessibilityElement(children: .combine)
   }
 }
 
-/// Double Tap, on watchOS 11 and an Apple Watch Series 9, Ultra 2 or later,
-/// opens the card as a tap would. Earlier systems and watches see no change.
+/// The hands point to the start in the convention's time zone. The outer
+/// arc fills over the last hour, including when no reminder was set.
+private struct ClockRing: View {
+  let progress: Double
+  let start: DateComponents
+
+  var body: some View {
+    let minute = Double(start.minute ?? 0)
+    let hour = Double((start.hour ?? 0) % 12) + minute / 60
+    ZStack {
+      Circle().strokeBorder(lineWidth: 4).opacity(0.35)
+      Circle().inset(by: 2)
+        .trim(from: 0, to: progress)
+        .stroke(style: StrokeStyle(lineWidth: 4, lineCap: .round))
+        .rotationEffect(.degrees(-90))
+      hand(length: 9, degrees: hour * 30)
+      hand(length: 12, degrees: minute * 6)
+    }
+  }
+
+  private func hand(length: CGFloat, degrees: Double) -> some View {
+    Capsule()
+      .frame(width: 2.5, height: length)
+      .offset(y: -(length - 2.5) / 2)
+      .rotationEffect(.degrees(degrees))
+  }
+}
+
 private struct DoubleTapOpens: ViewModifier {
   let isEnabled: Bool
 
@@ -85,36 +149,3 @@ private struct DoubleTapOpens: ViewModifier {
     }
   }
 }
-
-#if DEBUG
-#Preview("Go card · Long room · AX1") {
-  // The longest a 41 mm card has to hold: a two-line room and title at the
-  // first accessibility size. "Home · Always On" shows it wrist-down.
-  let start = Date().addingTimeInterval(12 * 60)
-  // In a stack, as on Home, so the value link has somewhere to go.
-  NavigationStack {
-    ScrollView {
-      GoCard(
-        eyebrow: ConPawsStrings.english.startsInCaps,
-        event: ConPawsEventSnapshot(
-          id: "go",
-          title: "Fursuit Photoshoot Meetup",
-          startAtMs: start.timeIntervalSince1970 * 1_000,
-          endAtMs: start.addingTimeInterval(3_600).timeIntervalSince1970 * 1_000,
-          location: "ConPaws Convention Center",
-          room: "Grand Ballroom Salon A-D",
-          reminderMinutes: 15,
-          ageRating: nil,
-          summary: nil
-        ),
-        conventionID: "preview",
-        opensOnDoubleTap: true
-      ) {
-        Text(timerInterval: Date()...start, countsDown: true)
-      }
-      .padding(.horizontal, 4)
-    }
-  }
-  .environment(\.dynamicTypeSize, .accessibility1)
-}
-#endif

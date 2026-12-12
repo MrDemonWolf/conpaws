@@ -532,10 +532,10 @@ enum ConPawsSnapshotStore {
     return "group.\(mainBundle)"
   }
 
-  static func load() -> ConPawsSnapshot {
-    snapshot(
-      fromStored: UserDefaults(suiteName: appGroupIdentifier())?.string(forKey: snapshotKey)
-    )
+  static func load(
+    from defaults: UserDefaults? = UserDefaults(suiteName: appGroupIdentifier())
+  ) -> ConPawsSnapshot {
+    snapshot(fromStored: defaults?.string(forKey: snapshotKey))
   }
 
   /// The stored snapshot, or the empty one when nothing is stored or this
@@ -567,12 +567,15 @@ enum ConPawsSnapshotStore {
     let localeIdentifier: String
   }
 
-  static func save(json: String) -> Bool {
+  static func save(
+    json: String,
+    to defaults: UserDefaults? = UserDefaults(suiteName: appGroupIdentifier())
+  ) -> Bool {
     guard
       let data = json.data(using: .utf8),
       let snapshot = try? JSONDecoder().decode(ConPawsSnapshot.self, from: data),
       supportedSchemaVersions.contains(snapshot.schemaVersion),
-      let defaults = UserDefaults(suiteName: appGroupIdentifier())
+      let defaults
     else {
       return false
     }

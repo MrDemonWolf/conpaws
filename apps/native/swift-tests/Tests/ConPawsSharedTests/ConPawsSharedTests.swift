@@ -164,6 +164,31 @@ struct ConPawsSharedTests {
     #expect(ConPawsSnapshotStore.appGroupIdentifier(bundleIdentifier: bundle) == group)
   }
 
+  @Test func watchReopensItsLastReadableScheduleOffline() throws {
+    let suite = "ConPawsSharedTests.\(UUID().uuidString)"
+    let writer = try #require(UserDefaults(suiteName: suite))
+    defer { writer.removePersistentDomain(forName: suite) }
+    let stored = """
+    {"schemaVersion":2,"generatedAtMs":1000,"localeIdentifier":"fr","conventions":[{
+      "id":"preview","name":"Preview Con","startAtMs":1,"endAtMs":86400000,
+      "timeZoneIdentifier":"UTC","dateRangeLabel":"Day 1",
+      "events":[{"id":"panel","title":"Drawing","room":"Hall A","startAtMs":7200000}]
+    }]}
+    """
+    #expect(ConPawsSnapshotStore.save(json: stored, to: writer))
+    #expect(!ConPawsSnapshotStore.save(json: "{", to: writer))
+    #expect(!ConPawsSnapshotStore.save(json: stored, to: nil))
+
+    let reader = try #require(UserDefaults(suiteName: suite))
+    let offline = ConPawsSnapshotStore.load(from: reader)
+    #expect(ConPawsSnapshotAge.isStale(offline, now: Date(timeIntervalSince1970: 3600)))
+    #expect(offline.strings.language == .fr)
+    let event = try #require(offline.conventions.first?.events.first)
+    #expect(event.title == "Drawing")
+    #expect(event.place == "Hall A")
+    #expect(event.startAtMs == 7200000)
+  }
+
   @Test func snapshotDecodesAndFiltersBadRows() throws {
     let json = #"{"schemaVersion":2,"generatedAtMs":1,"localeIdentifier":"en","conventions":[{"id":"ok","name":"Convention","startAtMs":1,"endAtMs":2,"timeZoneIdentifier":"UTC","dateRangeLabel":"","events":[{"id":"good","title":"Panel","startAtMs":1,"endAtMs":2},{"id":"bad","title":"Broken","startAtMs":3,"endAtMs":2}]},{"id":"bad-con","name":"Bad","startAtMs":2,"endAtMs":1,"timeZoneIdentifier":"UTC","dateRangeLabel":"","events":[] }]}"#
     let decoded = try JSONDecoder().decode(ConPawsSnapshot.self, from: Data(json.utf8))

@@ -8,35 +8,50 @@
 
 import SwiftUI
 
-/// A time and a room: one line when both fit, stacked when they do not.
-///
-/// Always two Text views, never one string. Always On redacts the room and
-/// must leave the time beside it readable; a joined "2:00 PM · Studio B"
-/// could only hide both or neither.
+/// Keep the room separate from the clock so wrist-down privacy never
+/// redacts the convention-local time or its day label.
 struct TimeAndPlace: View {
   let time: String
   let place: String?
+  var showsBell = false
 
   var body: some View {
-    if let place {
-      ViewThatFits(in: .horizontal) {
-        HStack(spacing: 4) {
-          Text(time)
-          Text(verbatim: "·")
-            .accessibilityHidden(true)
-          Text(place)
-            .privacySensitive()
+    ViewThatFits(in: .horizontal) {
+      HStack(spacing: 4) {
+        symbol
+        if let place {
+          Text(place).privacySensitive()
+          Text(verbatim: "·").accessibilityHidden(true)
         }
-        .lineLimit(1)
+        Text(time)
+      }
+      .lineLimit(1)
+      .fixedSize()
 
-        VStack(alignment: .leading, spacing: 1) {
+      VStack(spacing: 2) {
+        if let place {
+          HStack(spacing: 4) {
+            symbol
+            Text(place).privacySensitive()
+          }
           Text(time)
-          Text(place)
-            .privacySensitive()
+        } else {
+          HStack(spacing: 4) {
+            symbol
+            Text(time)
+          }
         }
       }
-    } else {
-      Text(time)
+      .lineLimit(nil)
+      .fixedSize(horizontal: false, vertical: true)
+    }
+  }
+
+  @ViewBuilder private var symbol: some View {
+    if showsBell || place != nil {
+      Image(systemName: showsBell ? "bell.fill" : "mappin.circle")
+        .foregroundStyle(Color.accentColor)
+        .accessibilityHidden(true)
     }
   }
 }

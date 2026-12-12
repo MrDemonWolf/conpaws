@@ -55,16 +55,17 @@ enum ConPawsLanguage: String, CaseIterable, Codable, Sendable {
     if let exact = allCases.first(where: { $0.rawValue.lowercased() == normalized }) {
       return exact
     }
-    let base = normalized.split(separator: "-").first.map(String.init) ?? normalized
-    // Regionless spellings of a language that only ships with regions. Without
-    // these a bare `es` or `zh` falls all the way through to English, which is
-    // a worse answer than either variant.
+    // Match resolveDeviceLocale in src/lib/i18n.ts for the gallery and
+    // first launch, when the device can supply a script or clock extension.
+    let subtags = normalized.split(separator: "-")
+    guard let base = subtags.first else { return .en }
+    let rest = subtags.dropFirst()
     switch base {
-    case "pt": return .ptBR
-    case "es": return .es419
+    case "pt": return rest.contains("pt") ? .ptPT : .ptBR
+    case "es": return rest.contains("es") ? .esES : .es419
     case "zh":
-      if ["zh-hant", "zh-hk", "zh-tw", "zh-mo"].contains(where: normalized.hasPrefix) { return .zhTW }
-      return .zhCN
+      return rest.contains { ["hant", "hk", "tw", "mo"].contains($0) } ? .zhTW : .zhCN
+    case "no", "nn": return .nb
     default: break
     }
     return allCases.first { $0.rawValue.lowercased() == base } ?? .en
@@ -785,7 +786,7 @@ extension ConPawsStrings {
     nothingUpcomingMessage: "Je opgeslagen conventies zijn afgelopen.",
     untilTheConvention: "Tot de conventie",
     comingUpTitle: "Binnenkort",
-    scheduleTitle: "Rooster",
+    scheduleTitle: "Programma",
     laterLabel: "Later",
     finishedComplication: "Vandaag geen panels meer",
     noEventsTodayTitle: "Geen evenementen vandaag",
@@ -1185,7 +1186,7 @@ extension ConPawsStrings {
     nothingUpcomingMessage: "As tuas convenções guardadas terminaram.",
     untilTheConvention: "Até à convenção",
     comingUpTitle: "A seguir",
-    scheduleTitle: "Programa",
+    scheduleTitle: "Agenda",
     laterLabel: "Mais tarde",
     finishedComplication: "Hoje não há mais painéis",
     noEventsTodayTitle: "Sem eventos hoje",
@@ -1341,7 +1342,7 @@ extension ConPawsStrings {
     nothingUpcomingMessage: "你儲存的展會都已結束。",
     untilTheConvention: "距離展會",
     comingUpTitle: "接下來",
-    scheduleTitle: "議程表",
+    scheduleTitle: "行程",
     laterLabel: "稍後",
     finishedComplication: "今天沒有更多活動",
     noEventsTodayTitle: "今天沒有議程",
