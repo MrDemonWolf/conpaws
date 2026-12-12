@@ -1,6 +1,8 @@
 import { tzOffset } from "@date-fns/tz";
 import type { TFunction } from "i18next";
 import type { ConventionEvent } from "@/db/schema";
+import { buildAgendaRows } from "./agenda-gaps";
+import { conventionDayKey } from "./convention-time";
 import {
   eventEndDayOffset,
   formatEventEndTime,
@@ -11,10 +13,31 @@ import {
   type PersonalScheduleEntry,
   spansMultipleConventions,
 } from "./personal-schedule";
+import { isTimedSession } from "./schedule-browse";
 
 type VisibleEntry = PersonalScheduleEntry & {
   event: Pick<ConventionEvent, "feedStatus">;
 };
+
+export function buildScheduleTimeline<T extends VisibleEntry>(
+  days: readonly PersonalScheduleDay<T>[],
+  now: Date,
+) {
+  return days.map((day, index) => {
+    const timeZone = day.data[0]?.timeZone ?? "UTC";
+    return {
+      key: day.key,
+      data: buildAgendaRows(day.data, {
+        nowMs: now.getTime(),
+        timeZone,
+        todayKey: conventionDayKey(now, timeZone),
+        previousDay: days[index - 1]?.data,
+        measurable: ({ startTime, endTime, event }) =>
+          isTimedSession({ startTime, endTime, feedStatus: event.feedStatus }),
+      }),
+    };
+  });
+}
 
 /** The visible days already exclude finished events. Local dates can be out
  * of order across time zones, so choose the first live event by instant. */

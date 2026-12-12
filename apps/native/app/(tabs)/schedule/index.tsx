@@ -24,12 +24,12 @@ import type { ConventionEvent } from "@/db/schema";
 import { useContentWidth } from "@/hooks/useContentWidth";
 import { useNotificationPermission } from "@/hooks/useNotificationPermission";
 import { useResolvedColorScheme } from "@/hooks/useResolvedColorScheme";
-import { type AgendaRowItem, buildAgendaRows } from "@/lib/agenda-gaps";
+import type { AgendaRowItem } from "@/lib/agenda-gaps";
 import { agendaGapLabel } from "@/lib/agenda-labels";
 import { agendaRowProps } from "@/lib/agenda-row";
 import { ACTIONS_MAX } from "@/lib/content-width";
 import { conventionQueryOptions } from "@/lib/convention-queries";
-import { conventionDayKey, isValidTimeZone } from "@/lib/convention-time";
+import { isValidTimeZone } from "@/lib/convention-time";
 import { useHour12 } from "@/lib/device-clock";
 import { getDeviceTimeZone } from "@/lib/display-time-zone";
 import { plannedEvent } from "@/lib/drop-in-visit";
@@ -44,13 +44,17 @@ import {
   getReminderReconciliation,
   resolveReminderNotice,
 } from "@/lib/reminder-notice";
-import { conflictingSavedIds, isTimedSession } from "@/lib/schedule-browse";
+import { conflictingSavedIds } from "@/lib/schedule-browse";
 import {
   canScrollSchedule,
   scheduleContentStyle,
   shouldBounceSchedule,
 } from "@/lib/schedule-list-styles";
-import { scheduleOverview, scheduleTimeRange } from "@/lib/schedule-timeline";
+import {
+  buildScheduleTimeline,
+  scheduleOverview,
+  scheduleTimeRange,
+} from "@/lib/schedule-timeline";
 import { localizedTimeZoneName } from "@/lib/time-zone-name";
 
 const EMPTY_ICON = Icon.select({
@@ -183,22 +187,10 @@ export default function ScheduleScreen() {
     [entries],
   );
 
-  const sections = useMemo<ScheduleSection[]>(() => {
-    const nowMs = now.getTime();
-    return days.map((day) => {
-      const first = day.data[0];
-      const todayKey = first ? conventionDayKey(now, first.timeZone) : day.key;
-      return {
-        key: day.key,
-        data: buildAgendaRows(day.data, {
-          nowMs,
-          timeZone: first?.timeZone ?? "UTC",
-          todayKey,
-          measurable: (entry) => isTimedSession(entry.event),
-        }),
-      };
-    });
-  }, [days, now]);
+  const sections = useMemo<ScheduleSection[]>(
+    () => buildScheduleTimeline(days, now),
+    [days, now],
+  );
   const contentKind = sections.length === 0 ? "empty" : "list";
   const contentContainerStyle = useMemo(
     () => scheduleContentStyle(contentKind, listPadding),

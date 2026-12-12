@@ -2,7 +2,11 @@ import { createInstance } from "i18next";
 import { describe, expect, it } from "vitest";
 import en from "../locales/en.json";
 import { groupPersonalScheduleByDay } from "./personal-schedule";
-import { scheduleOverview, scheduleTimeRange } from "./schedule-timeline";
+import {
+  buildScheduleTimeline,
+  scheduleOverview,
+  scheduleTimeRange,
+} from "./schedule-timeline";
 
 const next = {
   id: "meetup",
@@ -19,6 +23,37 @@ const later = {
   startTime: "2026-09-05T04:30:00Z",
   endTime: "2026-09-05T06:15:00Z",
 };
+
+describe("Schedule breaks across midnight", () => {
+  const first = {
+    ...next,
+    startTime: "2026-09-05T05:10:00Z",
+    endTime: "2026-09-05T05:20:00Z",
+  };
+  const second = {
+    ...next,
+    id: "art",
+    startTime: "2026-09-05T06:30:00Z",
+    endTime: "2026-09-05T07:00:00Z",
+  };
+
+  it.each([
+    ["live", later, 15],
+    ["other convention", { ...later, conventionId: "other" }, 70],
+    ["cancelled", { ...later, event: { feedStatus: "cancelled" } }, 70],
+    ["removed", { ...later, event: { feedStatus: "removed" } }, 70],
+    ["all day", { ...later, startTime: "2026-09-04T05:00:00Z" }, 70],
+    ["unpublished end", { ...later, endTime: null }, 70],
+  ] as const)("measures the break after midnight (%s)", (_, panel, minutes) => {
+    const now = new Date("2026-09-05T05:05:00Z");
+    const days = groupPersonalScheduleByDay([panel, first, second], now);
+    expect(buildScheduleTimeline(days, now)[1]?.data).toMatchObject([
+      { id: "meetup" },
+      { id: "gap:meetup:art", gap: { kind: "free", minutes } },
+      { id: "art" },
+    ]);
+  });
+});
 
 describe("Schedule highlight", () => {
   it("keeps a live event until its end and then promotes the next event", () => {

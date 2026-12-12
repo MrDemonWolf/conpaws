@@ -170,6 +170,26 @@ describe("buildAgendaSections", () => {
     expect(sections).toHaveLength(1);
     expect(sections[0]?.data.map((row) => row.id)).toEqual(["farewell"]);
   });
+
+  it.each([null, "2026-09-19"])(
+    "keeps an overnight panel busy past shorter panels with day filter %s",
+    (dayKey) => {
+      const saved = [
+        event("overnight", at(18, 23), at(19, 2)),
+        event("short", at(19, 0, 10), at(19, 0, 20)),
+        event("next", at(19, 0, 45), at(19, 1)),
+        event("after", at(19, 2), at(19, 2, 15)),
+      ].map((item) => ({ ...item, isInSchedule: true }));
+      const sections = buildAgendaSections(saved, dayKey, options);
+      expect(sections.at(-1)?.data).toMatchObject([
+        { id: "short" },
+        { id: "gap:short:next", gap: { kind: "overlap", minutes: 15 } },
+        { id: "next" },
+        { id: "gap:next:after", gap: { kind: "backToBack" } },
+        { id: "after" },
+      ]);
+    },
+  );
 });
 
 describe("buildNowSections", () => {

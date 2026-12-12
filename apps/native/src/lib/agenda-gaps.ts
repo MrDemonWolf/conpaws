@@ -100,6 +100,8 @@ export interface BuildAgendaRowsOptions<T> {
   nowMs: number;
   timeZone: string;
   todayKey: string;
+  /** An overnight panel can still occupy time between this day's rows. */
+  previousDay?: readonly T[];
   /** Canceled and drop-in events stay visible without occupying a time slot. */
   measurable?: (entry: T) => boolean;
 }
@@ -117,6 +119,17 @@ export function buildAgendaRows<T extends AgendaEntryLike>(
   // The pooled Schedule may interleave two conventions. A short panel inside
   // a longer one cannot free time while that longer panel is still running.
   const latestEnds = new Map<string | undefined, number>();
+  function includeEnd(entry: T): number | null {
+    if (options.measurable && !options.measurable(entry)) return null;
+    const end = publishedEnd(entry);
+    if (end === null) return null;
+    const latest = Math.max(end, latestEnds.get(entry.conventionId) ?? end);
+    latestEnds.set(entry.conventionId, latest);
+    return latest;
+  }
+
+  // Carry only the busy time, never a gap before the first row of a day.
+  options.previousDay?.forEach(includeEnd);
   entries.forEach((entry, index) => {
     rows.push({
       kind: "agenda",
@@ -131,12 +144,10 @@ export function buildAgendaRows<T extends AgendaEntryLike>(
     });
 
     const next = entries[index + 1];
-    if (!next || (options.measurable && !options.measurable(entry))) return;
-    const end = publishedEnd(entry);
-    if (end === null) return;
-    const latest = Math.max(end, latestEnds.get(entry.conventionId) ?? end);
-    latestEnds.set(entry.conventionId, latest);
+    if (!next) return;
+    const latest = includeEnd(entry);
     if (
+      latest === null ||
       entry.conventionId !== next.conventionId ||
       (options.measurable && !options.measurable(next))
     )

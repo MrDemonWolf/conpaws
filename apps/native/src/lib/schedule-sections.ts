@@ -142,16 +142,10 @@ export function buildAgendaSections<T extends BrowseEvent>(
   const valid = saved.filter((event) =>
     Number.isFinite(Date.parse(event.startTime)),
   );
-  const onDay =
-    dayKey === null
-      ? valid
-      : valid.filter(
-          (event) =>
-            conventionDayKey(event.startTime, options.timeZone) === dayKey,
-        );
-
+  const days = [...groupByDay(valid, options.timeZone)];
   const sections: ScheduleSection<T>[] = [];
-  for (const [key, events] of groupByDay(onDay, options.timeZone)) {
+  for (const [index, [key, events]] of days.entries()) {
+    if (dayKey !== null && key !== dayKey) continue;
     const ordered = [...events].sort(
       (left, right) =>
         Date.parse(left.startTime) - Date.parse(right.startTime) ||
@@ -159,6 +153,7 @@ export function buildAgendaSections<T extends BrowseEvent>(
     );
     const rows = buildAgendaRows(ordered, {
       ...options,
+      previousDay: days[index - 1]?.[1],
       measurable: isTimedSession,
     }).map<ScheduleRow<T>>((row) =>
       row.kind === "gap"
