@@ -453,6 +453,17 @@
   .header {
     position: static;
   }
+
+  /* Tab leaves the native disclosure open. Reserve the list's space
+   * above the fallback navigation without moving the globe on open. */
+  .inner:has(details[open]) {
+    --list-height: min(50dvh, 32rem);
+    margin-block-end: calc(var(--list-height) + 16px);
+  }
+
+  .languages {
+    max-height: var(--list-height);
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {

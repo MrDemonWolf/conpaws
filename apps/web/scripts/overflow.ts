@@ -300,6 +300,28 @@ try {
       .getAttribute("lang"),
     "en",
   );
+  // Without hydration the disclosure stays open when focus leaves it.
+  // Check hit targets, since an overlaid link can still be "visible".
+  const focusedLinkIsClear = () =>
+    noScript.evaluate(() => {
+      const link = document.activeElement;
+      if (!(link instanceof HTMLAnchorElement)) return false;
+      const { x, y, width, height } = link.getBoundingClientRect();
+      return link.contains(
+        document.elementFromPoint(x + width / 2, y + height / 2),
+      );
+    });
+  await staticLanguages.locator("a[data-locale]").last().focus();
+  assert(await focusedLinkIsClear(), "The last language must clear the hero");
+  await noScript.keyboard.press("Tab");
+  assert(
+    await noScript.locator("header nav a:focus:not([data-locale])").count(),
+    "Tab from languages must reach the fallback navigation",
+  );
+  assert(
+    await focusedLinkIsClear(),
+    "The language list must not cover navigation",
+  );
   await noScript.close();
 
   const appearance = await browser.newPage({
