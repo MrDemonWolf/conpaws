@@ -102,7 +102,7 @@
       "roomLabel": "Sala",
       "roomPlaceholder": "Opcjonalnie",
       "roomAccessibility": "Sala wydarzenia, opcjonalna",
-      "timeZoneHelp": "Data i godziny używają strefy {{timeZone}}. Wcześniejsza godzina zakończenia przypada na następny dzień.",
+      "timeZoneHelp": "Data i godziny używają strefy {{timeZone}}. Aby wydarzenie zakończyło się następnego dnia, wybierz godzinę zakończenia wcześniejszą niż godzina rozpoczęcia.",
       "savedAnnouncement": "{{event}} dodano do Twojego planu.",
       "errors": {
         "title": "Tytuł jest wymagany.",

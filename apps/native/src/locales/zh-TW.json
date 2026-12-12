@@ -102,7 +102,7 @@
       "roomLabel": "場地",
       "roomPlaceholder": "選填",
       "roomAccessibility": "活動場地，選填",
-      "timeZoneHelp": "日期與時間使用{{timeZone}}。若結束時間早於開始時間，活動會在隔天結束。",
+      "timeZoneHelp": "日期與時間使用{{timeZone}}。若活動在隔天結束，請選擇比開始時間更早的結束時間。",
       "savedAnnouncement": "{{event}}已加入你的計畫。",
       "errors": {
         "title": "標題為必填。",

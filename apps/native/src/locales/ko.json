@@ -102,7 +102,7 @@
       "roomLabel": "장소",
       "roomPlaceholder": "선택",
       "roomAccessibility": "이벤트 장소, 선택",
-      "timeZoneHelp": "날짜와 시간은 {{timeZone}} 기준이에요. 종료 시간이 시작 시간보다 이르면 다음 날에 끝나요.",
+      "timeZoneHelp": "날짜와 시간은 {{timeZone}} 기준이에요. 다음 날에 끝나는 경우 시작 시간보다 이른 종료 시간을 선택하세요.",
       "savedAnnouncement": "{{event}}을(를) 일정에 추가했어요.",
       "errors": {
         "title": "제목은 필수예요.",

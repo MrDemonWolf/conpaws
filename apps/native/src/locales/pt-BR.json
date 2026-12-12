@@ -102,7 +102,7 @@
       "roomLabel": "Sala",
       "roomPlaceholder": "Opcional",
       "roomAccessibility": "Sala do evento, opcional",
-      "timeZoneHelp": "A data e os horários usam {{timeZone}}. Se o horário de término for anterior, vale para o dia seguinte.",
+      "timeZoneHelp": "A data e os horários usam {{timeZone}}. Para terminar no dia seguinte, escolha um horário de término anterior ao de início.",
       "savedAnnouncement": "{{event}} adicionado ao seu plano.",
       "errors": {
         "title": "O título é obrigatório.",

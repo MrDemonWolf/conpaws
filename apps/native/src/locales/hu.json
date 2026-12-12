@@ -174,7 +174,7 @@
       "roomLabel": "Terem",
       "roomPlaceholder": "Nem kötelező",
       "roomAccessibility": "Az esemény terme, nem kötelező",
-      "timeZoneHelp": "A dátum és az időpontok időzónája: {{timeZone}}. A kezdésnél korábbi befejezési idő a következő napra esik.",
+      "timeZoneHelp": "A dátum és az időpontok időzónája: {{timeZone}}. Ha az esemény másnap ér véget, válassz a kezdésnél korábbi befejezési időt.",
       "savedAnnouncement": "{{event}} hozzáadva a tervedhez.",
       "errors": {
         "title": "A cím megadása kötelező.",

@@ -102,7 +102,7 @@
       "roomLabel": "Rom",
       "roomPlaceholder": "Valgfritt",
       "roomAccessibility": "Hendelsens rom, valgfritt",
-      "timeZoneHelp": "Dato og tider bruker {{timeZone}}. Et tidligere sluttidspunkt gjelder neste dag.",
+      "timeZoneHelp": "Dato og tider bruker {{timeZone}}. Velg et sluttidspunkt før starttidspunktet hvis arrangementet skal slutte neste dag.",
       "savedAnnouncement": "{{event}} lagt til i planen din.",
       "errors": {
         "title": "Tittel er obligatorisk.",

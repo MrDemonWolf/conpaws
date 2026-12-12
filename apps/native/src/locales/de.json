@@ -174,7 +174,7 @@
       "roomLabel": "Raum",
       "roomPlaceholder": "Optional",
       "roomAccessibility": "Eventraum, optional",
-      "timeZoneHelp": "Datum und Zeiten verwenden {{timeZone}}. Eine frühere Endzeit gilt für den nächsten Tag.",
+      "timeZoneHelp": "Datum und Zeiten verwenden {{timeZone}}. Wähle eine Endzeit vor der Startzeit, wenn das Event am nächsten Tag enden soll.",
       "savedAnnouncement": "{{event}} zu deinem Plan hinzugefügt.",
       "errors": {
         "title": "Ein Titel ist erforderlich.",

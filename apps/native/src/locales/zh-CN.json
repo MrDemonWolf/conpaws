@@ -102,7 +102,7 @@
       "roomLabel": "房间",
       "roomPlaceholder": "可选",
       "roomAccessibility": "活动房间，可选",
-      "timeZoneHelp": "日期和时间使用{{timeZone}}。如果结束时间早于开始时间，活动将在第二天结束。",
+      "timeZoneHelp": "日期和时间使用{{timeZone}}。如果活动在第二天结束，请选择比开始时间更早的结束时间。",
       "savedAnnouncement": "{{event}}已加入你的计划。",
       "errors": {
         "title": "标题为必填项。",

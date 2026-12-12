@@ -102,7 +102,7 @@
       "roomLabel": "Bilik",
       "roomPlaceholder": "Pilihan",
       "roomAccessibility": "Bilik acara, pilihan",
-      "timeZoneHelp": "Tarikh dan waktu menggunakan {{timeZone}}. Waktu tamat yang lebih awal merujuk pada hari berikutnya.",
+      "timeZoneHelp": "Tarikh dan waktu menggunakan {{timeZone}}. Untuk tamat pada hari berikutnya, pilih waktu tamat yang lebih awal daripada waktu mula.",
       "savedAnnouncement": "{{event}} ditambah ke pelan anda.",
       "errors": {
         "title": "Tajuk diperlukan.",

@@ -102,7 +102,7 @@
       "roomLabel": "部屋",
       "roomPlaceholder": "任意",
       "roomAccessibility": "イベントの部屋、任意",
-      "timeZoneHelp": "日付と時刻には{{timeZone}}が使われます。終了時刻が開始時刻より早い場合は、翌日になります。",
+      "timeZoneHelp": "日付と時刻には{{timeZone}}が使われます。翌日に終了する場合は、開始時刻より早い終了時刻を選んでください。",
       "savedAnnouncement": "{{event}}をプランに追加しました。",
       "errors": {
         "title": "タイトルは必須です。",

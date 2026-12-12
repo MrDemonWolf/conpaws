@@ -102,7 +102,7 @@
       "roomLabel": "Rum",
       "roomPlaceholder": "Valfritt",
       "roomAccessibility": "Evenemangsrum, valfritt",
-      "timeZoneHelp": "Datum och tider använder {{timeZone}}. En tidigare sluttid gäller nästa dag.",
+      "timeZoneHelp": "Datum och tider använder {{timeZone}}. Välj en sluttid före starttiden om evenemanget ska sluta nästa dag.",
       "savedAnnouncement": "{{event}} tillagd i din plan.",
       "errors": {
         "title": "En titel krävs.",

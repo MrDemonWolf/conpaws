@@ -174,7 +174,7 @@
       "roomLabel": "Lokale",
       "roomPlaceholder": "Valgfrit",
       "roomAccessibility": "Begivenhedens lokale, valgfrit",
-      "timeZoneHelp": "Dato og tider bruger {{timeZone}}. Et tidligere sluttidspunkt gælder næste dag.",
+      "timeZoneHelp": "Dato og tider bruger {{timeZone}}. Vælg et sluttidspunkt før starttidspunktet, hvis arrangementet skal slutte næste dag.",
       "savedAnnouncement": "{{event}} føjet til din plan.",
       "errors": {
         "title": "Titel er påkrævet.",

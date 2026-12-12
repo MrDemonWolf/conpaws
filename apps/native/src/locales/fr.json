@@ -174,7 +174,7 @@
       "roomLabel": "Salle",
       "roomPlaceholder": "Facultatif",
       "roomAccessibility": "Salle de l'événement, facultative",
-      "timeZoneHelp": "La date et les heures utilisent {{timeZone}}. Une heure de fin plus tôt correspond au lendemain.",
+      "timeZoneHelp": "La date et les heures utilisent {{timeZone}}. Pour terminer le lendemain, choisis une heure de fin antérieure à l’heure de début.",
       "savedAnnouncement": "{{event}} ajouté à ton plan.",
       "errors": {
         "title": "Le titre est obligatoire.",

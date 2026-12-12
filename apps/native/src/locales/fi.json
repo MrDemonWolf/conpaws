@@ -174,7 +174,7 @@
       "roomLabel": "Sali",
       "roomPlaceholder": "Valinnainen",
       "roomAccessibility": "Tapahtuman sali, valinnainen",
-      "timeZoneHelp": "Päivämäärä ja ajat käyttävät aikavyöhykettä {{timeZone}}. Aikaisempi päättymisaika tarkoittaa seuraavaa päivää.",
+      "timeZoneHelp": "Päivämäärä ja ajat käyttävät aikavyöhykettä {{timeZone}}. Jos tapahtuma päättyy seuraavana päivänä, valitse päättymisaika, joka on alkamisaikaa aikaisempi.",
       "savedAnnouncement": "{{event}} lisätty suunnitelmaasi.",
       "errors": {
         "title": "Otsikko on pakollinen.",

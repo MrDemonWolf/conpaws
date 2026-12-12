@@ -176,7 +176,7 @@
       "roomLabel": "Místnost",
       "roomPlaceholder": "Volitelné",
       "roomAccessibility": "Místnost události, volitelné",
-      "timeZoneHelp": "Datum a časy používají pásmo {{timeZone}}. Pokud konec předchází začátku, připadá na další den.",
+      "timeZoneHelp": "Datum a časy používají pásmo {{timeZone}}. Chceš-li skončit následující den, zvol čas konce dřívější než čas začátku.",
       "savedAnnouncement": "{{event}} přidán do tvého plánu.",
       "errors": {
         "title": "Název je povinný.",

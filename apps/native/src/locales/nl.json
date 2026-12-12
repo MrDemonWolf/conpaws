@@ -102,7 +102,7 @@
       "roomLabel": "Zaal",
       "roomPlaceholder": "Optioneel",
       "roomAccessibility": "Evenementzaal, optioneel",
-      "timeZoneHelp": "Datum en tijden gebruiken {{timeZone}}. Een eerdere eindtijd valt op de volgende dag.",
+      "timeZoneHelp": "Datum en tijden gebruiken {{timeZone}}. Kies een eindtijd vóór de begintijd als het evenement de volgende dag eindigt.",
       "savedAnnouncement": "{{event}} toegevoegd aan je plan.",
       "errors": {
         "title": "Een titel is verplicht.",
