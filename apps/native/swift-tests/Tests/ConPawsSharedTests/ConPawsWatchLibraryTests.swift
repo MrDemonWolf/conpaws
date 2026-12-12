@@ -87,6 +87,32 @@ struct ConPawsWatchLibraryTests {
     #expect(raw.handledCommandIds == ["receipt"])
   }
 
+  @Test func aPartialPhoneSyncFallsBackWithoutForgettingThePin() throws {
+    let raw = phone
+    var library = WatchLibrary(selection: .phone("second"))
+    var shortened = WatchLibrary(selection: .phone("first")).displaying(raw)
+    shortened.savedPlanTruncated = true
+    for partial in [shortened, .empty] {
+      #expect(library.resolved(in: partial) == .automatic)
+      #expect(library.displaying(partial).conventions == partial.conventions)
+      library.selection = library.persistentSelection(in: partial)
+      #expect(library.selection == .phone("second"))
+    }
+    let reopened = try JSONDecoder().decode(WatchLibrary.self, from: JSONEncoder().encode(library))
+    #expect(reopened.displaying(raw).conventions.map(\.id) == ["second"])
+    #expect(reopened.persistentSelection(in: raw) == .phone("second"))
+
+    shortened.savedPlanTruncated = nil
+    library.selection = library.persistentSelection(in: shortened)
+    #expect(library.selection == .automatic)
+    #expect(library.displaying(raw).conventions == raw.conventions)
+  }
+
+  @Test func anIncompletePhonePlanCannotProtectAMissingLocalDownload() {
+    let library = WatchLibrary(selection: .download("gone"))
+    #expect(library.persistentSelection(in: .empty) == .automatic)
+  }
+
   @Test func missingPinsFallBackAndPruneOnlyRemovedDetails() {
     let raw = phone
     let library = WatchLibrary(selection: .phone("removed"))

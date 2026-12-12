@@ -59,6 +59,13 @@ struct WatchLibrary: Codable, Equatable, Sendable {
     }
   }
 
+  /// A partial transfer can omit a whole convention. Show the automatic
+  /// fallback for now, but keep the pin until a complete sync rules it out.
+  func persistentSelection(in phone: ConPawsSnapshot) -> WatchSource {
+    if case .phone = selection, phone.savedPlanTruncated == true { return selection }
+    return resolved(in: phone)
+  }
+
   /// Both targets see the same choice and clock. The downloaded plan keeps
   /// its original freshness even if the phone just sent a new snapshot.
   func displaying(_ phone: ConPawsSnapshot) -> ConPawsSnapshot {

@@ -124,7 +124,7 @@ final class WatchScheduleStore: NSObject, ObservableObject {
     do {
       try commit { next in
         next.selection = source
-        next.selection = next.resolved(in: snapshot)
+        next.selection = next.persistentSelection(in: snapshot)
       }
       return true
     } catch {
@@ -371,7 +371,7 @@ final class WatchScheduleStore: NSObject, ObservableObject {
       snapshot = candidate
       // A successful reset reloads the complication itself. Even if the
       // pin can't be rewritten, the new phone snapshot is available.
-      if library.resolved(in: candidate) == library.selection || !choose(.automatic) {
+      if library.persistentSelection(in: candidate) == library.selection || !choose(.automatic) {
         reloadComplication()
       }
       settlePendingCommands(against: candidate, now: Date())
