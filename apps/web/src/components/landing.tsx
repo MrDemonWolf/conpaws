@@ -108,7 +108,7 @@ export function Landing({
         homePage
         showWaitlist={launch.mode === "waitlist"}
       />
-      <div className="landing-page marketing-shell relative z-content isolate mx-auto max-w-[1120px] px-6 pb-[max(24px,env(safe-area-inset-bottom))]">
+      <div className="landing-page marketing-shell relative z-content isolate mx-auto max-w-[1120px] pb-[max(24px,env(safe-area-inset-bottom))]">
         <main id="main">
           <section
             className="landing-hero grid items-center gap-8 border-b border-border py-9 sm:py-12 md:grid-cols-[minmax(0,1fr)_216px] lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-12"

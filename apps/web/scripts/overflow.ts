@@ -671,6 +671,38 @@ try {
   await page.waitForURL(destination);
 
   await page.setViewportSize({ width: 320, height: 568 });
+  // Browser font preferences enlarge rem-based padding and artwork too.
+  // Text-only zoom above deliberately does not exercise that layout.
+  await page.goto(new URL("/design-system", origin).href);
+  await page.evaluate(() => document.fonts.ready);
+  for (const size of [24, 32]) {
+    await page.evaluate((px) => {
+      document.documentElement.style.fontSize = `${px}px`;
+    }, size);
+    await page.waitForFunction(headerMeasured);
+    assert(
+      await page.locator("#brand").evaluate((section) => {
+        const root = document.documentElement;
+        const marks = section.querySelectorAll("svg");
+        return (
+          root.scrollWidth <= root.clientWidth &&
+          marks.length > 0 &&
+          Array.from(marks).every((mark) => {
+            const frame = mark.parentElement?.getBoundingClientRect();
+            const rect = mark.getBoundingClientRect();
+            return (
+              frame &&
+              rect.width > 0 &&
+              rect.left >= frame.left &&
+              rect.right <= frame.right &&
+              Math.abs(rect.width - rect.height) < 1
+            );
+          })
+        );
+      }),
+      `Brand samples stay square and fit at 320px with a ${size}px root font`,
+    );
+  }
   await page.goto(new URL("/privacy", origin).href);
   await page.evaluate(prepareTextScale, 2);
   const table = page.locator("div[tabindex='0']:has(> table a)").first();

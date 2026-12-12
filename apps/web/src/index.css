@@ -46,6 +46,18 @@ html.dark {
   box-shadow: 0 8px 24px -12px rgb(0 0 0 / 0.28);
 }
 
+/* Keep the sticky bar and content aligned. Larger browser fonts need the
+ * extra room for words, especially when the menu wraps to another row. */
+:root {
+  --site-gutter: 24px;
+}
+
+@media (max-width: 22rem) {
+  :root {
+    --site-gutter: 16px;
+  }
+}
+
 /* Translated copy can hold one word wider than a 320px column: a Dutch
  * feature-card label was clipped by its overflow-hidden card, and at 200% text
  * even "ILMOITTAUTUMINEN" on the waitlist button is wider than a phone. So any
@@ -55,6 +67,7 @@ html.dark {
  * before any word breaks say so with `flex-wrap`. Headings keep their own
  * rule below because the 404 page renders outside this shell. */
 .marketing-shell {
+  padding-inline: var(--site-gutter);
   overflow-wrap: anywhere;
 }
 
