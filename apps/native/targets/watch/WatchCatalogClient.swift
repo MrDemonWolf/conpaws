@@ -100,6 +100,10 @@ private extension Calendar {
 }
 
 struct WatchCatalogClient: Sendable {
+  enum ScheduleError: Error, Equatable {
+    case allCancelled
+  }
+
   private let configuration: URLSessionConfiguration
 
   init(protocolClass: URLProtocol.Type? = nil) {
@@ -169,11 +173,11 @@ struct WatchCatalogClient: Sendable {
         description: row.description, isCancelled: row.status == .cancelled)
     }.sorted { ($0.start, $0.id) < ($1.start, $1.id) }
     let program = WatchCatalogProgram(entry: updated, sessions: sessions)
-    // A valid revision that cancels every event still needs to retire the
-    // old countdown and mark saved sessions. Don't offer it as a new plan.
-    guard program.isValid, refreshing || sessions.contains(where: { !$0.isCancelled })
-    else { throw URLError(.cannotParseResponse) }
+    guard program.isValid else { throw URLError(.cannotParseResponse) }
     try Task.checkCancellation()
+    // A refresh must retire the old countdown and mark any saved sessions.
+    // On a first download, explain why there is nothing left to save.
+    if !refreshing, sessions.allSatisfy(\.isCancelled) { throw ScheduleError.allCancelled }
     return program
   }
 

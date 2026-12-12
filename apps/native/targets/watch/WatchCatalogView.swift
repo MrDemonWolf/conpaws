@@ -20,6 +20,7 @@ struct WatchCatalogView: View {
   @State private var entries: [WatchCatalogEntry] = []
   @State private var request: Request? = .index
   @State private var failure: (entryID: String?, message: String)?
+  @State private var cancelledIDs = Set<String>()
 
   private var strings: WatchLibraryStrings { store.snapshot.strings.library }
 
@@ -31,7 +32,9 @@ struct WatchCatalogView: View {
         let downloaded = Set(store.library.downloads.map(\.id))
         ScrollView {
           LazyVStack(alignment: .leading, spacing: WatchMetrics.cardSpacing) {
-            if entries.contains(where: { !downloaded.contains($0.id) && $0.canDownload }) {
+            if entries.contains(where: {
+              !downloaded.contains($0.id) && !cancelledIDs.contains($0.id) && $0.canDownload
+            }) {
               Text(strings.downloadHint)
                 .font(.footnote)
                 .foregroundStyle(.secondary)
@@ -95,15 +98,17 @@ struct WatchCatalogView: View {
     } else if request == .download(entry) {
       card(entry, status: strings.loading, icon: "hourglass")
     } else {
+      let cancelled = cancelledIDs.contains(entry.id)
       let message = failure?.entryID == entry.id ? failure?.message : nil
+      let status = cancelled ? strings.refresh : (message == nil ? strings.download : strings.retry)
       Button {
         guard request == nil else { return }
         failure = nil
         request = .download(entry)
       } label: {
-        card(entry, status: message == nil ? strings.download : strings.retry,
-          icon: message == nil ? "arrow.down.circle" : "arrow.clockwise",
-          highlighted: true, error: message)
+        card(entry, status: status,
+          icon: cancelled || message != nil ? "arrow.clockwise" : "arrow.down.circle",
+          highlighted: true, error: message ?? (cancelled ? strings.allCancelled : nil))
       }
       .accessibilityHint(strings.downloadHint)
     }
@@ -152,10 +157,20 @@ struct WatchCatalogView: View {
         guard current else { return }
         entries = catalog
       case .download(let entry):
-        try await store.download(entry)
+        // A later revision may restore sessions under a different slug.
+        let candidate = cancelledIDs.contains(entry.id)
+          ? try await WatchCatalogClient().currentEntry(id: entry.id, revision: entry.revision)
+          : entry
         guard current else { return }
+        try await store.download(candidate)
+        guard current else { return }
+        cancelledIDs.remove(entry.id)
         path = [.conventions, .download(entry.id)]
       }
+    } catch WatchCatalogClient.ScheduleError.allCancelled {
+      guard current, case .download(let entry) = action else { return }
+      cancelledIDs.insert(entry.id)
+      AccessibilityNotification.Announcement(strings.allCancelled).post()
     } catch {
       guard current else { return }
       if !(error is CancellationError), (error as? URLError)?.code != .cancelled {

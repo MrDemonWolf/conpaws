@@ -52,6 +52,18 @@ struct WatchCatalogClientTests {
     #expect(days.isEmpty)
   }
 
+  @Test func firstDownloadReportsCancellationsAndCanFindAReissuedSchedule() async throws {
+    let cancelled = entry("cancelled")
+    await #expect(throws: WatchCatalogClient.ScheduleError.allCancelled) {
+      try await client.program(for: cancelled)
+    }
+    let latest = try await client.currentEntry(id: cancelled.id, revision: cancelled.revision)
+    #expect(latest.revision > cancelled.revision)
+    #expect(latest.slug != cancelled.slug)
+    let restored = try await client.program(for: latest)
+    #expect(restored.sessions.filter { !$0.isCancelled }.map(\.id) == ["night"])
+  }
+
   @Test func localTimesSurviveDownloadAndCacheRoundTrip() async throws {
     let entries = try await client.list()
     let entry = try #require(entries.first)
@@ -92,7 +104,7 @@ struct WatchCatalogClientTests {
   @Test(arguments: [
     "version", "changed-id", "changed-slug", "older", "count", "changed-zone", "bad-zone",
     "unreleased", "bad-date", "gap", "outside", "zero-length", "utc", "unknown-status",
-    "duplicate", "cancelled", "blank-title", "blank-id", "missing-room",
+    "duplicate", "cancelled-invalid", "blank-title", "blank-id", "missing-room",
   ])
   func refusesAnUntrustworthyReplacement(slug: String) async {
     await #expect(throws: URLError(.cannotParseResponse)) { try await client.program(for: entry(slug)) }
@@ -131,7 +143,7 @@ struct WatchCatalogClientTests {
   }
 
   private func entry(_ slug: String) -> WatchCatalogEntry {
-    WatchCatalogEntry(id: "edition", slug: slug, revision: 3, name: "Sample Lakeside",
+    WatchCatalogEntry(id: "edition", slug: slug, revision: slug == "cancelled" ? 2 : 3, name: "Sample Lakeside",
       startsOn: "2026-03-07", endsOn: "2026-03-08", timezone: "America/New_York", sessionCount: 2)
   }
 }
@@ -193,7 +205,7 @@ private final class CatalogFixture: URLProtocol {
   private func json(_ url: URL) -> String {
     let slug = url.lastPathComponent
     let metadata = """
-      "id":"edition","slug":"\(slug)","revision":3,"name":"Sample Lakeside",
+      "id":"edition","slug":"\(slug)","revision":\(slug == "cancelled" ? 2 : 3),"name":"Sample Lakeside",
       "startsOn":"2026-03-07","endsOn":"2026-03-08","timezone":"America/New_York",
       "scheduleStatus":"complete","officialUrl":"https://example.invalid/never-fetch"
       """
@@ -236,6 +248,7 @@ private final class CatalogFixture: URLProtocol {
       "unknown-status": ("scheduled", "other"),
       "duplicate": ("\"night\"", "\"lobby\""),
       "cancelled": ("scheduled", "cancelled"),
+      "cancelled-invalid": ("," + night, ""),
       "blank-title": ("\"Night\"", "\"  \""),
       "blank-id": ("\"night\"", "\"  \""),
       "missing-room": ("\"room\":\"Hall A\",", ""),
