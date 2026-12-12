@@ -501,10 +501,17 @@ struct ConPawsWatchCommand: Codable, Hashable, Sendable {
     {
       return action == .save
     }
-    if snapshot.savedPlanTruncated == true,
-      convention?.options?.contains(where: { $0.id == eventId }) != true
-    { return nil }
-    return action == .remove
+    if convention?.options?.contains(where: { $0.id == eventId }) == true { return action == .remove }
+    guard snapshot.savedPlanTruncated != true else { return nil }
+    guard action == .remove else { return false }
+
+    // The phone omits ended conventions and yesterday's finished withdrawals
+    // even on a full transfer. After local midnight, wait for a receipt
+    // instead of treating a missing row as proof the removal succeeded.
+    guard let convention else { return nil }
+    let sent = Date(timeIntervalSince1970: sentAtMs / 1_000)
+    let generated = Date(timeIntervalSince1970: snapshot.generatedAtMs / 1_000)
+    return sent < convention.calendar.startOfDay(for: generated) ? nil : true
   }
 }
 

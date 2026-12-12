@@ -100,6 +100,39 @@ struct TapResultTests {
     #expect(tap.result(shown: self.snapshot(saved: [], handled: [:]), receipts: snapshot) == .landed)
   }
 
+  @Test func aWithdrawalAgingOutAtLocalMidnightCannotConfirmAnOfflineRemoval() throws {
+    // 23:50 to 00:20 in Tokyo, still the same UTC day. The phone omits
+    // yesterday's ended withdrawals even if they are still saved.
+    let tap = command(.remove, event: "cancelled", id: "tap", sentAt: now.addingTimeInterval(-1_800))
+    let waiting = table(tap)
+    let stored = try JSONEncoder().encode(snapshot(saved: [], handled: [:], zone: "Asia/Tokyo"))
+    let shown = try JSONDecoder().decode(ConPawsSnapshot.self, from: stored)
+    #expect(!tap.isSettled(by: shown))
+    #expect(ConPawsPendingCommands.settling(waiting, by: shown, at: now).pending == waiting)
+
+    let failed = snapshot(saved: [], handled: ["tap": .failed], zone: "Asia/Tokyo")
+    #expect(tap.result(shown: failed, receipts: failed) == .declined(.failed))
+    let older = snapshot(saved: [], handled: ["tap": .superseded])
+    let replay = ConPawsPendingCommands.settling(waiting, byReceiptsIn: older, shown: shown)
+    #expect(replay.results == ["cancelled": .declined(.changedOnIphone)])
+
+    let applied = snapshot(saved: [], handled: ["tap": .applied], zone: "Asia/Tokyo")
+    #expect(tap.result(shown: applied, receipts: applied) == .acknowledged)
+    let offered = snapshot(saved: [], handled: [:], options: ["cancelled"], zone: "Asia/Tokyo")
+    #expect(tap.result(shown: offered, receipts: offered) == .landed)
+    let sameDay = snapshot(saved: [], handled: [:])
+    #expect(tap.result(shown: sameDay, receipts: sameDay) == .landed)
+  }
+
+  @Test func droppingAnEndedConventionCannotConfirmARemoval() {
+    let tap = ConPawsWatchCommand(action: .remove, eventID: "panel", conventionID: "ended",
+      sentAt: now, id: "tap")
+    let shown = snapshot(saved: [], handled: [:])
+    #expect(!tap.isSettled(by: shown))
+    let failed = snapshot(saved: [], handled: ["tap": .failed])
+    #expect(tap.result(shown: failed, receipts: failed) == .declined(.failed))
+  }
+
   @Test func aTruncatedPlanCannotConfirmRemovalByOmissionEvenAfterRelaunch() throws {
     let raw = #"{"schemaVersion":2,"generatedAtMs":100,"localeIdentifier":"en","conventions":[],"savedPlanTruncated":true}"#
     let incoming = try JSONDecoder().decode(ConPawsSnapshot.self, from: Data(raw.utf8))
@@ -296,7 +329,8 @@ struct TapResultTests {
   private func snapshot(
     saved: [String],
     handled: [String: ConPawsWatchCommandOutcome],
-    options: [String]? = nil
+    options: [String]? = nil,
+    zone: String = "UTC"
   ) -> ConPawsSnapshot {
     ConPawsSnapshot(
       schemaVersion: 2,
@@ -308,7 +342,7 @@ struct TapResultTests {
           name: "Convention",
           startAtMs: now.addingTimeInterval(-86_400).timeIntervalSince1970 * 1_000,
           endAtMs: now.addingTimeInterval(86_400).timeIntervalSince1970 * 1_000,
-          timeZoneIdentifier: "UTC",
+          timeZoneIdentifier: zone,
           dateRangeLabel: "",
           events: saved.map(event),
           options: options?.map(event)
