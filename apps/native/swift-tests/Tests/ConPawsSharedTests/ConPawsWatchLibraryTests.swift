@@ -170,6 +170,48 @@ struct ConPawsWatchLibraryTests {
     #expect(!String(decoding: data, as: UTF8.self).contains("receipt"))
   }
 
+  @Test func aCancelledDownloadStaysOffTheClockAfterAnOfflineRestart() async throws {
+    let folder = URL.temporaryDirectory.appending(path: UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let index = folder.appending(path: "library.json")
+    let programs = folder.appending(path: "programs")
+    let storage = WatchProgramStorage(directory: programs)
+    let workshop = session("shared", after: 30)
+    let original = program([workshop])
+    let file = try await storage.stage(original)
+    let saved = try download(original, file: file).editing(workshop.event, save: true)
+    var library = WatchLibrary(selection: .download(saved.id), downloads: [saved])
+    let before = library.displaying(.empty)
+    let next = try #require(WatchScheduleProjection(snapshot: before, now: now).nextEvent)
+    let clock = try #require(WatchEventCountdown(from: now, to: next.startDate,
+      timeZone: saved.convention.timeZone, strings: before.strings))
+    #expect(clock.progress == 0.5)
+    #expect(ConPawsComplicationProjection(snapshot: before, now: now).link ==
+      .event(conventionID: saved.convention.id, eventID: workshop.id))
+
+    let update = program([session("shared", after: 30, cancelled: true)], revision: 2)
+    let replacement = try await storage.stage(update)
+    library.replace(try download(update, replacing: saved, file: replacement))
+    try library.write(to: index)
+
+    let reopened = try WatchLibrary.read(from: index)
+    let active = try #require(reopened.activeDownload)
+    let restored = try await WatchProgramStorage(directory: programs).program(for: active)
+    #expect(restored == update)
+    // A reconnecting phone has a live event with the same raw ID.
+    for synced in [ConPawsSnapshot.empty, phone] {
+      let snapshot = reopened.displaying(synced)
+      for tick in [now, workshop.start] {
+        let schedule = WatchScheduleProjection(snapshot: snapshot, now: tick)
+        #expect(schedule.nextEvent == nil)
+        #expect(schedule.activeEvent == nil)
+        #expect(schedule.todayRows.map(\.id) == [workshop.id])
+        #expect(schedule.todayRows.first?.status == .cancelled)
+        #expect(ConPawsComplicationProjection(snapshot: snapshot, now: tick).link == .home)
+      }
+    }
+  }
+
   @Test func savedEventsFollowTheirOwnEditionAndKeepCancellationsOutOfTheTimeline() throws {
     let original = program([session("old", after: 10), session("cancel", after: 20),
       session("move", after: 60)])
