@@ -306,14 +306,51 @@ struct WithdrawnPanelTests {
     )
   }
 
+  @Test func agendaGapsUsePublishedTimeOnTheSameConventionDay() {
+    let calendar = Calendar(identifier: .gregorian)
+    let start = calendar.startOfDay(for: now).addingTimeInterval(3600)
+    let t = start.timeIntervalSince1970
+    let rows = WatchTodayRow.merging(saved: [
+      event("first", from: t), event("next", from: t + 3600),
+      event("overlap", from: t + 6300), event("break", from: t + 10800),
+      event("tomorrow", from: t + 86400),
+    ], withdrawn: [])
+    #expect(WatchAgendaGap.beforeRows(rows, in: calendar, truncated: false) ==
+      ["next": .backToBack, "overlap": .overlap(15), "break": .free(15)])
+    #expect(WatchAgendaGap.beforeRows(rows, in: calendar, truncated: true).isEmpty)
+  }
+
+  @Test func aSmallNestedPanelDoesNotFreeTheRoomBeforeTheLongOneEnds() {
+    let calendar = Calendar(identifier: .gregorian)
+    let t = calendar.startOfDay(for: now).timeIntervalSince1970 + 3600
+    let rows = WatchTodayRow.merging(saved: [
+      event("long", from: t), event("short", from: t + 300, length: 300),
+      event("later", from: t + 4500),
+    ], withdrawn: [])
+    #expect(WatchAgendaGap.beforeRows(rows, in: calendar, truncated: false) ==
+      ["short": .overlap(5), "later": .free(15)])
+  }
+
+  @Test func noMadeUpBreakForWithdrawnSessionsOrMissingEndTimes() {
+    let calendar = Calendar(identifier: .gregorian)
+    let t = calendar.startOfDay(for: now).timeIntervalSince1970 + 3600
+    let rows = WatchTodayRow.merging(saved: [
+      event("first", from: t), event("unknown", from: t + 7200, length: nil),
+      event("later", from: t + 14400),
+    ], withdrawn: [withdrawn("cancelled", from: t + 4200)])
+    #expect(WatchAgendaGap.beforeRows(rows, in: calendar, truncated: false).isEmpty)
+  }
+
   // MARK: Fixtures
 
-  private func event(_ id: String, from start: TimeInterval) -> ConPawsEventSnapshot {
+  private func event(
+    _ id: String, from start: TimeInterval, length: TimeInterval? = 3600
+  ) -> ConPawsEventSnapshot {
     ConPawsEventSnapshot(
       id: id,
       title: id,
       startAtMs: start * 1_000,
-      endAtMs: (start + 3_600) * 1_000,
+      endAtMs: length.map { (start + $0) * 1_000 },
       location: "Convention Center",
       room: "Hall B",
       reminderMinutes: nil,

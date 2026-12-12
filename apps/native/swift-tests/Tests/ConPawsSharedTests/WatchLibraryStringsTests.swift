@@ -60,6 +60,26 @@ struct WatchLibraryStringsTests {
     }
   }
 
+  @Test(arguments: ConPawsLanguage.allCases)
+  func agendaLabelsLeaveNoPlaceholders(language: ConPawsLanguage) {
+    let words = ConPawsStrings.table(for: language).library
+    let gaps: [WatchAgendaGap] = [.free(15), .free(60), .free(75), .backToBack, .overlap(15)]
+    let labels = gaps.map { words.label(for: $0) }
+    #expect(Set(labels).count == gaps.count)
+    for text in labels {
+      #expect(!text.isEmpty && !text.contains("{") && !text.contains("}"))
+    }
+  }
+
+  @Test func readableGapsUseHoursMinutesAndDifferentOverlapText() {
+    let words = ConPawsStrings.english.library
+    #expect(words.label(for: .free(60)) == "1 h free")
+    #expect(words.label(for: .free(75)) == "1 h 15 min free")
+    #expect(words.label(for: .free(15)) == "15 min free")
+    #expect(words.label(for: .overlap(15)) == "15 min overlap")
+    #expect(words.label(for: .backToBack) == "Back-to-back")
+  }
+
   @Test func aBadResponseDoesNotTellPeopleToReconnect() {
     let words = ConPawsStrings.english.library
     #expect(words.catalogFailure(URLError(.notConnectedToInternet), loadingIndex: true) == words.offline)

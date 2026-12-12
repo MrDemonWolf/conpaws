@@ -95,3 +95,33 @@ struct TodayRow: View {
     .frame(minHeight: 44, alignment: .leading)
   }
 }
+
+/// A non-interactive pause in the list. The same label carries the meaning
+/// for VoiceOver without relying on color or the cup, arrow, or warning icon.
+struct WatchGapLabel: View {
+  let gap: WatchAgendaGap
+  let words: WatchLibraryStrings
+
+  private var appearance: (symbol: String, style: AnyShapeStyle) {
+    switch gap {
+    case .free: ("cup.and.saucer", AnyShapeStyle(.secondary))
+    case .backToBack: ("arrow.right", AnyShapeStyle(.secondary))
+    case .overlap: ("exclamationmark.triangle", AnyShapeStyle(.orange))
+    }
+  }
+
+  var body: some View {
+    let label = words.label(for: gap)
+    let (symbol, color) = appearance
+    HStack(spacing: 6) {
+      Image(systemName: symbol).accessibilityHidden(true)
+      Text(label).fixedSize(horizontal: false, vertical: true)
+    }
+    .font(.caption)
+    .foregroundStyle(color)
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(label)
+    .listRowInsets(EdgeInsets(top: 1, leading: WatchMetrics.cardInset, bottom: 1, trailing: 4))
+    .listRowBackground(Color.clear)
+  }
+}

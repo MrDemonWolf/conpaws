@@ -32,9 +32,12 @@ struct TodayListView: View {
   }
 
   private func list(_ rows: [WatchTodayRow], in convention: ConPawsConventionSnapshot) -> some View {
-    ScrollViewReader { proxy in
+    let gaps = WatchAgendaGap.beforeRows(rows, in: convention.calendar,
+      truncated: schedule.savedPlanTruncated)
+    return ScrollViewReader { proxy in
       List(rows) { row in
         let event = row.event
+        if let gap = gaps[row.id] { WatchGapLabel(gap: gap, words: strings.library) }
         TodayRow(
           row: row,
           route: .event(conventionID: convention.id, eventID: event.id),
@@ -47,6 +50,7 @@ struct TodayListView: View {
       // ponytail: plain, not .carousel — carousel scales rows toward the
       // screen center, so a single-event day renders as an oversized slab.
       .listStyle(.plain)
+      .environment(\.defaultMinListRowHeight, WatchMetrics.gapHeight)
       .task {
         // Open at now rather than at the first panel of the morning. In a
         // task, not onAppear, so the scroll lands after the list has laid out.

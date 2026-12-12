@@ -47,3 +47,39 @@ enum WatchTodayRow: Identifiable, Hashable, Sendable {
       .map(\.element)
   }
 }
+
+/// Minutes between adjacent saved events, using the same rules as the
+/// phone agenda. An earlier overlapping panel can still occupy the slot.
+enum WatchAgendaGap: Equatable, Sendable {
+  case free(Int)
+  case backToBack
+  case overlap(Int)
+
+  /// Key by the next event so its gap stays above its row. Never infer
+  /// free time from an incomplete transfer or an unpublished end time.
+  static func beforeRows(
+    _ rows: [WatchTodayRow], in calendar: Calendar, truncated: Bool
+  ) -> [String: Self] {
+    guard !truncated else { return [:] }
+    var gaps: [String: Self] = [:]
+    var busyUntil = Date.distantPast
+    for (left, right) in zip(rows, rows.dropFirst()) {
+      guard case .saved(let previous) = left, let end = previous.endDate,
+        end > previous.startDate else { continue }
+      busyUntil = max(busyUntil, end)
+      guard case .saved(let next) = right,
+        calendar.isDate(previous.startDate, inSameDayAs: next.startDate),
+        let minutes = Int(exactly: (next.startDate.timeIntervalSince(busyUntil) / 60).rounded())
+      else { continue }
+      if minutes < 0 {
+        let intersection = min(busyUntil, ConPawsScheduleResolver.effectiveEnd(of: next))
+        let duration = intersection.timeIntervalSince(next.startDate)
+        guard let overlap = Int(exactly: (duration / 60).rounded()) else { continue }
+        gaps[next.id] = .overlap(max(1, overlap))
+      } else {
+        gaps[next.id] = minutes == 0 ? .backToBack : .free(minutes)
+      }
+    }
+    return gaps
+  }
+}

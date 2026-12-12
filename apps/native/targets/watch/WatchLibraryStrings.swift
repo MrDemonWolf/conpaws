@@ -19,6 +19,11 @@ extension ConPawsStrings {
 /// and picks stored only on the watch. Keep both sources clear in every language.
 struct WatchLibraryStrings: Sendable {
   let language: ConPawsLanguage
+  let gapFree: String
+  let gapFreeHours: String
+  let gapFreeHoursMinutes: String
+  let gapBackToBack: String
+  let gapOverlap: String
   let catalog: String
   let catalogError: String
   let myConventions: String
@@ -53,6 +58,22 @@ struct WatchLibraryStrings: Sendable {
   let chooseHint: String
   let syncHint: String
   let retry: String
+
+  /// Keep the phone catalog's named placeholders so translation order and
+  /// spaces also match for mixed hour-and-minute durations.
+  func label(for gap: WatchAgendaGap) -> String {
+    switch gap {
+    case .backToBack: return gapBackToBack
+    case .overlap(let minutes):
+      return gapOverlap.replacingOccurrences(of: "{{minutes}}", with: String(minutes))
+    case .free(let total):
+      let hours = total / 60
+      let minutes = total % 60
+      let template = hours == 0 ? gapFree : minutes == 0 ? gapFreeHours : gapFreeHoursMinutes
+      return template.replacingOccurrences(of: "{{hours}}", with: String(hours))
+        .replacingOccurrences(of: "{{minutes}}", with: String(minutes))
+    }
+  }
 
   func catalogFailure(_ error: Error, loadingIndex: Bool) -> String {
     if let network = error as? URLError {
@@ -98,6 +119,11 @@ struct WatchLibraryStrings: Sendable {
 
   private static let en = WatchLibraryStrings(
     language: .en,
+    gapFree: "{{minutes}} min free",
+    gapFreeHours: "{{hours}} h free",
+    gapFreeHoursMinutes: "{{hours}} h {{minutes}} min free",
+    gapBackToBack: "Back-to-back",
+    gapOverlap: "{{minutes}} min overlap",
     catalog: "Catalog",
     catalogError: "Couldn’t load the catalog.",
     myConventions: "My Conventions",
@@ -136,6 +162,11 @@ struct WatchLibraryStrings: Sendable {
 
   private static let es419 = WatchLibraryStrings(
     language: .es419,
+    gapFree: "{{minutes}} min libres",
+    gapFreeHours: "{{hours}} h libres",
+    gapFreeHoursMinutes: "{{hours}} h {{minutes}} min libres",
+    gapBackToBack: "Seguidos",
+    gapOverlap: "{{minutes}} min de superposición",
     catalog: "Catálogo",
     catalogError: "No se pudo cargar el catálogo.",
     myConventions: "Mis convenciones",
@@ -174,6 +205,11 @@ struct WatchLibraryStrings: Sendable {
 
   private static let esES = WatchLibraryStrings(
     language: .esES,
+    gapFree: "{{minutes}} min libres",
+    gapFreeHours: "{{hours}} h libres",
+    gapFreeHoursMinutes: "{{hours}} h {{minutes}} min libres",
+    gapBackToBack: "Seguidos",
+    gapOverlap: "{{minutes}} min de solapamiento",
     catalog: "Catálogo",
     catalogError: "No se ha podido cargar el catálogo.",
     myConventions: "Mis convenciones",
@@ -212,6 +248,11 @@ struct WatchLibraryStrings: Sendable {
 
   private static let ptBR = WatchLibraryStrings(
     language: .ptBR,
+    gapFree: "{{minutes}} min livres",
+    gapFreeHours: "{{hours}} h livres",
+    gapFreeHoursMinutes: "{{hours}} h {{minutes}} min livres",
+    gapBackToBack: "Um atrás do outro",
+    gapOverlap: "{{minutes}} min de sobreposição",
     catalog: "Catálogo",
     catalogError: "Não foi possível carregar o catálogo.",
     myConventions: "Minhas convenções",
@@ -250,6 +291,11 @@ struct WatchLibraryStrings: Sendable {
 
   private static let ptPT = WatchLibraryStrings(
     language: .ptPT,
+    gapFree: "{{minutes}} min livres",
+    gapFreeHours: "{{hours}} h livres",
+    gapFreeHoursMinutes: "{{hours}} h {{minutes}} min livres",
+    gapBackToBack: "Seguidos",
+    gapOverlap: "{{minutes}} min de sobreposição",
     catalog: "Catálogo",
     catalogError: "Não foi possível carregar o catálogo.",
     myConventions: "As minhas convenções",
@@ -288,6 +334,11 @@ struct WatchLibraryStrings: Sendable {
 
   private static let ja = WatchLibraryStrings(
     language: .ja,
+    gapFree: "{{minutes}}分の空き",
+    gapFreeHours: "{{hours}}時間の空き",
+    gapFreeHoursMinutes: "{{hours}}時間{{minutes}}分の空き",
+    gapBackToBack: "連続",
+    gapOverlap: "{{minutes}}分重複",
     catalog: "カタログ",
     catalogError: "カタログを読み込めませんでした。",
     myConventions: "マイコンベンション",
@@ -326,6 +377,11 @@ struct WatchLibraryStrings: Sendable {
 
   private static let zhTW = WatchLibraryStrings(
     language: .zhTW,
+    gapFree: "空檔 {{minutes}} 分鐘",
+    gapFreeHours: "空檔 {{hours}} 小時",
+    gapFreeHoursMinutes: "空檔 {{hours}} 小時 {{minutes}} 分鐘",
+    gapBackToBack: "緊接著",
+    gapOverlap: "重疊 {{minutes}} 分鐘",
     catalog: "目錄",
     catalogError: "無法載入目錄。",
     myConventions: "我的展會",
@@ -364,6 +420,11 @@ struct WatchLibraryStrings: Sendable {
 
   private static let zhCN = WatchLibraryStrings(
     language: .zhCN,
+    gapFree: "空闲 {{minutes}} 分钟",
+    gapFreeHours: "空闲 {{hours}} 小时",
+    gapFreeHoursMinutes: "空闲 {{hours}} 小时 {{minutes}} 分钟",
+    gapBackToBack: "紧接着",
+    gapOverlap: "重叠 {{minutes}} 分钟",
     catalog: "目录",
     catalogError: "无法加载目录。",
     myConventions: "我的展会",
@@ -402,6 +463,11 @@ struct WatchLibraryStrings: Sendable {
 
   private static let ko = WatchLibraryStrings(
     language: .ko,
+    gapFree: "{{minutes}}분 여유",
+    gapFreeHours: "{{hours}}시간 여유",
+    gapFreeHoursMinutes: "{{hours}}시간 {{minutes}}분 여유",
+    gapBackToBack: "바로 이어짐",
+    gapOverlap: "{{minutes}}분 겹침",
     catalog: "목록",
     catalogError: "행사 목록을 불러오지 못했어요.",
     myConventions: "내 컨벤션",
@@ -440,6 +506,11 @@ struct WatchLibraryStrings: Sendable {
 
   private static let de = WatchLibraryStrings(
     language: .de,
+    gapFree: "{{minutes}} Min. frei",
+    gapFreeHours: "{{hours}} Std. frei",
+    gapFreeHoursMinutes: "{{hours}} Std. {{minutes}} Min. frei",
+    gapBackToBack: "Direkt nacheinander",
+    gapOverlap: "{{minutes}} Min. Überschneidung",
     catalog: "Katalog",
     catalogError: "Der Katalog konnte nicht geladen werden.",
     myConventions: "Meine Conventions",
@@ -478,6 +549,11 @@ struct WatchLibraryStrings: Sendable {
 
   private static let fr = WatchLibraryStrings(
     language: .fr,
+    gapFree: "{{minutes}} min de libre",
+    gapFreeHours: "{{hours}} h de libre",
+    gapFreeHoursMinutes: "{{hours}} h {{minutes}} min de libre",
+    gapBackToBack: "Enchaînés",
+    gapOverlap: "{{minutes}} min de chevauchement",
     catalog: "Catalogue",
     catalogError: "Impossible de charger le catalogue.",
     myConventions: "Mes conventions",
@@ -516,6 +592,11 @@ struct WatchLibraryStrings: Sendable {
 
   private static let pl = WatchLibraryStrings(
     language: .pl,
+    gapFree: "{{minutes}} min wolnego",
+    gapFreeHours: "{{hours}} h wolnego",
+    gapFreeHoursMinutes: "{{hours}} h {{minutes}} min wolnego",
+    gapBackToBack: "Jeden po drugim",
+    gapOverlap: "{{minutes}} min nakładania",
     catalog: "Katalog",
     catalogError: "Nie udało się wczytać katalogu.",
     myConventions: "Moje konwenty",
@@ -554,6 +635,11 @@ struct WatchLibraryStrings: Sendable {
 
   private static let it = WatchLibraryStrings(
     language: .it,
+    gapFree: "{{minutes}} min liberi",
+    gapFreeHours: "{{hours}} h libere",
+    gapFreeHoursMinutes: "{{hours}} h {{minutes}} min liberi",
+    gapBackToBack: "Uno dopo l’altro",
+    gapOverlap: "{{minutes}} min di sovrapposizione",
     catalog: "Catalogo",
     catalogError: "Impossibile caricare il catalogo.",
     myConventions: "Le mie convention",
@@ -592,6 +678,11 @@ struct WatchLibraryStrings: Sendable {
 
   private static let nl = WatchLibraryStrings(
     language: .nl,
+    gapFree: "{{minutes}} min vrij",
+    gapFreeHours: "{{hours}} u vrij",
+    gapFreeHoursMinutes: "{{hours}} u {{minutes}} min vrij",
+    gapBackToBack: "Direct na elkaar",
+    gapOverlap: "{{minutes}} min overlap",
     catalog: "Catalogus",
     catalogError: "Laden van de catalogus is mislukt.",
     myConventions: "Mijn conventies",
@@ -630,6 +721,11 @@ struct WatchLibraryStrings: Sendable {
 
   private static let ms = WatchLibraryStrings(
     language: .ms,
+    gapFree: "{{minutes}} min lapang",
+    gapFreeHours: "{{hours}} j lapang",
+    gapFreeHoursMinutes: "{{hours}} j {{minutes}} min lapang",
+    gapBackToBack: "Berturut-turut",
+    gapOverlap: "Bertindih {{minutes}} min",
     catalog: "Katalog",
     catalogError: "Katalog tidak dapat dimuatkan.",
     myConventions: "Konvensyen saya",
@@ -668,6 +764,11 @@ struct WatchLibraryStrings: Sendable {
 
   private static let sv = WatchLibraryStrings(
     language: .sv,
+    gapFree: "{{minutes}} min ledigt",
+    gapFreeHours: "{{hours}} h ledigt",
+    gapFreeHoursMinutes: "{{hours}} h {{minutes}} min ledigt",
+    gapBackToBack: "Direkt efter varandra",
+    gapOverlap: "{{minutes}} min överlapp",
     catalog: "Katalog",
     catalogError: "Det gick inte att läsa in katalogen.",
     myConventions: "Mina konvent",
@@ -706,6 +807,11 @@ struct WatchLibraryStrings: Sendable {
 
   private static let da = WatchLibraryStrings(
     language: .da,
+    gapFree: "{{minutes}} min fri",
+    gapFreeHours: "{{hours}} t fri",
+    gapFreeHoursMinutes: "{{hours}} t {{minutes}} min fri",
+    gapBackToBack: "Lige efter hinanden",
+    gapOverlap: "{{minutes}} min overlap",
     catalog: "Katalog",
     catalogError: "Kataloget kunne ikke indlæses.",
     myConventions: "Mine konventer",
@@ -744,6 +850,11 @@ struct WatchLibraryStrings: Sendable {
 
   private static let nb = WatchLibraryStrings(
     language: .nb,
+    gapFree: "{{minutes}} min ledig",
+    gapFreeHours: "{{hours}} t ledig",
+    gapFreeHoursMinutes: "{{hours}} t {{minutes}} min ledig",
+    gapBackToBack: "Rett etter hverandre",
+    gapOverlap: "{{minutes}} min overlapp",
     catalog: "Katalog",
     catalogError: "Kunne ikke laste inn katalogen.",
     myConventions: "Mine konventer",
@@ -782,6 +893,11 @@ struct WatchLibraryStrings: Sendable {
 
   private static let fi = WatchLibraryStrings(
     language: .fi,
+    gapFree: "{{minutes}} min vapaata",
+    gapFreeHours: "{{hours}} h vapaata",
+    gapFreeHoursMinutes: "{{hours}} h {{minutes}} min vapaata",
+    gapBackToBack: "Peräkkäin",
+    gapOverlap: "{{minutes}} min päällekkäin",
     catalog: "Luettelo",
     catalogError: "Luetteloa ei voitu ladata.",
     myConventions: "Omat conit",
@@ -820,6 +936,11 @@ struct WatchLibraryStrings: Sendable {
 
   private static let cs = WatchLibraryStrings(
     language: .cs,
+    gapFree: "{{minutes}} min volno",
+    gapFreeHours: "{{hours}} h volno",
+    gapFreeHoursMinutes: "{{hours}} h {{minutes}} min volno",
+    gapBackToBack: "Hned po sobě",
+    gapOverlap: "Překryv {{minutes}} min",
     catalog: "Katalog",
     catalogError: "Katalog se nepodařilo načíst.",
     myConventions: "Moje cony",
@@ -858,6 +979,11 @@ struct WatchLibraryStrings: Sendable {
 
   private static let hu = WatchLibraryStrings(
     language: .hu,
+    gapFree: "{{minutes}} perc szabad",
+    gapFreeHours: "{{hours}} óra szabad",
+    gapFreeHoursMinutes: "{{hours}} óra {{minutes}} perc szabad",
+    gapBackToBack: "Egymás után",
+    gapOverlap: "{{minutes}} perc átfedés",
     catalog: "Katalógus",
     catalogError: "Nem sikerült betölteni a katalógust.",
     myConventions: "Saját conok",
@@ -896,6 +1022,11 @@ struct WatchLibraryStrings: Sendable {
 
   private static let uk = WatchLibraryStrings(
     language: .uk,
+    gapFree: "{{minutes}} хв вільно",
+    gapFreeHours: "{{hours}} год вільно",
+    gapFreeHoursMinutes: "{{hours}} год {{minutes}} хв вільно",
+    gapBackToBack: "Поспіль",
+    gapOverlap: "Перетин {{minutes}} хв",
     catalog: "Каталог",
     catalogError: "Не вдалося завантажити каталог.",
     myConventions: "Мої конвенти",
@@ -934,6 +1065,11 @@ struct WatchLibraryStrings: Sendable {
 
   private static let ru = WatchLibraryStrings(
     language: .ru,
+    gapFree: "{{minutes}} мин свободно",
+    gapFreeHours: "{{hours}} ч свободно",
+    gapFreeHoursMinutes: "{{hours}} ч {{minutes}} мин свободно",
+    gapBackToBack: "Подряд",
+    gapOverlap: "Пересечение {{minutes}} мин",
     catalog: "Каталог",
     catalogError: "Не удалось загрузить каталог.",
     myConventions: "Мои конвенты",

@@ -100,6 +100,7 @@ struct WatchScheduleProjection {
 
   let now: Date
   let state: ConPawsScheduleState
+  let savedPlanTruncated: Bool
   /// Up to `laterLimit` saved events after Up Next, soonest first.
   let laterEvents: [ConPawsEventSnapshot]
   /// Every saved event starting today in the convention's time zone, the ones
@@ -128,6 +129,7 @@ struct WatchScheduleProjection {
     )
     self.now = now
     self.state = state
+    savedPlanTruncated = snapshot.savedPlanTruncated == true
 
     guard let convention = state.convention else {
       laterEvents = []

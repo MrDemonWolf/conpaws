@@ -11,6 +11,9 @@ import Foundation
 /// Shared measurements, so the header, the section labels and the text inside
 /// the cards start at one leading edge.
 enum WatchMetrics {
+  /// Short separators leave room for 44-point event buttons.
+  static let gapHeight: CGFloat = 24
+
   /// A card's inner horizontal padding, and the inset of every label between
   /// cards.
   static let cardInset: CGFloat = 10

@@ -53,12 +53,12 @@ function languageCodes(): Map<string, string> {
   );
 }
 
-/** Each `ConPawsStrings(` table's argument list, keyed by its language. */
-function tables(): Map<string, string> {
+/** Each Swift table's argument list, keyed by its language. */
+function tables(source = swift): Map<string, string> {
   const codes = languageCodes();
   const result = new Map<string, string>();
-  for (const match of swift.matchAll(
-    /private static let \w+ = ConPawsStrings\(\n {4}language: \.(\w+),([\s\S]*?)\n {2}\)/g,
+  for (const match of source.matchAll(
+    /private static let \w+ = (?:ConPawsStrings|WatchLibraryStrings)\(\n {4}language: \.(\w+),([\s\S]*?)\n {2}\)/g,
   )) {
     const code = codes.get(match[1]);
     if (code) result.set(code, match[2]);
@@ -91,6 +91,28 @@ function catalogValue(code: string, key: string): unknown {
 
 describe("Watch strings copied from the app catalogs", () => {
   const byLanguage = tables();
+  const library = tables(
+    readFileSync(
+      path.join(__dirname, "../../targets/watch/WatchLibraryStrings.swift"),
+      "utf8",
+    ),
+  );
+
+  it.each(SUPPORTED_LANGUAGES)(
+    "%s uses the same breaks on phone and Watch",
+    (code) => {
+      const table = library.get(code);
+      expect(table).toBeDefined();
+      const labels = catalogValue(code, "convention.plan.gap");
+      expect(labels).toBeTypeOf("object");
+      for (const [name, value] of Object.entries(
+        labels as Record<string, string>,
+      )) {
+        const field = `gap${name.charAt(0).toUpperCase()}${name.slice(1)}`;
+        expect(swiftValue(table ?? "", field), field).toBe(value);
+      }
+    },
+  );
 
   it("has a table for every shipped language", () => {
     expect([...byLanguage.keys()].sort()).toEqual(

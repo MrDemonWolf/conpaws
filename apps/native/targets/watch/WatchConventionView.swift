@@ -22,6 +22,8 @@ struct WatchConventionView: View {
   var body: some View {
     let source = download.map { WatchSource.download($0.id) } ?? .phone(convention.id)
     let rows = WatchTodayRow.merging(saved: convention.events, withdrawn: convention.withdrawn ?? [])
+    let gaps = WatchAgendaGap.beforeRows(rows, in: convention.calendar,
+      truncated: download == nil && store.snapshot.savedPlanTruncated == true)
     List {
       VStack(alignment: .leading, spacing: 3) {
         Text(verbatim: convention.name).font(.headline)
@@ -64,6 +66,7 @@ struct WatchConventionView: View {
             .fixedSize(horizontal: false, vertical: true)
         }
         ForEach(rows) { row in
+          if let gap = gaps[row.id] { WatchGapLabel(gap: gap, words: words) }
           planRow(row)
         }
       }
@@ -72,6 +75,7 @@ struct WatchConventionView: View {
     }
     .navigationTitle(download == nil ? words.fromPhone : words.onWatch)
     .listStyle(.plain)
+    .environment(\.defaultMinListRowHeight, WatchMetrics.gapHeight)
     .lineLimit(nil)
   }
 
@@ -102,7 +106,7 @@ struct WatchConventionView: View {
         refreshing = true
       } label: {
         if refreshing {
-          ProgressView().accessibilityLabel(words.loading)
+          ProgressView().frame(minHeight: 44).accessibilityLabel(words.loading)
         } else {
           Label(words.refresh, systemImage: "arrow.clockwise").frame(minHeight: 44)
         }
