@@ -69,7 +69,7 @@
     "removeFromSchedule": "Ta bort från min plan",
     "scheduleActionHint": "Uppdaterar den här panelen i din plan.",
     "scheduleHint": {
-      "body": "Tryck på en panel för att lägga till den i din plan. Sparade paneler visas under fliken Plan.",
+      "body": "Tryck på stjärnan bredvid en panel för att spara den. Du hittar sparade paneler på fliken ”$t(schedule.title)”.",
       "dismiss": "Dölj tips"
     },
     "scheduleAddedAnnouncement": "{{event}} tillagd i din plan.",
@@ -152,7 +152,9 @@
     "browse": {
       "allDays": "Alla",
       "allDaysAccessibility": "Alla dagar, {{count}} dagar",
+      "allDaysAccessibility_one": "Alla dagar, {{count}} dag",
       "dayAccessibility": "{{day}}, {{count}} paneler",
+      "dayAccessibility_one": "{{day}}, {{count}} panel",
       "allTimes": "Alla tider",
       "slotAccessibility": "Paneler mellan {{start}} och {{end}}",
       "headingSlot": "{{start}}–{{end}}",
@@ -453,19 +455,19 @@
     "couldNotLoad": "Det gick inte att läsa in schemat",
     "importedConvention": "Importerat konvent",
     "preview": "Förhandsvisning",
-    "eventFound": "{{count}} programpunkt redo att importeras",
-    "eventsFound": "{{count}} programpunkter redo att importeras",
+    "eventFound": "{{count}} evenemang redo att importeras",
+    "eventsFound": "{{count}} evenemang redo att importeras",
     "feedSource": {
-      "sched": "Sched feed",
-      "generic": "Calendar feed"
+      "sched": "Kalender från Sched",
+      "generic": "Kalenderflöde"
     },
-    "cancellation": "{{count}} programpunkt ställdes in av konventet",
-    "cancellations": "{{count}} programpunkter ställdes in av konventet",
+    "cancellation": "Arrangören ställde in {{count}} evenemang",
+    "cancellations": "Arrangören ställde in {{count}} evenemang",
     "emptyUpdateTitle": "Inga aktiva evenemang",
     "emptyUpdateMessage": "Du får granska det exakta antalet borttagningar innan något ändras.",
     "categories": "Kategorier",
-    "categoryEvent": "{{name}} · {{count}} programpunkt",
-    "categoryEvents": "{{name}} · {{count}} programpunkter",
+    "categoryEvent": "{{name}} · {{count}} evenemang",
+    "categoryEvents": "{{name}} · {{count}} evenemang",
     "importEvent": "Importera {{count}} evenemang",
     "importEvents": "Importera {{count}} evenemang",
     "importing": "Importerar...",
@@ -541,7 +543,7 @@
       "plus": {},
       "next": "Fortsätt",
       "practiceNote": "Prova här. Det här exemplet ändrar inte dina cons.",
-      "viewsNote": "Program visar programmet. Min plan innehåller dina val. Nu visar pågående och kommande evenemang.",
+      "viewsNote": "I Program ser du alla evenemang. Min plan visar dem du har sparat. I Nu ser du vad som pågår och vad som börjar härnäst.",
       "emptyPlan": "Inget planerat än. Gå till Program och tryck på stjärnan."
     },
     "getStarted": {
@@ -705,11 +707,12 @@
       "support": "Support",
       "helpCenter": "Hjälpcenter",
       "email": "E-post",
-      "copyright": "ConPaws by MrDemonWolf, Inc."
+      "copyright": "ConPaws från MrDemonWolf, Inc."
     },
     "licenses": {
       "detailsTitle": "Licensdetaljer",
       "packageCount": "{{count}} paket",
+      "packageCount_one": "{{count}} paket",
       "searchPlaceholder": "Sök paket eller licenser",
       "noResultsTitle": "Inga licenser hittades",
       "noResultsDescription": "Prova ett annat paket- eller licensnamn.",
@@ -875,7 +878,7 @@
         "title": "Konventet hittades inte",
         "body": "Det kan ha tagits bort från publiceringen."
       },
-      "successAnnouncement": "{{name}} har hämtats. Välj din första programpunkt.",
+      "successAnnouncement": "{{name}} har hämtats. Välj ditt första evenemang.",
       "venue": "Plats",
       "offlineAvailable": "Tillgängligt offline efter hämtning"
     },

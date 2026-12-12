@@ -69,7 +69,7 @@
     "removeFromSchedule": "Fjern fra min plan",
     "scheduleActionHint": "Oppdaterer dette panelet i planen din.",
     "scheduleHint": {
-      "body": "Trykk på et panel for å legge det til i planen din. Lagrede paneler vises i Plan-fanen.",
+      "body": "Trykk på stjernen ved et panel for å lagre det. Du finner lagrede paneler under fanen «$t(schedule.title)».",
       "dismiss": "Lukk tips"
     },
     "scheduleAddedAnnouncement": "{{event}} lagt til i planen din.",
@@ -152,7 +152,9 @@
     "browse": {
       "allDays": "Alle",
       "allDaysAccessibility": "Alle dager, {{count}} dager",
+      "allDaysAccessibility_one": "Alle dager, {{count}} dag",
       "dayAccessibility": "{{day}}, {{count}} paneler",
+      "dayAccessibility_one": "{{day}}, {{count}} panel",
       "allTimes": "Alle tider",
       "slotAccessibility": "Paneler mellom {{start}} og {{end}}",
       "headingSlot": "{{start}}–{{end}}",
@@ -334,7 +336,7 @@
       "success": "{{name}} er arkivert.",
       "errorTitle": "Kunne ikke arkivere konventet",
       "errorMessage": "Ingenting ble arkivert. Prøv igjen.",
-      "showConventions": "Vis arkiverte treff"
+      "showConventions": "Vis arkiverte konventer"
     },
     "unarchive": {
       "success": "{{name}} er gjenopprettet fra arkivet.",
@@ -453,19 +455,19 @@
     "couldNotLoad": "Kunne ikke laste programmet",
     "importedConvention": "Importert konvent",
     "preview": "Forhåndsvisning",
-    "eventFound": "{{count}} arrangement klart til import",
-    "eventsFound": "{{count}} arrangementer klare til import",
+    "eventFound": "{{count}} hendelse klar til import",
+    "eventsFound": "{{count}} hendelser klare til import",
     "feedSource": {
-      "sched": "Sched feed",
-      "generic": "Calendar feed"
+      "sched": "Kalender fra Sched",
+      "generic": "Kalenderstrøm"
     },
-    "cancellation": "{{count}} arrangement ble avlyst av stevnet",
-    "cancellations": "{{count}} arrangementer ble avlyst av stevnet",
+    "cancellation": "Arrangøren avlyste {{count}} hendelse",
+    "cancellations": "Arrangøren avlyste {{count}} hendelser",
     "emptyUpdateTitle": "Ingen aktive hendelser",
     "emptyUpdateMessage": "Du får se det nøyaktige antallet som fjernes, før noe endres.",
     "categories": "Kategorier",
-    "categoryEvent": "{{name}} · {{count}} arrangement",
-    "categoryEvents": "{{name}} · {{count}} arrangementer",
+    "categoryEvent": "{{name}} · {{count}} hendelse",
+    "categoryEvents": "{{name}} · {{count}} hendelser",
     "importEvent": "Importer {{count}} hendelse",
     "importEvents": "Importer {{count}} hendelser",
     "importing": "Importerer...",
@@ -533,7 +535,7 @@
     },
     "features": {
       "title": "Velg panelene du vil se.",
-      "subtitle": "Trykk på stjernen for å lagre et arrangement. Åpne deretter Min plan for å se valget ditt.",
+      "subtitle": "Trykk på stjernen for å lagre en hendelse. Åpne deretter Min plan for å se valget ditt.",
       "demo": {},
       "import": {},
       "plan": {},
@@ -541,17 +543,17 @@
       "plus": {},
       "next": "Fortsett",
       "practiceNote": "Prøv her. Dette eksemplet endrer ikke dine cons.",
-      "viewsNote": "Program viser programmet. Min plan inneholder valgene dine. Nå viser aktuelle og kommende arrangementer.",
+      "viewsNote": "I Program ser du alle hendelsene. Min plan viser dem du har lagret. I Nå ser du hva som skjer akkurat nå og hva som kommer etterpå.",
       "emptyPlan": "Ingenting planlagt ennå. Gå til Program og trykk på stjernen."
     },
     "getStarted": {
       "title": "Et varsel, når du ønsker det.",
-      "subtitle": "Å lagre et arrangement og stille inn en påminnelse er to separate valg.",
+      "subtitle": "Å lagre en hendelse og stille inn en påminnelse er to separate valg.",
       "importSchedule": "Importer et program",
       "exploreFirst": "Utforsk først",
       "localPrivacy": "Ingen konto kreves. Dataene dine lagres lokalt.",
       "find": "Finn konventet mitt",
-      "example": "Eksempel på et arrangement",
+      "example": "Eksempel på en hendelse",
       "sampleOnly": "Bare et eksempel. Ingen varsling blir sendt.",
       "permissionNote": "Telefonen ber om tillatelse til varsler når du stiller inn en ekte påminnelse. Du kan bruke ConPaws uten varsler."
     }
@@ -705,11 +707,12 @@
       "support": "Støtte",
       "helpCenter": "Hjelpesenter",
       "email": "E-post",
-      "copyright": "ConPaws by MrDemonWolf, Inc."
+      "copyright": "ConPaws fra MrDemonWolf, Inc."
     },
     "licenses": {
       "detailsTitle": "Lisensdetaljer",
       "packageCount": "{{count}} pakker",
+      "packageCount_one": "{{count}} pakke",
       "searchPlaceholder": "Søk etter pakker eller lisenser",
       "noResultsTitle": "Fant ingen lisenser",
       "noResultsDescription": "Prøv et annet pakke- eller lisensnavn.",
@@ -849,8 +852,8 @@
       "dates": "Datoer",
       "time": "Konventets tidssone",
       "schedule": "Program",
-      "scheduleReady_one": "{{count}} arrangementer · Klart for nedlasting",
-      "scheduleReady_other": "{{count}} arrangementer · Klart for nedlasting",
+      "scheduleReady_one": "{{count}} hendelse · Klar for nedlasting",
+      "scheduleReady_other": "{{count}} hendelser · Klare for nedlasting",
       "scheduleNotYet": "Ikke i ConPaws ennå",
       "source": "Kilde",
       "sourceValue": "ConPaws-katalog · revisjon {{revision}}",

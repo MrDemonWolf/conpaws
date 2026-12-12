@@ -1,4 +1,5 @@
 import type { ConfigContext, ExpoConfig } from "expo/config";
+import nativeLocales from "./plugins/native-locales.json";
 
 /**
  * Mirror of `src/lib/supported-locales.ts`, which is the source of truth.
@@ -36,6 +37,31 @@ const SUPPORTED_LOCALES = [
   "ru",
 ];
 
+// The OS presents these strings before the app can load a saved language.
+// expo-widgets uses English literals as iOS lookup keys and resource IDs on
+// Android. Leave the localized widget content to the existing Swift bridge.
+const english = nativeLocales.en;
+const locales = Object.fromEntries(
+  Object.entries(nativeLocales).map(([locale, copy]) => [
+    locale,
+    {
+      ios: {
+        NSMotionUsageDescription: copy.motionUsage,
+        "Localizable.strings": {
+          [english.description]: copy.description,
+          [english.configuration]: copy.configuration,
+          [english.convention]: copy.convention,
+          [english.display]: copy.display,
+          [english.automatic]: copy.automatic,
+          [english.countdown]: copy.countdown,
+          [english.nextEvent]: copy.nextEvent,
+        },
+      },
+      android: { con_paws_widget_description: copy.description },
+    },
+  ]),
+);
+
 const APP_VARIANT = process.env.APP_VARIANT ?? "production";
 const EAS_PROJECT_ID = "0ad7171c-1b3e-48b2-a806-554aeea30048";
 
@@ -69,6 +95,7 @@ const getVariantPng = (name: string): string =>
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: "ConPaws",
+  locales,
   slug: "conpaws",
   owner: "mrdemonwolf-org",
   version: "1.0.0",
@@ -262,7 +289,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
           {
             name: "ConPawsWidget",
             displayName: "ConPaws",
-            description: "Convention countdowns and your next planned event.",
+            description: english.description,
             ios: {
               supportedFamilies: [
                 "systemSmall",
@@ -277,20 +304,20 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
                 title: "ConPaws",
                 parameters: {
                   convention: {
-                    title: "Convention",
+                    title: english.convention,
                     type: "enum",
                     dynamic: true,
                     default: "current",
-                    values: [{ name: "Automatic", value: "current" }],
+                    values: [{ name: english.automatic, value: "current" }],
                   },
                   mode: {
-                    title: "Display",
+                    title: english.display,
                     type: "enum",
                     default: "automatic",
                     values: [
-                      { name: "Automatic", value: "automatic" },
-                      { name: "Convention Countdown", value: "countdown" },
-                      { name: "Next Event", value: "nextEvent" },
+                      { name: english.automatic, value: "automatic" },
+                      { name: english.countdown, value: "countdown" },
+                      { name: english.nextEvent, value: "nextEvent" },
                     ],
                   },
                 },
@@ -333,8 +360,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         // string for any referenced sensitive API whether or not the app calls
         // it. ConPaws never does -- it only forward-geocodes a typed city -- so
         // the string says exactly that rather than inventing a use.
-        motionUsagePermission:
-          "ConPaws does not use motion or fitness data. This notice is required because a component used to look up convention time zones is able to read motion activity.",
+        motionUsagePermission: english.motionUsage,
       },
     ],
     [

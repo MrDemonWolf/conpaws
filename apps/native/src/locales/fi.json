@@ -141,7 +141,7 @@
     "removeFromSchedule": "Poista suunnitelmastani",
     "scheduleActionHint": "Päivittää tämän paneelin suunnitelmassasi.",
     "scheduleHint": {
-      "body": "Napauta paneelia lisätäksesi sen suunnitelmaasi. Tallennetut paneelit näkyvät Suunnitelma-välilehdellä.",
+      "body": "Tallenna paneeli napauttamalla sen vieressä olevaa tähteä. Löydät tallennetut paneelit $t(schedule.title)-välilehdeltä.",
       "dismiss": "Sulje vinkki"
     },
     "scheduleAddedAnnouncement": "{{event}} lisätty suunnitelmaasi.",
@@ -224,7 +224,9 @@
     "browse": {
       "allDays": "Kaikki",
       "allDaysAccessibility": "Kaikki päivät, {{count}} päivää",
+      "allDaysAccessibility_one": "Kaikki päivät, {{count}} päivä",
       "dayAccessibility": "{{day}}, {{count}} paneelia",
+      "dayAccessibility_one": "{{day}}, {{count}} paneeli",
       "allTimes": "Kaikki ajat",
       "slotAccessibility": "Paneelit välillä {{start}}–{{end}}",
       "headingSlot": "{{start}}–{{end}}",
@@ -528,8 +530,8 @@
     "eventFound": "{{count}} tapahtuma valmiina tuotavaksi",
     "eventsFound": "{{count}} tapahtumaa valmiina tuotavaksi",
     "feedSource": {
-      "sched": "Sched feed",
-      "generic": "Calendar feed"
+      "sched": "Sched-kalenteri",
+      "generic": "Kalenterisyöte"
     },
     "cancellation": "Tapahtuma peruttiin: {{count}}",
     "cancellations": "Tapahtumia peruttiin: {{count}}",
@@ -613,7 +615,7 @@
       "plus": {},
       "next": "Jatka",
       "practiceNote": "Kokeile tässä. Tämä esimerkki ei muuta conejasi.",
-      "viewsNote": "Ohjelma näyttää ohjelman. Oma suunnitelma sisältää valintasi. Nyt näyttää käynnissä olevat ja seuraavat tapahtumat.",
+      "viewsNote": "Ohjelma-näkymässä näet kaikki tapahtumat ja Oma suunnitelma -näkymässä tallentamasi tapahtumat. Nyt-näkymästä näet, mitä on meneillään ja mitä alkaa seuraavaksi.",
       "emptyPlan": "Ei vielä suunnitelmia. Avaa Ohjelma ja napauta tähteä."
     },
     "getStarted": {
@@ -777,11 +779,12 @@
       "support": "Tuki",
       "helpCenter": "Ohjekeskus",
       "email": "Sähköposti",
-      "copyright": "ConPaws by MrDemonWolf, Inc."
+      "copyright": "ConPaws, kehittäjä MrDemonWolf, Inc."
     },
     "licenses": {
       "detailsTitle": "Lisenssin tiedot",
       "packageCount": "{{count}} pakettia",
+      "packageCount_one": "{{count}} paketti",
       "searchPlaceholder": "Hae paketteja tai lisenssejä",
       "noResultsTitle": "Lisenssejä ei löytynyt",
       "noResultsDescription": "Kokeile toista paketin tai lisenssin nimeä.",

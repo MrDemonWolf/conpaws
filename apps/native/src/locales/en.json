@@ -141,7 +141,7 @@
     "removeFromSchedule": "Remove from my plan",
     "scheduleActionHint": "Updates this panel in your plan.",
     "scheduleHint": {
-      "body": "Tap a panel to add it to your plan. Saved panels show up in the Schedule tab.",
+      "body": "Tap the star next to a panel to save it. Find saved panels in the $t(schedule.title) tab.",
       "dismiss": "Dismiss hint"
     },
     "scheduleAddedAnnouncement": "{{event}} added to your plan.",
@@ -224,7 +224,9 @@
     "browse": {
       "allDays": "All",
       "allDaysAccessibility": "All days, {{count}} days",
+      "allDaysAccessibility_one": "All days, {{count}} day",
       "dayAccessibility": "{{day}}, {{count}} panels",
+      "dayAccessibility_one": "{{day}}, {{count}} panel",
       "allTimes": "All times",
       "slotAccessibility": "Panels between {{start}} and {{end}}",
       "headingSlot": "{{start}}–{{end}}",
@@ -782,6 +784,7 @@
     "licenses": {
       "detailsTitle": "License Details",
       "packageCount": "{{count}} packages",
+      "packageCount_one": "{{count}} package",
       "searchPlaceholder": "Search packages or licenses",
       "noResultsTitle": "No licenses found",
       "noResultsDescription": "Try a different package or license name.",

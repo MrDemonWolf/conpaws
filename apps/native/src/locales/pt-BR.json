@@ -69,7 +69,7 @@
     "removeFromSchedule": "Remover do meu plano",
     "scheduleActionHint": "Atualiza este painel no seu plano.",
     "scheduleHint": {
-      "body": "Toque em um painel para adicioná-lo ao seu plano. Os painéis salvos aparecem na aba Plano.",
+      "body": "Toque na estrela ao lado de um painel para salvá-lo. Veja os painéis salvos na aba “$t(schedule.title)”.",
       "dismiss": "Dispensar dica"
     },
     "scheduleAddedAnnouncement": "{{event}} adicionado ao seu plano.",
@@ -152,7 +152,10 @@
     "browse": {
       "allDays": "Todos",
       "allDaysAccessibility": "Todos os dias, {{count}} dias",
+      "allDaysAccessibility_one": "Todos os dias, {{count}} dia",
       "dayAccessibility": "{{day}}, {{count}} painéis",
+      "dayAccessibility_one": "{{day}}, {{count}} painel",
+      "dayAccessibility_zero": "{{day}}, {{count}} painéis",
       "allTimes": "Todos os horários",
       "slotAccessibility": "Painéis entre {{start}} e {{end}}",
       "headingSlot": "{{start}}–{{end}}",
@@ -456,8 +459,8 @@
     "eventFound": "{{count}} evento pronto para importar",
     "eventsFound": "{{count}} eventos prontos para importar",
     "feedSource": {
-      "sched": "Sched feed",
-      "generic": "Calendar feed"
+      "sched": "Calendário do Sched",
+      "generic": "Feed de calendário"
     },
     "cancellation": "O evento cancelou {{count}} atividade",
     "cancellations": "O evento cancelou {{count}} atividades",
@@ -541,7 +544,7 @@
       "plus": {},
       "next": "Continuar",
       "practiceNote": "Experimente aqui. Este exemplo não altera suas convenções.",
-      "viewsNote": "Programação mostra a programação. Meu plano guarda suas escolhas. Agora mostra os eventos atuais e os próximos.",
+      "viewsNote": "Em “Programação”, você encontra todos os eventos. “Meu plano” reúne os que você salvou. “Agora” mostra o que está acontecendo e o que vem a seguir.",
       "emptyPlan": "Nada planejado ainda. Vá para Programação e toque na estrela."
     },
     "getStarted": {
@@ -705,11 +708,13 @@
       "support": "Suporte",
       "helpCenter": "Central de ajuda",
       "email": "E-mail",
-      "copyright": "ConPaws by MrDemonWolf, Inc."
+      "copyright": "ConPaws, da MrDemonWolf, Inc."
     },
     "licenses": {
       "detailsTitle": "Detalhes da licença",
       "packageCount": "{{count}} pacotes",
+      "packageCount_one": "{{count}} pacote",
+      "packageCount_zero": "{{count}} pacotes",
       "searchPlaceholder": "Buscar pacotes ou licenças",
       "noResultsTitle": "Nenhuma licença encontrada",
       "noResultsDescription": "Tente outro nome de pacote ou licença.",
@@ -850,7 +855,7 @@
       "time": "Fuso horário da convenção",
       "schedule": "Programação",
       "scheduleReady_one": "{{count}} evento · Pronto para baixar",
-      "scheduleReady_other": "{{count}} eventos · Pronto para baixar",
+      "scheduleReady_other": "{{count}} eventos · Prontos para baixar",
       "scheduleNotYet": "Ainda não está no ConPaws",
       "source": "Fonte",
       "sourceValue": "Catálogo ConPaws · revisão {{revision}}",

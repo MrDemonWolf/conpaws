@@ -13,6 +13,7 @@ import { SUPPORTED_LANGUAGES } from "@/lib/supported-locales";
  * A catalog's `{{minutes}}` is the table's `%@`.
  */
 const WATCH_FIELDS = {
+  scheduleTitle: "schedule.title",
   aboutThisPanel: "convention.panel.about",
   removeFromPlan: "convention.removeFromSchedule",
   addToPlan: "convention.addToSchedule",
@@ -100,6 +101,23 @@ describe("Watch strings copied from the app catalogs", () => {
   it("declares every field on ConPawsStrings", () => {
     for (const field of Object.keys(WATCH_FIELDS)) {
       expect(swift).toMatch(new RegExp(`^ {2}let ${field}: String$`, "m"));
+    }
+  });
+
+  // VoiceOver can say the start time before the event name. Both still
+  // need to be present, even when the language changes their order.
+  const formats = [...swift.matchAll(/^ {2}let (\w+Format): String$/gm)];
+  function argumentsFor(language: string, field: string) {
+    const value = swiftValue(byLanguage.get(language) ?? "", field);
+    return value?.match(/%(?:\d+\$)?@/g)?.sort();
+  }
+
+  it.each(SUPPORTED_LANGUAGES)("%s preserves Watch arguments", (code) => {
+    expect(formats.length).toBeGreaterThan(0);
+    for (const [, field] of formats) {
+      const expected = argumentsFor("en", field);
+      expect(expected, field).toBeDefined();
+      expect(argumentsFor(code, field), field).toEqual(expected);
     }
   });
 

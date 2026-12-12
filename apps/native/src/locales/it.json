@@ -141,7 +141,7 @@
     "removeFromSchedule": "Rimuovi dal mio piano",
     "scheduleActionHint": "Aggiorna questo panel nel tuo piano.",
     "scheduleHint": {
-      "body": "Tocca un panel per aggiungerlo al tuo piano. I panel salvati compaiono nella scheda Piano.",
+      "body": "Tocca la stella accanto a un panel per salvarlo. Trovi i panel salvati nella scheda «$t(schedule.title)».",
       "dismiss": "Chiudi suggerimento"
     },
     "scheduleAddedAnnouncement": "{{event}} aggiunto al tuo piano.",
@@ -224,7 +224,9 @@
     "browse": {
       "allDays": "Tutti",
       "allDaysAccessibility": "Tutti i giorni, {{count}} giorni",
+      "allDaysAccessibility_one": "Tutti i giorni, {{count}} giorno",
       "dayAccessibility": "{{day}}, {{count}} panel",
+      "dayAccessibility_one": "{{day}}, {{count}} panel",
       "allTimes": "Tutti gli orari",
       "slotAccessibility": "Panel tra le {{start}} e le {{end}}",
       "headingSlot": "{{start}}–{{end}}",
@@ -528,8 +530,8 @@
     "eventFound": "{{count}} evento pronto da importare",
     "eventsFound": "{{count}} eventi pronti da importare",
     "feedSource": {
-      "sched": "Sched feed",
-      "generic": "Calendar feed"
+      "sched": "Calendario di Sched",
+      "generic": "Feed del calendario"
     },
     "cancellation": "La convention ha annullato {{count}} evento",
     "cancellations": "La convention ha annullato {{count}} eventi",
@@ -613,7 +615,7 @@
       "plus": {},
       "next": "Continua",
       "practiceNote": "Prova qui. Questo esempio non modifica le tue convention.",
-      "viewsNote": "Programma mostra il programma. Il mio piano contiene le tue scelte. Adesso mostra gli eventi in corso e i prossimi.",
+      "viewsNote": "In «Programma» trovi tutti gli eventi e in «Il mio piano» quelli che hai salvato. «Adesso» mostra gli eventi in corso e quelli in arrivo.",
       "emptyPlan": "Non hai ancora pianificato nulla. Vai su Programma e tocca la stella."
     },
     "getStarted": {
@@ -777,11 +779,12 @@
       "support": "Supporto",
       "helpCenter": "Centro assistenza",
       "email": "E-mail",
-      "copyright": "ConPaws by MrDemonWolf, Inc."
+      "copyright": "ConPaws di MrDemonWolf, Inc."
     },
     "licenses": {
       "detailsTitle": "Dettagli della licenza",
       "packageCount": "{{count}} pacchetti",
+      "packageCount_one": "{{count}} pacchetto",
       "searchPlaceholder": "Cerca pacchetti o licenze",
       "noResultsTitle": "Nessuna licenza trovata",
       "noResultsDescription": "Prova con un altro nome di pacchetto o licenza.",

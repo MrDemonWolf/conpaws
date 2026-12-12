@@ -69,7 +69,7 @@
     "removeFromSchedule": "移出我的計畫",
     "scheduleActionHint": "更新這場活動在計畫中的狀態。",
     "scheduleHint": {
-      "body": "點一下活動即可加入計畫。收藏的活動會顯示在「計畫」分頁。",
+      "body": "點一下活動旁的星號即可收藏。已收藏的活動會顯示在「$t(schedule.title)」分頁。",
       "dismiss": "關閉提示"
     },
     "scheduleAddedAnnouncement": "{{event}}已加入你的計畫。",
@@ -152,7 +152,9 @@
     "browse": {
       "allDays": "全部",
       "allDaysAccessibility": "全部日期，共 {{count}} 天",
+      "allDaysAccessibility_one": "全部日期，共 {{count}} 天",
       "dayAccessibility": "{{day}}，{{count}} 場活動",
+      "dayAccessibility_one": "{{day}}，{{count}} 場活動",
       "allTimes": "所有時段",
       "slotAccessibility": "{{start}} 到 {{end}} 之間的活動",
       "headingSlot": "{{start}}–{{end}}",
@@ -456,8 +458,8 @@
     "eventFound": "{{count}} 個活動可匯入",
     "eventsFound": "{{count}} 個活動可匯入",
     "feedSource": {
-      "sched": "Sched feed",
-      "generic": "Calendar feed"
+      "sched": "Sched 行事曆來源",
+      "generic": "行事曆來源"
     },
     "cancellation": "展會已取消 {{count}} 個活動",
     "cancellations": "展會已取消 {{count}} 個活動",
@@ -705,11 +707,12 @@
       "support": "支援",
       "helpCenter": "說明中心",
       "email": "電子郵件",
-      "copyright": "ConPaws by MrDemonWolf, Inc."
+      "copyright": "ConPaws 由 MrDemonWolf, Inc. 開發。"
     },
     "licenses": {
       "detailsTitle": "授權詳細資訊",
       "packageCount": "{{count}} 個套件",
+      "packageCount_one": "{{count}} 個套件",
       "searchPlaceholder": "搜尋套件或授權",
       "noResultsTitle": "找不到授權",
       "noResultsDescription": "請換一個套件或授權名稱試試。",

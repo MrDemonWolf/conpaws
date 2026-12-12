@@ -141,7 +141,7 @@
     "removeFromSchedule": "Eltávolítás a tervemből",
     "scheduleActionHint": "Frissíti ezt a panelt a tervedben.",
     "scheduleHint": {
-      "body": "Koppints egy panelre, hogy hozzáadd a tervedhez. A mentett panelek a Terv fülön jelennek meg.",
+      "body": "A mentéshez koppints a panel melletti csillagra. A mentett paneleket a „$t(schedule.title)” lapon találod.",
       "dismiss": "Tipp bezárása"
     },
     "scheduleAddedAnnouncement": "{{event}} hozzáadva a tervedhez.",
@@ -224,7 +224,9 @@
     "browse": {
       "allDays": "Mind",
       "allDaysAccessibility": "Minden nap, {{count}} nap",
+      "allDaysAccessibility_one": "Minden nap, {{count}} nap",
       "dayAccessibility": "{{day}}, {{count}} panel",
+      "dayAccessibility_one": "{{day}}, {{count}} panel",
       "allTimes": "Minden időpont",
       "slotAccessibility": "Panelek {{start}} és {{end}} között",
       "headingSlot": "{{start}}–{{end}}",
@@ -407,7 +409,7 @@
       "success": "{{name}} archiválva.",
       "errorTitle": "A cont nem sikerült archiválni",
       "errorMessage": "Semmi sem lett archiválva. Próbáld újra.",
-      "showConventions": "Archivált találkozók megjelenítése"
+      "showConventions": "Archivált conok megjelenítése"
     },
     "unarchive": {
       "success": "{{name}} visszaállítva az archívumból.",
@@ -525,19 +527,19 @@
     "couldNotLoad": "A programot nem sikerült betölteni",
     "importedConvention": "Importált con",
     "preview": "Előnézet",
-    "eventFound": "{{count}} program importálásra kész",
-    "eventsFound": "{{count}} program importálásra kész",
+    "eventFound": "{{count}} esemény importálásra kész",
+    "eventsFound": "{{count}} esemény importálásra kész",
     "feedSource": {
-      "sched": "Sched feed",
-      "generic": "Calendar feed"
+      "sched": "Sched-naptár",
+      "generic": "Naptárforrás"
     },
-    "cancellation": "A rendezvény {{count}} programot törölt",
-    "cancellations": "A rendezvény {{count}} programot törölt",
+    "cancellation": "A szervezők {{count}} eseményt töröltek",
+    "cancellations": "A szervezők {{count}} eseményt töröltek",
     "emptyUpdateTitle": "Nincsenek aktív események",
     "emptyUpdateMessage": "Mielőtt bármi megváltozna, láthatod az eltávolítások pontos számát.",
     "categories": "Kategóriák",
-    "categoryEvent": "{{name}} · {{count}} program",
-    "categoryEvents": "{{name}} · {{count}} program",
+    "categoryEvent": "{{name}} · {{count}} esemény",
+    "categoryEvents": "{{name}} · {{count}} esemény",
     "importEvent": "{{count}} esemény importálása",
     "importEvents": "{{count}} esemény importálása",
     "importing": "Importálás...",
@@ -557,7 +559,7 @@
       "invalidUrl": "Ez nem tűnik programlinknek. Illessz be egy Sched-címet, egy .ics-linket vagy egy webcal://-linket.",
       "reversedSchedUrl": "A Sched-címek fordítva vannak. Próbáld inkább ezt: {{suggestion}}.",
       "network": "A ConPaws nem érte el a hivatkozást. Ellenőrizd a címet, majd a kapcsolatot.",
-      "invalidResponse": "Ez a hivatkozás weboldalt nyit meg, nem naptárfájlt. A convent programoldalán keresd az Exportálás, Feliratkozás vagy Hozzáadás a naptárhoz lehetőséget.",
+      "invalidResponse": "Ez a hivatkozás weboldalt nyit meg, nem naptárfájlt. A rendezvény programoldalán keresd az Exportálás, Feliratkozás vagy Hozzáadás a naptárhoz lehetőséget.",
       "tooLarge": "Ez a program túl nagy az importáláshoz. A conok programjai általában jóval 8 MB alatt maradnak — ellenőrizd, hogy a link a programra mutat-e, nem pedig egy teljes archívumra.",
       "noEvents": "Ebben a naptárfájlban nem található esemény.",
       "parse": "Ezt a naptárt nem sikerült biztonságosan feldolgozni.",
@@ -613,7 +615,7 @@
       "plus": {},
       "next": "Tovább",
       "practiceNote": "Próbáld ki itt. Ez a minta nem módosítja a rendezvényeidet.",
-      "viewsNote": "A Program a programot mutatja. A Tervem a választásaidat tárolja. A Most az aktuális és következő eseményeket mutatja.",
+      "viewsNote": "A „Program” nézetben az összes eseményt láthatod, a „Tervem” nézetben pedig a mentett eseményeket. A „Most” mutatja, mi zajlik éppen, és mi következik.",
       "emptyPlan": "Még nincs terved. Nyisd meg a Program nézetet, és koppints a csillagra."
     },
     "getStarted": {
@@ -777,11 +779,12 @@
       "support": "Támogatás",
       "helpCenter": "Súgóközpont",
       "email": "E-mail",
-      "copyright": "ConPaws by MrDemonWolf, Inc."
+      "copyright": "A ConPaws fejlesztője a MrDemonWolf, Inc."
     },
     "licenses": {
       "detailsTitle": "Licenc részletei",
       "packageCount": "{{count}} csomag",
+      "packageCount_one": "{{count}} csomag",
       "searchPlaceholder": "Csomagok vagy licencek keresése",
       "noResultsTitle": "Nem található licenc",
       "noResultsDescription": "Próbálj másik csomag- vagy licencnevet.",

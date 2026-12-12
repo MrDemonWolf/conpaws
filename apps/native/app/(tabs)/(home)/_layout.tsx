@@ -62,7 +62,10 @@ export default function HomeLayout() {
           title: t("home.title"),
         }}
       />
-      <Stack.Screen name="convention/[id]" options={{ title: "Convention" }} />
+      <Stack.Screen
+        name="convention/[id]"
+        options={{ title: t("convention.loadingTitle") }}
+      />
       <Stack.Screen
         name="convention/find"
         options={{ title: t("catalog.title") }}

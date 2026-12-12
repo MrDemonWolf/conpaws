@@ -35,7 +35,7 @@
       "time": "Zona horaria de la convención",
       "schedule": "Horario",
       "scheduleReady_one": "{{count}} evento · Listo para descargar",
-      "scheduleReady_other": "{{count}} eventos · Listo para descargar",
+      "scheduleReady_other": "{{count}} eventos · Listos para descargar",
       "scheduleNotYet": "Aún no está en ConPaws",
       "source": "Fuente",
       "sourceValue": "Catálogo de ConPaws · revisión {{revision}}",
@@ -141,7 +141,7 @@
     "removeFromSchedule": "Quitar de mi plan",
     "scheduleActionHint": "Actualiza este panel en tu plan.",
     "scheduleHint": {
-      "body": "Toca un panel para agregarlo a tu plan. Los paneles guardados aparecen en la pestaña Plan.",
+      "body": "Toca la estrella junto a un panel para guardarlo. Verás los paneles guardados en la pestaña «$t(schedule.title)».",
       "dismiss": "Descartar aviso"
     },
     "scheduleAddedAnnouncement": "{{event}} agregado a tu plan.",
@@ -224,7 +224,9 @@
     "browse": {
       "allDays": "Todos",
       "allDaysAccessibility": "Todos los días, {{count}} días",
+      "allDaysAccessibility_one": "Todos los días, {{count}} día",
       "dayAccessibility": "{{day}}, {{count}} paneles",
+      "dayAccessibility_one": "{{day}}, {{count}} panel",
       "allTimes": "Todas las horas",
       "slotAccessibility": "Paneles entre las {{start}} y las {{end}}",
       "headingSlot": "{{start}}–{{end}}",
@@ -528,8 +530,8 @@
     "eventFound": "{{count}} evento listo para importar",
     "eventsFound": "{{count}} eventos listos para importar",
     "feedSource": {
-      "sched": "Sched feed",
-      "generic": "Calendar feed"
+      "sched": "Calendario de Sched",
+      "generic": "Fuente de calendario"
     },
     "cancellation": "La convención canceló {{count}} evento",
     "cancellations": "La convención canceló {{count}} eventos",
@@ -613,7 +615,7 @@
       "plus": {},
       "next": "Continuar",
       "practiceNote": "Pruébalo aquí. Este ejemplo no cambiará tus convenciones.",
-      "viewsNote": "Programa muestra el programa. Mi plan contiene tus elecciones. Ahora muestra lo que está pasando y lo que sigue.",
+      "viewsNote": "En «Programa» verás todos los eventos y en «Mi plan», los que guardaste. «Ahora» muestra los que están en curso y los próximos.",
       "emptyPlan": "Todavía no hay nada planeado. Ve a Programa y toca la estrella."
     },
     "getStarted": {
@@ -777,11 +779,12 @@
       "support": "Soporte",
       "helpCenter": "Centro de ayuda",
       "email": "Correo electrónico",
-      "copyright": "ConPaws by MrDemonWolf, Inc."
+      "copyright": "ConPaws de MrDemonWolf, Inc."
     },
     "licenses": {
       "detailsTitle": "Detalles de la licencia",
       "packageCount": "{{count}} paquetes",
+      "packageCount_one": "{{count}} paquete",
       "searchPlaceholder": "Buscar paquetes o licencias",
       "noResultsTitle": "No se encontraron licencias",
       "noResultsDescription": "Prueba con otro nombre de paquete o licencia.",

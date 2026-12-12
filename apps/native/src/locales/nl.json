@@ -69,7 +69,7 @@
     "removeFromSchedule": "Uit mijn plan verwijderen",
     "scheduleActionHint": "Werkt dit panel in je plan bij.",
     "scheduleHint": {
-      "body": "Tik op een panel om het aan je plan toe te voegen. Bewaarde panels verschijnen op het tabblad Plan.",
+      "body": "Tik op de ster naast een panel om het te bewaren. Je vindt je bewaarde panels op het tabblad ‘$t(schedule.title)’.",
       "dismiss": "Tip verbergen"
     },
     "scheduleAddedAnnouncement": "{{event}} toegevoegd aan je plan.",
@@ -114,7 +114,7 @@
     },
     "ageRatings": {
       "teen": "13+ Tiener",
-      "mature": "17+ Mature",
+      "mature": "Vanaf 17 jaar",
       "adult": "18+ Volwassen"
     },
     "nameTooLong": "Houd de naam op {{max}} tekens of minder.",
@@ -152,7 +152,9 @@
     "browse": {
       "allDays": "Alle",
       "allDaysAccessibility": "Alle dagen, {{count}} dagen",
+      "allDaysAccessibility_one": "Alle dagen, {{count}} dag",
       "dayAccessibility": "{{day}}, {{count}} panels",
+      "dayAccessibility_one": "{{day}}, {{count}} panel",
       "allTimes": "Alle tijden",
       "slotAccessibility": "Panels tussen {{start}} en {{end}}",
       "headingSlot": "{{start}}–{{end}}",
@@ -453,19 +455,19 @@
     "couldNotLoad": "Rooster kon niet worden geladen",
     "importedConvention": "Geïmporteerde conventie",
     "preview": "Voorbeeld",
-    "eventFound": "{{count}} programmaonderdeel klaar om te importeren",
-    "eventsFound": "{{count}} programmaonderdelen klaar om te importeren",
+    "eventFound": "{{count}} evenement klaar om te importeren",
+    "eventsFound": "{{count}} evenementen klaar om te importeren",
     "feedSource": {
-      "sched": "Sched feed",
-      "generic": "Calendar feed"
+      "sched": "Sched-agenda",
+      "generic": "Agendafeed"
     },
-    "cancellation": "{{count}} programmaonderdeel is geannuleerd door de conventie",
-    "cancellations": "{{count}} programmaonderdelen zijn geannuleerd door de conventie",
+    "cancellation": "De organisator heeft {{count}} evenement geannuleerd",
+    "cancellations": "De organisator heeft {{count}} evenementen geannuleerd",
     "emptyUpdateTitle": "Geen actieve evenementen",
     "emptyUpdateMessage": "Je controleert het exacte aantal verwijderingen voordat er iets verandert.",
     "categories": "Categorieën",
-    "categoryEvent": "{{name}} · {{count}} onderdeel",
-    "categoryEvents": "{{name}} · {{count}} onderdelen",
+    "categoryEvent": "{{name}} · {{count}} evenement",
+    "categoryEvents": "{{name}} · {{count}} evenementen",
     "importEvent": "{{count}} evenement importeren",
     "importEvents": "{{count}} evenementen importeren",
     "importing": "Importeren...",
@@ -541,7 +543,7 @@
       "plus": {},
       "next": "Doorgaan",
       "practiceNote": "Probeer het hier. Dit voorbeeld verandert je conventies niet.",
-      "viewsNote": "Programma toont het programma. Mijn plan bevat je keuzes. Nu toont wat er bezig is en wat hierna komt.",
+      "viewsNote": "In ‘Programma’ zie je alle evenementen en in ‘Mijn plan’ je eigen selectie. ‘Nu’ laat zien wat er bezig is en wat er daarna komt.",
       "emptyPlan": "Nog niets gepland. Ga naar Programma en tik op de ster."
     },
     "getStarted": {
@@ -705,11 +707,12 @@
       "support": "Ondersteuning",
       "helpCenter": "Helpcentrum",
       "email": "E-mail",
-      "copyright": "ConPaws by MrDemonWolf, Inc."
+      "copyright": "ConPaws van MrDemonWolf, Inc."
     },
     "licenses": {
       "detailsTitle": "Licentiedetails",
       "packageCount": "{{count}} pakketten",
+      "packageCount_one": "{{count}} pakket",
       "searchPlaceholder": "Pakketten of licenties zoeken",
       "noResultsTitle": "Geen licenties gevonden",
       "noResultsDescription": "Probeer een andere pakket- of licentienaam.",
@@ -849,7 +852,7 @@
       "dates": "Datums",
       "time": "Tijdzone van de conventie",
       "schedule": "Programma",
-      "scheduleReady_one": "{{count}} evenementen · Klaar om te downloaden",
+      "scheduleReady_one": "{{count}} evenement · Klaar om te downloaden",
       "scheduleReady_other": "{{count}} evenementen · Klaar om te downloaden",
       "scheduleNotYet": "Nog niet in ConPaws",
       "source": "Bron",

@@ -69,7 +69,7 @@
     "removeFromSchedule": "내 일정에서 제거",
     "scheduleActionHint": "내 일정에서 이 패널을 업데이트해요.",
     "scheduleHint": {
-      "body": "패널을 탭해 내 일정에 추가하세요. 저장한 패널은 일정 탭에 표시돼요.",
+      "body": "패널 옆의 별을 눌러 저장하세요. 저장한 패널은 ‘$t(schedule.title)’ 탭에서 볼 수 있어요.",
       "dismiss": "안내 닫기"
     },
     "scheduleAddedAnnouncement": "{{event}}을(를) 일정에 추가했어요.",
@@ -152,7 +152,9 @@
     "browse": {
       "allDays": "전체",
       "allDaysAccessibility": "전체 날짜, {{count}}일",
+      "allDaysAccessibility_one": "전체 날짜, {{count}}일",
       "dayAccessibility": "{{day}}, 패널 {{count}}개",
+      "dayAccessibility_one": "{{day}}, 패널 {{count}}개",
       "allTimes": "모든 시간",
       "slotAccessibility": "{{start}}부터 {{end}} 사이의 패널",
       "headingSlot": "{{start}}–{{end}}",
@@ -456,8 +458,8 @@
     "eventFound": "가져올 수 있는 이벤트 {{count}}개",
     "eventsFound": "가져올 수 있는 이벤트 {{count}}개",
     "feedSource": {
-      "sched": "Sched feed",
-      "generic": "Calendar feed"
+      "sched": "Sched 피드",
+      "generic": "캘린더 피드"
     },
     "cancellation": "컨벤션이 취소한 이벤트 {{count}}개",
     "cancellations": "컨벤션이 취소한 이벤트 {{count}}개",
@@ -541,8 +543,8 @@
       "plus": {},
       "next": "계속",
       "practiceNote": "여기서 연습해 보세요. 이 예시는 실제 컨벤션을 변경하지 않습니다.",
-      "viewsNote": "프로그램는 전체 일정을, 내 일정은 선택한 일정을, 지금은 진행 중인 이벤트와 다음 이벤트를 보여줍니다.",
-      "emptyPlan": "아직 계획이 없어요. 프로그램로 가서 별을 눌러보세요."
+      "viewsNote": "‘프로그램’에서는 전체 일정을, ‘내 일정’에서는 저장한 이벤트를 볼 수 있어요. ‘지금’에서는 진행 중인 이벤트와 다음 이벤트를 확인할 수 있어요.",
+      "emptyPlan": "아직 저장한 이벤트가 없어요. ‘프로그램’에서 별을 눌러 보세요."
     },
     "getStarted": {
       "title": "원할 때 받는 알림.",
@@ -705,11 +707,12 @@
       "support": "지원",
       "helpCenter": "고객 지원",
       "email": "이메일",
-      "copyright": "ConPaws by MrDemonWolf, Inc."
+      "copyright": "ConPaws 개발사: MrDemonWolf, Inc."
     },
     "licenses": {
       "detailsTitle": "라이선스 상세 정보",
       "packageCount": "패키지 {{count}}개",
+      "packageCount_one": "패키지 {{count}}개",
       "searchPlaceholder": "패키지 또는 라이선스 검색",
       "noResultsTitle": "라이선스를 찾지 못했어요",
       "noResultsDescription": "다른 패키지나 라이선스 이름으로 검색해 보세요.",
