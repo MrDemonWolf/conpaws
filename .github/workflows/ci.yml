@@ -265,7 +265,9 @@ jobs:
         working-directory: apps/native
 
       - name: Validate native config plugins
-        run: bunx expo prebuild --clean --no-install
+        run: |
+          bunx expo prebuild --clean --no-install
+          cmp templates/IDETemplateMacros.plist ios/ConPaws.xcodeproj/xcshareddata/IDETemplateMacros.plist
         working-directory: apps/native
         env:
           EXPO_NO_GIT_STATUS: "1"
@@ -273,7 +275,9 @@ jobs:
       # Reapplying plugins must preserve all Apple targets and their build
       # configurations. A clean-only check missed apple-targets issue #201.
       - name: Check repeated native prebuild
-        run: bun run prebuild --no-install
+        run: |
+          bun run prebuild --no-install
+          cmp templates/IDETemplateMacros.plist ios/ConPaws.xcodeproj/xcshareddata/IDETemplateMacros.plist
         working-directory: apps/native
         env:
           EXPO_NO_GIT_STATUS: "1"
