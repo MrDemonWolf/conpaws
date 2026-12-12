@@ -450,10 +450,13 @@ try {
         )
           problems.push("#features lands under the sticky header");
 
-        if (layout.width < 1024) {
+        const menuTrigger = page.locator(
+          'header button[aria-haspopup="dialog"]',
+        );
+        if (await menuTrigger.isVisible()) {
           // The translated header strings live in the closed drawer; open it
           // and its language list, then measure only what the drawer shows.
-          await page.locator('header button[aria-haspopup="dialog"]').click();
+          await menuTrigger.click();
           const language = page.locator("header dialog[open] details");
           await language.evaluate((details) => {
             (details as HTMLDetailsElement).open = true;
@@ -703,6 +706,30 @@ try {
       `Brand samples stay square and fit at 320px with a ${size}px root font`,
     );
   }
+  // Resizing text alone can hide the menu button. Restore keyboard focus
+  // and page scrolling when the wider navigation takes its place.
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await menu.click();
+  assert(
+    await dialog.isVisible(),
+    "Enlarged tablet navigation uses the drawer",
+  );
+  await page.evaluate(() => {
+    document.documentElement.style.removeProperty("font-size");
+  });
+  await dialog.waitFor({ state: "hidden" });
+  await page.waitForFunction(
+    () =>
+      document.activeElement === document.querySelector("header a") &&
+      document.body.style.overflow !== "hidden" &&
+      document.documentElement.style.overflow !== "hidden",
+  );
+  assert(
+    !(await menu.isVisible()),
+    "Regular tablet text restores desktop navigation",
+  );
+
+  await page.setViewportSize({ width: 320, height: 568 });
   await page.goto(new URL("/privacy", origin).href);
   await page.evaluate(prepareTextScale, 2);
   const table = page.locator("div[tabindex='0']:has(> table a)").first();

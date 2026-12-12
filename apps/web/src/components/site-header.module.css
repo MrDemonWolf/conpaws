@@ -1,4 +1,5 @@
 .header {
+  container: site-header / inline-size;
   position: sticky;
   inset-block-start: 0;
   z-index: var(--z-index-nav, 40);
@@ -263,7 +264,9 @@
   }
 }
 
-@media (min-width: 64rem) {
+/* Size the navigation against the header's text. At double size, full
+ * desktop controls could otherwise take up almost half a tablet screen. */
+@container site-header (min-width: 64em) {
   .inner {
     min-height: 76px;
   }

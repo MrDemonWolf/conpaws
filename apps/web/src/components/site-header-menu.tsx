@@ -53,16 +53,22 @@ export function SiteHeaderMenu({
   // already scrolled with the CSS fallback by the time this runs, so re-apply
   // it once; reloads and history navigation keep their restored position.
   useEffect(() => {
-    const header = trigger.current?.closest("header");
-    if (!header) return;
+    const button = trigger.current;
+    const header = button?.closest("header");
+    if (!button || !header) return;
     const root = document.documentElement;
-    const updateHeaderHeight = () => {
+    const syncHeader = () => {
+      // A font change can switch navigation modes without a window resize.
+      if (dialog.current?.open && !button.getClientRects().length) {
+        focusAfterClose.current = header.querySelector("a");
+        dialog.current.close();
+      }
       const height = `${Math.ceil(header.getBoundingClientRect().height)}px`;
       if (root.style.getPropertyValue("--site-header-height") !== height) {
         root.style.setProperty("--site-header-height", height);
       }
     };
-    updateHeaderHeight();
+    syncHeader();
     const [navigation] = performance.getEntriesByType("navigation");
     if (
       navigation instanceof PerformanceNavigationTiming &&
@@ -70,8 +76,9 @@ export function SiteHeaderMenu({
     ) {
       fragmentTarget()?.scrollIntoView({ block: "start", behavior: "instant" });
     }
-    const observer = new ResizeObserver(updateHeaderHeight);
+    const observer = new ResizeObserver(syncHeader);
     observer.observe(header);
+    observer.observe(button);
     return () => {
       observer.disconnect();
       root.style.removeProperty("--site-header-height");
@@ -84,16 +91,7 @@ export function SiteHeaderMenu({
     const bodyOverflow = document.body.style.overflow;
     document.documentElement.style.overflow = "hidden";
     document.body.style.overflow = "hidden";
-    const desktop = window.matchMedia("(min-width: 64rem)");
-    const closeOnDesktop = () => {
-      if (!desktop.matches) return;
-      focusAfterClose.current =
-        trigger.current?.closest("header")?.querySelector("a") ?? null;
-      dialog.current?.close();
-    };
-    desktop.addEventListener("change", closeOnDesktop);
     return () => {
-      desktop.removeEventListener("change", closeOnDesktop);
       document.documentElement.style.overflow = htmlOverflow;
       document.body.style.overflow = bodyOverflow;
       const target = focusAfterClose.current ?? trigger.current;
