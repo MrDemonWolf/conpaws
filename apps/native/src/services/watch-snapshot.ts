@@ -436,7 +436,11 @@ function fitSavedSchedule(
   snapshot: WidgetSnapshot & ReturnType<typeof handledReceipts>,
   nowMs: number,
 ): string {
-  const output = { ...snapshot, conventions: [] as WatchConventionSnapshot[] };
+  const output = {
+    ...snapshot,
+    savedPlanTruncated: true,
+    conventions: [] as WatchConventionSnapshot[],
+  };
   const bytes = (value: unknown) => utf8ByteLength(JSON.stringify(value));
   // Actual command ids are UUIDs. Even malformed, long receipts must not
   // block the transfer. Keep the ids ahead of the optional reasons.
@@ -613,7 +617,11 @@ export function withWatchExtras(
     );
   });
 
-  const serialize = () => JSON.stringify({ ...base, ...handled, conventions });
+  // Missing saved or withdrawn rows can otherwise look like a successful
+  // removal on the Watch. Dropping summaries or unsaved options is harmless.
+  let savedPlanTruncated: true | undefined;
+  const serialize = () =>
+    JSON.stringify({ ...base, ...handled, savedPlanTruncated, conventions });
   let json = serialize();
   const overBy = () => utf8ByteLength(json) - maxBytes;
   if (overBy() <= 0) return json;
@@ -637,14 +645,15 @@ export function withWatchExtras(
 
   // A withdrawn panel that is over only strikes a line through what already
   // happened today; every option is still to come.
-  conventions = conventions.map((convention) =>
-    convention.withdrawn
-      ? withWithdrawn(
-          convention,
-          convention.withdrawn.filter((event) => !hasEnded(event, nowMs)),
-        )
-      : convention,
-  );
+  conventions = conventions.map((convention) => {
+    if (!convention.withdrawn) return convention;
+    const kept = convention.withdrawn.filter(
+      (event) => !hasEnded(event, nowMs),
+    );
+    if (kept.length === convention.withdrawn.length) return convention;
+    savedPlanTruncated = true;
+    return withWithdrawn(convention, kept);
+  });
   json = serialize();
 
   // Latest start first across every convention: the Watch shows the current
@@ -688,6 +697,8 @@ export function withWatchExtras(
   // Last, the withdrawn panels still to come: each is one short row, and it
   // is what keeps the wearer from walking to an empty room. Without them the
   // Watch drops the panel unmarked, as it did before they were sent.
+  if (conventions.some((convention) => convention.withdrawn?.length))
+    savedPlanTruncated = true;
   conventions = conventions.map((convention) => withWithdrawn(convention, []));
   json = serialize();
   if (utf8ByteLength(json) <= WATCH_PAYLOAD_MAX_BYTES) return json;

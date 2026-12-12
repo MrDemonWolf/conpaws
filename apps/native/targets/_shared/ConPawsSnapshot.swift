@@ -15,6 +15,9 @@ struct ConPawsSnapshot: Codable, Sendable {
   let conventions: [ConPawsConventionSnapshot]
   /// Optional so snapshots from older app versions keep using the device clock.
   var timeFormat: String?
+  /// The phone had to omit saved or withdrawn rows to fit the transfer.
+  /// Older payloads omit the key and retain their original settlement rules.
+  var savedPlanTruncated: Bool?
   /// Watch commands the phone has finished with in the last day, whatever the
   /// outcome. A tap the phone declined never shows up as a change, so this is
   /// what frees its button. iOS payloads only; optional, so every older
@@ -40,7 +43,9 @@ struct ConPawsSnapshot: Codable, Sendable {
       schemaVersion: 1,
       generatedAtMs: 0,
       localeIdentifier: localeIdentifier,
-      conventions: []
+      conventions: [],
+      // Missing or unreadable storage is no evidence that a removal landed.
+      savedPlanTruncated: true
     )
   }
 
@@ -85,6 +90,7 @@ struct ConPawsSnapshot: Codable, Sendable {
 
   func filteringInvalidRecords() -> ConPawsSnapshot {
     var seenConventions = Set<String>()
+    var truncated = savedPlanTruncated
     let validConventions = conventions.compactMap { convention -> ConPawsConventionSnapshot? in
       guard seenConventions.insert(convention.id).inserted,
         !convention.id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
@@ -106,6 +112,9 @@ struct ConPawsSnapshot: Codable, Sendable {
           seenEvents.insert(row.id).inserted && row.status != nil && Self.isValid(row.event)
         }
       }
+      if events.count != convention.events.count || withdrawn?.count != convention.withdrawn?.count {
+        truncated = true
+      }
       // Options pass the same checks, and continue the same id set: an option
       // repeating a saved event would offer to add what is already planned.
       let options = convention.options.map { options in
@@ -120,8 +129,10 @@ struct ConPawsSnapshot: Codable, Sendable {
         withdrawn: withdrawn
       )
     }
+    if validConventions.count != conventions.count { truncated = true }
     return ConPawsSnapshot(schemaVersion: schemaVersion, generatedAtMs: generatedAtMs,
       localeIdentifier: localeIdentifier, conventions: validConventions, timeFormat: timeFormat,
+      savedPlanTruncated: truncated,
       handledCommandIds: handledCommandIds, commandOutcomes: commandOutcomes)
   }
 
@@ -147,7 +158,7 @@ struct ConPawsConventionSnapshot: Codable, Identifiable, Hashable, Sendable {
   let startAtMs: Double
   let endAtMs: Double
   let timeZoneIdentifier: String
-  let dateRangeLabel: String
+  var dateRangeLabel: String
   let events: [ConPawsEventSnapshot]
   /// Unsaved panels the Watch may offer to add: the next six hours of them
   /// when the snapshot was made, soonest first. Sent by the iOS app only, so
@@ -478,22 +489,22 @@ struct ConPawsWatchCommand: Codable, Hashable, Sendable {
   /// declined is only ever settled by the list; the effect check covers an
   /// app that does not send one.
   func isSettled(by snapshot: ConPawsSnapshot) -> Bool {
-    snapshot.handledCommandIds?.contains(id) == true || isShown(in: snapshot)
+    snapshot.handledCommandIds?.contains(id) == true || isShown(in: snapshot) == true
   }
 
-  /// Whether `snapshot` already shows what this command asked for: the event
-  /// among the convention's saved events after a save, gone from them after a
-  /// remove. A withdrawn panel is still saved.
-  func isShown(in snapshot: ConPawsSnapshot) -> Bool {
-    let isSaved = snapshot.conventions.contains { convention in
-      convention.id == conventionId
-        && (convention.events.contains { $0.id == eventId }
-          || convention.withdrawn?.contains { $0.id == eventId } == true)
+  /// Nil when the transfer might have dropped this row. A withdrawn panel
+  /// is still saved, and a row offered as an option is explicitly unsaved.
+  func isShown(in snapshot: ConPawsSnapshot) -> Bool? {
+    let convention = snapshot.conventions.first { $0.id == conventionId }
+    if convention?.events.contains(where: { $0.id == eventId }) == true
+      || convention?.withdrawn?.contains(where: { $0.id == eventId }) == true
+    {
+      return action == .save
     }
-    switch action {
-    case .save: return isSaved
-    case .remove: return !isSaved
-    }
+    if snapshot.savedPlanTruncated == true,
+      convention?.options?.contains(where: { $0.id == eventId }) != true
+    { return nil }
+    return action == .remove
   }
 }
 

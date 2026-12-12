@@ -131,6 +131,7 @@ function savedSnapshot(rows: readonly ConventionEvent[]): WidgetSnapshot {
 
 function parse(json: string): {
   presentation?: unknown;
+  savedPlanTruncated?: true;
   conventions: WatchConventionSnapshot[];
 } {
   return JSON.parse(json);
@@ -763,6 +764,7 @@ describe("withWatchExtras", () => {
       expect(Buffer.byteLength(android)).toBeGreaterThan(
         WATCH_PAYLOAD_MAX_BYTES,
       );
+      expect(parse(android)).not.toHaveProperty("savedPlanTruncated");
       const sent = withWatchExtras(snapshot, source, {
         os: "ios",
         nowMs: NOW,
@@ -775,6 +777,7 @@ describe("withWatchExtras", () => {
       );
       expect(JSON.parse(sent)).toMatchObject({
         schemaVersion: 2,
+        savedPlanTruncated: true,
         handledCommandIds: ["save"],
         commandOutcomes: { save: "applied" },
       });
@@ -848,7 +851,8 @@ describe("withWatchExtras", () => {
       expect(Buffer.byteLength(sent)).toBeLessThanOrEqual(
         WATCH_PAYLOAD_MAX_BYTES,
       );
-      const { conventions } = parse(sent);
+      const { conventions, savedPlanTruncated } = parse(sent);
+      expect(savedPlanTruncated).toBe(true);
       expect(conventions.length).toBeGreaterThan(1);
       expect(conventions.find((item) => item.id === main.id)?.events).toEqual(
         main.events,
@@ -857,7 +861,9 @@ describe("withWatchExtras", () => {
 
     it("gives up option summaries before anything else", () => {
       const withoutOptionSummaries = utf8ByteLength(unbounded) - 4_000;
-      const [convention] = parse(build(withoutOptionSummaries)).conventions;
+      const sent = parse(build(withoutOptionSummaries));
+      expect(sent).not.toHaveProperty("savedPlanTruncated");
+      const [convention] = sent.conventions;
       expect(convention?.options).toHaveLength(WATCH_OPTIONS_LIMIT);
       expect(convention?.options?.some((event) => event.summary)).toBe(false);
       expect(convention?.events.every((event) => event.summary)).toBe(true);
@@ -1206,10 +1212,13 @@ describe("withWatchExtras withdrawn panels", () => {
     });
 
     it("gives up the ones that are over after ended panels' summaries", () => {
-      const kept = parse(build(afterEndedSummaries)).conventions[0];
-      expect(kept?.withdrawn).toHaveLength(20);
+      const kept = parse(build(afterEndedSummaries));
+      expect(kept).not.toHaveProperty("savedPlanTruncated");
+      expect(kept.conventions[0]?.withdrawn).toHaveLength(20);
 
-      const trimmed = parse(build(afterEndedSummaries - 1)).conventions[0];
+      const sent = parse(build(afterEndedSummaries - 1));
+      expect(sent.savedPlanTruncated).toBe(true);
+      const [trimmed] = sent.conventions;
       expect(trimmed?.withdrawn?.map((event) => event.id)).toEqual(upcomingIds);
       // Before any option.
       expect(trimmed?.options).toHaveLength(WATCH_OPTIONS_LIMIT);
@@ -1237,7 +1246,9 @@ describe("withWatchExtras withdrawn panels", () => {
           (event) => !ended(event),
         );
       }
-      const lastStep = utf8ByteLength(JSON.stringify(bare));
+      const lastStep = utf8ByteLength(
+        JSON.stringify({ ...bare, savedPlanTruncated: true }),
+      );
       expect(
         parse(build(lastStep)).conventions[0]?.withdrawn?.map(
           (event) => event.id,
@@ -1248,14 +1259,27 @@ describe("withWatchExtras withdrawn panels", () => {
       );
     });
 
-    it("falls back to the plain snapshot when nothing else fits", () => {
-      expect(build(1_000)).toBe(
-        withWatchExtras(snapshot, new Map([["con-1", large]]), {
-          os: "android",
-          nowMs: NOW,
-          toOption,
-        }),
+    it("marks the plain plan if the budget omits any saved withdrawals", () => {
+      const plain = withWatchExtras(snapshot, new Map([["con-1", large]]), {
+        os: "android",
+        nowMs: NOW,
+        toOption,
+      });
+      expect(parse(build(1_000))).toEqual({
+        ...parse(plain),
+        savedPlanTruncated: true,
+      });
+      const upcoming = row("withdrawn", 15, {
+        isInSchedule: true,
+        feedStatus: "removed",
+      });
+      const sent = withWatchExtras(
+        savedSnapshot([]),
+        new Map([["con-1", [upcoming]]]),
+        { os: "ios", nowMs: NOW, toOption, maxBytes: 1 },
       );
+      expect(parse(sent).savedPlanTruncated).toBe(true);
+      expect(parse(sent).conventions[0]).not.toHaveProperty("withdrawn");
     });
   });
 });
