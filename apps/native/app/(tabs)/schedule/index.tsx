@@ -219,6 +219,8 @@ export default function ScheduleScreen() {
   useLayoutEffect(() => {
     if (layout.current.split !== split) {
       listJump.restoreSchedule(sections, layout.current.firstId);
+    } else {
+      listJump.refreshSchedule(sections);
     }
     layout.current = { split, firstId };
   }, [split, firstId, listJump, sections]);

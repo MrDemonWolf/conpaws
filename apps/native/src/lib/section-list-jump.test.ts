@@ -157,6 +157,35 @@ describe("switching between one and two schedule columns", () => {
     expect(toLocation).not.toHaveBeenCalled();
     expect(vi.getTimerCount()).toBe(0);
   });
+
+  it("follows an event when yesterday drops out before the first measurement", () => {
+    const { jump, toLocation } = list([20]);
+    jump.onViewableItemsChanged({ viewableItems: [{ key: "event" }] });
+    jump.restoreSchedule(sections, "first");
+    jump.refreshSchedule(sections.slice(1));
+    jump.onContentSizeChange();
+    vi.runAllTimers();
+    expect(toLocation).toHaveBeenCalledExactlyOnceWith({
+      sectionIndex: 0,
+      itemIndex: 2,
+      animated: false,
+      viewPosition: 0.25,
+    });
+  });
+
+  it("stops retrying when the event being restored ends", () => {
+    const { jump, toLocation } = list([0]);
+    jump.onViewableItemsChanged({ viewableItems: [{ key: "event" }] });
+    jump.restoreSchedule(sections, "first");
+    jump.onContentSizeChange();
+    vi.advanceTimersByTime(50);
+    expect(toLocation).toHaveBeenCalledOnce();
+    jump.refreshSchedule([{ data: [{ id: "next", kind: "agenda" }] }]);
+    jump.onContentSizeChange();
+    vi.runAllTimers();
+    expect(toLocation).toHaveBeenCalledOnce();
+    expect(jump.pending).toBe(false);
+  });
 });
 
 describe("section list jump recovery", () => {

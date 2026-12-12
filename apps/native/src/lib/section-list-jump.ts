@@ -5,6 +5,10 @@ interface Location {
   viewPosition?: number;
 }
 
+type AgendaSections = readonly {
+  data: readonly { id: string; kind: string }[];
+}[];
+
 /** Row indices here exclude the heading. Only the native jump adds it. */
 export function findSectionRow<Row extends { id: string }>(
   sections: readonly { data: readonly Row[] }[],
@@ -176,10 +180,23 @@ export function createSectionListJump(actions: {
     retarget(location: Location) {
       if (target) target.location = location;
     },
+    // A tick can remove an entire day before the next measurement. Never
+    // hand the native list an index from an older version of the schedule.
+    refreshSchedule(sections: AgendaSections) {
+      if (!target) return;
+      const { id } = target;
+      const row = findSectionRow(
+        sections,
+        (item) => item.kind === "agenda" && item.id === id,
+      );
+      if (!row) return cancel();
+      target.location.sectionIndex = row.sectionIndex;
+      target.location.itemIndex = row.itemIndex;
+    },
     // After a change in columns, offsets and indices refer to different
     // rows. Follow the first event still in the list, never a gap or date.
     restoreSchedule(
-      sections: readonly { data: readonly { id: string; kind: string }[] }[],
+      sections: AgendaSections,
       previousFirstId: string | undefined,
     ) {
       cancel();
