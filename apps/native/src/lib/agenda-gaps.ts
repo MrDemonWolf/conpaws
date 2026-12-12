@@ -15,7 +15,7 @@ import { effectiveEndMs, NO_END_FALLBACK_MS } from "./schedule-browse";
 export type AgendaGap =
   | { kind: "free"; minutes: number }
   | { kind: "backToBack" }
-  | { kind: "overlap"; minutes: number };
+  | { kind: "overlap"; minutes: number; conflictingTitle?: string };
 
 export interface AgendaEntryLike {
   id: string;
@@ -102,6 +102,8 @@ export interface BuildAgendaRowsOptions<T> {
   todayKey: string;
   /** An overnight panel can still occupy time between this day's rows. */
   previousDay?: readonly T[];
+  /** Name an earlier conflict when the adjacent panels do not overlap. */
+  titleOf?: (entry: T) => string;
   /** Canceled and drop-in events stay visible without occupying a time slot. */
   measurable?: (entry: T) => boolean;
 }
@@ -118,14 +120,16 @@ export function buildAgendaRows<T extends AgendaEntryLike>(
   const rows: AgendaRowItem<T>[] = [];
   // The pooled Schedule may interleave two conventions. A short panel inside
   // a longer one cannot free time while that longer panel is still running.
-  const latestEnds = new Map<string | undefined, number>();
+  const latestEnds = new Map<string | undefined, { end: number; entry: T }>();
   function includeEnd(entry: T): number | null {
     if (options.measurable && !options.measurable(entry)) return null;
     const end = publishedEnd(entry);
     if (end === null) return null;
-    const latest = Math.max(end, latestEnds.get(entry.conventionId) ?? end);
-    latestEnds.set(entry.conventionId, latest);
-    return latest;
+    const latest = latestEnds.get(entry.conventionId);
+    if (!latest || end >= latest.end) {
+      latestEnds.set(entry.conventionId, { end, entry });
+    }
+    return end;
   }
 
   // Carry only the busy time, never a gap before the first row of a day.
@@ -145,15 +149,24 @@ export function buildAgendaRows<T extends AgendaEntryLike>(
 
     const next = entries[index + 1];
     if (!next) return;
-    const latest = includeEnd(entry);
+    const end = includeEnd(entry);
     if (
-      latest === null ||
+      end === null ||
       entry.conventionId !== next.conventionId ||
       (options.measurable && !options.measurable(next))
     )
       return;
 
-    const gap = gapAfter(latest, next);
+    const latest = latestEnds.get(entry.conventionId);
+    const gap = gapAfter(latest?.end ?? end, next);
+    if (
+      gap?.kind === "overlap" &&
+      latest &&
+      end <= Date.parse(next.startTime)
+    ) {
+      const title = options.titleOf?.(latest.entry).trim();
+      if (title) gap.conflictingTitle = title;
+    }
     if (gap) rows.push({ kind: "gap", id: `gap:${entry.id}:${next.id}`, gap });
   });
   return rows;

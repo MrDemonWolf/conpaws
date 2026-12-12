@@ -16,7 +16,7 @@ import {
 import { isTimedSession } from "./schedule-browse";
 
 type VisibleEntry = PersonalScheduleEntry & {
-  event: Pick<ConventionEvent, "feedStatus">;
+  event: Pick<ConventionEvent, "feedStatus" | "title">;
 };
 
 export function buildScheduleTimeline<T extends VisibleEntry>(
@@ -32,6 +32,7 @@ export function buildScheduleTimeline<T extends VisibleEntry>(
         timeZone,
         todayKey: conventionDayKey(now, timeZone),
         previousDay: days[index - 1]?.data,
+        titleOf: (entry) => entry.event.title,
         measurable: ({ startTime, endTime, event }) =>
           isTimedSession({ startTime, endTime, feedStatus: event.feedStatus }),
       }),

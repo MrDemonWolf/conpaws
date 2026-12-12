@@ -1,6 +1,7 @@
 import { createInstance } from "i18next";
 import { describe, expect, it } from "vitest";
 import en from "../locales/en.json";
+import { agendaGapLabel } from "./agenda-labels";
 import { groupPersonalScheduleByDay } from "./personal-schedule";
 import {
   buildScheduleTimeline,
@@ -15,11 +16,12 @@ const next = {
   timeZone: "America/Chicago",
   startTime: "2026-09-04T23:30:00Z",
   endTime: "2026-09-05T00:30:00Z",
-  event: { feedStatus: null },
+  event: { feedStatus: null, title: "Meetup" },
 };
 const later = {
   ...next,
   id: "dance",
+  event: { feedStatus: null, title: "Late Dance" },
   startTime: "2026-09-05T04:30:00Z",
   endTime: "2026-09-05T06:15:00Z",
 };
@@ -40,8 +42,16 @@ describe("Schedule breaks across midnight", () => {
   it.each([
     ["live", later, 15],
     ["other convention", { ...later, conventionId: "other" }, 70],
-    ["cancelled", { ...later, event: { feedStatus: "cancelled" } }, 70],
-    ["removed", { ...later, event: { feedStatus: "removed" } }, 70],
+    [
+      "cancelled",
+      { ...later, event: { ...later.event, feedStatus: "cancelled" } },
+      70,
+    ],
+    [
+      "removed",
+      { ...later, event: { ...later.event, feedStatus: "removed" } },
+      70,
+    ],
     ["all day", { ...later, startTime: "2026-09-04T05:00:00Z" }, 70],
     ["unpublished end", { ...later, endTime: null }, 70],
   ] as const)("measures the break after midnight (%s)", (_, panel, minutes) => {
@@ -52,6 +62,23 @@ describe("Schedule breaks across midnight", () => {
       { id: "gap:meetup:art", gap: { kind: "free", minutes } },
       { id: "art" },
     ]);
+  });
+
+  it("names only the overnight event from the same convention", () => {
+    const now = new Date("2026-09-05T05:05:00Z");
+    const other = {
+      ...later,
+      id: "private",
+      conventionId: "other",
+      endTime: "2026-09-05T07:00:00Z",
+      event: { feedStatus: null, title: "Other convention meeting" },
+    };
+    const art = { ...second, startTime: "2026-09-05T06:00:00Z" };
+    const days = groupPersonalScheduleByDay([later, other, first, art], now);
+    const row = buildScheduleTimeline(days, now)[1]?.data[1];
+    expect(row?.kind === "gap" && agendaGapLabel(row.gap, i18n.t)).toBe(
+      "15 min overlap · Late Dance",
+    );
   });
 });
 
@@ -72,7 +99,7 @@ describe("Schedule highlight", () => {
   it.each(["cancelled", "removed"] as const)(
     "keeps %s entries visible without promoting them",
     (feedStatus) => {
-      const withdrawn = { ...next, event: { feedStatus } };
+      const withdrawn = { ...next, event: { ...next.event, feedStatus } };
       const now = new Date(next.startTime);
       const days = groupPersonalScheduleByDay([withdrawn, later], now);
       expect(scheduleOverview(days).featuredId).toBe(later.id);

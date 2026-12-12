@@ -154,6 +154,7 @@ export function buildAgendaSections<T extends BrowseEvent>(
     const rows = buildAgendaRows(ordered, {
       ...options,
       previousDay: days[index - 1]?.[1],
+      titleOf: (event) => event.title,
       measurable: isTimedSession,
     }).map<ScheduleRow<T>>((row) =>
       row.kind === "gap"

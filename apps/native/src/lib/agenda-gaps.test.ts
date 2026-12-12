@@ -154,15 +154,37 @@ describe("buildAgendaRows", () => {
         entry("second", at(15), at(15, 30)),
         entry("next", at(16, 20), at(17)),
       ],
-      options,
+      { ...options, titleOf: (row) => row.id },
     );
-    expect(rows[3]).toMatchObject({
-      id: "gap:first:second",
+    expect(rows[1]).toEqual({
+      kind: "gap",
+      id: "gap:long:first",
       gap: { kind: "overlap", minutes: 30 },
     });
-    expect(rows[5]).toMatchObject({
+    expect(rows[3]).toMatchObject({
+      id: "gap:first:second",
+      gap: { kind: "overlap", minutes: 30, conflictingTitle: "long" },
+    });
+    expect(rows[5]).toEqual({
+      kind: "gap",
       id: "gap:second:next",
       gap: { kind: "free", minutes: 20 },
+    });
+  });
+
+  it("keeps a direct overlap compact even inside a longer event", () => {
+    const rows = buildAgendaRows(
+      [
+        entry("long", at(13), at(16)),
+        entry("first", at(14), at(14, 45)),
+        entry("second", at(14, 30), at(14, 45)),
+      ],
+      { ...options, titleOf: (row) => row.id },
+    );
+    expect(rows[3]).toEqual({
+      kind: "gap",
+      id: "gap:first:second",
+      gap: { kind: "overlap", minutes: 15 },
     });
   });
 
