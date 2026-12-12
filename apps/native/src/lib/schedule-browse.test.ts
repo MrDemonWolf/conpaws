@@ -216,6 +216,40 @@ describe("hour slots", () => {
 describe("selectBrowseEvents", () => {
   const all = { dayKey: null, slotStartMs: null, category: null, query: "" };
 
+  it.each(["cancelled", "removed"] as const)(
+    "shows a %s room with its status instead of offering it as a drop-in",
+    (feedStatus) => {
+      const withdrawn = event("closed", at(18, 12), at(18, 18), {
+        feedStatus,
+        isInSchedule: true,
+      });
+      const events = [withdrawn, market];
+      const filter = { ...all, dropInsOnly: true };
+      expect(selectBrowseEvents(events, filter, TZ)).toEqual({
+        rows: [],
+        dropIns: [market],
+        total: 1,
+        dayCount: 1,
+      });
+      expect([...dayCounts(events, TZ, "dropIns")]).toEqual([
+        ["2026-09-19", 1],
+      ]);
+      expect(selectBrowseEvents([withdrawn], filter, TZ).total).toBe(0);
+
+      // The full event row, unlike a drop-in, shows the feed status and
+      // can be reached from a saved item or a reminder.
+      expect(selectBrowseEvents(events, all, TZ).rows).toEqual([withdrawn]);
+      expect(dayCounts(events, TZ).get("2026-09-18")).toBe(1);
+      expect(hourSlotsFor(events, "2026-09-18", TZ)).toEqual([
+        Date.parse(withdrawn.startTime),
+      ]);
+      const unsaved = [{ ...withdrawn, isInSchedule: false }];
+      expect(selectBrowseEvents(unsaved, all, TZ).total).toBe(0);
+      expect(dayCounts(unsaved, TZ).size).toBe(0);
+      expect(hourSlotsFor(unsaved, null, TZ)).toEqual([]);
+    },
+  );
+
   it("keeps drop-in totals, days and results in sync when narrowing the list", () => {
     const lounge = event("lounge", at(18, 22), at(19, 3), {
       category: "Community",

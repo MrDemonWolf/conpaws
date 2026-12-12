@@ -83,10 +83,27 @@ export function isDropInEvent(
   return end - start >= DROP_IN_MIN_DURATION_MS;
 }
 
+type SessionWindow = Pick<BrowseEvent, "startTime" | "endTime" | "feedStatus">;
+
+/** Only published rooms can offer a visit. Retain the original hours for saved visits. */
+export function isPublishedDropIn(event: SessionWindow): boolean {
+  return event.feedStatus === null && isDropInEvent(event);
+}
+
+type BrowseWindow = SessionWindow & Pick<BrowseEvent, "isInSchedule">;
+
+/** A saved cancellation needs the full row with its status and removal action. */
+function browseKind(event: BrowseWindow) {
+  if (
+    !hasValidStart(event) ||
+    (event.feedStatus !== null && !event.isInSchedule)
+  )
+    return null;
+  return isPublishedDropIn(event) ? "dropIns" : "timed";
+}
+
 /** A published session that occupies a time slot in the attendee's plan. */
-export function isTimedSession(
-  event: Pick<BrowseEvent, "startTime" | "endTime" | "feedStatus">,
-): boolean {
+export function isTimedSession(event: SessionWindow): boolean {
   return (
     event.feedStatus === null && hasValidStart(event) && !isDropInEvent(event)
   );
@@ -94,9 +111,7 @@ export function isTimedSession(
 
 /** A time commitment has a published end. A drop-in's opening hours are not
  * the duration of a visit, and a withdrawn panel no longer takes up time. */
-export function timedSessionMinutes(
-  event: Pick<BrowseEvent, "startTime" | "endTime" | "feedStatus">,
-): number | null {
+export function timedSessionMinutes(event: SessionWindow): number | null {
   if (!event.endTime || !isTimedSession(event)) return null;
   const minutes = eventDurationMinutes(event.startTime, event.endTime);
   return minutes || null;
@@ -139,14 +154,13 @@ export function conventionDayKeys(
 
 /** The day strip announces counts for the kind of event being browsed. */
 export function dayCounts(
-  events: readonly Pick<BrowseEvent, "startTime" | "endTime">[],
+  events: readonly BrowseWindow[],
   timeZone: string,
   kind: "timed" | "dropIns" = "timed",
 ): Map<string, number> {
   const counts = new Map<string, number>();
   for (const event of events) {
-    if (!hasValidStart(event) || isDropInEvent(event) !== (kind === "dropIns"))
-      continue;
+    if (browseKind(event) !== kind) continue;
     const key = conventionDayKey(event.startTime, timeZone);
     counts.set(key, (counts.get(key) ?? 0) + 1);
   }
@@ -156,18 +170,13 @@ export function dayCounts(
 /** Browse groups by start day. An overnight room can still be open even
  * when its start belongs to yesterday in the convention's time zone. */
 export function nextDropInDay(
-  events: readonly Pick<BrowseEvent, "startTime" | "endTime" | "feedStatus">[],
+  events: readonly SessionWindow[],
   timeZone: string,
   now: number,
 ): string | null {
   let first = Infinity;
   for (const event of events) {
-    if (
-      event.feedStatus !== null ||
-      !isDropInEvent(event) ||
-      effectiveEndMs(event) <= now
-    )
-      continue;
+    if (!isPublishedDropIn(event) || effectiveEndMs(event) <= now) continue;
     first = Math.min(first, startMs(event));
   }
   return Number.isFinite(first)
@@ -217,13 +226,13 @@ export function hourSlotStartMs(
  * at 11 AM gets no 11 AM chip.
  */
 export function hourSlotsFor(
-  events: readonly Pick<BrowseEvent, "startTime" | "endTime">[],
+  events: readonly BrowseWindow[],
   dayKey: string | null,
   timeZone: string,
 ): number[] {
   const slots = new Set<number>();
   for (const event of events) {
-    if (!hasValidStart(event) || isDropInEvent(event)) continue;
+    if (browseKind(event) !== "timed") continue;
     if (
       dayKey !== null &&
       conventionDayKey(event.startTime, timeZone) !== dayKey
@@ -313,8 +322,9 @@ export function selectBrowseEvents<T extends BrowseEvent>(
   const days = new Set<string>();
   let total = 0;
   for (const event of events) {
-    if (!hasValidStart(event)) continue;
-    const dropIn = isDropInEvent(event);
+    const kind = browseKind(event);
+    if (!kind) continue;
+    const dropIn = kind === "dropIns";
     if (!dropIn) {
       if (filters.dropInsOnly) continue;
       if (

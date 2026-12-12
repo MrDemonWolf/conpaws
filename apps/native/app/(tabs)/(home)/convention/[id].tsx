@@ -111,6 +111,7 @@ import {
   HOUR_MS,
   hourSlotsFor,
   isDropInEvent,
+  isPublishedDropIn,
   nextDropInDay,
   selectBrowseEvents,
 } from "@/lib/schedule-browse";
@@ -596,7 +597,7 @@ export default function ConventionDetailScreen() {
       setView("all");
       return;
     }
-    if (dropInsOnly && !isDropInEvent(target)) {
+    if (dropInsOnly && !isPublishedDropIn(target)) {
       scrolledToHighlight.current = null;
       setDropInsOnly(false);
       return;

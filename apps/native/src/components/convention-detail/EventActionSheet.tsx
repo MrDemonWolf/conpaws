@@ -29,7 +29,7 @@ import {
   getCachedDefaultReminderMinutes,
   REMINDER_DEFAULT_OPTIONS,
 } from "@/lib/reminder-default-storage";
-import { isDropInEvent } from "@/lib/schedule-browse";
+import { isPublishedDropIn } from "@/lib/schedule-browse";
 import { themeTokens } from "@/lib/theme-tokens";
 
 /**
@@ -106,10 +106,11 @@ export function EventSheetContent({
   const ageBadge = ageBadgeFor(event.ageRating);
   const accent = categoryAccentColor(event.category, scheme);
   const duration = eventDurationMinutes(event.startTime, event.endTime);
-  const dropIn = isDropInEvent(event);
+  const dropIn = isPublishedDropIn(event);
+  const canSetReminder = !dropIn && event.feedStatus === null;
   const feedStatusLabel = describeFeedStatus(event.feedStatus, t);
 
-  if (mode === "reminder") {
+  if (mode === "reminder" && canSetReminder) {
     return (
       <ReminderPickerContent
         event={event}
@@ -234,7 +235,7 @@ export function EventSheetContent({
               </View>
             </View>
           ) : null}
-          {!dropIn ? (
+          {canSetReminder ? (
             <Pressable
               onPress={() => setMode("reminder")}
               accessibilityRole="button"
@@ -297,7 +298,9 @@ export function EventSheetContent({
       <View className="gap-2 px-4 pt-4">
         <Button
           variant={event.isInSchedule ? "outline" : "default"}
-          disabled={visitBusy}
+          disabled={
+            visitBusy || (!event.isInSchedule && event.feedStatus !== null)
+          }
           onPress={() => {
             if (dropIn) {
               onPlanVisit();
