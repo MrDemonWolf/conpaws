@@ -64,7 +64,7 @@ function NavItem({ href, label, short, icon, also }: NavLink) {
     <Link
       href={href as Route}
       aria-current={active ? "page" : undefined}
-      className={`flex min-h-11 min-w-11 flex-auto flex-col items-center justify-center gap-1 rounded-lg px-1 py-1 text-center text-[11px] font-semibold leading-tight transition md:flex-row md:gap-2 md:px-3 md:text-xs lg:justify-start lg:text-left lg:text-sm ${active ? "bg-sky-50 text-[#091533] ring-1 ring-sky-100" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"}`}
+      className={`flex min-h-11 min-w-11 flex-auto flex-col items-center justify-center gap-1 rounded-lg px-1 py-1 text-center text-[0.6875rem] font-semibold leading-tight transition md:flex-row md:gap-2 md:px-3 md:text-xs lg:justify-start lg:text-left lg:text-sm ${active ? "bg-sky-50 text-[#091533] ring-1 ring-sky-100" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"}`}
     >
       <Icon name={icon} className="size-4 shrink-0 md:size-[17px]" />
       {short ? (
@@ -121,21 +121,23 @@ export function ConsoleShell({
       </aside>
       <header className="admin-header sticky top-0 z-20 border-b border-slate-200/80 bg-white/95 backdrop-blur">
         <div className="mx-auto flex min-h-16 w-full max-w-[1360px] items-center justify-end gap-2 px-4 sm:gap-3 sm:px-6 lg:gap-4 lg:px-10">
-          <Link
-            href="/conventions"
-            aria-label="ConPaws Admin workspace"
-            className="mr-auto flex min-h-11 min-w-0 items-center gap-2 rounded-xl outline-none focus-visible:ring-4 focus-visible:ring-sky-200 lg:hidden"
-          >
-            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#091533] text-[#0faced]">
-              <CompassPaw className="size-6" />
-            </span>
-            <span className="font-display text-sm font-bold tracking-tight text-[#091533] sm:text-base">
-              ConPaws
-            </span>
-            <span className="hidden border-l border-slate-200 pl-2 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500 sm:block">
-              Admin
-            </span>
-          </Link>
+          <div className="@container min-w-11 flex-1 text-sm sm:text-base lg:hidden">
+            <Link
+              href="/conventions"
+              aria-label="ConPaws Admin workspace"
+              className="flex min-h-11 min-w-11 w-fit items-center gap-2 whitespace-nowrap rounded-xl outline-none focus-visible:ring-4 focus-visible:ring-sky-200"
+            >
+              <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#091533] text-[#0faced]">
+                <CompassPaw className="size-6" />
+              </span>
+              <span className="hidden font-display font-bold tracking-tight text-[#091533] @min-[calc(44px+5em)]:block">
+                ConPaws
+              </span>
+              <span className="hidden border-l border-slate-200 pl-2 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500 sm:@min-[calc(104px+5em)]:block">
+                Admin
+              </span>
+            </Link>
+          </div>
 
           <InstallAppButton />
 

@@ -317,12 +317,12 @@ export default async function ConventionWorkspacePage({
               }
               className="group/details"
             >
-              <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 border-b border-slate-100 px-5 py-4 outline-none focus-visible:ring-4 focus-visible:ring-sky-200 sm:px-7 [&::-webkit-details-marker]:hidden">
-                <span className="min-w-0">
-                  <span className="block font-display text-base font-bold text-[#091533]">
+              <summary className="flex min-h-16 cursor-pointer list-none flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-slate-100 px-[20px] py-4 outline-none focus-visible:ring-4 focus-visible:ring-sky-200 sm:px-7 [&::-webkit-details-marker]:hidden">
+                <span className="min-w-0 flex-[1_1_10.5em]">
+                  <span className="block text-balance font-display text-base font-bold text-[#091533]">
                     Convention details
                   </span>
-                  <span className="mt-1 block text-xs leading-relaxed text-slate-500">
+                  <span className="mt-1 block text-pretty text-xs leading-relaxed text-slate-500">
                     Changes here update your private draft. The attendee copy
                     remains on its published revision.
                   </span>
@@ -421,11 +421,11 @@ export default async function ConventionWorkspacePage({
                     id={`session-${event.id}`}
                     open={event.id === activeSessionId}
                     name={`schedule-${convention.id}`}
-                    className="group px-4 py-3 sm:px-7 sm:py-4"
+                    className="group px-[16px] py-3 sm:px-7 sm:py-4"
                   >
                     <summary className="flex min-h-12 cursor-pointer list-none flex-wrap items-center justify-between gap-3 rounded-xl py-2 outline-none focus-visible:ring-4 focus-visible:ring-sky-200 [&::-webkit-details-marker]:hidden">
                       <span className="grid min-w-0 flex-[1_1_14rem] gap-1">
-                        <span className="text-sm font-semibold text-[#091533]">
+                        <span className="text-pretty text-sm font-semibold text-[#091533]">
                           {event.title}
                         </span>
                         <span className="text-xs leading-relaxed text-slate-600">
@@ -434,15 +434,15 @@ export default async function ConventionWorkspacePage({
                           {event.room || "Room to be assigned"}
                         </span>
                       </span>
-                      <span className="flex shrink-0 items-center gap-2">
+                      <span className="flex max-w-full flex-wrap items-center gap-2">
                         <StatusPill status={event.status} />
-                        <span className="text-xs font-semibold text-sky-800">
+                        <span className="flex shrink-0 items-center gap-2 text-xs font-semibold text-sky-800">
                           Edit
+                          <Icon
+                            name="chevron"
+                            className="size-4 text-slate-500 transition-transform group-open:rotate-90"
+                          />
                         </span>
-                        <Icon
-                          name="chevron"
-                          className="size-4 text-slate-500 transition-transform group-open:rotate-90"
-                        />
                       </span>
                     </summary>
                     <form

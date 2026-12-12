@@ -141,7 +141,7 @@ export function InstallAppButton() {
           id="pwa-install-help"
           role="status"
           aria-live="polite"
-          className="admin-header-panel right-4 top-full w-[19rem] rounded-2xl border border-slate-200 bg-white p-4 text-sm leading-normal text-slate-700 shadow-xl sm:right-0"
+          className="admin-header-panel right-4 top-full w-76 rounded-2xl border border-slate-200 bg-white p-4 text-sm leading-normal text-slate-700 shadow-xl sm:right-0"
         >
           <div className="flex items-start justify-between gap-3">
             <p className="font-semibold text-[#091533]">
@@ -151,7 +151,7 @@ export function InstallAppButton() {
               type="button"
               aria-label="Close install instructions"
               onClick={() => closeInstructions(true)}
-              className="-mr-2 -mt-2 grid size-11 shrink-0 place-items-center rounded-lg text-lg text-slate-500 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-200"
+              className="-mr-2 -mt-2 grid size-11 shrink-0 place-items-center rounded-lg text-lg leading-none text-slate-500 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-200"
             >
               ×
             </button>

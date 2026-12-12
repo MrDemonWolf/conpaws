@@ -8,8 +8,8 @@
 
 :root {
   color-scheme: light;
-  --admin-header-height: calc(4rem + env(safe-area-inset-top) + 1px);
-  --admin-nav-space: calc(9rem + env(safe-area-inset-bottom));
+  --admin-header-height: calc(65px + env(safe-area-inset-top));
+  --admin-nav-space: calc(144px + env(safe-area-inset-bottom));
   --background: #f5f7fb;
   --foreground: #091533;
   --card: #ffffff;
@@ -40,6 +40,13 @@ body {
   font-feature-settings: "tnum" 1;
 }
 
+/* Scale the labels, but keep 44px targets, icons and gaps at their usual
+   size. The reserved bottom space fits two rows at 200% text. */
+.admin-header,
+.admin-mobile-nav {
+  --spacing: 4px;
+}
+
 .admin-header {
   padding-top: env(safe-area-inset-top);
 }
@@ -47,10 +54,10 @@ body {
 .admin-header-panel {
   position: absolute;
   z-index: 30;
-  margin-top: 0.5rem;
+  margin-top: 8px;
   max-width: calc(
     100vw -
-    2rem -
+    32px -
     env(safe-area-inset-left) -
     env(safe-area-inset-right)
   );
@@ -58,7 +65,7 @@ body {
     100dvh -
     var(--admin-header-height) -
     var(--admin-nav-space) -
-    0.5rem
+    8px
   );
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -69,9 +76,9 @@ body {
 }
 
 .admin-mobile-nav {
-  padding-left: max(0.5rem, env(safe-area-inset-left));
-  padding-right: max(0.5rem, env(safe-area-inset-right));
-  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  padding-left: max(8px, env(safe-area-inset-left));
+  padding-right: max(8px, env(safe-area-inset-right));
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
 }
 
 @media (width < 64rem) {

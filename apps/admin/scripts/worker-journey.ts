@@ -120,6 +120,30 @@ function measureMobileLayout(nav: Element) {
   };
 }
 
+async function setRootFontSize(px: number) {
+  document.documentElement.style.fontSize = `${px}px`;
+  window.scrollTo(0, 0);
+  await document.fonts.ready;
+}
+
+function targetIsReachable(control: Element) {
+  const panel = control.closest(".admin-header-panel");
+  // Scroll long menus, but leave keyboard focus where Tab actually landed.
+  if (panel) control.scrollIntoView({ block: "center", behavior: "instant" });
+  const box = control.getBoundingClientRect();
+  return (
+    box.width >= 44 &&
+    box.height >= 44 &&
+    (!panel || panel.clientHeight >= box.height) &&
+    control.contains(
+      document.elementFromPoint(
+        box.left + box.width / 2,
+        box.top + box.height / 2,
+      ),
+    )
+  );
+}
+
 /** Run against a fresh migrated catalog with ADMIN_DEV_EMAIL unset. */
 export async function workerJourney(origin: URL, log: string) {
   assert(["127.0.0.1", "localhost"].includes(origin.hostname));
@@ -341,9 +365,7 @@ export async function workerJourney(origin: URL, log: string) {
       name: "Sign out on all devices",
       exact: true,
     });
-    await owner.evaluate(() => {
-      document.documentElement.style.fontSize = "24px";
-    });
+    await owner.evaluate(setRootFontSize, 24);
     for (const height of [320, 326, 512]) {
       await owner.setViewportSize({ width: 568, height });
       for (const [trigger, control, label] of [
@@ -352,29 +374,62 @@ export async function workerJourney(origin: URL, log: string) {
       ] as const) {
         stage = `${label} panel at 568×${height} with a 24px root font`;
         await trigger.tap();
-        assert(
-          await control.evaluate((button) => {
-            button.scrollIntoView({ block: "center", behavior: "instant" });
-            const box = button.getBoundingClientRect();
-            const panel = button.closest(".admin-header-panel");
-            return (
-              panel &&
-              panel.clientHeight >= box.height &&
-              button.contains(
-                document.elementFromPoint(
-                  box.left + box.width / 2,
-                  box.top + box.height / 2,
-                ),
-              )
-            );
-          }),
-        );
+        assert(await control.evaluate(targetIsReachable));
         await owner.keyboard.press("Escape");
         await control.waitFor({ state: "hidden" });
       }
     }
+
+    const workspace = owner.getByRole("link", {
+      name: "ConPaws Admin workspace",
+    });
+    for (const [width, height] of [
+      [320, 568],
+      [568, 320],
+    ] as const) {
+      stage = `header and navigation at ${width}×${height} with a 32px root font`;
+      await owner.setViewportSize({ width, height });
+      await owner.evaluate(setRootFontSize, 32);
+      const layout = await nav.evaluate(measureMobileLayout);
+      assert(!layout.scrolls && layout.navigationFits);
+      assert(
+        await workspace.evaluate((link) => {
+          const bounds = link.getBoundingClientRect();
+          return (
+            bounds.height <= 64 && link.scrollWidth <= link.clientWidth + 1
+          );
+        }),
+      );
+      for (const control of [workspace, install, account]) {
+        assert(await control.evaluate(targetIsReachable));
+      }
+      stage = `focused filters at ${width}×${height} with a 32px root font`;
+      await owner.getByRole("searchbox").focus();
+      for (const control of [
+        owner.getByRole("combobox", { name: "Status", exact: true }),
+        owner.getByRole("button", { name: "Filter", exact: true }),
+      ]) {
+        await owner.keyboard.press("Tab");
+        assert(
+          await control.evaluate((target) => target === document.activeElement),
+        );
+        assert(await control.evaluate(targetIsReachable));
+      }
+    }
+    stage = "convention disclosures at 320×568 with a 32px root font";
+    await owner.setViewportSize({ width: 320, height: 568 });
+    await owner.getByRole("link", { name: /ConPaws Preview Con/ }).click();
+    await owner.locator("#schedule summary").first().waitFor();
+    await owner.evaluate(setRootFontSize, 32);
+    assert(
+      await owner
+        .locator("#setup-details summary, #schedule summary")
+        .evaluateAll((rows) =>
+          rows.every((row) => row.scrollWidth <= row.clientWidth + 1),
+        ),
+    );
     console.log(
-      "PASS: local admin navigation at 320px with 100% and 200% text and landscape header controls",
+      "PASS: local admin navigation, landscape header controls and large-text convention disclosures",
     );
     console.log(
       "PASS: local owner setup, invites, scoped access, draft, hand-over, publication, removal and sign-out",
