@@ -72,6 +72,7 @@ import {
 } from "@/lib/schedule-timeline";
 import { findSectionRow } from "@/lib/section-list-jump";
 import { localizedTimeZoneName } from "@/lib/time-zone-name";
+import { cn } from "@/lib/utils";
 
 // A change of day can leave only the end of the previous event in view
 // while the next sticky heading slides in. Keep that event as an anchor.
@@ -106,7 +107,10 @@ export default function ScheduleScreen() {
   // scale is part of `extraData` so those cells are rebuilt.
   const { fontScale } = useWindowDimensions();
   const headerHeight = useHeaderHeight();
-  const { listJump, listProps } = useSectionListJump<ScheduleRow, DaySection>();
+  const { listJump, listProps, jumpTo, highlightedKey } = useSectionListJump<
+    ScheduleRow,
+    DaySection
+  >();
   // On a wide window the list lays its rows into a readable column; zero on a
   // phone in portrait.
   const { listPadding, panePadding } = useContentWidth();
@@ -248,16 +252,17 @@ export default function ScheduleScreen() {
     ({ section }: { section: DaySection }) => (
       <SectionHeader
         title={formatDayKeyLabel(section.key, locale)}
-        className={
+        className={cn(
           section === sections[0]
             ? "pt-2"
             : focus
               ? "border-border border-t pt-3"
-              : "mx-4 mt-3 border-border border-t px-0 pt-3"
-        }
+              : "mx-4 mt-3 border-border border-t px-0 pt-3",
+          focus && section.key === highlightedKey && "bg-info",
+        )}
       />
     ),
-    [focus, locale, sections],
+    [focus, locale, sections, highlightedKey],
   );
 
   const renderRow = useCallback(
@@ -475,7 +480,7 @@ export default function ScheduleScreen() {
               );
               if (!row) return;
               const { id, ...indices } = row;
-              listJump.jump({ ...indices, animated: true }, id);
+              jumpTo(indices, id, sections[indices.sectionIndex].key);
             }}
           />
         </ScrollView>

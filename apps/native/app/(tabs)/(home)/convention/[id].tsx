@@ -246,11 +246,11 @@ export default function ConventionDetailScreen() {
     }, []),
   );
 
-  const { listJump, listProps } = useSectionListJump<Row, Section>();
+  const { listJump, listProps, jumpTo, highlightedKey } = useSectionListJump<
+    Row,
+    Section
+  >();
   const listRef = listProps.ref;
-  const [highlightedRequest, setHighlightedRequest] = useState<string | null>(
-    null,
-  );
   // The highlight request last handled: the event and when it was asked for,
   // so the same event asked for again is handled again.
   const scrolledToHighlight = useRef<string | null>(null);
@@ -258,13 +258,7 @@ export default function ConventionDetailScreen() {
     ? `${highlightEventId}:${highlightAt ?? ""}`
     : null;
   const highlightedEventId =
-    highlightedRequest === highlightRequest ? highlightEventId : null;
-
-  useEffect(() => {
-    if (!highlightedRequest) return;
-    const timer = setTimeout(() => setHighlightedRequest(null), 2500);
-    return () => clearTimeout(timer);
-  }, [highlightedRequest]);
+    highlightedKey === highlightRequest ? highlightEventId : null;
 
   function openImportSchedule() {
     if (!tryAcquirePresentationLock(presentationLock)) return;
@@ -602,10 +596,10 @@ export default function ConventionDetailScreen() {
     );
     if (!row) return listJump.cancel();
     const { id, ...indices } = row;
-    const location = { ...indices, animated: true, viewPosition: 0.3 };
+    const location = { ...indices, viewPosition: 0.3 };
     if (listJump.pending) return listJump.retarget(location);
     scrolledToHighlight.current = highlightRequest;
-    listJump.jump(location, id, () => setHighlightedRequest(highlightRequest));
+    jumpTo(location, id, highlightRequest);
   }, [
     isFocused,
     convention,
@@ -622,6 +616,7 @@ export default function ConventionDetailScreen() {
     conventionTimeZone,
     setBrowse,
     clearSearch,
+    jumpTo,
     listJump,
     listRef,
   ]);
