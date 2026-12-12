@@ -46,7 +46,8 @@ enum ConPawsFormat {
     if !convention.calendar.isDate(start, inSameDayAs: end) {
       var day = Date.FormatStyle.dateTime.weekday(.abbreviated).locale(locale)
       day.timeZone = convention.timeZone
-      return "\(first)–\(end.formatted(day)) \(last)"
+      // On a narrow display, keep the weekday on the same line as its time.
+      return "\(first)–\(end.formatted(day))\u{00A0}\(last)"
     }
     return "\(first)–\(last)"
   }
