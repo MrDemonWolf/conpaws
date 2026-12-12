@@ -5,39 +5,139 @@ interface Location {
   viewPosition?: number;
 }
 
+interface Highlight {
+  id: string;
+  highlightEventId?: string;
+  highlightAt?: string;
+}
+
+// Repeated query parameters can arrive as new arrays on every render. Keep
+// only scalar values, and never let a future date outweigh the next real tap.
+export function readHighlight(
+  {
+    id,
+    highlightEventId,
+    highlightAt,
+  }: {
+    id: string;
+    highlightEventId?: unknown;
+    highlightAt?: unknown;
+  },
+  now = Date.now(),
+): Highlight {
+  return {
+    id: typeof id === "string" ? id : "",
+    highlightEventId:
+      typeof highlightEventId === "string" ? highlightEventId : undefined,
+    highlightAt:
+      typeof highlightAt === "string" &&
+      /^[1-9]\d*$/.test(highlightAt) &&
+      Number(highlightAt) <= now
+        ? highlightAt
+        : undefined,
+  };
+}
+
+/**
+ * Returning to a mounted native tab can replay its old route params after
+ * the new event has already come into view. Compare timed taps only within
+ * one convention. Widget links without a timestamp still open normally.
+ */
+export function latestHighlight(current: Highlight, incoming: Highlight) {
+  if (current.id !== incoming.id) return incoming;
+  if (
+    (current.highlightEventId === incoming.highlightEventId &&
+      current.highlightAt === incoming.highlightAt) ||
+    (current.highlightEventId &&
+      incoming.highlightEventId &&
+      Number(current.highlightAt) > Number(incoming.highlightAt))
+  ) {
+    return current;
+  }
+  return incoming;
+}
+
 /** Advance measurement before retrying a distant row, retaining its section offset. */
 export function createSectionListJump(actions: {
   toLocation: (location: Location) => void;
   toOffset: (offset: number) => void;
 }) {
-  let target: { location: Location; onAccepted: () => void } | null = null;
+  let target: { location: Location; id: string; onVisible: () => void } | null =
+    null;
+  let visible: readonly { key: string }[] = [];
+  let corrections = 0;
   let highestMeasured = -1;
   let attempts = 0;
+  let waitingForLayout = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let deadline: ReturnType<typeof setTimeout> | undefined;
 
   function cancel() {
     clearTimeout(timer);
+    clearTimeout(deadline);
     timer = undefined;
+    waitingForLayout = false;
     target = null;
   }
 
   function attempt() {
     timer = undefined;
+    waitingForLayout = false;
     const request = target;
     if (!request) return;
-    // VirtualizedList calls onScrollToIndexFailed synchronously when the
-    // destination isn't measured yet. Start the pulse only once it accepts.
     // SectionList reserves index zero for the header, even a hidden one.
     const { location } = request;
-    actions.toLocation({ ...location, itemIndex: location.itemIndex + 1 });
-    if (target === request && timer === undefined) {
-      target = null;
-      request.onAccepted();
-    }
+    actions.toLocation({
+      ...location,
+      itemIndex: location.itemIndex + 1,
+      animated: corrections === 0 && location.animated,
+    });
+    // onScrollToIndexFailed fires synchronously. Even without a failure,
+    // VirtualizedList can accept an estimated offset from a previous day.
+    if (target !== request || waitingForLayout) return;
+    timer = setTimeout(
+      () => {
+        if (request !== target) return;
+        if (visible.some((row) => row.key === request.id)) {
+          cancel();
+          request.onVisible();
+          return;
+        }
+        if (corrections >= 3) {
+          // Switching days can leave a measured index but no current rows.
+          // Stop probing until a native layout or visibility update arrives.
+          timer = undefined;
+          waitingForLayout = true;
+          return;
+        }
+        corrections++;
+        attempt();
+      },
+      corrections === 0 && location.animated ? 400 : 200,
+    );
+  }
+
+  function retryAfterLayout() {
+    if (!waitingForLayout) return;
+    // Content can grow several seconds after a cross-tab jump. Give the
+    // cells in this batch a chance to report their layouts before retrying.
+    clearTimeout(timer);
+    timer = setTimeout(attempt, 32);
   }
 
   return {
     cancel,
+    onContentSizeChange: retryAfterLayout,
+    onViewableItemsChanged({
+      viewableItems,
+    }: {
+      viewableItems: { key: string }[];
+    }) {
+      visible = viewableItems;
+      if (waitingForLayout && visible.some((row) => row.key === target?.id)) {
+        retryAfterLayout();
+      }
+    },
     get pending() {
       return target !== null;
     },
@@ -46,11 +146,13 @@ export function createSectionListJump(actions: {
     retarget(location: Location) {
       if (target) target.location = location;
     },
-    jump(location: Location, onAccepted: () => void) {
+    jump(location: Location, id: string, onVisible: () => void) {
       cancel();
-      target = { location, onAccepted };
+      target = { location, id, onVisible };
+      corrections = 0;
       highestMeasured = -1;
       attempts = 0;
+      deadline = setTimeout(cancel, 15_000);
       attempt();
     },
     onFailure(info: {
@@ -65,7 +167,10 @@ export function createSectionListJump(actions: {
         highestMeasured = info.highestMeasuredFrameIndex;
         attempts = 0;
       }
-      if (attempts >= 3) return cancel();
+      waitingForLayout = true;
+      // If size stays constant, probe briefly, then wait for actual growth.
+      // Keep the request alive even when native layout misses these probes.
+      if (attempts >= 3) return;
       attempts++;
       if (info.averageItemLength > 0) {
         actions.toOffset(info.index * info.averageItemLength);

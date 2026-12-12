@@ -12,6 +12,7 @@ import {
   router,
   Stack,
   useFocusEffect,
+  useIsFocused,
   useLocalSearchParams,
 } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -129,7 +130,11 @@ import {
   type ScheduleRow,
   type ScheduleSection,
 } from "@/lib/schedule-sections";
-import { createSectionListJump } from "@/lib/section-list-jump";
+import {
+  createSectionListJump,
+  latestHighlight,
+  readHighlight,
+} from "@/lib/section-list-jump";
 import { localizedTimeZoneName } from "@/lib/time-zone-name";
 import { hapticSuccess } from "@/services/haptics";
 
@@ -148,14 +153,13 @@ const VIEW_LABEL_KEYS: Record<ScheduleView, string> = {
   now: "convention.views.now",
 };
 
+// A sliver under a translucent bar is not enough for a highlight. A row
+// taller than the viewport at large text sizes must still be reachable.
+const HIGHLIGHT_VIEWABILITY = { viewAreaCoveragePercentThreshold: 25 };
+
 export default function ConventionDetailScreen() {
-  const {
-    id,
-    previewState: requestedPreviewState,
-    highlightEventId,
-    highlightAt,
-    dropIns: requestedDropIns,
-  } = useLocalSearchParams<{
+  const isFocused = useIsFocused();
+  const params = useLocalSearchParams<{
     id: string;
     previewState?: string;
     /**
@@ -171,6 +175,16 @@ export default function ConventionDetailScreen() {
     highlightAt?: string;
     dropIns?: string;
   }>();
+  const {
+    id,
+    previewState: requestedPreviewState,
+    dropIns: requestedDropIns,
+  } = params;
+  const requestedHighlight = readHighlight(params);
+  const [lastHighlight, setLastHighlight] = useState(requestedHighlight);
+  const highlight = latestHighlight(lastHighlight, requestedHighlight);
+  if (highlight !== lastHighlight) setLastHighlight(highlight);
+  const { highlightEventId, highlightAt } = highlight;
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const locale = currentLocale();
@@ -552,7 +566,7 @@ export default function ConventionDetailScreen() {
   // biome-ignore lint/correctness/useExhaustiveDependencies: New navigation or user filters cancel the jump. Refreshed rows only move its target.
   useEffect(
     () => listJump.cancel,
-    [listJump, highlightRequest, filters, dropInsOnly, view],
+    [listJump, isFocused, highlightRequest, filters, dropInsOnly, view],
   );
 
   // Scroll once per tap to the event a reminder or Schedule tab tap named,
@@ -561,6 +575,7 @@ export default function ConventionDetailScreen() {
   // the row is on screen whatever was filtered before the tap.
   useEffect(() => {
     if (
+      !isFocused ||
       !convention ||
       !listRef.current ||
       !highlightEventId ||
@@ -607,12 +622,15 @@ export default function ConventionDetailScreen() {
         };
         if (listJump.pending) return listJump.retarget(location);
         scrolledToHighlight.current = highlightRequest;
-        listJump.jump(location, () => setHighlightedRequest(highlightRequest));
+        listJump.jump(location, highlightEventId, () =>
+          setHighlightedRequest(highlightRequest),
+        );
         return;
       }
     }
     listJump.cancel();
   }, [
+    isFocused,
     convention,
     highlightEventId,
     highlightRequest,
@@ -1460,7 +1478,10 @@ export default function ConventionDetailScreen() {
       <SectionList
         ref={listRef}
         onScrollBeginDrag={listJump.cancel}
+        onContentSizeChange={listJump.onContentSizeChange}
         onScrollToIndexFailed={listJump.onFailure}
+        onViewableItemsChanged={listJump.onViewableItemsChanged}
+        viewabilityConfig={HIGHLIGHT_VIEWABILITY}
         alwaysBounceVertical={shouldBounceSchedule(
           sections,
           fontScale,

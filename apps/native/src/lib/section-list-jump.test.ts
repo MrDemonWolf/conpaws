@@ -1,5 +1,61 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createSectionListJump } from "./section-list-jump";
+import {
+  createSectionListJump,
+  latestHighlight,
+  readHighlight,
+} from "./section-list-jump";
+
+describe("returning to a convention from Schedule", () => {
+  const first = { id: "con", highlightEventId: "fri", highlightAt: "900" };
+  const second = { id: "con", highlightEventId: "sat", highlightAt: "1100" };
+
+  it("keeps the second day when the native tab replays the first tap", () => {
+    const selected = latestHighlight(first, second);
+    expect(selected).toBe(second);
+    expect(latestHighlight(selected, first)).toBe(second);
+    expect(latestHighlight(selected, { ...second })).toBe(second);
+  });
+
+  it("accepts fresh repeat taps, other conventions and untimed links", () => {
+    for (const next of [
+      { ...second, highlightAt: "1200" },
+      { ...first, id: "other" },
+      { id: "con", highlightEventId: "fri" },
+      { id: "con" },
+    ]) {
+      expect(latestHighlight(second, next)).toBe(next);
+    }
+  });
+
+  it("treats invalid or future times as untimed links so the next tap wins", () => {
+    for (const highlightAt of [
+      "Infinity",
+      "1e99",
+      "1201",
+      "0",
+      "-3",
+      ["900", "1200"],
+    ]) {
+      const link = readHighlight({ ...first, highlightAt }, 1200);
+      expect(link.highlightEventId).toBe("fri");
+      expect(link.highlightAt).toBeUndefined();
+      expect(latestHighlight(link, second)).toBe(second);
+    }
+    expect(readHighlight(second, 1100)).toEqual(second);
+  });
+
+  it("stabilizes duplicate route parameters across renders", () => {
+    const parse = () =>
+      readHighlight({
+        id: "con",
+        highlightEventId: ["fri", "sat"],
+        highlightAt: ["900", "1100"],
+      });
+    const initial = parse();
+    expect(initial.highlightEventId).toBeUndefined();
+    expect(latestHighlight(initial, parse())).toBe(initial);
+  });
+});
 
 afterEach(() => vi.useRealTimers());
 
@@ -17,6 +73,8 @@ function list(measured: number[], earlierCells = 0) {
         averageItemLength: highestMeasuredFrameIndex === 0 ? 0 : 180,
         highestMeasuredFrameIndex,
       });
+    } else {
+      jump.onViewableItemsChanged({ viewableItems: [{ key: "event" }] });
     }
   });
   const jump = createSectionListJump({ toLocation, toOffset });
@@ -29,7 +87,11 @@ describe("section list jump recovery", () => {
       10, 20, 30, 45, 45, 55, 65, 69,
     ]);
     const reached = vi.fn();
-    jump.jump({ sectionIndex: 0, itemIndex: 68, viewPosition: 0.3 }, reached);
+    jump.jump(
+      { sectionIndex: 0, itemIndex: 68, viewPosition: 0.3 },
+      "event",
+      reached,
+    );
     expect(reached).not.toHaveBeenCalled();
     vi.runAllTimers();
     expect(toOffset).toHaveBeenCalledTimes(7);
@@ -47,8 +109,10 @@ describe("section list jump recovery", () => {
     const { jump, toLocation, toOffset } = list([20, 20], 12);
     const reached = vi.fn();
     const first = { sectionIndex: 2, itemIndex: 0, animated: true };
-    jump.jump(first, reached);
-    jump.jump(first, reached);
+    jump.jump(first, "event", reached);
+    vi.runAllTimers();
+    jump.jump(first, "event", reached);
+    vi.runAllTimers();
     expect(toLocation).toHaveBeenCalledTimes(2);
     expect(toLocation).toHaveBeenLastCalledWith({ ...first, itemIndex: 1 });
     expect(toOffset).not.toHaveBeenCalled();
@@ -58,7 +122,7 @@ describe("section list jump recovery", () => {
   it("waits for an initial measurement and uses the whole list's offset for a later section", () => {
     const { jump, toLocation, toOffset } = list([0, 80, 150], 137);
     const reached = vi.fn();
-    jump.jump({ sectionIndex: 4, itemIndex: 12 }, reached);
+    jump.jump({ sectionIndex: 4, itemIndex: 12 }, "event", reached);
     expect(toOffset).not.toHaveBeenCalled();
     vi.runAllTimers();
     expect(toOffset).toHaveBeenCalledOnce();
@@ -73,7 +137,7 @@ describe("section list jump recovery", () => {
   it("follows a refreshed row on the existing retry without restarting measurement", () => {
     const { jump, toLocation } = list([10, 30]);
     const reached = vi.fn();
-    jump.jump({ sectionIndex: 0, itemIndex: 60 }, reached);
+    jump.jump({ sectionIndex: 0, itemIndex: 60 }, "event", reached);
     expect(jump.pending).toBe(true);
     jump.retarget({ sectionIndex: 1, itemIndex: 24 });
     expect(toLocation).toHaveBeenCalledOnce();
@@ -87,12 +151,137 @@ describe("section list jump recovery", () => {
     expect(jump.pending).toBe(false);
   });
 
+  it("resumes when the next native layout arrives seconds after the initial probes", () => {
+    const { jump, toLocation, toOffset } = list([0, 9, 9, 9, 9, 67]);
+    const reached = vi.fn();
+    jump.jump(
+      { sectionIndex: 0, itemIndex: 61, animated: true },
+      "event",
+      reached,
+    );
+    jump.onContentSizeChange();
+    vi.advanceTimersByTime(5000);
+    expect(toLocation).toHaveBeenCalledTimes(5);
+    expect(toOffset).toHaveBeenCalledTimes(3);
+    expect(jump.pending).toBe(true);
+    expect(reached).not.toHaveBeenCalled();
+
+    jump.onContentSizeChange();
+    jump.onContentSizeChange();
+    vi.advanceTimersByTime(500);
+    expect(toLocation).toHaveBeenCalledTimes(6);
+    expect(toLocation).toHaveBeenLastCalledWith({
+      sectionIndex: 0,
+      itemIndex: 62,
+      animated: true,
+    });
+    expect(reached).toHaveBeenCalledOnce();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("ignores late layout after a manual drag or the deadline", () => {
+    const { jump, toLocation } = list([]);
+    const reached = vi.fn();
+    const location = { sectionIndex: 0, itemIndex: 61 };
+    jump.jump(location, "event", reached);
+    vi.advanceTimersByTime(5000);
+    jump.onContentSizeChange();
+    jump.cancel();
+    toLocation.mockClear();
+    jump.onContentSizeChange();
+    vi.runAllTimers();
+    expect(toLocation).not.toHaveBeenCalled();
+
+    jump.jump(location, "event", reached);
+    for (let i = 0; i < 15; i++) {
+      jump.onContentSizeChange();
+      vi.advanceTimersByTime(1000);
+    }
+    expect(jump.pending).toBe(false);
+    expect(reached).not.toHaveBeenCalled();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it("stops without highlighting when measurement stalls", () => {
     const { jump, toOffset } = list([10, 10, 10, 10]);
     const reached = vi.fn();
-    jump.jump({ sectionIndex: 0, itemIndex: 20 }, reached);
+    jump.jump({ sectionIndex: 0, itemIndex: 20 }, "event", reached);
     vi.runAllTimers();
     expect(toOffset).toHaveBeenCalledTimes(3);
+    expect(reached).not.toHaveBeenCalled();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("corrects an accepted offset still showing the previous event and pulses only after arrival", () => {
+    vi.useFakeTimers();
+    const toLocation = vi.fn();
+    const jump = createSectionListJump({ toLocation, toOffset: vi.fn() });
+    const reached = vi.fn();
+    const requested = { sectionIndex: 0, itemIndex: 15, animated: true };
+    jump.onViewableItemsChanged({ viewableItems: [{ key: "friday-lab" }] });
+    jump.jump(requested, "saturday-wellness", reached);
+    vi.advanceTimersToNextTimer();
+    expect(reached).not.toHaveBeenCalled();
+    expect(toLocation).toHaveBeenLastCalledWith({
+      sectionIndex: 0,
+      itemIndex: 16,
+      animated: false,
+    });
+    jump.onViewableItemsChanged({
+      viewableItems: [{ key: "saturday-wellness" }],
+    });
+    vi.runAllTimers();
+    expect(reached).toHaveBeenCalledOnce();
+    expect(toLocation).toHaveBeenCalledTimes(2);
+    expect(jump.pending).toBe(false);
+  });
+
+  it("recovers a stale measured day when the next day lays out after the corrections", () => {
+    vi.useFakeTimers();
+    const toLocation = vi.fn();
+    const jump = createSectionListJump({ toLocation, toOffset: vi.fn() });
+    const reached = vi.fn();
+    jump.onViewableItemsChanged({ viewableItems: [{ key: "friday-lab" }] });
+    jump.jump(
+      { sectionIndex: 0, itemIndex: 15, animated: true },
+      "saturday-wellness",
+      reached,
+    );
+    vi.advanceTimersByTime(5000);
+    expect(toLocation).toHaveBeenCalledTimes(4);
+    expect(reached).not.toHaveBeenCalled();
+    jump.onContentSizeChange();
+    vi.advanceTimersByTime(500);
+    expect(toLocation).toHaveBeenCalledTimes(5);
+    expect(reached).not.toHaveBeenCalled();
+    jump.onViewableItemsChanged({
+      viewableItems: [{ key: "saturday-wellness" }],
+    });
+    vi.advanceTimersByTime(500);
+    expect(toLocation).toHaveBeenLastCalledWith({
+      sectionIndex: 0,
+      itemIndex: 16,
+      animated: false,
+    });
+    expect(reached).toHaveBeenCalledOnce();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("bounds corrections even if the wrong row stays visible, and respects manual scrolling", () => {
+    vi.useFakeTimers();
+    const toLocation = vi.fn();
+    const jump = createSectionListJump({ toLocation, toOffset: vi.fn() });
+    const reached = vi.fn();
+    const location = { sectionIndex: 0, itemIndex: 23 };
+    jump.jump(location, "a", reached);
+    jump.cancel();
+    vi.runAllTimers();
+    expect(toLocation).toHaveBeenCalledOnce();
+    toLocation.mockClear();
+    jump.jump(location, "b", reached);
+    vi.runAllTimers();
+    expect(toLocation).toHaveBeenCalledTimes(4);
+    expect(jump.pending).toBe(false);
     expect(reached).not.toHaveBeenCalled();
     expect(vi.getTimerCount()).toBe(0);
   });
@@ -102,11 +291,11 @@ describe("section list jump recovery", () => {
     const stale = vi.fn();
     const reached = vi.fn();
     const distant = { sectionIndex: 0, itemIndex: 50 };
-    jump.jump(distant, stale);
-    jump.jump({ sectionIndex: 0, itemIndex: 1 }, reached);
+    jump.jump(distant, "event", stale);
+    jump.jump({ sectionIndex: 0, itemIndex: 1 }, "event", reached);
     vi.runAllTimers();
     expect(reached).toHaveBeenCalledOnce();
-    jump.jump(distant, stale);
+    jump.jump(distant, "event", stale);
     jump.cancel();
     vi.runAllTimers();
     expect(toLocation).toHaveBeenCalledTimes(3);
