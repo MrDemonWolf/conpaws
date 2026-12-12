@@ -335,6 +335,44 @@ export async function workerJourney(origin: URL, log: string) {
     assert(
       await account.evaluate((button) => button === document.activeElement),
     );
+
+    // Root font preferences also scale rem-based panel and navigation space.
+    const signOutEverywhere = owner.getByRole("button", {
+      name: "Sign out on all devices",
+      exact: true,
+    });
+    await owner.evaluate(() => {
+      document.documentElement.style.fontSize = "24px";
+    });
+    for (const height of [320, 326, 512]) {
+      await owner.setViewportSize({ width: 568, height });
+      for (const [trigger, control, label] of [
+        [install, help, "Install"],
+        [account, signOutEverywhere, "Account"],
+      ] as const) {
+        stage = `${label} panel at 568×${height} with a 24px root font`;
+        await trigger.tap();
+        assert(
+          await control.evaluate((button) => {
+            button.scrollIntoView({ block: "center", behavior: "instant" });
+            const box = button.getBoundingClientRect();
+            const panel = button.closest(".admin-header-panel");
+            return (
+              panel &&
+              panel.clientHeight >= box.height &&
+              button.contains(
+                document.elementFromPoint(
+                  box.left + box.width / 2,
+                  box.top + box.height / 2,
+                ),
+              )
+            );
+          }),
+        );
+        await owner.keyboard.press("Escape");
+        await control.waitFor({ state: "hidden" });
+      }
+    }
     console.log(
       "PASS: local admin navigation at 320px with 100% and 200% text and landscape header controls",
     );
