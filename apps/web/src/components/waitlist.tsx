@@ -359,7 +359,7 @@ export function Waitlist({
                 ref={feedbackRef}
                 role="alert"
                 tabIndex={-1}
-                className="mt-4 text-[14px] text-destructive"
+                className="mt-4 rounded-xl px-4 py-3 font-semibold text-base text-destructive"
               >
                 {errorMessage}
               </div>

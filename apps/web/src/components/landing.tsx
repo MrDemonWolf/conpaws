@@ -197,9 +197,11 @@ export function Landing({
             </div>
           </section>
 
+          {/* Clip the badge straps at the top. Leave room for the 4px focus
+              outline around full-width controls and the final status. */}
           <section
             id="waitlist"
-            className="relative isolate mt-16 overflow-clip border-t border-border sm:mt-20"
+            className="relative isolate mt-16 overflow-y-clip border-t border-border pb-[4px] sm:mt-20"
             aria-label={action}
           >
             <Waitlist
