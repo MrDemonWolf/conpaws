@@ -14,7 +14,6 @@ struct WatchConventionView: View {
   let convention: ConPawsConventionSnapshot
   var download: WatchDownload?
   @State private var refreshing = false
-  @State private var status: String?
   @State private var confirmingDelete = false
 
   private var words: WatchLibraryStrings { store.snapshot.strings.library }
@@ -74,8 +73,7 @@ struct WatchConventionView: View {
       if let download { manage(download) }
     }
     .navigationTitle(download == nil ? words.fromPhone : words.onWatch)
-    .listStyle(.plain)
-    .environment(\.defaultMinListRowHeight, WatchMetrics.gapHeight)
+    .watchScheduleList()
     .lineLimit(nil)
   }
 
@@ -101,30 +99,7 @@ struct WatchConventionView: View {
 
   private func manage(_ download: WatchDownload) -> some View {
     Section {
-      Button {
-        status = nil
-        refreshing = true
-      } label: {
-        if refreshing {
-          ProgressView().frame(minHeight: 44).accessibilityLabel(words.loading)
-        } else {
-          Label(words.refresh, systemImage: "arrow.clockwise").frame(minHeight: 44)
-        }
-      }
-      .disabled(refreshing)
-      .task(id: refreshing) {
-        guard refreshing else { return }
-        defer { refreshing = false }
-        do {
-          try await store.refresh(download)
-          status = words.updated
-        } catch {
-          guard !Task.isCancelled else { return }
-          status = words.checkFailed
-        }
-        if let status { AccessibilityNotification.Announcement(status).post() }
-      }
-      if let status { Text(status).font(.footnote) }
+      WatchRefreshControl(store: store, download: download, refreshing: $refreshing)
       Button(role: .destructive) {
         confirmingDelete = true
       } label: {
@@ -140,6 +115,69 @@ struct WatchConventionView: View {
       }
     } footer: {
       Text(words.downloadHint)
+    }
+  }
+}
+
+/// Refresh by edition ID, even when there is no local file to read.
+struct WatchRefreshControl: View {
+  @ObservedObject var store: WatchScheduleStore
+  let download: WatchDownload
+  @Binding var refreshing: Bool
+  var repairing = false
+  @State private var status: String?
+
+  var body: some View {
+    let words = store.snapshot.strings.library
+    Button {
+      status = nil
+      refreshing = true
+    } label: {
+      if refreshing {
+        ProgressView().frame(minHeight: 44).accessibilityLabel(words.loading)
+      } else {
+        Label(words.refresh, systemImage: "arrow.clockwise")
+          .fixedSize(horizontal: false, vertical: true)
+          .frame(minHeight: 44)
+      }
+    }
+    .disabled(refreshing)
+    .task(id: refreshing) {
+      guard refreshing else { return }
+      defer { refreshing = false }
+      do {
+        try await store.refresh(download)
+        status = words.updated
+      } catch {
+        guard !Task.isCancelled else { return }
+        if repairing {
+          let message = words.catalogFailure(error, loadingIndex: false)
+          status = message == words.loadError ? words.catalogError : message
+        } else {
+          status = words.checkFailed
+        }
+      }
+      if let status { AccessibilityNotification.Announcement(status).post() }
+    }
+    if let status { Text(status).font(.footnote) }
+  }
+}
+
+/// Save the wearer a trip through My Conventions to repair a missing file.
+/// The refresh button is explicit: opening a local plan never needs a network.
+struct WatchFileRecovery: View {
+  @ObservedObject var store: WatchScheduleStore
+  let download: WatchDownload
+  @State private var refreshing = false
+
+  var body: some View {
+    CenteredScrollView {
+      VStack(spacing: WatchMetrics.cardSpacing) {
+        Text(store.snapshot.strings.library.loadError)
+        WatchRefreshControl(store: store, download: download, refreshing: $refreshing, repairing: true)
+      }
+      .lineLimit(nil)
+      .multilineTextAlignment(.center)
     }
   }
 }

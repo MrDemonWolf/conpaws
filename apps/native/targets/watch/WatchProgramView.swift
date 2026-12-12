@@ -34,13 +34,7 @@ struct WatchProgramView: View {
             schedule(days, in: download.convention)
           }
         case .failed(let file) where file == download.fileID:
-          CenteredScrollView {
-            VStack(spacing: 8) {
-              Text(words.loadError)
-                .multilineTextAlignment(.center)
-              Button(words.retry) { phase = .loading }
-            }
-          }
+          WatchFileRecovery(store: store, download: download)
         default:
           ProgressView(words.loading)
             .task(id: download.fileID) {
@@ -62,7 +56,7 @@ struct WatchProgramView: View {
         CenteredScrollView { Text(words.noConventions) }
       }
     }
-    .navigationTitle(words.allEvents)
+    .navigationTitle(store.snapshot.strings.scheduleTitle)
   }
 
   private func schedule(_ days: [WatchProgramDay], in convention: ConPawsConventionSnapshot) -> some View {
@@ -81,7 +75,8 @@ struct WatchProgramView: View {
             Text(day.id.formatted(date)).tag(Optional(day.id))
           }
         } label: {
-          Label(strings.scheduleTitle, systemImage: "calendar")
+          Label(strings.library.day, systemImage: "calendar")
+            .fixedSize(horizontal: false, vertical: true)
         }
         .pickerStyle(.navigationLink)
       }
@@ -96,7 +91,7 @@ struct WatchProgramView: View {
         }
       }
     }
-    .listStyle(.plain)
+    .watchScheduleList()
   }
 }
 

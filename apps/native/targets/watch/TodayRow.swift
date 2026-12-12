@@ -8,6 +8,16 @@
 
 import SwiftUI
 
+extension View {
+  /// Keep the last line clear of the case's curved edge when scrolling
+  /// reaches the end of a schedule, including at accessibility sizes.
+  func watchScheduleList() -> some View {
+    listStyle(.plain)
+      .environment(\.defaultMinListRowHeight, WatchMetrics.gapHeight)
+      .contentMargins(.bottom, WatchMetrics.cardInset * 2, for: .scrollContent)
+  }
+}
+
 struct TodayRow: View {
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.redactionReasons) private var redactionReasons

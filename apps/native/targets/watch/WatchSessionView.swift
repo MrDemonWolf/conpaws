@@ -18,7 +18,8 @@ struct WatchSessionView: View {
   private enum Phase {
     case loading
     case loaded(UUID, ConPawsEventSnapshot)
-    case failed
+    case failed(UUID)
+    case withdrawn(UUID, ConPawsWithdrawnEvent.Status)
   }
 
   @State private var phase: Phase = .loading
@@ -35,24 +36,26 @@ struct WatchSessionView: View {
         switch phase {
         case .loaded(let id, let event) where id == download.fileID:
           detail(event, in: download, saved: false)
-        case .failed:
+        case .failed(let id) where id == download.fileID:
+          WatchFileRecovery(store: store, download: download)
+        case .withdrawn(let id, let status) where id == download.fileID:
           CenteredScrollView {
-            VStack {
-              Text(words.loadError)
-              Button(words.retry) { phase = .loading }
-            }
+            Text(store.snapshot.strings.withdrawnStrings.label(for: status))
           }
         default:
           ProgressView(words.loading)
             .task(id: download.fileID) {
               do {
                 let program = try await store.program(for: download)
-                guard let session = program.sessions.first(where: { $0.id == eventID && !$0.isCancelled })
-                else { phase = .failed; return }
+                let session = program.sessions.first { $0.id == eventID }
                 try Task.checkCancellation()
-                phase = .loaded(download.fileID, session.event)
+                if let session, !session.isCancelled {
+                  phase = .loaded(download.fileID, session.event)
+                } else {
+                  phase = .withdrawn(download.fileID, session == nil ? .removed : .cancelled)
+                }
               } catch {
-                if !Task.isCancelled { phase = .failed }
+                if !Task.isCancelled { phase = .failed(download.fileID) }
               }
             }
         }

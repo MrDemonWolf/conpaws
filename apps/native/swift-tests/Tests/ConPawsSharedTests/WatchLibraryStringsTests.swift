@@ -51,6 +51,10 @@ struct WatchLibraryStringsTests {
   @Test(arguments: ConPawsLanguage.allCases)
   func shortLabelsAndExplanations(language: ConPawsLanguage) {
     let library = ConPawsStrings.table(for: language).library
+    // The phone title is also “Conventions” in French and German.
+    // watch-strings-parity.test.ts checks it against every phone catalog.
+    #expect((1...14).contains(library.conventionsTitle.count))
+    #expect(!library.conventionsTitle.contains("%"))
     #expect(library.catalog.count <= 10)
     for label in library.labels {
       #expect(label.count <= 28, "\(language.rawValue) label: \(label)")
@@ -117,7 +121,7 @@ struct WatchLibraryStringsTests {
 private extension WatchLibraryStrings {
   var labels: [String] {
     [
-      catalog, myConventions, automatic, showOnWatch, showingNow, fromPhone, onWatch, findConvention,
+      day, catalog, myConventions, automatic, showOnWatch, showingNow, fromPhone, onWatch, findConvention,
       download, refresh, allEvents, myPlan, allDays, save, remove, deleteDownload, stored, loading, updated, retry,
     ]
   }

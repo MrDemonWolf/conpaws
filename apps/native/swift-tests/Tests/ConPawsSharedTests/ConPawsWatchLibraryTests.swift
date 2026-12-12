@@ -194,6 +194,34 @@ struct ConPawsWatchLibraryTests {
     await #expect(throws: CocoaError.self) { try await storage.program(for: first) }
   }
 
+  @Test func aMissingProgramCanBeRepairedWithoutDiscardingThePlan() async throws {
+    let folder = URL.temporaryDirectory.appending(path: UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let index = folder.appending(path: "library.json")
+    let storage = WatchProgramStorage(directory: folder.appending(path: "programs"))
+    let current = session("moved", after: 30)
+    let cancelled = session("cancelled", after: 70)
+    // Only the index survives. The referenced UUID has no file on disk.
+    let missing = try download(program([current, cancelled]))
+      .editing(current.event, save: true).editing(cancelled.event, save: true)
+    var library = WatchLibrary(selection: .download(missing.id), downloads: [missing])
+    try library.write(to: index)
+    await #expect(throws: CocoaError.self) { try await storage.program(for: missing) }
+    let replacement = program([session("moved", after: 40, room: "New Hall"),
+      session("cancelled", after: 70, cancelled: true)], revision: 2)
+    let file = try await storage.stage(replacement)
+    library.replace(try download(replacement, replacing: missing, file: file))
+    try library.write(to: index)
+
+    let restored = try #require(try WatchLibrary.read(from: index).activeDownload)
+    #expect(restored.fileID == file)
+    #expect(restored.convention.events.map(\.room) == ["New Hall"])
+    #expect(restored.convention.withdrawn?.map(\.status) == [.cancelled])
+    let cold = WatchProgramStorage(directory: folder.appending(path: "programs"))
+    let reloaded = try await cold.program(for: restored)
+    #expect(reloaded == replacement)
+  }
+
   @Test func rejectsFailedOrCorruptReplacements() async throws {
     let folder = URL.temporaryDirectory.appending(path: UUID().uuidString)
     defer { try? FileManager.default.removeItem(at: folder) }

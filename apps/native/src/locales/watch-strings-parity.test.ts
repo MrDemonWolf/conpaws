@@ -99,10 +99,13 @@ describe("Watch strings copied from the app catalogs", () => {
   );
 
   it.each(SUPPORTED_LANGUAGES)(
-    "%s uses the same breaks on phone and Watch",
+    "%s uses the same convention title and breaks on phone and Watch",
     (code) => {
       const table = library.get(code);
       expect(table).toBeDefined();
+      expect(swiftValue(table ?? "", "conventionsTitle")).toBe(
+        catalogValue(code, "home.title"),
+      );
       const labels = catalogValue(code, "convention.plan.gap");
       expect(labels).toBeTypeOf("object");
       for (const [name, value] of Object.entries(

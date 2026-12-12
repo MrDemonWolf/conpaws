@@ -49,8 +49,7 @@ struct TodayListView: View {
       }
       // ponytail: plain, not .carousel — carousel scales rows toward the
       // screen center, so a single-event day renders as an oversized slab.
-      .listStyle(.plain)
-      .environment(\.defaultMinListRowHeight, WatchMetrics.gapHeight)
+      .watchScheduleList()
       .task {
         // Open at now rather than at the first panel of the morning. In a
         // task, not onAppear, so the scroll lands after the list has laid out.

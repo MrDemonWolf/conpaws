@@ -88,7 +88,7 @@ struct WatchConventionsView: View {
       }
     }
     .lineLimit(nil)
-    .navigationTitle(words.myConventions)
+    .navigationTitle(words.conventionsTitle)
   }
 
   private func row(_ convention: ConPawsConventionSnapshot, route: WatchRoute, selected: Bool) -> some View {
