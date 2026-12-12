@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { adminEmailAddress } from "./admin-email-address";
+import { ORG_ROLES } from "./org-roles";
 
 const isoDate = z.iso.date({
   error: "Enter a real date in YYYY-MM-DD format.",
@@ -114,7 +115,7 @@ export const memberInputSchema = z.object({
 /** An org team invite. Only org roles: platform roles are never granted here. */
 export const orgMemberInputSchema = z.object({
   email: adminEmailAddress,
-  orgRole: z.enum(["org_owner", "org_editor"]),
+  orgRole: z.enum(ORG_ROLES),
 });
 
 /** Shown to partners and in emails, so one plain line of text. */
@@ -134,7 +135,6 @@ export function isUniqueConstraintError(error: unknown) {
 
 export type ConventionInput = z.infer<typeof conventionInputSchema>;
 export type ScheduleEventInput = z.infer<typeof scheduleEventInputSchema>;
-export type MemberInput = z.infer<typeof memberInputSchema>;
 
 export function todayInTimezone(timezone: string, date = new Date()) {
   let effectiveTimezone = timezone;

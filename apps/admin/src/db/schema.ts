@@ -7,6 +7,7 @@ import {
   text,
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
+import { ORG_ROLES } from "../lib/org-roles";
 
 /** A permanent latch: removing the team must never reopen first-owner setup. */
 export const adminSetup = sqliteTable("admin_setup", {
@@ -64,7 +65,7 @@ export const orgMembers = sqliteTable(
     memberEmail: text("member_email")
       .notNull()
       .references(() => adminMembers.email, { onDelete: "cascade" }),
-    orgRole: text("org_role", { enum: ["org_owner", "org_editor"] }).notNull(),
+    orgRole: text("org_role", { enum: ORG_ROLES }).notNull(),
     createdAt: integer("created_at").notNull(),
     createdBy: text("created_by").notNull(),
   },
@@ -82,7 +83,7 @@ export const orgInvites = sqliteTable(
       .notNull()
       .references(() => organizations.id, { onDelete: "cascade" }),
     email: text("email").notNull(),
-    orgRole: text("org_role", { enum: ["org_owner", "org_editor"] }).notNull(),
+    orgRole: text("org_role", { enum: ORG_ROLES }).notNull(),
     invitedBy: text("invited_by").notNull(),
     createdAt: integer("created_at").notNull(),
     expiresAt: integer("expires_at").notNull(),

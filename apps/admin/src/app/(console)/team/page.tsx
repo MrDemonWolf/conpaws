@@ -10,7 +10,7 @@ import {
 } from "../../../components/ui";
 import { messageForKey } from "../../../lib/admin-error-message";
 import { type CatalogScope, requireConsoleAccess } from "../../../lib/auth";
-import { orgRoleTitles } from "../../../lib/orgs";
+import { type NamedOrgMembership, orgRoleTitles } from "../../../lib/orgs";
 import { adminPublicUrl } from "../../../lib/public-url";
 import {
   getInvites,
@@ -91,11 +91,7 @@ function OrgMembershipNote({
   memberships,
   outsideStaff,
 }: {
-  memberships: {
-    orgId: string;
-    orgName: string;
-    orgRole: "org_owner" | "org_editor";
-  }[];
+  memberships: NamedOrgMembership[];
   outsideStaff: boolean;
 }) {
   if (!memberships.length) {

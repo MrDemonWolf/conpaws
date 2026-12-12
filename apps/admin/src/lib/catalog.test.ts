@@ -3,10 +3,31 @@ import {
   conventionInputSchema,
   getPublicationIssues,
   getSnapshotChanges,
+  orgMemberInputSchema,
   samePublishedRevision,
   scheduleEventInputSchema,
   toPublicConvention,
 } from "./catalog";
+import { isOrgRole } from "./org-roles";
+
+it.each([
+  ["org_owner", true],
+  ["org_editor", true],
+  ["owner", false],
+  ["editor", false],
+  ["member", false],
+  ["org_admin", false],
+  ["ORG_OWNER", false],
+  ["org_editor ", false],
+  ["", false],
+] as const)("org invites and role changes agree on %j", (orgRole, allowed) => {
+  const invite = orgMemberInputSchema.safeParse({
+    email: "partner@example.test",
+    orgRole,
+  });
+  expect(invite.success).toBe(allowed);
+  expect(isOrgRole(orgRole)).toBe(allowed);
+});
 
 const validConvention = {
   name: "Furry Convention",
