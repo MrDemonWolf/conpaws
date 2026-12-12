@@ -49,6 +49,15 @@ Read the installed Expo, React Native and Swift skills relevant to the change. F
 - Check Android forms at 200% system text size. Keep the title on its own row
   when space is limited so Cancel and Save remain visible and usable.
 
+## Shared simulators and emulators
+
+Reuse the shared device pool across projects and agents to save disk space. Never create a per-task copy. Ask before adding a model, installing another runtime, erasing or deleting a device.
+
+- Inspect `xcrun simctl list devices`, `xcrun simctl list devices booted`, `emulator -list-avds` and `adb devices -l` as applicable. Resolve the current ID by name each time.
+- Run one device at a time. If another session is using a device or ownership is unclear, wait and continue checks that need no device. Never take over or shut down another session's device.
+- Use the shared iPhone 17 Pro, paired Apple Watch Series 12 (46mm), iPhone Duo, iPad Pro 11-inch (M5), `Pixel_10a` and `Pixel_Tablet` as needed. Keep the tablet and Watch pairing available for future runs.
+- Check both Duo displays and tablet layouts after adaptive changes. On Watch, check small screens and larger text. Record skipped sizes explicitly.
+
 ## Native end-to-end checks
 
 The local Maestro smoke flow is run through its guarded wrapper:
@@ -58,8 +67,8 @@ bun run --filter @conpaws/native e2e -- preview android <local-emulator-serial>
 bun run --filter @conpaws/native e2e -- development ios <booted-simulator-UDID>
 ```
 
-Use a task-owned local simulator/emulator, an English app language, completed
-onboarding and intact preview fixtures. The wrapper rejects physical devices
+Use an idle shared device with the app set to English, onboarding complete
+and preview fixtures intact. The wrapper rejects physical devices
 and production variants. Preview uses the production app ID, so the flow must
 verify the preview-only sample control before changing fixture data. Keep the
 flow non-destructive: no data reset, uninstall, or deletion of saved conventions.
@@ -69,6 +78,12 @@ Set `CONPAWS_E2E_ARTIFACTS_DIR` to a temporary directory when retaining Maestro
 logs/screenshots. A development client must already be connected to Metro;
 preview store builds do not need that connection. Never count a skipped
 platform branch as a passed device check.
+
+## Offline Watch schedules
+
+- Keep downloaded programs separate from phone snapshots. Use `ConPawsSnapshotAge` for both the app and complication. Healthy downloads get a week from the last check. A withdrawn or unlisted schedule needs immediate attention. A malformed catalog row or failed request does not prove removal.
+- Stage the program before committing its index entry. Clean up unreferenced programs only at startup after successfully reading an existing library. Preserve saved data on failed refresh or unreadable storage.
+- Run `swift test --package-path apps/native/swift-tests` and `bash scripts/check-watch-swift.sh` from the root. Report offline relaunch, paired delivery and independent Wi-Fi or cellular checks separately.
 
 ## Native architecture
 
