@@ -50,11 +50,6 @@ export interface CatalogEdition {
   sessionCount: number;
 }
 
-export interface CatalogListResponse {
-  version: 1;
-  conventions: CatalogEdition[];
-}
-
 export interface CatalogScheduleResponse {
   version: 1;
   conventionId: string;

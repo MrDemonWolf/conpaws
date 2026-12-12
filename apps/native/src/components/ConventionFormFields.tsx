@@ -348,6 +348,7 @@ export function TimeZonePickerModal({
               const isSelected = item.id === selected;
               return (
                 <Row
+                  testID={`time-zone-option-${item.id}`}
                   accessibilityRole="button"
                   accessibilityState={{ selected: isSelected }}
                   onPress={() => {

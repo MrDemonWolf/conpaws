@@ -116,10 +116,10 @@ export default function LicensesScreen() {
             }
           >
             <View className="gap-0.5">
-              <Text numberOfLines={1} variant="body" className="font-semibold">
+              <Text variant="body" className="font-semibold">
                 {item.name}
               </Text>
-              <Text numberOfLines={1} variant="caption">
+              <Text variant="caption">
                 {item.version} · {item.license}
               </Text>
             </View>

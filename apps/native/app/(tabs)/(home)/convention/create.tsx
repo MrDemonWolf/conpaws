@@ -17,6 +17,7 @@ import { useUnsavedChangesGuard } from "@/hooks/useUnsavedChangesGuard";
 import {
   CONVENTION_NAME_MAX_LENGTH,
   conventionFormFooter,
+  isConventionUnchanged,
   validateConventionForm,
 } from "@/lib/convention-form";
 import {
@@ -86,6 +87,9 @@ export default function CreateConventionScreen() {
     timeZone,
     location,
   };
+  // The date and zone pickers can be used before either text field.
+  // Keep the defaults from when the form opened, even across midnight.
+  const [initialValues] = useState(values);
   const validation = validateConventionForm(values);
 
   function updateStartDate(value: Date) {
@@ -220,11 +224,8 @@ export default function CreateConventionScreen() {
   });
   const canCreate = !saving && validation.valid;
 
-  // Any typed input counts as dirty; the untouched dates are defaults, not input.
-  const isDirty =
-    !saving && (name.trim().length > 0 || location.trim().length > 0);
   const { confirmDiscard: handleCancel } = useUnsavedChangesGuard({
-    isDirty,
+    isDirty: !saving && !isConventionUnchanged(values, initialValues),
     onDiscard: () => router.back(),
   });
 

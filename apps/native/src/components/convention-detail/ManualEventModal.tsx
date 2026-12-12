@@ -81,9 +81,10 @@ function ManualEventModalContent({
   const [values, setValues] = useState<ManualEventTextValues>(
     EMPTY_MANUAL_EVENT_TEXT,
   );
-  const [times, setTimes] = useState<ManualEventTimes>(() =>
+  const [initialTimes] = useState<ManualEventTimes>(() =>
     createManualEventTimes(defaultDate, minimumDate, maximumDate),
   );
+  const [times, setTimes] = useState(initialTimes);
   const [includeEndTime, setIncludeEndTime] = useState(false);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const titleInput = useRef<ComponentRef<typeof TextInput>>(null);
@@ -115,7 +116,11 @@ function ManualEventModalContent({
 
   const isDirty =
     !saving &&
-    (values.title.trim().length > 0 || values.room.trim().length > 0);
+    (values.title.trim().length > 0 ||
+      values.room.trim().length > 0 ||
+      includeEndTime ||
+      // The start picker carries both the chosen day and clock time.
+      times.startTime.getTime() !== initialTimes.startTime.getTime());
 
   function requestClose() {
     if (!isDirty) {

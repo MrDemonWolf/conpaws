@@ -1,6 +1,6 @@
 import FolderOffIcon from "@expo/material-symbols/folder_off.xml";
 import { Icon } from "@expo/ui";
-import { Stack, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { ScrollView, View } from "react-native";
 
@@ -34,9 +34,6 @@ export default function LicenseDetailsScreen() {
   if (!packageInfo) {
     return (
       <View className="flex-1 bg-background">
-        <Stack.Screen
-          options={{ title: t("settings.licenses.detailsTitle") }}
-        />
         <EmptyState
           icon={NOT_FOUND_ICON}
           title={t("settings.licenses.packageNotFoundTitle")}
@@ -68,16 +65,12 @@ export default function LicenseDetailsScreen() {
       contentContainerClassName="gap-4 pt-4 pb-10"
       contentContainerStyle={columnPadding}
     >
-      <Stack.Screen options={{ title: packageInfo.name }} />
       <Card accessible accessibilityRole="summary" className="gap-1">
         <Text selectable variant="h3" className="text-xl">
           {packageInfo.name}
         </Text>
         <Text selectable variant="caption">
           {t("settings.licenses.version", { version: packageInfo.version })}
-        </Text>
-        <Text selectable variant="caption">
-          {t("settings.licenses.license", { license: packageInfo.license })}
         </Text>
       </Card>
 
