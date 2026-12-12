@@ -1,3 +1,11 @@
+//
+//  CardBackground.swift
+//  ConPaws
+//
+//  Created by Nathanial Henniges on 2026-11-23.
+//  Copyright © 2026 MrDemonWolf, Inc. All rights reserved.
+//
+
 import SwiftUI
 
 /// A card's or a pill's platter, dropped in Always On as Apple's Always On

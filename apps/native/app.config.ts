@@ -247,6 +247,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   plugins: [
     "expo-router",
+    "./plugins/withSwiftHeaders.js",
     // Run before generators so its post-generation mods preserve the existing identities.
     "./plugins/withConPawsWidgets.js",
     ["@bacons/apple-targets", { match: "{watch,watch-widget}" }],

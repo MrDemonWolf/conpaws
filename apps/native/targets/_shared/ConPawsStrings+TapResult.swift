@@ -1,3 +1,11 @@
+//
+//  ConPawsStrings+TapResult.swift
+//  ConPaws
+//
+//  Created by Nathanial Henniges on 2026-11-23.
+//  Copyright © 2026 MrDemonWolf, Inc. All rights reserved.
+//
+
 import Foundation
 
 /// What the Watch app says under a plan button when the phone declined the

@@ -1,3 +1,11 @@
+//
+//  ConPawsWatchTodayRow.swift
+//  ConPaws
+//
+//  Created by Nathanial Henniges on 2026-11-23.
+//  Copyright © 2026 MrDemonWolf, Inc. All rights reserved.
+//
+
 import Foundation
 
 /// One row of the Watch app's Today list: a live saved panel, or one the

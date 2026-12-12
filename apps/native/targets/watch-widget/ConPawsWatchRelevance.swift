@@ -1,3 +1,11 @@
+//
+//  ConPawsWatchRelevance.swift
+//  ConPaws
+//
+//  Created by Nathanial Henniges on 2026-11-23.
+//  Copyright © 2026 MrDemonWolf, Inc. All rights reserved.
+//
+
 // App Intents brings RelevanceKit, where `RelevantContext` lives from the
 // watchOS 26 SDK on; Apple's RelevanceKit page says to import it this way.
 import AppIntents

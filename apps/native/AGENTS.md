@@ -6,6 +6,14 @@ Read the installed Expo, React Native and Swift skills relevant to the change. F
 
 ## Native components and platform files
 
+- Start authored Swift files, including tests, with the ConPaws header from
+  [IDETemplateMacros.plist](templates/IDETemplateMacros.plist). Expo installs
+  the template in Xcode during iOS prebuild. Convert Xcode's date to ISO
+  `YYYY-MM-DD` using the file's creation date from
+  `git log --follow --diff-filter=A -1 --format=%ad --date=short -- <file>`.
+  Keep the Swift tools directive first in `Package.swift`. Leave generated
+  files and symlinks alone. Run `bun run lint:swift-headers` from the root.
+
 - Reuse the native primitives in `apps/native/src/components/ui` and shared form,
   action, validation and state logic before adding another component. Keep native
   components in the native app; `packages/ui` contains web components.

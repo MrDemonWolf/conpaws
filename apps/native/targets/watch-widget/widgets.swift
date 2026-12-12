@@ -1,3 +1,11 @@
+//
+//  widgets.swift
+//  ConPaws
+//
+//  Created by Nathanial Henniges on 2026-08-20.
+//  Copyright © 2026 MrDemonWolf, Inc. All rights reserved.
+//
+
 import Foundation
 import SwiftUI
 import WidgetKit

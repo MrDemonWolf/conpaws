@@ -1,3 +1,11 @@
+//
+//  WatchRootView.swift
+//  ConPaws
+//
+//  Created by Nathanial Henniges on 2026-11-23.
+//  Copyright © 2026 MrDemonWolf, Inc. All rights reserved.
+//
+
 import SwiftUI
 
 /// The root screen for whichever state the schedule is in.

@@ -1,3 +1,11 @@
+//
+//  PlanActionButton.swift
+//  ConPaws
+//
+//  Created by Nathanial Henniges on 2026-11-23.
+//  Copyright © 2026 MrDemonWolf, Inc. All rights reserved.
+//
+
 import SwiftUI
 
 /// "Add to my plan" straight away; "Remove from my plan" after a
