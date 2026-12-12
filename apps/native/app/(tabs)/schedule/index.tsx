@@ -6,6 +6,7 @@ import { useHeaderHeight } from "expo-router/react-navigation";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  AccessibilityInfo,
   AppState,
   ScrollView,
   SectionList,
@@ -427,7 +428,6 @@ export default function ScheduleScreen() {
     <View className="flex-1 flex-row bg-background" collapsable={false}>
       {focus && panePadding ? (
         <ScrollView
-          key={focus.row.id}
           testID="schedule-focus"
           className="flex-1"
           contentInsetAdjustmentBehavior="automatic"
@@ -480,7 +480,12 @@ export default function ScheduleScreen() {
               );
               if (!row) return;
               const { id, ...indices } = row;
-              jumpTo(indices, id, sections[indices.sectionIndex].key);
+              const day = sections[indices.sectionIndex].key;
+              jumpTo(indices, id, day, () => {
+                AccessibilityInfo.announceForAccessibility(
+                  formatDayKeyLabel(day, locale),
+                );
+              });
             }}
           />
         </ScrollView>

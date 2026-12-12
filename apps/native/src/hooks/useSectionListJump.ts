@@ -31,12 +31,14 @@ export function useSectionListJump<Row, Section>() {
       location: Parameters<typeof listJump.jump>[0],
       id: string,
       key: string | null,
+      onVisible?: () => void,
     ) => {
       const mark = key ? { key } : null;
       setHighlight(mark);
-      listJump.jump({ ...location, animated: !reduceMotion }, id, () =>
-        setHighlight(mark),
-      );
+      listJump.jump({ ...location, animated: !reduceMotion }, id, () => {
+        setHighlight(mark);
+        onVisible?.();
+      });
     },
     [listJump, reduceMotion],
   );
