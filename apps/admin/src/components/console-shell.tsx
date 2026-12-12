@@ -64,9 +64,9 @@ function NavItem({ href, label, short, icon, also }: NavLink) {
     <Link
       href={href as Route}
       aria-current={active ? "page" : undefined}
-      className={`flex min-h-11 min-w-11 flex-auto flex-col items-center justify-center gap-1 rounded-lg px-1 py-1 text-center text-[0.6875rem] font-semibold leading-tight transition md:flex-row md:gap-2 md:px-3 md:text-xs lg:justify-start lg:text-left lg:text-sm ${active ? "bg-sky-50 text-[#091533] ring-1 ring-sky-100" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"}`}
+      className="flex min-h-[58px] min-w-11 flex-auto flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-center text-[0.6875rem] font-semibold leading-tight text-muted-foreground transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-sky-100 aria-[current=page]:text-ring md:min-h-11 md:flex-row md:gap-2 md:px-3 md:text-xs lg:justify-start lg:text-left lg:text-sm"
     >
-      <Icon name={icon} className="size-4 shrink-0 md:size-[17px]" />
+      <Icon name={icon} className="size-5 shrink-0 md:size-[17px]" />
       {short ? (
         <>
           <span className="md:hidden">{short}</span>
@@ -96,7 +96,7 @@ export function ConsoleShell({
   const accountName = session.displayName ?? "Account";
   const links = consoleNavLinks(account);
   return (
-    <div className="admin-shell min-h-screen bg-[#f5f7fb] lg:pl-56">
+    <div className="admin-shell min-h-screen bg-background lg:pl-56">
       <a
         href="#admin-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-white focus:p-3"
@@ -119,9 +119,9 @@ export function ConsoleShell({
           ))}
         </nav>
       </aside>
-      <header className="admin-header sticky top-0 z-20 border-b border-slate-200/80 bg-white/95 backdrop-blur">
+      <header className="admin-header sticky top-0 z-20 border-b">
         <div className="mx-auto flex min-h-16 w-full max-w-[1360px] items-center justify-end gap-2 px-4 sm:gap-3 sm:px-6 lg:gap-4 lg:px-10">
-          <div className="@container min-w-11 flex-1 text-sm sm:text-base lg:hidden">
+          <div className="@container min-w-11 flex-1 text-base lg:hidden">
             <Link
               href="/conventions"
               aria-label="ConPaws Admin workspace"
@@ -130,10 +130,10 @@ export function ConsoleShell({
               <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#091533] text-[#0faced]">
                 <CompassPaw className="size-6" />
               </span>
-              <span className="hidden font-display font-bold tracking-tight text-[#091533] @min-[calc(44px+5em)]:block">
+              <span className="hidden font-display font-bold tracking-tight text-foreground @min-[calc(44px+5em)]:block">
                 ConPaws
-              </span>
-              <span className="hidden border-l border-slate-200 pl-2 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500 sm:@min-[calc(104px+5em)]:block">
+              </span>{" "}
+              <span className="hidden border-l pl-2 text-xs font-semibold text-muted-foreground @min-[calc(64px+7.5em)]:block">
                 Admin
               </span>
             </Link>
@@ -144,13 +144,11 @@ export function ConsoleShell({
           <details ref={menu} className="relative min-w-0 max-w-[50%] shrink-0">
             <summary
               aria-label={`Account: ${accountName}, ${account.badge}`}
-              className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl px-1.5 outline-none focus-visible:ring-4 focus-visible:ring-sky-200 sm:gap-3 [&::-webkit-details-marker]:hidden"
+              className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl px-1 hover:bg-accent sm:gap-3 [&::-webkit-details-marker]:hidden"
             >
-              <span
-                aria-hidden="true"
-                data-initial={Array.from(accountName)[0]?.toUpperCase()}
-                className="grid size-8 shrink-0 place-items-center rounded-full bg-sky-100 font-display text-xs font-bold text-[#091533] before:content-[attr(data-initial)]"
-              />
+              <span className="grid size-9 shrink-0 place-items-center rounded-full bg-sky-100 text-ring">
+                <Icon name="account" className="size-4.5" />
+              </span>
               <span className="hidden min-w-0 text-left lg:block">
                 <span className="block max-w-48 truncate text-xs font-semibold text-slate-800">
                   {accountName}
@@ -224,7 +222,7 @@ export function ConsoleShell({
 
       <nav
         aria-label="Main navigation"
-        className="admin-mobile-nav fixed inset-x-0 bottom-0 z-20 flex flex-wrap gap-1 border-t border-slate-200/80 bg-white/95 px-2 pt-2 shadow-[0_-8px_24px_rgba(9,21,51,0.08)] backdrop-blur lg:hidden"
+        className="admin-mobile-nav fixed inset-x-0 bottom-0 z-20 flex flex-wrap gap-1 border-t px-2 pt-2 shadow-[0_-4px_18px_rgba(9,21,51,0.05)] lg:hidden"
       >
         {links.map((item) => (
           <NavItem key={item.href} {...item} />

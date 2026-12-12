@@ -52,6 +52,41 @@ body {
   padding-top: env(safe-area-inset-top);
 }
 
+.admin-header,
+.admin-mobile-nav {
+  background: var(--card);
+}
+
+/* Keep a solid fallback wherever blur or transparency is unavailable. */
+@supports (backdrop-filter: blur(1px)) {
+  .admin-header,
+  .admin-mobile-nav {
+    background: color-mix(in srgb, var(--card) 88%, transparent);
+    backdrop-filter: blur(18px) saturate(135%);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more),
+  (forced-colors: active) {
+  .admin-header,
+  .admin-mobile-nav {
+    background: var(--card);
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+}
+
+@media (prefers-contrast: more), (forced-colors: active) {
+  .admin-shell :is([aria-current="page"], [aria-pressed="true"]) {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+}
+
+.convention-card:focus-visible {
+  outline-offset: -4px;
+}
+
 .admin-header-panel {
   position: absolute;
   z-index: 30;

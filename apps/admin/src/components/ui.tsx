@@ -5,7 +5,13 @@ import { Input } from "@conpaws/ui/components/input";
 import { Textarea } from "@conpaws/ui/components/textarea";
 import { formControlClassName } from "@conpaws/ui/lib/form-control";
 import { cn } from "@conpaws/ui/lib/utils";
-import { CalendarDays, ChevronDown } from "lucide-react";
+import {
+  Archive,
+  CalendarDays,
+  ChevronDown,
+  CircleCheck,
+  Pencil,
+} from "lucide-react";
 import type {
   InputHTMLAttributes,
   ReactNode,
@@ -259,8 +265,8 @@ export function TextAreaField({
 }
 
 const statusStyles: Record<string, string> = {
-  published: "border-emerald-200 bg-emerald-50 text-emerald-800",
-  draft: "border-amber-200 bg-amber-50 text-amber-900",
+  published: "border-transparent bg-emerald-100 text-emerald-800",
+  draft: "border-transparent bg-amber-100 text-amber-900",
   archived: "border-slate-200 bg-slate-100 text-slate-700",
   scheduled: "border-sky-200 bg-sky-50 text-sky-800",
   cancelled: "border-rose-200 bg-rose-50 text-rose-800",
@@ -282,6 +288,14 @@ export function StatusPill({
   label?: string;
 }) {
   const normalized = status.toLowerCase();
+  const Glyph =
+    normalized === "published"
+      ? CircleCheck
+      : normalized === "draft"
+        ? Pencil
+        : normalized === "archived"
+          ? Archive
+          : undefined;
   return (
     <Badge
       variant="outline"
@@ -292,8 +306,8 @@ export function StatusPill({
         statusStyles[normalized] ?? statusStyles.draft,
       )}
     >
-      {normalized === "published" ? (
-        <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />
+      {Glyph ? (
+        <Glyph aria-hidden="true" className="size-3.5 shrink-0" />
       ) : null}
       {label ?? normalized.replaceAll("_", " ")}
     </Badge>

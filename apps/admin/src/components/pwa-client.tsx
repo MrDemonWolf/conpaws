@@ -131,9 +131,9 @@ export function InstallAppButton() {
         aria-expanded={showInstructions}
         aria-controls={showInstructions ? "pwa-install-help" : undefined}
         onClick={installOrExplain}
-        className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg border border-sky-200 bg-sky-50 px-2.5 text-xs font-semibold text-sky-950 transition hover:bg-sky-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-200 sm:px-3 sm:text-sm"
+        className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg px-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-accent hover:text-ring sm:px-3"
       >
-        <Icon name="download" className="size-4" />
+        <Icon name="download" className="size-4.5" />
         <span className="sr-only sm:not-sr-only">Install</span>
       </button>
       {showInstructions ? (

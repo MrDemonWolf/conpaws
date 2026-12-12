@@ -70,23 +70,21 @@ async function publish(page: Page, revision: number) {
     .waitFor();
 }
 
-// A native select can truncate its label without making the page scroll.
-function statusOptionsFit(element: Element) {
-  const style = getComputedStyle(element);
-  if (!(element instanceof HTMLSelectElement) || element.selectedIndex < 0)
-    return false;
-  const context = document.createElement("canvas").getContext("2d");
-  if (!context) return false;
-  context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-  const available =
-    element.clientWidth -
-    Number.parseFloat(style.paddingLeft) -
-    Number.parseFloat(style.paddingRight);
+// The entire status label and count must remain visible when the chips wrap.
+function statusOptionsFit(group: Element) {
+  const options = Array.from(group.querySelectorAll("button[aria-pressed]"));
   return (
-    element.getBoundingClientRect().height >= 44 &&
-    Array.from(element.options).every(
-      (option) => context.measureText(option.label).width <= available,
-    )
+    options.length === 4 &&
+    group.querySelectorAll('[aria-pressed="true"]').length === 1 &&
+    options.every((option) => {
+      const rect = option.getBoundingClientRect();
+      return (
+        rect.width >= 44 &&
+        rect.height >= 44 &&
+        option.scrollWidth <= option.clientWidth + 1 &&
+        option.scrollHeight <= option.clientHeight + 1
+      );
+    })
   );
 }
 
@@ -238,6 +236,11 @@ export async function workerJourney(origin: URL, log: string) {
         .count(),
       0,
     );
+    stage = "organization counts exclude other teams";
+    await lead
+      .getByRole("button", { name: /^all 1$/i, pressed: true })
+      .waitFor();
+    await lead.getByRole("button", { name: /^draft 0$/i }).waitFor();
     await lead
       .getByRole("link", { name: new RegExp(name) })
       .first()
@@ -281,12 +284,57 @@ export async function workerJourney(origin: URL, log: string) {
     await partner.reload();
     await partner.waitForURL("**/sign-in?next=*");
 
+    stage = "mobile catalog controls";
+    await owner.setViewportSize({ width: 390, height: 844 });
+    await owner.goto(new URL("/conventions", origin).href);
+    const statusFilter = owner.getByRole("group", {
+      name: "Convention status",
+    });
+    const search = owner.getByRole("searchbox");
+    const filter = owner.getByRole("button", { name: "Filter conventions" });
+    const sort = owner.getByRole("link", { name: /^Start date/ });
+    await owner
+      .getByRole("link", { name: "Add convention", exact: true })
+      .waitFor();
+    await statusFilter
+      .getByRole("button", { name: /^all 2$/i, pressed: true })
+      .waitFor();
+    stage = "start date order";
+    const results = owner.locator("main ul a");
+    const lastResult = await results.last().getAttribute("href");
+    await sort.click();
+    await owner.waitForURL((url) => url.searchParams.get("order") === "desc");
+    assert.equal(await results.first().getAttribute("href"), lastResult);
+
+    stage = "search with status and sort preserved";
+    await search.fill("Journey");
+    await statusFilter.getByRole("button", { name: /^draft 1$/i }).click();
+    await owner
+      .getByRole("heading", { name: "No matching conventions" })
+      .waitFor();
+    await statusFilter
+      .getByRole("button", { name: /^draft 0$/i, pressed: true })
+      .waitFor();
+    assert.equal(new URL(owner.url()).searchParams.get("order"), "desc");
+    await statusFilter.getByRole("button", { name: /^published 1$/i }).click();
+    await statusFilter
+      .getByRole("button", { name: /^published 1$/i, pressed: true })
+      .waitFor();
+    assert.equal(await search.inputValue(), "Journey");
+    assert.equal(await results.getAttribute("href"), convention.pathname);
+    await search.fill("Preview");
+    await filter.click();
+    await owner
+      .getByRole("heading", { name: "No matching conventions" })
+      .waitFor();
+    await owner.getByRole("link", { name: "Clear filters" }).click();
+    await owner.waitForURL(new URL("/conventions", origin).href);
+    assert.equal(await search.inputValue(), "");
+
     stage = "mobile layout";
     await owner.setViewportSize({ width: 320, height: 800 });
-    const statusFilter = owner.getByRole("combobox", {
-      name: "Status",
-      exact: true,
-    });
+    const brand = owner.getByRole("link", { name: "ConPaws Admin workspace" });
+    assert.equal((await brand.textContent())?.trim(), "ConPaws Admin");
     const nav = owner.getByRole("navigation", { name: "Main navigation" });
     for (const path of [
       "/conventions",
@@ -314,9 +362,7 @@ export async function workerJourney(origin: URL, log: string) {
           stage = `status filter on ${label}`;
           assert(await statusFilter.evaluate(statusOptionsFit));
           stage = `keyboard focus on the first result on ${label}`;
-          await owner
-            .getByRole("button", { name: "Filter", exact: true })
-            .press("Tab");
+          await sort.press("Tab");
           assert(
             await owner.locator("main ul a:focus-visible").evaluate((link) => {
               // An outside outline disappears when the card clips the row.
@@ -428,10 +474,11 @@ export async function workerJourney(origin: URL, log: string) {
         assert(await control.evaluate(targetIsReachable));
       }
       stage = `focused filters at ${width}×${height} with a 32px root font`;
-      await owner.getByRole("searchbox").focus();
+      await search.focus();
       for (const control of [
-        statusFilter,
-        owner.getByRole("button", { name: "Filter", exact: true }),
+        filter,
+        ...(await statusFilter.getByRole("button").all()),
+        sort,
       ]) {
         await owner.keyboard.press("Tab");
         assert(
