@@ -72,8 +72,7 @@ struct WatchCatalogProgram: Codable, Hashable, Sendable {
 
   /// Also safe to check when reopening a file from the Watch's local cache.
   var isValid: Bool {
-    guard entry.canDownload, entry.sessionCount == sessions.count, let range = entry.dateRange,
-      sessions.contains(where: { !$0.isCancelled })
+    guard entry.canDownload, entry.sessionCount == sessions.count, let range = entry.dateRange
     else { return false }
     var ids = Set<String>()
     return sessions.allSatisfy {
@@ -119,20 +118,36 @@ struct WatchCatalogClient: Sendable {
   func list() async throws -> [WatchCatalogEntry] {
     let index: Index = try await fetch()
     guard index.version == 1 else { throw URLError(.cannotParseResponse) }
+    try Task.checkCancellation()
+    return try Self.catalog(index.conventions.map(\.entry))
+  }
+
+  static func catalog(_ rows: [WatchCatalogEntry?]) throws -> [WatchCatalogEntry] {
     var ids = Set<String>()
     var slugs = Set<String>()
-    let entries = index.conventions.compactMap { row -> WatchCatalogEntry? in
-      guard let entry = row.entry, entry.isValid, !ids.contains(entry.id),
+    let entries = rows.compactMap { entry -> WatchCatalogEntry? in
+      guard let entry, entry.isValid, !ids.contains(entry.id),
         slugs.insert(entry.slug).inserted
       else { return nil }
       ids.insert(entry.id)
       return entry
     }
-    try Task.checkCancellation()
+    // An empty response is a valid empty catalog. A completely unreadable
+    // one should offer recovery rather than claiming nothing is published.
+    guard rows.isEmpty || !entries.isEmpty else { throw URLError(.cannotParseResponse) }
     return entries
   }
 
-  func program(for entry: WatchCatalogEntry) async throws -> WatchCatalogProgram {
+  /// Resolve the stable edition ID again. A slug can change or be reassigned
+  /// and the local file we are trying to repair may no longer be readable.
+  func currentEntry(id: String, revision: Int) async throws -> WatchCatalogEntry {
+    guard let entry = try await list().first(where: { $0.id == id }),
+      entry.revision >= revision, entry.canDownload
+    else { throw URLError(.cannotParseResponse) }
+    return entry
+  }
+
+  func program(for entry: WatchCatalogEntry, refreshing: Bool = false) async throws -> WatchCatalogProgram {
     guard entry.canDownload else { throw URLError(.badURL) }
     // The mutable slug route returns metadata and sessions for one currently
     // published revision. A cached immutable revision cannot signal an update.
@@ -154,7 +169,10 @@ struct WatchCatalogClient: Sendable {
         description: row.description, isCancelled: row.status == .cancelled)
     }.sorted { ($0.start, $0.id) < ($1.start, $1.id) }
     let program = WatchCatalogProgram(entry: updated, sessions: sessions)
-    guard program.isValid else { throw URLError(.cannotParseResponse) }
+    // A valid revision that cancels every event still needs to retire the
+    // old countdown and mark saved sessions. Don't offer it as a new plan.
+    guard program.isValid, refreshing || sessions.contains(where: { !$0.isCancelled })
+    else { throw URLError(.cannotParseResponse) }
     try Task.checkCancellation()
     return program
   }

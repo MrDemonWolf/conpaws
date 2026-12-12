@@ -6,6 +6,8 @@
 //  Copyright © 2026 MrDemonWolf, Inc. All rights reserved.
 //
 
+import Foundation
+
 extension ConPawsStrings {
   /// Follows the selected app language, including the regional variants.
   var library: WatchLibraryStrings {
@@ -51,6 +53,20 @@ struct WatchLibraryStrings: Sendable {
   let chooseHint: String
   let syncHint: String
   let retry: String
+
+  func catalogFailure(_ error: Error, loadingIndex: Bool) -> String {
+    if let network = error as? URLError {
+      switch network.code {
+      case .notConnectedToInternet, .networkConnectionLost, .dataNotAllowed,
+        .internationalRoamingOff, .cannotFindHost, .cannotConnectToHost, .timedOut:
+        return offline
+      default: break
+      }
+    } else if error is CocoaError, !loadingIndex {
+      return storageError
+    }
+    return loadingIndex ? catalogError : loadError
+  }
 
   static func table(for language: ConPawsLanguage) -> WatchLibraryStrings {
     switch language {

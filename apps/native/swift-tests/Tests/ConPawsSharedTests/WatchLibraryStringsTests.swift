@@ -60,6 +60,14 @@ struct WatchLibraryStringsTests {
     }
   }
 
+  @Test func aBadResponseDoesNotTellPeopleToReconnect() {
+    let words = ConPawsStrings.english.library
+    #expect(words.catalogFailure(URLError(.notConnectedToInternet), loadingIndex: true) == words.offline)
+    #expect(words.catalogFailure(URLError(.badServerResponse), loadingIndex: true) == words.catalogError)
+    #expect(words.catalogFailure(URLError(.cannotParseResponse), loadingIndex: false) == words.loadError)
+    #expect(words.catalogFailure(CocoaError(.fileWriteOutOfSpace), loadingIndex: false) == words.storageError)
+  }
+
   @Test func regionalVariantsKeepTheirOwnScheduleTerms() {
     #expect(ConPawsStrings.resolve("es-MX").library.download == "Descargar horario")
     #expect(ConPawsStrings.resolve("es_ES").library.download == "Descargar agenda")

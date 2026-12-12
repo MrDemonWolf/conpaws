@@ -25,6 +25,31 @@ struct WatchCatalogClientTests {
     await #expect(throws: URLError(.badURL)) { try await client.program(for: upcoming) }
   }
 
+  @Test func emptyCatalogIsDistinctFromAnUnreadableCatalog() throws {
+    #expect(try WatchCatalogClient.catalog([]).isEmpty)
+    #expect(throws: URLError(.cannotParseResponse)) {
+      try WatchCatalogClient.catalog([nil, entry("!")])
+    }
+  }
+
+  @Test func refreshFindsTheLatestSlugByIDAndRejectsStaleOrUnpublishedEditions() async throws {
+    let current = try await client.currentEntry(id: "edition", revision: 1)
+    #expect(current.slug == "sample-lakeside")
+    #expect(current.revision == 3)
+    for (id, revision) in [("edition", 4), ("meadow", 1), ("other", 1)] {
+      await #expect(throws: URLError(.cannotParseResponse)) {
+        try await client.currentEntry(id: id, revision: revision)
+      }
+    }
+  }
+
+  @Test func anExplicitCancellationCanReplaceAnExistingSchedule() async throws {
+    let update = try await client.program(for: entry("cancelled"), refreshing: true)
+    #expect(update.sessions.count == 2)
+    #expect(update.sessions.map(\.isCancelled) == [true, true])
+    #expect(update.isValid)
+  }
+
   @Test func localTimesSurviveDownloadAndCacheRoundTrip() async throws {
     let entries = try await client.list()
     let entry = try #require(entries.first)
