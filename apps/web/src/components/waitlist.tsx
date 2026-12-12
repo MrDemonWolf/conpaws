@@ -300,11 +300,17 @@ export function Waitlist({
                   type="email"
                   // Reject oversized addresses without silently clipping a pasted domain.
                   pattern={`.{1,${EMAIL_MAX_LENGTH}}`}
-                  title={messages.errorEmail}
                   required
                   disabled={!acceptingSignups || status === "submitting"}
                   autoComplete="email"
-                  onChange={() => setErrorMessage("")}
+                  onInvalid={({ currentTarget }) => {
+                    if (currentTarget.validity.patternMismatch)
+                      currentTarget.setCustomValidity(messages.errorEmail);
+                  }}
+                  onChange={({ currentTarget }) => {
+                    currentTarget.setCustomValidity("");
+                    setErrorMessage("");
+                  }}
                   placeholder={messages.emailPlaceholder}
                   className={INPUT_CLASS}
                 />
