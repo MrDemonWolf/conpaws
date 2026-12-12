@@ -167,6 +167,11 @@ struct WatchCatalogView: View {
         cancelledIDs.remove(entry.id)
         path = [.conventions, .download(entry.id)]
       }
+    } catch WatchCatalogClient.ScheduleError.unpublished(let updated) {
+      guard current, let index = entries.firstIndex(where: { $0.id == updated.id }) else { return }
+      entries[index] = updated
+      cancelledIDs.remove(updated.id)
+      AccessibilityNotification.Announcement(strings.noEvents).post()
     } catch WatchCatalogClient.ScheduleError.allCancelled {
       guard current, case .download(let entry) = action else { return }
       cancelledIDs.insert(entry.id)

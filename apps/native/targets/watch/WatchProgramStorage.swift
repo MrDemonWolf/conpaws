@@ -59,7 +59,8 @@ extension WatchDownload {
   ) throws -> Self {
     let entry = program.entry
     guard let range = entry.dateRange, prior == nil || prior?.id == entry.id,
-      entry.revision >= (prior?.revision ?? 1)
+      entry.revision >= (prior?.revision ?? 1),
+      entry.revision > (prior?.unpublishedRevision ?? 0)
     else {
       throw CocoaError(.fileReadCorruptFile)
     }
@@ -97,11 +98,20 @@ extension WatchDownload {
       endAtMs: convention.endAtMs, timeZoneIdentifier: convention.timeZoneIdentifier,
       dateRangeLabel: convention.dateRangeLabel, events: events, options: nil,
       withdrawn: convention.withdrawn?.filter { $0.id != event.id })
-    return Self(id: id, fileID: fileID, revision: revision, checkedAt: checkedAt, convention: plan)
+    return Self(id: id, fileID: fileID, revision: revision, checkedAt: checkedAt, convention: plan,
+      unpublishedRevision: unpublishedRevision)
   }
 }
 
 extension WatchLibrary {
+  mutating func noteUnpublished(_ original: WatchDownload, revision: Int) throws {
+    guard let index = downloads.firstIndex(where: { $0.fileID == original.fileID && $0.id == original.id }),
+      revision > downloads[index].revision,
+      revision >= (downloads[index].unpublishedRevision ?? 0)
+    else { throw CancellationError() }
+    downloads[index].unpublishedRevision = revision
+  }
+
   mutating func replace(_ download: WatchDownload) {
     if let index = downloads.firstIndex(where: { $0.id == download.id }) {
       downloads[index] = download

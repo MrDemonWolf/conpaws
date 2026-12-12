@@ -15,7 +15,7 @@ struct WatchCatalogClientTests {
 
   @Test func indexKeepsValidEditionsAndOnlyOffersReleasedSchedules() async throws {
     let entries = try await client.list()
-    #expect(entries.map(\.slug) == ["sample-lakeside", "sample-meadow"])
+    #expect(entries.map(\.slug) == ["sample-lakeside", "other-meadow", "sample-meadow"])
     let entry = try #require(entries.first)
     #expect(entry.canDownload)
     #expect(entry.sessionCount == 2)
@@ -36,10 +36,17 @@ struct WatchCatalogClientTests {
     let current = try await client.currentEntry(id: "edition", revision: 1)
     #expect(current.slug == "sample-lakeside")
     #expect(current.revision == 3)
-    for (id, revision) in [("edition", 4), ("meadow", 1), ("other", 1)] {
+    for (id, revision) in [("edition", 4), ("meadow", 2), ("other", 1), ("unconfirmed", 1)] {
       await #expect(throws: URLError(.cannotParseResponse)) {
         try await client.currentEntry(id: id, revision: revision)
       }
+    }
+  }
+
+  @Test func confirmationNeedsANewerMatchingEmptyEdition() async throws {
+    let edition = try #require(try await client.list().last)
+    await #expect(throws: WatchCatalogClient.ScheduleError.unpublished(edition)) {
+      try await client.currentEntry(id: "meadow", revision: 1)
     }
   }
 
@@ -209,15 +216,20 @@ private final class CatalogFixture: URLProtocol {
       "startsOn":"2026-03-07","endsOn":"2026-03-08","timezone":"America/New_York",
       "scheduleStatus":"complete","officialUrl":"https://example.invalid/never-fetch"
       """
+    let meadow = """
+      {"id":"meadow","slug":"sample-meadow","revision":2,"name":"Sample Meadow",
+       "startsOn":"2026-05-01","endsOn":"2026-05-03","timezone":"America/New_York",
+       "scheduleStatus":"not-released","sessionCount":0,"sessions":[]}
+      """
     if url.path == "/v1/conventions" {
       let row = "{\(metadata),\"sessions\":[],\"sessionCount\":2}"
         .replacingOccurrences(of: "\"conventions\"", with: "\"sample-lakeside\"")
-      return """
-        {"version":1,"conventions":[\(row),{},\(row),
-          {"id":"meadow","slug":"sample-meadow","revision":1,"name":"Sample Meadow",
-           "startsOn":"2026-05-01","endsOn":"2026-05-03","timezone":"America/New_York",
-           "scheduleStatus":"not-released","sessionCount":0,"sessions":[]}]}
-        """
+      let conflicting = meadow.replacingOccurrences(of: "\"meadow\"", with: "\"unconfirmed\"")
+        .replacingOccurrences(of: "sample-meadow", with: "other-meadow")
+      return #"{"version":1,"conventions":[\#(row),{},\#(row),\#(conflicting),\#(meadow)]}"#
+    }
+    if slug == "sample-meadow" || slug == "other-meadow" {
+      return #"{"version":1,"convention":\#(meadow)}"#
     }
     guard url.path == "/v1/conventions/\(slug)" else { return "{}" }
     let night = """

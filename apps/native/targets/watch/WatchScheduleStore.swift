@@ -110,10 +110,10 @@ final class WatchScheduleStore: NSObject, ObservableObject {
     }
   }
 
-  private func commit(_ change: (inout WatchLibrary) -> Void) throws {
+  private func commit(_ change: (inout WatchLibrary) throws -> Void) throws {
     guard canWriteLibrary else { throw CocoaError(.fileReadUnknown) }
     var next = library
-    change(&next)
+    try change(&next)
     try next.write()
     library = next
     reloadComplication()
@@ -138,8 +138,14 @@ final class WatchScheduleStore: NSObject, ObservableObject {
   }
 
   func refresh(_ download: WatchDownload) async throws {
-    let entry = try await WatchCatalogClient().currentEntry(id: download.id, revision: download.revision)
-    try await self.download(entry, replacing: download)
+    do {
+      let entry = try await WatchCatalogClient().currentEntry(id: download.id, revision: download.revision)
+      try await self.download(entry, replacing: download)
+    } catch WatchCatalogClient.ScheduleError.unpublished(let entry) {
+      try Task.checkCancellation()
+      try commit { try $0.noteUnpublished(download, revision: entry.revision) }
+      throw WatchCatalogClient.ScheduleError.unpublished(entry)
+    }
   }
 
   func download(_ entry: WatchCatalogEntry, replacing old: WatchDownload? = nil) async throws {

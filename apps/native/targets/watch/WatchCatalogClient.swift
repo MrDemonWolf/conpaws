@@ -102,6 +102,7 @@ private extension Calendar {
 struct WatchCatalogClient: Sendable {
   enum ScheduleError: Error, Equatable {
     case allCancelled
+    case unpublished(WatchCatalogEntry)
   }
 
   private let configuration: URLSessionConfiguration
@@ -146,13 +147,22 @@ struct WatchCatalogClient: Sendable {
   /// and the local file we are trying to repair may no longer be readable.
   func currentEntry(id: String, revision: Int) async throws -> WatchCatalogEntry {
     guard let entry = try await list().first(where: { $0.id == id }),
-      entry.revision >= revision, entry.canDownload
+      entry.revision >= revision
     else { throw URLError(.cannotParseResponse) }
+    if !entry.canDownload {
+      // The index always omits sessions. Require the detail to confirm a
+      // newer unpublished revision before flagging the copy on the wrist.
+      guard entry.revision > revision, entry.scheduleStatus == "not-released",
+        try await detail(for: entry).entry == entry
+      else { throw URLError(.cannotParseResponse) }
+      throw ScheduleError.unpublished(entry)
+    }
     return entry
   }
 
-  func program(for entry: WatchCatalogEntry, refreshing: Bool = false) async throws -> WatchCatalogProgram {
-    guard entry.canDownload else { throw URLError(.badURL) }
+  private func detail(for entry: WatchCatalogEntry) async throws
+    -> (entry: WatchCatalogEntry, edition: Detail.Edition)
+  {
     // The mutable slug route returns metadata and sessions for one currently
     // published revision. A cached immutable revision cannot signal an update.
     let detail: Detail = try await fetch(slug: entry.slug)
@@ -163,7 +173,15 @@ struct WatchCatalogClient: Sendable {
       scheduleStatus: edition.scheduleStatus)
     guard detail.version == 1, updated.id == entry.id, updated.slug == entry.slug,
       updated.revision > entry.revision || updated == entry,
-      updated.canDownload, let calendar = updated.calendar
+      updated.isValid
+    else { throw URLError(.cannotParseResponse) }
+    return (updated, edition)
+  }
+
+  func program(for entry: WatchCatalogEntry, refreshing: Bool = false) async throws -> WatchCatalogProgram {
+    guard entry.canDownload else { throw URLError(.badURL) }
+    let (updated, edition) = try await detail(for: entry)
+    guard updated.canDownload, let calendar = updated.calendar
     else { throw URLError(.cannotParseResponse) }
     let sessions = try edition.sessions.map { row in
       try Task.checkCancellation()

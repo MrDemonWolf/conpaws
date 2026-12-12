@@ -27,9 +27,13 @@ struct WatchConventionView: View {
       VStack(alignment: .leading, spacing: 3) {
         Text(verbatim: convention.name).font(.headline)
         Text(convention.dateRangeLabel).font(.footnote)
-        if download != nil {
-          Label(words.stored, systemImage: "arrow.down.circle.fill")
-            .font(.footnote).foregroundStyle(.secondary)
+        if let download {
+          if download.unpublishedRevision != nil {
+            SavedProgramWarning(words: words)
+          } else {
+            Label(words.stored, systemImage: "arrow.down.circle.fill")
+              .font(.footnote).foregroundStyle(.secondary)
+          }
         }
       }
       .fixedSize(horizontal: false, vertical: true)
@@ -119,6 +123,16 @@ struct WatchConventionView: View {
   }
 }
 
+struct SavedProgramWarning: View {
+  let words: WatchLibraryStrings
+
+  var body: some View {
+    Label(words.unpublished, systemImage: "exclamationmark.triangle")
+      .font(.footnote)
+      .fixedSize(horizontal: false, vertical: true)
+  }
+}
+
 /// Refresh by edition ID, even when there is no local file to read.
 struct WatchRefreshControl: View {
   @ObservedObject var store: WatchScheduleStore
@@ -148,6 +162,8 @@ struct WatchRefreshControl: View {
       do {
         try await store.refresh(download)
         status = words.updated
+      } catch WatchCatalogClient.ScheduleError.unpublished {
+        status = words.unpublished
       } catch {
         guard !Task.isCancelled else { return }
         if repairing {

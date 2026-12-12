@@ -197,6 +197,50 @@ struct ConPawsWatchLibraryTests {
     #expect(!String(decoding: data, as: UTF8.self).contains("receipt"))
   }
 
+  @Test func aWithdrawnProgramKeepsTheLastOfflineCopyUntilReissued() throws {
+    let index = URL.temporaryDirectory.appending(path: UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: index) }
+    let event = session("visit", after: 5)
+    let original = try download(program([event]))
+    var library = WatchLibrary(selection: .download(original.id), downloads: [original])
+    // Simulate a pick made while a refresh was in flight.
+    library.replace(original.editing(event.event, save: true))
+    try library.noteUnpublished(original, revision: 3)
+    try library.write(to: index)
+
+    let cold = try WatchLibrary.read(from: index)
+    let copy = try #require(cold.activeDownload)
+    #expect(copy.fileID == original.fileID)
+    #expect(copy.revision == 1)
+    #expect(copy.unpublishedRevision == 3)
+    #expect(copy.checkedAt == original.checkedAt)
+    #expect(copy.convention.events == [event.event])
+    #expect(copy.editing(event.event, save: false).unpublishedRevision == 3)
+    let snapshot = cold.displaying(phone)
+    #expect(ConPawsSnapshotAge.generatedDate(of: snapshot) == now)
+    #expect(ConPawsSnapshotAge.isStale(snapshot, now: now))
+    #expect(ConPawsSnapshotAge.isCountdownStale(snapshot, now: now))
+    #expect(ConPawsComplicationProjection(snapshot: snapshot, now: now).isStale)
+    #expect(ConPawsComplicationSpeech.staleNotice(snapshot, now: now) != nil)
+    #expect(!ConPawsSnapshotAge.isStale(WatchLibrary().displaying(phone), now: now))
+
+    // A delayed response cannot make a superseded program look fresh again.
+    for revision in [1, 2, 3] {
+      #expect(throws: CocoaError.self) {
+        try download(program([event], revision: revision), replacing: copy)
+      }
+    }
+    let restored = try download(program([event], revision: 4), replacing: copy)
+    library.replace(restored)
+    #expect(restored.unpublishedRevision == nil)
+    #expect(restored.convention.events == [event.event])
+    #expect(!ConPawsSnapshotAge.isStale(library.displaying(phone), now: now))
+    #expect(throws: CancellationError.self) { try library.noteUnpublished(original, revision: 5) }
+    library.delete(restored.id)
+    #expect(throws: CancellationError.self) { try library.noteUnpublished(restored, revision: 5) }
+    #expect(library.downloads.isEmpty)
+  }
+
   @Test func aCancelledDownloadStaysOffTheClockAfterAnOfflineRestart() async throws {
     let folder = URL.temporaryDirectory.appending(path: UUID().uuidString)
     defer { try? FileManager.default.removeItem(at: folder) }

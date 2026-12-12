@@ -137,7 +137,7 @@ private extension WatchLibraryStrings {
   var messages: [String] {
     [
       catalogError, automaticHint, downloadHint, offline, noConventions, noEvents, storageError, deleteHint,
-      noPlan, allCancelled, chooseHint, loadError, checkFailed, partial, syncHint, incompletePlan,
+      noPlan, allCancelled, chooseHint, loadError, checkFailed, unpublished, partial, syncHint, incompletePlan,
     ]
   }
 }

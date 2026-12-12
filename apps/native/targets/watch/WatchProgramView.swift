@@ -33,7 +33,7 @@ struct WatchProgramView: View {
             // cancelled every one can leave the grouped schedule empty.
             WatchProgramNotice(store: store, download: download, reason: .allCancelled)
           } else {
-            schedule(days, in: download.convention)
+            schedule(days, in: download)
           }
         case .failed(let file) where file == download.fileID:
           WatchProgramNotice(store: store, download: download, reason: .unreadable)
@@ -61,7 +61,8 @@ struct WatchProgramView: View {
     .navigationTitle(store.snapshot.strings.scheduleTitle)
   }
 
-  private func schedule(_ days: [WatchProgramDay], in convention: ConPawsConventionSnapshot) -> some View {
+  private func schedule(_ days: [WatchProgramDay], in download: WatchDownload) -> some View {
+    let convention = download.convention
     let strings = store.snapshot.strings
     let locale = store.snapshot.locale
     let saved = Set(convention.events.map(\.id))
@@ -70,6 +71,9 @@ struct WatchProgramView: View {
     date.timeZone = convention.timeZone
 
     return List {
+      if download.unpublishedRevision != nil {
+        SavedProgramWarning(words: strings.library)
+      }
       if days.count > 1 {
         Picker(selection: $selectedDay) {
           Text(strings.library.allDays).tag(nil as Date?)

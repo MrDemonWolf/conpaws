@@ -24,6 +24,9 @@ struct WatchDownload: Codable, Identifiable, Equatable, Sendable {
   let revision: Int
   let checkedAt: Date
   let convention: ConPawsConventionSnapshot
+  /// Keep the program file and picks when the organizer unpublishes a
+  /// schedule. Only a later published revision can make it current again.
+  var unpublishedRevision: Int?
 
   static func dates(from start: Date, through end: Date, zone: TimeZone, locale: Locale) -> String {
     guard start <= end else { return "" }
@@ -85,7 +88,8 @@ struct WatchLibrary: Codable, Equatable, Sendable {
     }
     return ConPawsSnapshot(schemaVersion: 2, generatedAtMs: timestamp,
       localeIdentifier: phone.localeIdentifier, conventions: [convention], timeFormat: phone.timeFormat,
-      savedPlanTruncated: activeDownload == nil ? phone.savedPlanTruncated : nil)
+      savedPlanTruncated: activeDownload == nil ? phone.savedPlanTruncated : nil,
+      supersededDownload: activeDownload?.unpublishedRevision != nil)
   }
 
   static var file: URL {
@@ -102,6 +106,7 @@ struct WatchLibrary: Codable, Equatable, Sendable {
         Set(library.downloads.map(\.fileID)).count == library.downloads.count,
         library.downloads.allSatisfy({ download in
           !download.id.isEmpty && download.revision > 0
+            && (download.unpublishedRevision.map { $0 > download.revision } ?? true)
             && download.convention.id == "watch:" + download.id
             && download.convention.startAtMs < download.convention.endAtMs
         })
