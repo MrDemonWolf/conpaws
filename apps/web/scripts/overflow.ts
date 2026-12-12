@@ -708,6 +708,11 @@ try {
   assert.equal(await sample.locator("input:checked").count(), 3);
   assert.equal(await sample.locator("form, input[form]").count(), 0);
   const waitlistClip = await page.locator("#waitlist").evaluate((element) => ({
+    outlineSpace: [
+      getComputedStyle(element).paddingLeft,
+      getComputedStyle(element).paddingRight,
+      getComputedStyle(element).paddingBottom,
+    ].map((value) => Number.parseFloat(value)),
     x: getComputedStyle(element).overflowX,
     y: getComputedStyle(element).overflowY,
   }));
@@ -720,6 +725,10 @@ try {
     waitlistClip.y,
     "clip",
     "Lanyard begins at the waitlist border instead of covering the previous section",
+  );
+  assert(
+    waitlistClip.outlineSpace.every((inset) => inset >= 4),
+    "Clipping the badge must leave room for the full signup focus outline",
   );
   const gallery = page.getByRole("region", {
     name: "App preview screens",
