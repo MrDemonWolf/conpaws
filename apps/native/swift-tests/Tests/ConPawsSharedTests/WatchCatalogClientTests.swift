@@ -36,10 +36,23 @@ struct WatchCatalogClientTests {
     let current = try await client.currentEntry(id: "edition", revision: 1)
     #expect(current.slug == "sample-lakeside")
     #expect(current.revision == 3)
-    for (id, revision) in [("edition", 4), ("meadow", 2), ("other", 1), ("unconfirmed", 1)] {
+    for (id, revision) in [("edition", 4), ("meadow", 2), ("unconfirmed", 1)] {
       await #expect(throws: URLError(.cannotParseResponse)) {
         try await client.currentEntry(id: id, revision: revision)
       }
+    }
+  }
+
+  @Test func refreshDistinguishesAMissingIDFromAnOfflineRequest() async throws {
+    await #expect(throws: WatchCatalogClient.ScheduleError.notListed) {
+      try await client.currentEntry(id: "other", revision: 1)
+    }
+    let offline = WatchCatalogClient(protocolClass: OfflineCatalogFixture.self)
+    do {
+      _ = try await offline.currentEntry(id: "other", revision: 1)
+      Issue.record("Expected an offline error")
+    } catch {
+      #expect((error as? URLError)?.code == .notConnectedToInternet)
     }
   }
 
@@ -167,6 +180,15 @@ struct WatchCatalogClientTests {
     WatchCatalogEntry(id: "edition", slug: slug, revision: slug == "cancelled" ? 2 : 3, name: "Sample Lakeside",
       startsOn: "2026-03-07", endsOn: "2026-03-08", timezone: "America/New_York", sessionCount: 2)
   }
+}
+
+private final class OfflineCatalogFixture: URLProtocol {
+  override class func canInit(with request: URLRequest) -> Bool { true }
+  override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+  override func startLoading() {
+    client?.urlProtocol(self, didFailWithError: URLError(.notConnectedToInternet))
+  }
+  override func stopLoading() {}
 }
 
 /// Intercept every URL, including any attempted redirect. No fixture can

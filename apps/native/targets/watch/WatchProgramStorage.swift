@@ -99,7 +99,7 @@ extension WatchDownload {
       dateRangeLabel: convention.dateRangeLabel, events: events, options: nil,
       withdrawn: convention.withdrawn?.filter { $0.id != event.id })
     return Self(id: id, fileID: fileID, revision: revision, checkedAt: checkedAt, convention: plan,
-      unpublishedRevision: unpublishedRevision)
+      unpublishedRevision: unpublishedRevision, notListed: notListed)
   }
 }
 
@@ -110,6 +110,15 @@ extension WatchLibrary {
       revision >= (downloads[index].unpublishedRevision ?? 0)
     else { throw CancellationError() }
     downloads[index].unpublishedRevision = revision
+    downloads[index].notListed = nil
+  }
+
+  mutating func noteNotListed(_ original: WatchDownload) throws {
+    guard let index = downloads.firstIndex(where: { $0.fileID == original.fileID && $0.id == original.id })
+    else { throw CancellationError() }
+    if downloads[index].unpublishedRevision == nil {
+      downloads[index].notListed = true
+    }
   }
 
   mutating func replace(_ download: WatchDownload) {

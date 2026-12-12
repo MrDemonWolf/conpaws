@@ -28,8 +28,8 @@ struct WatchConventionView: View {
         Text(verbatim: convention.name).font(.headline)
         Text(convention.dateRangeLabel).font(.footnote)
         if let download {
-          if download.unpublishedRevision != nil {
-            SavedProgramWarning(words: words)
+          if let warning = words.savedCopyWarning(for: download) {
+            SavedProgramWarning(message: warning)
           } else {
             Label(words.stored, systemImage: "arrow.down.circle.fill")
               .font(.footnote).foregroundStyle(.secondary)
@@ -124,10 +124,10 @@ struct WatchConventionView: View {
 }
 
 struct SavedProgramWarning: View {
-  let words: WatchLibraryStrings
+  let message: String
 
   var body: some View {
-    Label(words.unpublished, systemImage: "exclamationmark.triangle")
+    Label(message, systemImage: "exclamationmark.triangle")
       .font(.footnote)
       .fixedSize(horizontal: false, vertical: true)
   }
@@ -162,8 +162,10 @@ struct WatchRefreshControl: View {
       do {
         try await store.refresh(download)
         status = words.updated
-      } catch WatchCatalogClient.ScheduleError.unpublished {
-        status = words.unpublished
+      } catch WatchCatalogClient.ScheduleError.unpublished, WatchCatalogClient.ScheduleError.notListed {
+        // A missing listing cannot override an earlier confirmed withdrawal.
+        let latest = store.library.downloads.first { $0.fileID == download.fileID }
+        status = latest.flatMap { words.savedCopyWarning(for: $0) } ?? words.checkFailed
       } catch {
         guard !Task.isCancelled else { return }
         if repairing {

@@ -71,8 +71,8 @@ struct WatchProgramView: View {
     date.timeZone = convention.timeZone
 
     return List {
-      if download.unpublishedRevision != nil {
-        SavedProgramWarning(words: strings.library)
+      if let warning = strings.library.savedCopyWarning(for: download) {
+        SavedProgramWarning(message: warning)
       }
       if days.count > 1 {
         Picker(selection: $selectedDay) {

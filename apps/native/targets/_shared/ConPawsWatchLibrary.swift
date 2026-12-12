@@ -27,6 +27,8 @@ struct WatchDownload: Codable, Identifiable, Equatable, Sendable {
   /// Keep the program file and picks when the organizer unpublishes a
   /// schedule. Only a later published revision can make it current again.
   var unpublishedRevision: Int?
+  /// A usable catalog did not list this edition. A successful refresh clears it.
+  var notListed: Bool?
 
   static func dates(from start: Date, through end: Date, zone: TimeZone, locale: Locale) -> String {
     guard start <= end else { return "" }
@@ -89,7 +91,7 @@ struct WatchLibrary: Codable, Equatable, Sendable {
     return ConPawsSnapshot(schemaVersion: 2, generatedAtMs: timestamp,
       localeIdentifier: phone.localeIdentifier, conventions: [convention], timeFormat: phone.timeFormat,
       savedPlanTruncated: activeDownload == nil ? phone.savedPlanTruncated : nil,
-      supersededDownload: activeDownload?.unpublishedRevision != nil)
+      downloadNeedsRecheck: activeDownload?.unpublishedRevision != nil || activeDownload?.notListed == true)
   }
 
   static var file: URL {

@@ -145,6 +145,10 @@ final class WatchScheduleStore: NSObject, ObservableObject {
       try Task.checkCancellation()
       try commit { try $0.noteUnpublished(download, revision: entry.revision) }
       throw WatchCatalogClient.ScheduleError.unpublished(entry)
+    } catch WatchCatalogClient.ScheduleError.notListed {
+      try Task.checkCancellation()
+      try commit { try $0.noteNotListed(download) }
+      throw WatchCatalogClient.ScheduleError.notListed
     }
   }
 

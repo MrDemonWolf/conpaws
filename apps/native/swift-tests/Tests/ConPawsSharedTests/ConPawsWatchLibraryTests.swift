@@ -197,6 +197,50 @@ struct ConPawsWatchLibraryTests {
     #expect(!String(decoding: data, as: UTF8.self).contains("receipt"))
   }
 
+  @Test func anUnlistedProgramKeepsTheOfflinePlanUntilTheSameRevisionIsRechecked() throws {
+    let index = URL.temporaryDirectory.appending(path: UUID().uuidString)
+    defer { try? FileManager.default.removeItem(at: index) }
+    let event = session("visit", after: 5)
+    let published = program([event])
+    let original = try download(published)
+    var library = WatchLibrary(selection: .download(original.id), downloads: [original])
+    try library.write(to: index)
+    library = try WatchLibrary.read(from: index)
+    #expect(library.activeDownload?.notListed == nil)
+
+    // A pick saved while refresh was in flight survives the catalog response.
+    let edited = original.editing(event.event, save: true)
+    library.replace(edited)
+    try library.noteNotListed(original)
+    try library.write(to: index)
+    library = try WatchLibrary.read(from: index)
+    let marked = try #require(library.activeDownload)
+    #expect(marked.notListed == true)
+    #expect(marked.unpublishedRevision == nil)
+    let words = phone.strings.library
+    #expect(words.savedCopyWarning(for: marked) == words.notListed)
+    #expect(marked.editing(event.event, save: false).notListed == true)
+    #expect(marked.checkedAt == original.checkedAt)
+    #expect(marked.fileID == original.fileID)
+    #expect(marked.convention == edited.convention)
+    let snapshot = library.displaying(phone)
+    #expect(ConPawsSnapshotAge.generatedDate(of: snapshot) == now)
+    #expect(ConPawsSnapshotAge.isStale(snapshot, now: now))
+    #expect(ConPawsSnapshotAge.isCountdownStale(snapshot, now: now))
+    #expect(ConPawsComplicationProjection(snapshot: snapshot, now: now).isStale)
+
+    let rechecked = try download(published, replacing: marked)
+    library.replace(rechecked)
+    #expect(rechecked.revision == original.revision)
+    #expect(rechecked.notListed == nil)
+    #expect(words.savedCopyWarning(for: rechecked) == nil)
+    #expect(rechecked.convention.events == [event.event])
+    #expect(!ConPawsSnapshotAge.isStale(library.displaying(phone), now: now))
+    #expect(throws: CancellationError.self) { try library.noteNotListed(original) }
+    library.delete(original.id)
+    #expect(throws: CancellationError.self) { try library.noteNotListed(rechecked) }
+  }
+
   @Test func aWithdrawnProgramKeepsTheLastOfflineCopyUntilReissued() throws {
     let index = URL.temporaryDirectory.appending(path: UUID().uuidString)
     defer { try? FileManager.default.removeItem(at: index) }
@@ -205,7 +249,9 @@ struct ConPawsWatchLibraryTests {
     var library = WatchLibrary(selection: .download(original.id), downloads: [original])
     // Simulate a pick made while a refresh was in flight.
     library.replace(original.editing(event.event, save: true))
+    try library.noteNotListed(original)
     try library.noteUnpublished(original, revision: 3)
+    try library.noteNotListed(original)
     try library.write(to: index)
 
     let cold = try WatchLibrary.read(from: index)
@@ -213,6 +259,8 @@ struct ConPawsWatchLibraryTests {
     #expect(copy.fileID == original.fileID)
     #expect(copy.revision == 1)
     #expect(copy.unpublishedRevision == 3)
+    #expect(copy.notListed == nil)
+    #expect(phone.strings.library.savedCopyWarning(for: copy) == phone.strings.library.unpublished)
     #expect(copy.checkedAt == original.checkedAt)
     #expect(copy.convention.events == [event.event])
     #expect(copy.editing(event.event, save: false).unpublishedRevision == 3)

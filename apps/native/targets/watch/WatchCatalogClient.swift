@@ -102,6 +102,7 @@ private extension Calendar {
 struct WatchCatalogClient: Sendable {
   enum ScheduleError: Error, Equatable {
     case allCancelled
+    case notListed
     case unpublished(WatchCatalogEntry)
   }
 
@@ -146,9 +147,10 @@ struct WatchCatalogClient: Sendable {
   /// Resolve the stable edition ID again. A slug can change or be reassigned
   /// and the local file we are trying to repair may no longer be readable.
   func currentEntry(id: String, revision: Int) async throws -> WatchCatalogEntry {
-    guard let entry = try await list().first(where: { $0.id == id }),
-      entry.revision >= revision
-    else { throw URLError(.cannotParseResponse) }
+    guard let entry = try await list().first(where: { $0.id == id }) else {
+      throw ScheduleError.notListed
+    }
+    guard entry.revision >= revision else { throw URLError(.cannotParseResponse) }
     if !entry.canDownload {
       // The index always omits sessions. Require the detail to confirm a
       // newer unpublished revision before flagging the copy on the wrist.

@@ -29,8 +29,8 @@ struct ConPawsSnapshot: Codable, Sendable {
   /// optional, and decoded without ever throwing (see
   /// `ConPawsCommandOutcomes`), so every older payload still decodes.
   var commandOutcomes: ConPawsCommandOutcomes?
-  /// Set only on the Watch's local projection of a superseded download.
-  var supersededDownload: Bool?
+  /// Set only on the Watch's local projection of a download that needs rechecking.
+  var downloadNeedsRecheck: Bool?
 
   /// What the targets show before the phone has sent a snapshot they can
   /// read, in the watch's own language: the app's language only arrives with
@@ -386,7 +386,7 @@ enum ConPawsSnapshotAge {
   /// the face stayed wrong until the next snapshot.
   static func staleDate(of snapshot: ConPawsSnapshot, countingDown: Bool = false) -> Date? {
     guard let generated = generatedDate(of: snapshot) else { return nil }
-    if snapshot.supersededDownload == true { return generated }
+    if snapshot.downloadNeedsRecheck == true { return generated }
     return generated.addingTimeInterval(countingDown ? countdownStaleAfter : staleAfter)
   }
 

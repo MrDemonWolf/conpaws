@@ -44,6 +44,9 @@ struct WatchLibraryStringsTests {
     #expect(library.incompletePlan != library.noPlan)
     #expect(library.incompletePlan != library.syncHint)
     #expect(library.noEvents != library.partial)
+    #expect(library.notListed != library.unpublished)
+    #expect(library.notListed != library.allCancelled)
+    #expect(library.notListed != library.checkFailed)
     #expect(library.allCancelled != library.noEvents)
     #expect(library.allCancelled != library.loadError)
     #expect(library.myPlan != library.allEvents)
@@ -122,6 +125,7 @@ struct WatchLibraryStringsTests {
     #expect(library.incompletePlan == "Some events may be missing. See your full plan on iPhone.")
     #expect(library.loadError == "Couldn’t open the schedule.")
     #expect(library.checkFailed == "Couldn’t update. Your saved schedule is still available.")
+    #expect(library.notListed == "Not in the catalog. Showing your saved copy.")
     #expect(library.partial == "More events may be added.")
   }
 }
@@ -137,7 +141,8 @@ private extension WatchLibraryStrings {
   var messages: [String] {
     [
       catalogError, automaticHint, downloadHint, offline, noConventions, noEvents, storageError, deleteHint,
-      noPlan, allCancelled, chooseHint, loadError, checkFailed, unpublished, partial, syncHint, incompletePlan,
+      noPlan, allCancelled, chooseHint, loadError, checkFailed, unpublished, notListed, partial, syncHint,
+      incompletePlan,
     ]
   }
 }
