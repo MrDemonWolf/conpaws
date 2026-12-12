@@ -67,23 +67,21 @@ private struct EventWait: View {
   let isStale: Bool
 
   var body: some View {
-    let layout = dynamicTypeSize.isAccessibilitySize
-      ? AnyLayout(VStackLayout(spacing: 4))
-      : AnyLayout(HStackLayout(spacing: 10))
-    layout {
-      Group {
-        if isStale {
-          Image(systemName: ConPawsComplicationFace.staleSymbol)
-            .font(.title)
-        } else {
-          ClockRing(
-            progress: countdown.progress,
-            start: calendar.dateComponents([.hour, .minute], from: start)
-          )
-        }
+    HStack(spacing: 8) {
+      // At accessibility sizes, leave the first screen for the countdown,
+      // event and room. The stale indicator still matters at every size.
+      if isStale {
+        Image(systemName: ConPawsComplicationFace.staleSymbol)
+          .font(.title)
+          .accessibilityHidden(true)
+      } else if !dynamicTypeSize.isAccessibilitySize {
+        ClockRing(
+          progress: countdown.progress,
+          start: calendar.dateComponents([.hour, .minute], from: start)
+        )
+        .frame(width: 38, height: 38)
+        .accessibilityHidden(true)
       }
-      .frame(width: 38, height: 38)
-      .accessibilityHidden(true)
 
       if start.timeIntervalSince(now) <= 60 {
         // Let the system tick only the final minute. The rest of Home

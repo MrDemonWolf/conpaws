@@ -177,6 +177,8 @@ struct WatchProgramNotice: View {
     CenteredScrollView {
       VStack(spacing: WatchMetrics.cardSpacing) {
         Text(reason == .allCancelled ? words.allCancelled : words.loadError)
+          .fixedSize(horizontal: false, vertical: true)
+          .padding(.horizontal, WatchMetrics.cardInset)
         WatchRefreshControl(store: store, download: download, refreshing: $refreshing,
           repairing: reason == .unreadable)
       }

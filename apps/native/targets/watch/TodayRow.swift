@@ -126,7 +126,13 @@ struct WatchGapLabel: View {
     let (symbol, color) = appearance
     HStack(spacing: 6) {
       Image(systemName: symbol).accessibilityHidden(true)
-      Text(verbatim: label).fixedSize(horizontal: false, vertical: true)
+      VStack(alignment: .leading, spacing: 0) {
+        Text(verbatim: words.label(for: gap, hideTitles: true))
+        if case .overlap(_, let title?) = gap {
+          Text(verbatim: title).privacySensitive()
+        }
+      }
+      .fixedSize(horizontal: false, vertical: true)
     }
     .font(.caption)
     .foregroundStyle(color)
