@@ -141,17 +141,19 @@ name: Native navigation and convention action smoke
 - runFlow:
     when:
       notVisible: "View convention"
-    commands:
-      - tapOn:
-          id: "schedule-event-conpaws-preview-event-.*"
-          index: 0
-      - extendedWaitUntil:
-          visible:
-            id: "convention-event-conpaws-preview-event-.*"
-          timeout: 15000
-      - tapOn: "Schedule"
-      - assertVisible:
-          id: "schedule-event-conpaws-preview-event-.*"
+    file: open-saved-event.yaml
+    env:
+      EVENT_INDEX: 0
+# A second saved event exercises the other pane on a wide screen. Only
+# one event may remain near the end of the sample convention.
+- runFlow:
+    when:
+      visible:
+        id: "schedule-event-conpaws-preview-event-.*"
+        index: 1
+    file: open-saved-event.yaml
+    env:
+      EVENT_INDEX: 1
 - runFlow:
     when:
       visible: "View convention"
