@@ -143,13 +143,13 @@ function sessionControlsFit(form: Element) {
   );
 }
 
-type SessionLabels = { title: string; room: string };
+type SessionText = { title: string; room: string; description: string };
 
-async function editSessionLabels(
+async function editSessionText(
   page: Page,
   convention: URL,
-  current: SessionLabels,
-  next: SessionLabels,
+  current: SessionText,
+  next: SessionText,
 ) {
   // A full navigation checks persistence and gives each save its own URL change.
   await page.goto(convention.href);
@@ -177,6 +177,10 @@ async function editSessionLabels(
       ),
     );
   }
+  const description = form.getByLabel("Description");
+  assert.equal(await description.inputValue(), current.description);
+  await description.fill(next.description);
+  assert.equal(await description.inputValue(), next.description);
   assert(await form.evaluate(sessionControlsFit));
   await form.getByRole("button", { name: "Save session" }).tap();
   await page.waitForURL("**?saved=session");
@@ -409,12 +413,14 @@ export async function workerJourney(origin: URL, log: string) {
       .waitFor();
 
     stage = "large text in the session editor";
+    const original = { ...journey.session, description: "" };
     const atLimit = {
       title: `${"Lantern ".repeat(17)}Hall`,
       room: `${"Willow ".repeat(14)}AB`,
+      description: `${`${"D".repeat(99)}\n`.repeat(9)}${"E".repeat(100)}`,
     };
     await partner.setViewportSize({ width: 320, height: 680 });
-    await editSessionLabels(partner, convention, journey.session, atLimit);
+    await editSessionText(partner, convention, original, atLimit);
     stage =
       "reject oversized session fields without changing the saved session";
     for (const [field, limit] of [
@@ -447,13 +453,20 @@ export async function workerJourney(origin: URL, log: string) {
       );
     }
     stage = "persist and restore the original session text";
-    await editSessionLabels(partner, convention, atLimit, journey.session);
+    await editSessionText(partner, convention, atLimit, original);
     await partner.reload();
     await partner
       .locator("#schedule summary")
       .filter({ hasText: journey.session.title })
       .filter({ hasText: journey.session.room })
-      .waitFor();
+      .tap();
+    assert.equal(
+      await partner
+        .getByRole("form", { name: `Edit ${original.title}`, exact: true })
+        .getByLabel("Description")
+        .inputValue(),
+      original.description,
+    );
 
     await partner.setViewportSize({ width: 390, height: 844 });
     stage = "organization publication";

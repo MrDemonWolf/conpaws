@@ -59,7 +59,8 @@ function sessionLabel(formData: FormData, name: "title" | "room") {
 function eventValues(formData: FormData) {
   return scheduleEventInputSchema.safeParse({
     title: sessionLabel(formData, "title"),
-    description: formString(formData, "description"),
+    // Form submission expands textarea line endings before encoding them.
+    description: formString(formData, "description").replace(/\r\n/g, "\n"),
     room: sessionLabel(formData, "room"),
     startsAt: sessionMinute(formData, "startsAt"),
     endsAt: sessionMinute(formData, "endsAt"),
