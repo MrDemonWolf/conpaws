@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { z } from "zod";
+import { journey } from "../../../scripts/catalog-journey";
 
 const origin = new URL(process.argv[2] ?? "");
 const mode = process.argv[3];
@@ -41,28 +42,52 @@ if (mode === "empty") {
   // The seeded preview remains a private draft.
   const edition = z.object({
     id: z.string().min(1),
-    slug: z.literal("fictional-journey"),
+    slug: z.literal(journey.slug),
     revision: z.literal(2),
     providedBy: z.literal("organizer"),
+    timezone: z.literal("America/Chicago"),
   });
-  const index = z.object({ conventions: z.tuple([edition]) });
+  const session = z.object({
+    id: z.string().min(1),
+    title: z.literal(journey.session.title),
+    room: z.literal(journey.session.room),
+    startsAt: z.literal(journey.session.startsAt),
+    endsAt: z.literal(journey.session.endsAt),
+    status: z.literal("scheduled"),
+  });
+  const listing = edition.extend({ scheduleStatus: z.literal("partial") });
+  const index = z.object({
+    conventions: z.tuple([
+      listing.extend({
+        sessionCount: z.literal(1),
+        sessions: z.tuple([]),
+      }),
+    ]),
+  });
   const result = index.safeParse(await get("/v1/conventions"));
   assert(
     result.success,
     "Only the organizer's second revision should be listed.",
   );
   const [published] = result.data.conventions;
-  const detail = z.object({ convention: edition });
+  const detail = z.object({
+    convention: listing.extend({ sessions: z.tuple([session]) }),
+  });
   const current = detail.safeParse(
     await get(`/v1/conventions/${published.slug}`),
   );
   assert(current.success && current.data.convention.id === published.id);
   const schedule = edition.omit({ id: true }).extend({
     conventionId: z.literal(published.id),
-    sessions: z.array(z.unknown()),
+    status: z.literal("partial"),
+    sessions: z.tuple([session]),
   });
   const path = `/v1/editions/${encodeURIComponent(published.id)}/schedule`;
-  assert(schedule.safeParse(await get(`${path}/2`)).success);
+  const revision = schedule.safeParse(await get(`${path}/2`));
+  assert(revision.success, "Expected the overnight session in revision two.");
+  assert(
+    revision.data.sessions[0].id === current.data.convention.sessions[0].id,
+  );
   await get(`${path}/1`, 404);
   await get("/v1/conventions/conpaws-preview-con", 404);
 }

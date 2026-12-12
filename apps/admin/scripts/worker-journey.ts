@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium, type Page } from "playwright-core";
+import { journey } from "../../../scripts/catalog-journey";
 import { prepareTextScale } from "../../../scripts/layout";
 
 async function deliveredCode(log: string, address: string) {
@@ -165,7 +166,7 @@ export async function workerJourney(origin: URL, log: string) {
     await editor.goto(new URL("/conventions/new", origin).href);
     const name = "Fictional Journey Convention";
     await editor.getByLabel("Convention name").fill(name);
-    await editor.getByLabel("Public URL key").fill("fictional-journey");
+    await editor.getByLabel("Public URL key").fill(journey.slug);
     await editor.getByLabel("Start date").fill("2031-07-18");
     await editor.getByLabel("End date").fill("2031-07-19");
     await editor.getByLabel("City", { exact: true }).fill("Example City");
@@ -256,7 +257,11 @@ export async function workerJourney(origin: URL, log: string) {
     const team = new URL("/team", origin).href;
     await lead.goto(team);
     await invite(lead, "partner", "org_editor");
-    const partner = await browser.newPage();
+    const partner = await browser.newPage({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true,
+    });
     await signIn(partner, origin, "partner", log, `Org editor · ${org}`);
     await partner.goto(team);
     await partner
@@ -268,8 +273,42 @@ export async function workerJourney(origin: URL, log: string) {
       0,
     );
 
-    stage = "organization publication";
+    stage = "organizer adds an overnight session";
     await partner.goto(convention.href);
+    const session = partner.locator("#add-session");
+    await session.getByLabel("Session title").fill(journey.session.title);
+    await session.getByLabel("Room").fill(journey.session.room);
+    await session
+      .getByLabel("Starts (local time)")
+      .fill(journey.session.startsAt);
+    await session.getByLabel("Ends (local time)").fill(journey.session.endsAt);
+    stage = "mobile session controls";
+    assert(
+      await session.evaluate((form) => {
+        const width = document.documentElement.clientWidth;
+        return (
+          document.documentElement.scrollWidth <= width &&
+          Array.from(
+            form.querySelectorAll("input:not([type=hidden]), textarea, button"),
+          ).every((field) => {
+            const box = field.getBoundingClientRect();
+            return box.height >= 44 && box.left >= 0 && box.right <= width;
+          })
+        );
+      }),
+    );
+    await session.getByRole("button", { name: "Add session" }).tap();
+    await partner.waitForURL("**?saved=session");
+    await partner
+      .locator("#schedule summary")
+      .filter({ hasText: journey.session.title })
+      .waitFor();
+
+    stage = "organization publication";
+    await partner.locator("#setup-details summary").tap();
+    await partner.getByLabel("Program schedule").selectOption("partial");
+    await partner.getByRole("button", { name: "Save details" }).tap();
+    await partner.waitForURL("**?saved=details");
     await publish(partner, 2);
     await partner
       .getByText(/Public label: “Listed by the convention”/)
