@@ -2,6 +2,7 @@ import StarIcon from "@expo/material-symbols/star.xml";
 import { Icon } from "@expo/ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useHeaderHeight } from "expo-router/react-navigation";
 import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -95,6 +96,7 @@ export default function ScheduleScreen() {
   // keeps the heights it measured for cells it has already built; the font
   // scale is part of `extraData` so those cells are rebuilt.
   const { fontScale } = useWindowDimensions();
+  const headerHeight = useHeaderHeight();
   // On a wide window the list lays its rows into a readable column; zero on a
   // phone in portrait.
   const { listPadding, panePadding } = useContentWidth();
@@ -223,11 +225,13 @@ export default function ScheduleScreen() {
         className={
           section === sections[0]
             ? "pt-2"
-            : "mx-4 mt-3 border-border border-t px-0 pt-3"
+            : focus
+              ? "border-border border-t pt-3"
+              : "mx-4 mt-3 border-border border-t px-0 pt-3"
         }
       />
     ),
-    [locale, sections],
+    [focus, locale, sections],
   );
 
   const renderRow = useCallback(
@@ -433,6 +437,13 @@ export default function ScheduleScreen() {
       ) : null}
       <SectionList<ScheduleRow, DaySection>
         className="flex-1"
+        // Sticky dates attach to the list's top edge. The secondary pane must
+        // start below the translucent iOS bar, including while it collapses.
+        style={
+          focus && process.env.EXPO_OS === "ios"
+            ? { marginTop: headerHeight }
+            : undefined
+        }
         testID="schedule-timeline"
         alwaysBounceVertical={shouldBounceSchedule(sections, fontScale)}
         scrollEnabled={canScrollSchedule(sections.length > 0, fontScale)}
@@ -445,7 +456,9 @@ export default function ScheduleScreen() {
         extraData={`${locale}|${hour12}|${!!focus}|${showConventionName}|${fontScale}|${featuredId ?? ""}|${colorScheme}`}
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={contentContainerStyle}
-        stickySectionHeadersEnabled={false}
+        // The other pane keeps the next event's date visible even when this
+        // list has reached a later day. Keep both dates in view.
+        stickySectionHeadersEnabled={!!focus}
         ListHeaderComponent={focus ? undefined : header}
         renderSectionHeader={renderSectionHeader}
         renderItem={({ item, index, section }) =>
