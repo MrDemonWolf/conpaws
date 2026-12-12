@@ -53,7 +53,7 @@ enum WatchTodayRow: Identifiable, Hashable, Sendable {
 enum WatchAgendaGap: Equatable, Sendable {
   case free(Int)
   case backToBack
-  case overlap(Int)
+  case overlap(Int, sourceTitle: String? = nil)
 
   // Match DROP_IN_MIN_DURATION_MS in schedule-browse.ts. Long opening
   // hours are not a timed commitment. Phone picks carry the shorter visit.
@@ -72,12 +72,19 @@ enum WatchAgendaGap: Equatable, Sendable {
     var gaps: [String: Self] = [:]
     // Today hides yesterday's rows. A late panel can still occupy time
     // between two of today's events, even after a shorter panel ends.
-    var busyUntil = events.lazy.filter { $0.startDate < first && isTimed($0) }
-      .compactMap(\.endDate).max() ?? .distantPast
+    var busyUntil = Date.distantPast
+    var busyTitle: String?
+    func include(_ event: ConPawsEventSnapshot) {
+      if let end = event.endDate, end >= busyUntil {
+        busyUntil = end
+        busyTitle = event.title
+      }
+    }
+    for event in events where event.startDate < first && isTimed(event) { include(event) }
     for (left, right) in zip(rows, rows.dropFirst()) {
       guard case .saved(let previous) = left, isTimed(previous),
         let end = previous.endDate, end > previous.startDate else { continue }
-      busyUntil = max(busyUntil, end)
+      include(previous)
       guard case .saved(let next) = right, isTimed(next),
         calendar.isDate(previous.startDate, inSameDayAs: next.startDate),
         let minutes = Int(exactly: (next.startDate.timeIntervalSince(busyUntil) / 60).rounded())
@@ -86,7 +93,9 @@ enum WatchAgendaGap: Equatable, Sendable {
         let intersection = min(busyUntil, ConPawsScheduleResolver.effectiveEnd(of: next))
         let duration = intersection.timeIntervalSince(next.startDate)
         guard let overlap = Int(exactly: (duration / 60).rounded()) else { continue }
-        gaps[next.id] = .overlap(max(1, overlap))
+        // Explain an apparent gap when the conflict started on an earlier row.
+        let source = end <= next.startDate ? busyTitle : nil
+        gaps[next.id] = .overlap(max(1, overlap), sourceTitle: source)
       } else {
         gaps[next.id] = minutes == 0 ? .backToBack : .free(minutes)
       }

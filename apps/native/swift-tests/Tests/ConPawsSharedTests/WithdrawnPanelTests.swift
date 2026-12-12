@@ -331,6 +331,19 @@ struct WithdrawnPanelTests {
       ["short": .overlap(5), "later": .free(15)])
   }
 
+  @Test func anOverlapNamesItsSourceOnlyWhenTheNeighborDoesNotExplainIt() {
+    let calendar = convention(saved: [], withdrawn: nil).calendar
+    let t = calendar.startOfDay(for: now).timeIntervalSince1970 + 3600
+    let rows = WatchTodayRow.merging(saved: [
+      event("dance", from: t, length: 7200),
+      event("first", from: t + 600, length: 1200),
+      event("second", from: t + 900, length: 900),
+      event("third", from: t + 1800, length: 900),
+    ], withdrawn: [])
+    #expect(WatchAgendaGap.beforeRows(rows, in: calendar, truncated: false) ==
+      ["first": .overlap(20), "second": .overlap(15), "third": .overlap(15, sourceTitle: "dance")])
+  }
+
   @Test func todayKeepsThePreviousEveningBusyUntilItsRealEnd() {
     let midnight = convention(saved: [], withdrawn: nil).calendar.startOfDay(for: now).timeIntervalSince1970
     let plan = convention(saved: [
@@ -346,12 +359,12 @@ struct WithdrawnPanelTests {
     #expect(rows.map(\.id) == ["short", "overlap", "next"])
     #expect(WatchAgendaGap.beforeRows(rows, in: plan.calendar, truncated: false,
       includingEarlierEvents: plan.events) ==
-      ["overlap": .overlap(15), "next": .free(15)])
+      ["overlap": .overlap(15, sourceTitle: "overnight"), "next": .free(15)])
     #expect(WatchAgendaGap.beforeRows(rows, in: plan.calendar, truncated: true,
       includingEarlierEvents: plan.events).isEmpty)
     let all = WatchTodayRow.merging(saved: plan.events, withdrawn: plan.withdrawn ?? [])
     #expect(WatchAgendaGap.beforeRows(all, in: plan.calendar, truncated: false) ==
-      ["overlap": .overlap(15), "next": .free(15)])
+      ["overlap": .overlap(15, sourceTitle: "overnight"), "next": .free(15)])
   }
 
   @Test func dropInHoursDoNotBlockTheWholeDay() {

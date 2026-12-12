@@ -109,6 +109,7 @@ struct TodayRow: View {
 /// A non-interactive pause in the list. The same label carries the meaning
 /// for VoiceOver without relying on color or the cup, arrow, or warning icon.
 struct WatchGapLabel: View {
+  @Environment(\.redactionReasons) private var redactionReasons
   let gap: WatchAgendaGap
   let words: WatchLibraryStrings
 
@@ -121,11 +122,11 @@ struct WatchGapLabel: View {
   }
 
   var body: some View {
-    let label = words.label(for: gap)
+    let label = words.label(for: gap, hideTitles: redactionReasons.contains(.privacy))
     let (symbol, color) = appearance
     HStack(spacing: 6) {
       Image(systemName: symbol).accessibilityHidden(true)
-      Text(label).fixedSize(horizontal: false, vertical: true)
+      Text(verbatim: label).fixedSize(horizontal: false, vertical: true)
     }
     .font(.caption)
     .foregroundStyle(color)

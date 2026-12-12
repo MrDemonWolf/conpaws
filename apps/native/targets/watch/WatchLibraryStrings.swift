@@ -64,11 +64,13 @@ struct WatchLibraryStrings: Sendable {
 
   /// Keep the phone catalog's named placeholders so translation order and
   /// spaces also match for mixed hour-and-minute durations.
-  func label(for gap: WatchAgendaGap) -> String {
+  func label(for gap: WatchAgendaGap, hideTitles: Bool = false) -> String {
     switch gap {
     case .backToBack: return gapBackToBack
-    case .overlap(let minutes):
-      return gapOverlap.replacingOccurrences(of: "{{minutes}}", with: String(minutes))
+    case .overlap(let minutes, let sourceTitle):
+      let duration = gapOverlap.replacingOccurrences(of: "{{minutes}}", with: String(minutes))
+      guard !hideTitles, let sourceTitle else { return duration }
+      return "\(duration) · \(sourceTitle)"
     case .free(let total):
       let hours = total / 60
       let minutes = total % 60
