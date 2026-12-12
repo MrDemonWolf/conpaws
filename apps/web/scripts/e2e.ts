@@ -63,17 +63,24 @@ for (const screen of ["browse", "plan", "reminders"]) {
 
 const count = JSON.parse(await get("/api/waitlist/count"));
 assert.equal(count.count, null, "Unconfigured preview must not invent a count");
-const submission = await fetch(new URL("/api/waitlist", origin), {
-  method: "POST",
-  redirect: "error",
-  headers: { "content-type": "application/json" },
-  body: JSON.stringify({
-    email: "e2e@example.test",
-    name: "E2E",
-    elapsedMs: 3000,
-  }),
-});
-assert.equal(submission.status, 503, "Unconfigured preview must fail closed");
+// A valid body reaches the closed preview. Over-limit fields fail before storage.
+const email = `${"a".repeat(64)}@${"b".repeat(60)}.${"c".repeat(60)}.${"d".repeat(62)}.test`;
+assert.equal(email.length, 254);
+const name = "N".repeat(32);
+for (const [address, badge, status] of [
+  ["e2e@example.test", "E2E", 503],
+  [email, name, 503],
+  [`${email}x`, name, 400],
+  [email, `${name}x`, 400],
+] as const) {
+  const response = await fetch(new URL("/api/waitlist", origin), {
+    method: "POST",
+    redirect: "error",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ email: address, name: badge, elapsedMs: 3000 }),
+  });
+  assert.equal(response.status, status);
+}
 console.log(
   `PASS: ${LOCALE_CODES.length} locales, release stamp, routes, SEO, previews, 404 and fail-closed signup`,
 );

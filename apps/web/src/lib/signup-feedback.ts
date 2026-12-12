@@ -1,3 +1,6 @@
+export const BADGE_NAME_MAX_LENGTH = 32;
+export const EMAIL_MAX_LENGTH = 254;
+
 // Keep the existing public 400 responses stable. The form uses the same
 // strings to choose a translated message without displaying a server body.
 export const signupValidation = {

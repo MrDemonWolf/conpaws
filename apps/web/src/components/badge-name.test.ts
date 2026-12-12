@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { BADGE_NAME_MAX_LENGTH, limitBadgeName } from "./badge-name";
+import { BADGE_NAME_MAX_LENGTH } from "../lib/signup-feedback";
+import { limitBadgeName } from "./badge-name";
 
 describe("badge name length", () => {
   it("preserves names and fursonas within the shared field's ceiling", () => {

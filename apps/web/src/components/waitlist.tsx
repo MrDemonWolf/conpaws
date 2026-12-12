@@ -7,10 +7,14 @@ import { useEffect, useId, useRef, useState } from "react";
 import { LAUNCH, type LaunchConfig } from "@/content/launch";
 import type { Messages } from "@/i18n";
 import { CONSENT_COPY } from "../lib/consent";
-import { signupFeedbackKey } from "../lib/signup-feedback";
+import {
+  BADGE_NAME_MAX_LENGTH,
+  EMAIL_MAX_LENGTH,
+  signupFeedbackKey,
+} from "../lib/signup-feedback";
 import { MIN_ELAPSED_MS } from "../lib/signup-timing";
 import { Badge } from "./badge";
-import { BADGE_NAME_MAX_LENGTH, limitBadgeName } from "./badge-name";
+import { limitBadgeName } from "./badge-name";
 
 type Status = "idle" | "submitting" | "done";
 type WaitlistMessages = Messages["waitlist"];
@@ -294,6 +298,9 @@ export function Waitlist({
                   id={emailId}
                   name="email"
                   type="email"
+                  // Reject oversized addresses without silently clipping a pasted domain.
+                  pattern={`.{1,${EMAIL_MAX_LENGTH}}`}
+                  title={messages.errorEmail}
                   required
                   disabled={!acceptingSignups || status === "submitting"}
                   autoComplete="email"

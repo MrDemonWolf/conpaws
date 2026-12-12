@@ -741,6 +741,22 @@ try {
   assert.equal(await plan.textContent(), "My plan · 3/3");
   assert.equal(await sample.locator("input:checked").count(), 3);
   assert.equal(await sample.locator("form, input[form]").count(), 0);
+  const badge = page.locator('#waitlist input[name="name"]');
+  await badge.fill("N".repeat(33));
+  assert.equal(await badge.inputValue(), "N".repeat(32));
+  await badge.fill("");
+  // Check the rendered email constraint without enabling the closed form.
+  assert(
+    await page.locator('#waitlist input[type="email"]').evaluate((node) => {
+      const input = node.cloneNode() as HTMLInputElement;
+      input.disabled = false;
+      input.value = `${"a".repeat(64)}@${"b".repeat(60)}.${"c".repeat(60)}.${"d".repeat(62)}.test`;
+      if (!input.checkValidity()) return false;
+      input.value += "x";
+      return input.validity.patternMismatch;
+    }),
+  );
+
   const waitlistClip = await page.locator("#waitlist").evaluate((element) => ({
     outlineSpace: [
       getComputedStyle(element).paddingLeft,
