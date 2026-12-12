@@ -41,12 +41,12 @@ export default async function NewConventionPage({
         </Banner>
       ) : null}
       <form action={createConvention}>
-        <Surface className="overflow-hidden">
+        <Surface>
           <div className="border-b border-slate-100 px-5 py-4 sm:px-7">
             <h2 className="font-display text-base font-bold text-[#091533]">
               Convention details
             </h2>
-            <p className="mt-1 text-xs leading-5 text-slate-500">
+            <p className="mt-1 text-xs leading-relaxed text-slate-500">
               Dates use the convention’s local time zone. Verify this
               information against the organizer’s own website.
             </p>

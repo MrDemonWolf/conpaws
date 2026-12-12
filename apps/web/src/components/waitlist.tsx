@@ -1,16 +1,20 @@
 "use client";
 
 import { env } from "@conpaws/env/web";
+import { CompassPaw } from "@conpaws/ui/components/compass-paw";
 import Script from "next/script";
 import { useEffect, useId, useRef, useState } from "react";
-import { toast } from "sonner";
 import { LAUNCH, type LaunchConfig } from "@/content/launch";
 import type { Messages } from "@/i18n";
 import { CONSENT_COPY } from "../lib/consent";
+import {
+  BADGE_NAME_MAX_LENGTH,
+  EMAIL_MAX_LENGTH,
+  signupFeedbackKey,
+} from "../lib/signup-feedback";
 import { MIN_ELAPSED_MS } from "../lib/signup-timing";
 import { Badge } from "./badge";
-import { BADGE_NAME_MAX_LENGTH, limitBadgeName } from "./badge-name";
-import { CompassPaw } from "./compass-paw";
+import { limitBadgeName } from "./badge-name";
 
 type Status = "idle" | "submitting" | "done";
 type WaitlistMessages = Messages["waitlist"];
@@ -21,10 +25,6 @@ declare global {
   }
 }
 
-// Open as of 2026-08-28. The gate this waited on is done: D1 persistence, the
-// listmonk double opt-in, the resend cooldown, and the hourly reconciler are all
-// live and verified against production.
-//
 function campaignValue(value: string | null) {
   const trimmed = value?.trim();
   if (!trimmed) return undefined;
@@ -62,15 +62,14 @@ export function Waitlist({
     Boolean(turnstileSiteKey);
 
   const [name, setName] = useState("");
-  const doneRef = useRef<HTMLDivElement>(null);
+  const feedbackRef = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<Status>("idle");
-  const [errorMessage, setErrorMessage] = useState("");
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // Moves focus onto the confirmation once it replaces the form. Only on the
-  // transition, so a re-render for any other reason does not yank focus back.
+  // The submitting control is disabled or replaced. Keep the answer in focus.
   useEffect(() => {
-    if (status === "done") doneRef.current?.focus();
-  }, [status]);
+    if (status === "done" || errorMessage) feedbackRef.current?.focus();
+  }, [status, errorMessage]);
 
   // Honeypot + time-to-submit: a free first gate that costs no latency and
   // catches naive bots before Turnstile is ever consulted.
@@ -105,7 +104,7 @@ export function Waitlist({
     const params = new URLSearchParams(window.location.search);
 
     setStatus("submitting");
-    setErrorMessage("");
+    setErrorMessage(null);
     try {
       const res = await fetch("/api/waitlist", {
         method: "POST",
@@ -122,32 +121,25 @@ export function Waitlist({
         }),
       });
 
-      if (!res.ok) {
-        const body = (await res.json().catch(() => ({}))) as {
-          error?: string;
-        };
-        throw new Error(body.error ?? messages.errorRetry);
+      if (res.ok) {
+        setStatus("done");
+        return;
       }
-
-      setStatus("done");
-      toast.success(messages.successToast);
-    } catch (error) {
-      setStatus("idle");
-      // Turnstile tokens are single-use. Without this reset the hidden field
-      // still holds the spent token, so every retry re-submits it and fails
-      // again — the user would be stuck with no way out but a page reload.
-      window.turnstile?.reset();
-      const message =
-        error instanceof Error ? error.message : messages.errorGeneric;
-      setErrorMessage(message);
+      const body = await res.json().catch(() => null);
+      setErrorMessage(messages[signupFeedbackKey(res.status, body?.error)]);
+    } catch {
+      setErrorMessage(messages.errorRetry);
     }
+    setStatus("idle");
+    // A failed attempt may already have spent the single-use token.
+    window.turnstile?.reset();
   }
 
   return (
     // On mobile, put the signup form directly after the promise so the action
     // appears before the decorative badge. Desktop keeps the badge beside it.
-    <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-[minmax(0,1fr)_380px] md:gap-x-16">
-      <div className="relative z-content pt-6 md:col-start-1 md:row-start-1 md:pt-14">
+    <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-[minmax(0,1fr)_minmax(304px,36%)] lg:gap-x-16">
+      <div className="relative z-content pt-10 md:col-start-1 md:row-start-1 md:pt-14">
         <span className="motion-safe:animate-rise inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-2 font-tech text-[11px] text-primary uppercase tracking-[0.16em] sm:px-4 sm:text-[12px] sm:tracking-[0.24em]">
           <span className="relative flex h-[7px] w-[7px]">
             <span className="absolute inline-flex h-full w-full rounded-full bg-primary opacity-60" />
@@ -211,7 +203,7 @@ export function Waitlist({
                 >
                   {label}
                   <span className="ml-2 font-tech text-[10px] uppercase tracking-[0.14em]">
-                    preview
+                    {messages.storePreview}
                   </span>
                 </span>
               ),
@@ -224,10 +216,10 @@ export function Waitlist({
           // worked. `role="status"` announces it; `tabIndex={-1}` plus the
           // focus effect puts the caret on the answer.
           <div
-            ref={doneRef}
+            ref={feedbackRef}
             role="status"
             tabIndex={-1}
-            className="max-w-[440px] rounded-2xl border border-primary/40 bg-primary/10 p-6 outline-none"
+            className="max-w-[440px] rounded-2xl border border-primary/40 bg-primary/10 p-6"
           >
             <p className="font-bold text-xl">{messages.doneTitle}</p>
             <p className="mt-2 text-base text-muted-foreground leading-relaxed">
@@ -259,7 +251,7 @@ export function Waitlist({
                   aria-describedby={nameCountId}
                   onChange={(e) => {
                     setName(limitBadgeName(e.target.value));
-                    setErrorMessage("");
+                    setErrorMessage(null);
                   }}
                   onPaste={(event) => {
                     // Native maxlength can cut a pasted grapheme in half.
@@ -276,7 +268,7 @@ export function Waitlist({
                       name.slice(0, start) + pasted + name.slice(end),
                     );
                     setName(next);
-                    setErrorMessage("");
+                    setErrorMessage(null);
                     const caret = Math.min(start + pasted.length, next.length);
                     requestAnimationFrame(() => {
                       if (input.isConnected) {
@@ -306,10 +298,19 @@ export function Waitlist({
                   id={emailId}
                   name="email"
                   type="email"
+                  // Reject oversized addresses without silently clipping a pasted domain.
+                  pattern={`.{1,${EMAIL_MAX_LENGTH}}`}
                   required
                   disabled={!acceptingSignups || status === "submitting"}
                   autoComplete="email"
-                  onChange={() => setErrorMessage("")}
+                  onInvalid={({ currentTarget }) => {
+                    if (currentTarget.validity.patternMismatch)
+                      currentTarget.setCustomValidity(messages.errorEmail);
+                  }}
+                  onChange={({ currentTarget }) => {
+                    currentTarget.setCustomValidity("");
+                    setErrorMessage("");
+                  }}
                   placeholder={messages.emailPlaceholder}
                   className={INPUT_CLASS}
                 />
@@ -348,6 +349,7 @@ export function Waitlist({
                   data-sitekey={turnstileSiteKey}
                   data-theme="auto"
                   data-action="waitlist"
+                  data-size="compact"
                 />
               </>
             ) : null}
@@ -357,7 +359,7 @@ export function Waitlist({
               disabled={
                 !acceptingSignups || !canSubmit || status === "submitting"
               }
-              className="mt-5 w-full rounded-xl bg-primary px-5 py-4 font-bold text-base text-primary-foreground uppercase tracking-[0.08em] transition hover:shadow-[0_0_36px_rgb(15_172_237/0.35)] hover:brightness-110 active:scale-[0.99] disabled:opacity-60"
+              className="mt-5 w-full rounded-xl bg-primary px-5 py-4 font-bold text-base text-primary-foreground uppercase tracking-[0.08em] motion-safe:transition hover:shadow-[0_0_36px_rgb(15_172_237/0.35)] hover:brightness-110 motion-safe:active:scale-[0.99] disabled:opacity-60"
             >
               {!acceptingSignups
                 ? messages.submitClosed
@@ -366,9 +368,14 @@ export function Waitlist({
                   : messages.submit}
             </button>
             {errorMessage ? (
-              <p role="alert" className="mt-4 text-[14px] text-destructive">
+              <div
+                ref={feedbackRef}
+                role="alert"
+                tabIndex={-1}
+                className="mt-4 rounded-xl px-4 py-3 font-semibold text-base text-destructive"
+              >
                 {errorMessage}
-              </p>
+              </div>
             ) : null}
 
             {/*
@@ -395,7 +402,10 @@ export function Waitlist({
               {acceptingSignups ? (
                 <span>{messages.consentSummary} </span>
               ) : null}
-              <a href="/privacy" className="text-primary hover:underline">
+              <a
+                href="/privacy"
+                className="text-primary underline underline-offset-2"
+              >
                 {messages.privacyLink}
               </a>
             </p>

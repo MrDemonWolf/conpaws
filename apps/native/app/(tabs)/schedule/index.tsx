@@ -2,64 +2,82 @@ import StarIcon from "@expo/material-symbols/star.xml";
 import { Icon } from "@expo/ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
-import { useCallback, useMemo, useState } from "react";
+import { useHeaderHeight } from "expo-router/react-navigation";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { SectionList, useWindowDimensions, View } from "react-native";
+import {
+  AccessibilityInfo,
+  AppState,
+  ScrollView,
+  SectionList,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { ERROR_ICON } from "@/components/icons";
 import { ReminderNoticeBanner } from "@/components/ReminderNoticeBanner";
 import { SectionHeader } from "@/components/SectionHeader";
 import { AgendaGapRow } from "@/components/schedule/AgendaGapRow";
 import { AgendaRow } from "@/components/schedule/AgendaRow";
+import { ScheduleDays } from "@/components/schedule/ScheduleDays";
+import { TimelineGap } from "@/components/schedule/ScheduleTimeline";
 import { TrackedEventBanner } from "@/components/TrackedEventBanner";
 import {
   Button,
   EmptyState,
   ReadableColumn,
   ScheduleSkeleton,
+  SkeletonUnderHeader,
   Text,
 } from "@/components/ui";
-import * as conventionsRepo from "@/db/repositories/conventions";
 import * as eventsRepo from "@/db/repositories/events";
 import type { ConventionEvent } from "@/db/schema";
 import { useContentWidth } from "@/hooks/useContentWidth";
 import { useNotificationPermission } from "@/hooks/useNotificationPermission";
 import { useResolvedColorScheme } from "@/hooks/useResolvedColorScheme";
-import { ageBadgeFor } from "@/lib/age-badge";
-import { type AgendaRowItem, buildAgendaRows } from "@/lib/agenda-gaps";
-import {
-  agendaGapLabel,
-  agendaStatusLabel,
-  eventReminderLabel,
-  feedStatusLabel,
-} from "@/lib/agenda-labels";
-import { categoryAccentColor } from "@/lib/category-color";
+import { useSectionListJump } from "@/hooks/useSectionListJump";
+import type { AgendaRowItem } from "@/lib/agenda-gaps";
+import { agendaGapLabel } from "@/lib/agenda-labels";
+import { agendaRowProps } from "@/lib/agenda-row";
 import { ACTIONS_MAX } from "@/lib/content-width";
-import { conventionDayKey, isValidTimeZone } from "@/lib/convention-time";
+import { conventionQueryOptions } from "@/lib/convention-queries";
+import { isValidTimeZone } from "@/lib/convention-time";
 import { useHour12 } from "@/lib/device-clock";
 import { getDeviceTimeZone } from "@/lib/display-time-zone";
 import { plannedEvent } from "@/lib/drop-in-visit";
-import {
-  formatClockParts,
-  formatDayKeyLabel,
-  formatEventEndTime,
-} from "@/lib/event-time-format";
+import { formatDayKeyLabel } from "@/lib/event-time-format";
 import { currentLocale } from "@/lib/i18n";
 import {
   groupPersonalScheduleByDay,
   hasEndedStarredEvents,
   type PersonalScheduleEntry,
-  spansMultipleConventions,
 } from "@/lib/personal-schedule";
 import {
   getReminderReconciliation,
   resolveReminderNotice,
 } from "@/lib/reminder-notice";
-import { conflictingSavedIds, isDropInEvent } from "@/lib/schedule-browse";
+import { conflictingSavedIds } from "@/lib/schedule-browse";
 import {
   canScrollSchedule,
   scheduleContentStyle,
   shouldBounceSchedule,
 } from "@/lib/schedule-list-styles";
+import {
+  buildScheduleTimeline,
+  dropInConventionId,
+  type ScheduleSection,
+  scheduleDays,
+  scheduleDetails,
+  scheduleOverview,
+  scheduleTimeRange,
+  splitScheduleTimeline,
+} from "@/lib/schedule-timeline";
+import { findSectionRow } from "@/lib/section-list-jump";
+import { localizedTimeZoneName } from "@/lib/time-zone-name";
+import { cn } from "@/lib/utils";
+
+// A change of day can leave only the end of the previous event in view
+// while the next sticky heading slides in. Keep that event as an anchor.
+const SPLIT_VIEWABILITY = { itemVisiblePercentThreshold: 0 };
 
 const EMPTY_ICON = Icon.select({
   ios: "star",
@@ -72,10 +90,7 @@ interface ScheduleEntry extends PersonalScheduleEntry {
 
 type ScheduleRow = AgendaRowItem<ScheduleEntry>;
 
-interface ScheduleSection {
-  key: string;
-  data: ScheduleRow[];
-}
+type DaySection = ScheduleSection<ScheduleEntry>;
 
 /**
  * Every saved event across every convention, as one agenda: day headings,
@@ -92,9 +107,14 @@ export default function ScheduleScreen() {
   // keeps the heights it measured for cells it has already built; the font
   // scale is part of `extraData` so those cells are rebuilt.
   const { fontScale } = useWindowDimensions();
+  const headerHeight = useHeaderHeight();
+  const { listJump, listProps, jumpTo, highlightedKey } = useSectionListJump<
+    ScheduleRow,
+    DaySection
+  >();
   // On a wide window the list lays its rows into a readable column; zero on a
   // phone in portrait.
-  const { listPadding } = useContentWidth();
+  const { listPadding, panePadding } = useContentWidth();
   const hour12 = useHour12();
   const queryClient = useQueryClient();
 
@@ -107,11 +127,9 @@ export default function ScheduleScreen() {
     queryKey: ["schedule"],
     queryFn: eventsRepo.getAllInSchedule,
   });
-  const { data: linkedConvention } = useQuery({
-    queryKey: ["convention", conventionId],
-    queryFn: () => conventionsRepo.getById(conventionId ?? ""),
-    enabled: !!conventionId,
-  });
+  const { data: linkedConvention } = useQuery(
+    conventionQueryOptions(conventionId),
+  );
 
   // Stars are toggled from the convention screen and its sheets, so the
   // pooled list is stale by definition every time it comes back into view.
@@ -119,11 +137,20 @@ export default function ScheduleScreen() {
   const [now, setNow] = useState(() => new Date());
   useFocusEffect(
     useCallback(() => {
-      setNow(new Date());
+      const updateClock = () => setNow(new Date());
+      updateClock();
       queryClient.invalidateQueries({ queryKey: ["schedule"] });
-      const interval = setInterval(() => setNow(new Date()), 30_000);
-      return () => clearInterval(interval);
-    }, [queryClient]),
+      const interval = setInterval(updateClock, 30_000);
+      // Unlocking a phone can resume this tab without a navigation focus event.
+      const subscription = AppState.addEventListener("change", (state) => {
+        if (state === "active") updateClock();
+      });
+      return () => {
+        clearInterval(interval);
+        subscription.remove();
+        listJump.cancel();
+      };
+    }, [queryClient, listJump]),
   );
 
   const entries = useMemo<ScheduleEntry[]>(() => {
@@ -163,9 +190,15 @@ export default function ScheduleScreen() {
     ).length,
     overflow: reminderOverflow,
   });
-  const showConventionName = useMemo(
-    () => spansMultipleConventions(entries),
-    [entries],
+  const { featuredId, singleConvention } = useMemo(
+    () => scheduleOverview(days),
+    [days],
+  );
+  const showConventionName = !singleConvention;
+  const zone = singleConvention?.timeZone;
+  const zoneName = useMemo(
+    () => (zone ? localizedTimeZoneName(zone, locale) : null),
+    [zone, locale],
   );
 
   /**
@@ -179,88 +212,96 @@ export default function ScheduleScreen() {
     [entries],
   );
 
-  const sections = useMemo<ScheduleSection[]>(() => {
-    const nowMs = now.getTime();
-    return days.map((day) => {
-      const first = day.data[0];
-      const todayKey = first ? conventionDayKey(now, first.timeZone) : day.key;
-      const measurable = (entry: ScheduleEntry) =>
-        entry.event.feedStatus === null && !isDropInEvent(entry.event);
-      return {
-        key: day.key,
-        data: buildAgendaRows(day.data, {
-          nowMs,
-          timeZone: first?.timeZone ?? "UTC",
-          todayKey,
-          sameGroup: (previous, next) =>
-            previous.conventionId === next.conventionId &&
-            measurable(previous) &&
-            measurable(next),
-        }),
-      };
-    });
-  }, [days, now]);
+  const timeline = useMemo<DaySection[]>(
+    () => buildScheduleTimeline(days, now),
+    [days, now],
+  );
+  const panes = useMemo(
+    () => panePadding && splitScheduleTimeline(timeline, featuredId),
+    [timeline, featuredId, panePadding],
+  );
+  const sections = panes?.sections ?? timeline;
+  const focus = panes?.focus;
+  const split = !!focus;
+  const dayLinks = useMemo(
+    () => (focus ? scheduleDays(days, focus.row.id) : []),
+    [days, focus],
+  );
+  const firstId = sections[0]?.data[0]?.id;
+  const layout = useRef({ split, firstId });
+  useLayoutEffect(() => {
+    if (layout.current.split !== split) {
+      listJump.restoreSchedule(sections, layout.current.firstId);
+    } else {
+      listJump.refreshSchedule(sections);
+    }
+    layout.current = { split, firstId };
+  }, [split, firstId, listJump, sections]);
   const contentKind = sections.length === 0 ? "empty" : "list";
   const contentContainerStyle = useMemo(
-    () => scheduleContentStyle(contentKind, listPadding),
-    [contentKind, listPadding],
+    () =>
+      scheduleContentStyle(
+        contentKind,
+        focus && panePadding
+          ? { paddingStart: 0, paddingEnd: panePadding.paddingEnd }
+          : listPadding,
+      ),
+    [contentKind, listPadding, focus, panePadding],
   );
 
   const renderSectionHeader = useCallback(
-    ({ section }: { section: ScheduleSection }) => (
-      <SectionHeader title={formatDayKeyLabel(section.key, locale)} />
+    ({ section }: { section: DaySection }) => (
+      <SectionHeader
+        title={formatDayKeyLabel(section.key, locale)}
+        className={cn(
+          section === sections[0]
+            ? "pt-2"
+            : focus
+              ? "border-border border-t pt-3"
+              : "mx-4 mt-3 border-border border-t px-0 pt-3",
+          focus && section.key === highlightedKey && "bg-info",
+        )}
+      />
     ),
-    [locale],
+    [focus, locale, sections, highlightedKey],
   );
 
-  const renderItem = useCallback(
-    ({ item }: { item: ScheduleRow }) => {
+  const renderRow = useCallback(
+    (item: ScheduleRow, first: boolean, last: boolean, day?: string) => {
       if (item.kind === "gap") {
         return (
-          <AgendaGapRow gap={item.gap} label={agendaGapLabel(item.gap, t)} />
+          <TimelineGap gap={item.gap} label={agendaGapLabel(item.gap, t)} />
         );
       }
       const { entry, status } = item;
       const event = entry.event;
-      const parts = formatClockParts(
-        entry.startTime,
-        entry.timeZone,
-        locale,
-        hour12,
-      );
-      const end = formatEventEndTime(
-        entry.startTime,
-        entry.endTime,
-        entry.timeZone,
-        locale,
-        hour12,
-      );
-      const ageBadge = ageBadgeFor(event.ageRating);
       return (
         <AgendaRow
-          title={event.title}
-          startClock={parts.clock}
-          dayPeriod={parts.dayPeriod}
-          untilLabel={
-            end ? t("convention.plan.until", { time: end }) : undefined
-          }
-          room={event.room ?? event.location ?? undefined}
+          {...agendaRowProps(event, status, {
+            timeZone: entry.timeZone,
+            locale,
+            hour12,
+            colorScheme,
+            t,
+          })}
+          timeline={{
+            first,
+            last,
+            featured:
+              event.id === featuredId
+                ? {
+                    label: t(
+                      status === "now"
+                        ? "convention.now.happeningNow"
+                        : "convention.now.upNext",
+                    ),
+                    timeRange: scheduleTimeRange(entry, locale, hour12, t),
+                    day,
+                  }
+                : undefined,
+          }}
           contextLabel={showConventionName ? entry.conventionName : undefined}
-          accentColor={categoryAccentColor(event.category, colorScheme)}
-          status={status}
-          statusLabel={agendaStatusLabel(status, t)}
           hasConflict={conflictingEventIds.has(event.id)}
-          conflictLabel={t("convention.overlapLabel")}
-          feedStatusLabel={feedStatusLabel(event.feedStatus, t) ?? undefined}
-          reminderLabel={eventReminderLabel(event.reminderMinutes, t)}
-          ageBadge={
-            ageBadge
-              ? { variant: ageBadge.variant, label: t(ageBadge.key) }
-              : undefined
-          }
-          contentWarningLabel={
-            event.contentWarning ? t("convention.contentWarning") : undefined
-          }
           accessibilityHint={t("schedule.openConventionHint")}
           // There is no standalone event screen -- the sheet that owns
           // stars and reminders lives on the convention. Send the row
@@ -283,16 +324,28 @@ export default function ScheduleScreen() {
         />
       );
     },
-    [colorScheme, conflictingEventIds, hour12, locale, showConventionName, t],
+    [
+      colorScheme,
+      conflictingEventIds,
+      featuredId,
+      hour12,
+      locale,
+      showConventionName,
+      t,
+    ],
   );
 
   if (isLoading) {
-    return <ScheduleSkeleton />;
+    return (
+      <SkeletonUnderHeader>
+        <ScheduleSkeleton />
+      </SkeletonUnderHeader>
+    );
   }
 
   if (isError) {
     return (
-      <View className="flex-1 bg-background">
+      <View className="flex-1 bg-background" style={listPadding}>
         <EmptyState
           icon={ERROR_ICON}
           title={t("schedule.loadError")}
@@ -305,13 +358,156 @@ export default function ScheduleScreen() {
     );
   }
 
+  const header =
+    sections.length > 0 ? (
+      <View className="pb-1">
+        <Text
+          variant={focus ? "label" : "caption"}
+          className={
+            focus ? "px-4 pt-3 text-foreground" : "px-4 pt-1 text-foreground"
+          }
+          accessibilityLabel={
+            singleConvention && zoneName
+              ? `${singleConvention.conventionName}, ${t("convention.timesShownIn", { timeZone: zoneName })}`
+              : undefined
+          }
+        >
+          {singleConvention && zoneName ? (
+            <>
+              <Text
+                variant={focus ? "label" : "caption"}
+                className="font-semibold text-foreground"
+              >
+                {singleConvention.conventionName}
+              </Text>
+              {" · "}
+              {zoneName}
+            </>
+          ) : (
+            t("schedule.timesShownInConventionTime")
+          )}
+        </Text>
+        {/* Widget links open this tab, so keep reminder warnings near the top. */}
+        <TrackedEventBanner />
+        <ReminderNoticeBanner
+          notice={reminderNotice}
+          overflow={reminderOverflow}
+        />
+      </View>
+    ) : undefined;
+  const dropIns =
+    entries.length > 0 ? (
+      <ReadableColumn
+        max={ACTIONS_MAX}
+        className={focus ? "px-4 pt-1 pb-4" : "px-4 py-4"}
+      >
+        <Button
+          variant="outline"
+          onPress={() => {
+            const id = dropInConventionId(
+              entries,
+              focus?.row.entry ?? singleConvention,
+            );
+            if (id) {
+              router.push({
+                pathname: "/convention/[id]",
+                params: { id, dropIns: "1", highlightAt: String(Date.now()) },
+              });
+            } else {
+              router.navigate("/(tabs)/(home)");
+            }
+          }}
+        >
+          {t("convention.browse.dropIn.find")}
+        </Button>
+      </ReadableColumn>
+    ) : undefined;
+  const details = focus && scheduleDetails(focus.row.entry.event, t);
+
   return (
-    <View className="flex-1 bg-background" collapsable={false}>
-      <SectionList
-        // Same rule as the convention schedule: an empty panel must not
-        // rubber-band, but a populated list has to scroll or the iOS large
-        // title has no content inset to lay itself into.
-        alwaysBounceVertical={shouldBounceSchedule(sections)}
+    <View className="flex-1 flex-row bg-background" collapsable={false}>
+      {focus && panePadding ? (
+        <ScrollView
+          testID="schedule-focus"
+          className="flex-1"
+          contentInsetAdjustmentBehavior="automatic"
+          contentContainerStyle={{
+            paddingStart: panePadding.paddingStart,
+            paddingBottom: 16,
+          }}
+        >
+          {header}
+          <View className="pt-2">
+            {renderRow(
+              focus.row,
+              true,
+              true,
+              formatDayKeyLabel(focus.day, locale),
+            )}
+          </View>
+          {details?.meta ? (
+            <Text
+              variant="label"
+              className="px-4 pt-4 font-semibold text-primary"
+            >
+              {details.meta}
+            </Text>
+          ) : null}
+          {details?.description ? (
+            <Text className="px-4 pt-2 pb-1">{details.description}</Text>
+          ) : null}
+          {focus.gap ? (
+            <AgendaGapRow
+              gap={focus.gap}
+              label={[
+                agendaGapLabel(focus.gap, t),
+                focus.freeTime &&
+                  scheduleTimeRange(focus.freeTime, locale, hour12, t),
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            />
+          ) : null}
+          {dropIns}
+          <ScheduleDays
+            days={dayLinks}
+            locale={locale}
+            hour12={hour12}
+            onJump={(eventId) => {
+              const row = findSectionRow(
+                sections,
+                (item) => item.id === eventId,
+              );
+              if (!row) return;
+              const { id, ...indices } = row;
+              const day = sections[indices.sectionIndex].key;
+              jumpTo(indices, id, day, () => {
+                AccessibilityInfo.announceForAccessibility(
+                  formatDayKeyLabel(day, locale),
+                );
+              });
+            }}
+          />
+        </ScrollView>
+      ) : null}
+      <SectionList<ScheduleRow, DaySection>
+        // Changing sticky headers in place can leave a date floating over
+        // its events. Rebuild only when the number of columns changes.
+        key={split ? "columns" : "single"}
+        {...listProps}
+        viewabilityConfig={
+          split ? SPLIT_VIEWABILITY : listProps.viewabilityConfig
+        }
+        className="flex-1"
+        // Sticky dates attach to the list's top edge. The secondary pane must
+        // start below the translucent iOS bar, including while it collapses.
+        style={
+          focus && process.env.EXPO_OS === "ios"
+            ? { marginTop: headerHeight }
+            : undefined
+        }
+        testID="schedule-timeline"
+        alwaysBounceVertical={shouldBounceSchedule(sections, fontScale)}
         scrollEnabled={canScrollSchedule(sections.length > 0, fontScale)}
         sections={sections}
         keyExtractor={(row) => row.id}
@@ -319,58 +515,18 @@ export default function ScheduleScreen() {
         // are not part of `sections`, and VirtualizedList reuses cached cells
         // whenever the data identity is unchanged. A joined string rather than
         // an object so the identity only changes when one of these does.
-        extraData={`${locale}|${hour12}|${showConventionName}|${fontScale}`}
+        extraData={`${locale}|${hour12}|${showConventionName}|${fontScale}|${featuredId ?? ""}|${colorScheme}`}
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={contentContainerStyle}
-        stickySectionHeadersEnabled={false}
-        ListHeaderComponent={
-          sections.length > 0 ? (
-            <View className="pb-1">
-              <View className="gap-1 px-4 pt-1 pb-2">
-                {linkedConvention ? (
-                  <Text variant="label">{linkedConvention.name}</Text>
-                ) : null}
-                <Text variant="caption" className="text-muted-foreground">
-                  {t("schedule.timesShownInConventionTime")}
-                </Text>
-              </View>
-              {/* Widget deep links land here, so this is where a user with
-                  notifications revoked most needs to hear reminders are
-                  paused. */}
-              <TrackedEventBanner />
-              <ReminderNoticeBanner
-                notice={reminderNotice}
-                overflow={reminderOverflow}
-              />
-            </View>
-          ) : undefined
-        }
+        // The other pane keeps the next event's date visible even when this
+        // list has reached a later day. Keep both dates in view.
+        stickySectionHeadersEnabled={split}
+        ListHeaderComponent={focus ? undefined : header}
         renderSectionHeader={renderSectionHeader}
-        renderItem={renderItem}
-        ListFooterComponent={
-          entries.length > 0 ? (
-            <ReadableColumn max={ACTIONS_MAX} className="px-4 py-4">
-              <Button
-                variant="outline"
-                onPress={() => {
-                  const conventionIds = new Set(
-                    entries.map((entry) => entry.conventionId),
-                  );
-                  if (conventionIds.size === 1) {
-                    router.push({
-                      pathname: "/convention/[id]",
-                      params: { id: entries[0].conventionId, dropIns: "1" },
-                    });
-                  } else {
-                    router.navigate("/(tabs)/(home)");
-                  }
-                }}
-              >
-                {t("convention.browse.dropIn.find")}
-              </Button>
-            </ReadableColumn>
-          ) : undefined
+        renderItem={({ item, index, section }) =>
+          renderRow(item, index === 0, index === section.data.length - 1)
         }
+        ListFooterComponent={focus ? undefined : dropIns}
         ListEmptyComponent={
           caughtUpEntry ? (
             <EmptyState

@@ -30,7 +30,7 @@ function fragmentTarget() {
   }
 }
 
-/** Only dialog behavior hydrates; the locale list stays server-rendered. */
+/** The mobile navigation dialog and the shared header's scroll offsets. */
 export function SiteHeaderMenu({
   brand,
   menuLabel,
@@ -48,21 +48,26 @@ export function SiteHeaderMenu({
   // The header grows to extra rows for long locale labels and enlarged text,
   // so no constant scroll offset can clear it. Publish the measured height as
   // --site-header-height on <html>: index.css turns it into scroll-padding and
-  // scripts/overflow.ts waits for it. It lives here because this is the
-  // header's only client component. A fresh navigation to a fragment has
+  // scripts/overflow.ts waits for it. A fresh navigation to a fragment has
   // already scrolled with the CSS fallback by the time this runs, so re-apply
   // it once; reloads and history navigation keep their restored position.
   useEffect(() => {
-    const header = trigger.current?.closest("header");
-    if (!header) return;
+    const button = trigger.current;
+    const header = button?.closest("header");
+    if (!button || !header) return;
     const root = document.documentElement;
-    const updateHeaderHeight = () => {
+    const syncHeader = () => {
+      // A font change can switch navigation modes without a window resize.
+      if (dialog.current?.open && !button.getClientRects().length) {
+        focusAfterClose.current = header.querySelector("a");
+        dialog.current.close();
+      }
       const height = `${Math.ceil(header.getBoundingClientRect().height)}px`;
       if (root.style.getPropertyValue("--site-header-height") !== height) {
         root.style.setProperty("--site-header-height", height);
       }
     };
-    updateHeaderHeight();
+    syncHeader();
     const [navigation] = performance.getEntriesByType("navigation");
     if (
       navigation instanceof PerformanceNavigationTiming &&
@@ -70,8 +75,9 @@ export function SiteHeaderMenu({
     ) {
       fragmentTarget()?.scrollIntoView({ block: "start", behavior: "instant" });
     }
-    const observer = new ResizeObserver(updateHeaderHeight);
+    const observer = new ResizeObserver(syncHeader);
     observer.observe(header);
+    observer.observe(button);
     return () => {
       observer.disconnect();
       root.style.removeProperty("--site-header-height");
@@ -84,16 +90,7 @@ export function SiteHeaderMenu({
     const bodyOverflow = document.body.style.overflow;
     document.documentElement.style.overflow = "hidden";
     document.body.style.overflow = "hidden";
-    const desktop = window.matchMedia("(min-width: 64rem)");
-    const closeOnDesktop = () => {
-      if (!desktop.matches) return;
-      focusAfterClose.current =
-        trigger.current?.closest("header")?.querySelector("a") ?? null;
-      dialog.current?.close();
-    };
-    desktop.addEventListener("change", closeOnDesktop);
     return () => {
-      desktop.removeEventListener("change", closeOnDesktop);
       document.documentElement.style.overflow = htmlOverflow;
       document.body.style.overflow = bodyOverflow;
       const target = focusAfterClose.current ?? trigger.current;
@@ -112,29 +109,10 @@ export function SiteHeaderMenu({
   const handleKeyDown = (event: KeyboardEvent<HTMLDialogElement>) => {
     const element = dialog.current;
     if (!element) return;
-    const language = element.querySelector<HTMLDetailsElement>(
-      "details[data-lang-menu][open]",
-    );
-    if (event.key === "Escape" && language) {
-      // One Escape closes the language disclosure; the next closes navigation.
-      event.preventDefault();
-      event.stopPropagation();
-      language.open = false;
-      language.querySelector("summary")?.focus();
-      return;
-    }
     if (event.key !== "Tab") return;
     const targets = Array.from(
-      element.querySelectorAll<HTMLElement>(
-        "a[href], button:not([disabled]), select:not([disabled]), summary",
-      ),
-    ).filter((target) => {
-      const details = target.closest("details");
-      return (
-        (!details || details.open || target.tagName === "SUMMARY") &&
-        target.getClientRects().length > 0
-      );
-    });
+      element.querySelectorAll<HTMLElement>("a[href], button:not([disabled])"),
+    ).filter((target) => target.getClientRects().length > 0);
     const first = targets[0];
     const last = targets.at(-1);
     if (
@@ -207,13 +185,12 @@ export function SiteHeaderMenu({
         ref={trigger}
         className={styles.menuButton}
         type="button"
-        aria-label={`${menuLabel}: ${openLabel}`}
+        aria-label={openLabel}
         aria-haspopup="dialog"
         aria-controls={id}
         aria-expanded={open}
         onClick={show}
       >
-        <span>{menuLabel}</span>
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
           <path d="M4 7h16M4 12h16M4 17h16" />
         </svg>

@@ -34,7 +34,7 @@
       "dates": "Fechas",
       "time": "Zona horaria de la convención",
       "schedule": "Agenda",
-      "scheduleReady_one": "{{count}} evento · Lista para descargar",
+      "scheduleReady_one": "{{count}} evento · Listo para descargar",
       "scheduleReady_other": "{{count}} eventos · Listos para descargar",
       "scheduleNotYet": "Aún no está en ConPaws",
       "source": "Fuente",
@@ -65,6 +65,7 @@
       "offlineAvailable": "Disponible sin conexión tras la descarga"
     },
     "providedByStaff": "Proporcionado por el equipo de ConPaws",
+    "listedByConvention": "Publicado por la organización de la convención",
     "officialSite": "Web oficial",
     "claimListing": "¿Organizas esta convención? Reclámala",
     "officialSiteHint": "Abre la web de la convención",
@@ -140,7 +141,7 @@
     "removeFromSchedule": "Quitar de mi plan",
     "scheduleActionHint": "Actualiza este panel en tu plan.",
     "scheduleHint": {
-      "body": "Toca un panel para añadirlo a tu plan. Los paneles guardados aparecen en la pestaña Plan.",
+      "body": "Toca la estrella junto a un panel para guardarlo. Encontrarás los paneles guardados en la pestaña «$t(schedule.title)».",
       "dismiss": "Descartar aviso"
     },
     "scheduleAddedAnnouncement": "{{event}} añadido a tu plan.",
@@ -169,17 +170,17 @@
       "dateLabel": "Fecha *",
       "startLabel": "Inicio *",
       "endLabel": "Fin",
-      "endAccessibility": "Hora de fin, opcional, formato de 24 horas HH:mm",
+      "endAccessibility": "Hora de fin, opcional",
       "roomLabel": "Sala",
       "roomPlaceholder": "Opcional",
       "roomAccessibility": "Sala del evento, opcional",
-      "timeZoneHelp": "La fecha y las horas usan {{timeZone}}. La hora de fin corresponde a la misma fecha.",
+      "timeZoneHelp": "La fecha y las horas usan {{timeZone}}. Para terminar al día siguiente, elige una hora de fin anterior a la de inicio.",
       "savedAnnouncement": "{{event}} añadido a tu plan.",
       "errors": {
         "title": "El título es obligatorio.",
         "startTimeZone": "Esa hora de inicio no existe en la zona horaria de la convención.",
         "endTimeZone": "Esa hora de fin no existe en la zona horaria de la convención.",
-        "order": "La hora de fin debe ser posterior a la de inicio en la misma fecha.",
+        "order": "La hora de fin debe ser posterior a la de inicio.",
         "save": "No se pudo guardar el evento. Los demás eventos no se modificaron."
       }
     },
@@ -223,7 +224,9 @@
     "browse": {
       "allDays": "Todos",
       "allDaysAccessibility": "Todos los días, {{count}} días",
+      "allDaysAccessibility_one": "Todos los días, {{count}} día",
       "dayAccessibility": "{{day}}, {{count}} paneles",
+      "dayAccessibility_one": "{{day}}, {{count}} panel",
       "allTimes": "Todas las horas",
       "slotAccessibility": "Paneles entre las {{start}} y las {{end}}",
       "headingSlot": "{{start}}–{{end}}",
@@ -261,11 +264,11 @@
     "plan": {
       "until": "Hasta las {{time}}",
       "gap": {
-        "free": "{{minutes}} min libres · Tiempo para llegar",
-        "freeHours": "{{hours}} h libres · Tómate un respiro",
-        "freeHoursMinutes": "{{hours}} h {{minutes}} min libres · Tómate un respiro",
-        "backToBack": "Seguidos · Comprueba tu próxima sala",
-        "overlap": "{{minutes}} min de solapamiento · Elige lo que te encaje"
+        "free": "{{minutes}} min libres",
+        "freeHours": "{{hours}} h libres",
+        "freeHoursMinutes": "{{hours}} h {{minutes}} min libres",
+        "backToBack": "Seguidos",
+        "overlap": "{{minutes}} min de solapamiento"
       },
       "status": {
         "now": "Ahora",
@@ -384,6 +387,7 @@
   "home": {
     "find": "Encuentra mi convención",
     "title": "Convenciones",
+    "shortTitle": "Inicio",
     "addConvention": "Añadir Convención",
     "empty": {
       "title": "Sin convenciones aún",
@@ -526,8 +530,8 @@
     "eventFound": "{{count}} evento listo para importar",
     "eventsFound": "{{count}} eventos listos para importar",
     "feedSource": {
-      "sched": "Sched feed",
-      "generic": "Calendar feed"
+      "sched": "Calendario de Sched",
+      "generic": "Fuente de calendario"
     },
     "cancellation": "La convención ha cancelado {{count}} evento",
     "cancellations": "La convención ha cancelado {{count}} eventos",
@@ -611,7 +615,7 @@
       "plus": {},
       "next": "Continuar",
       "practiceNote": "Pruébalo aquí. Este ejemplo no cambiará tus convenciones.",
-      "viewsNote": "Programa muestra el programa. Mi plan contiene tus elecciones. Ahora muestra lo que está ocurriendo y lo que viene después.",
+      "viewsNote": "En «Programa» verás todos los eventos y en «Mi plan», los que has guardado. «Ahora» muestra los que están en curso y los próximos.",
       "emptyPlan": "Aún no hay nada planeado. Ve a Programa y toca la estrella."
     },
     "getStarted": {
@@ -775,11 +779,12 @@
       "support": "Soporte",
       "helpCenter": "Centro de ayuda",
       "email": "Correo electrónico",
-      "copyright": "ConPaws by MrDemonWolf, Inc."
+      "copyright": "ConPaws de MrDemonWolf, Inc."
     },
     "licenses": {
       "detailsTitle": "Detalles de la licencia",
       "packageCount": "{{count}} paquetes",
+      "packageCount_one": "{{count}} paquete",
       "searchPlaceholder": "Buscar paquetes o licencias",
       "noResultsTitle": "No se encontraron licencias",
       "noResultsDescription": "Prueba con otro nombre de paquete o licencia.",

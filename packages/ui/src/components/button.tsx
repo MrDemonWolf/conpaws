@@ -24,8 +24,8 @@ const variants: Record<ButtonVariant, string> = {
 
 const sizes: Record<ButtonSize, string> = {
   default: "min-h-11 px-4 py-2",
-  sm: "min-h-10 rounded-md px-3",
-  lg: "min-h-12 rounded-lg px-6",
+  sm: "min-h-11 rounded-md px-3 py-1.5",
+  lg: "min-h-12 rounded-lg px-6 py-2",
   icon: "size-11 p-0",
 };
 
@@ -39,7 +39,7 @@ export function buttonVariants({
   className?: string;
 } = {}) {
   return cn(
-    "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+    "inline-flex max-w-full items-center justify-center gap-2 whitespace-normal text-center wrap-anywhere rounded-lg text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
     variants[variant],
     sizes[size],
     className,

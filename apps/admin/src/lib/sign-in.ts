@@ -40,7 +40,6 @@ const ADMIN_ROLES: Record<AdminRole, true> = {
   member: true,
 };
 export const ADMIN_ROLE_SQL = "role IN ('owner', 'editor', 'member')";
-export const PLATFORM_ROLE_SQL = "role IN ('owner', 'editor')";
 
 export function isAdminRole(role: unknown): role is AdminRole {
   return typeof role === "string" && Object.hasOwn(ADMIN_ROLES, role);

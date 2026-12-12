@@ -2,8 +2,8 @@
   "meta": {
     "title": "ConPaws — teman konvensyen furry anda",
     "titleTemplate": "%s · ConPaws",
-    "description": "Import jadual konvensyen, bina jadual anda sendiri, dapatkan peringatan — semuanya berfungsi di luar talian. iOS dan Android.",
-    "descriptionShort": "Import jadual konvensyen, bina jadual anda sendiri, dapatkan peringatan — semuanya berfungsi di luar talian.",
+    "description": "Rancang hujung minggu di konvensyen furry dengan ConPaws. Tandakan acara pilihan, tetapkan peringatan dan semak jadual yang disimpan di luar talian. iOS dan Android.",
+    "descriptionShort": "Rancang hujung minggu di konvensyen furry dengan ConPaws. Tandakan acara pilihan, tetapkan peringatan dan semak jadual yang disimpan di luar talian.",
     "ogImageAlt": "ConPaws"
   },
   "nav": {
@@ -39,9 +39,8 @@
     ]
   },
   "inside": {
-    "eyebrow": "Lihat di dalam",
-    "title": "Seluruh hujung minggu anda, satu ibu jari",
-    "blurb": "Ilustrasi skrin sebenar, dilukis supaya sepadan. Jadual yang anda bina ialah jadual yang anda lihat — tiada suapan, tiada algoritma, tiada tarik-untuk-muat-semula.",
+    "title": "Jadual hujung minggu di hujung jari",
+    "blurb": "Semak acara seterusnya, lihat acara yang disimpan dan tetapkan peringatan walaupun tanpa Wi‑Fi.",
     "frameSchedule": "Bina hujung minggu anda",
     "frameEvent": "Jangan terlepas apa-apa",
     "frameOffline": "WiFi pilihan sahaja"
@@ -90,8 +89,7 @@
     }
   },
   "lineup": {
-    "eyebrow": "Barisan hari ini",
-    "title": "Dibina untuk lantai konvensyen",
+    "title": "Direka untuk kegunaan semasa konvensyen",
     "dayCounter": "Hari 1 daripada ∞",
     "tags": {
       "Core": "Teras",
@@ -100,13 +98,13 @@
     },
     "items": [
       {
-        "title": "Import mana-mana jadual",
-        "body": "Lepaskan fail .ics atau tampal pautan Sched. Import semula kemudian tanpa kehilangan apa yang anda pilih.",
+        "title": "Import jadual",
+        "body": "Pilih fail .ics atau tampal pautan Sched. Anda boleh mengimportnya semula tanpa kehilangan pilihan anda.",
         "room": "Dewan Utama"
       },
       {
         "title": "Peringatan bijak",
-        "body": "Satu kolek sebelum acara yang anda pilih. Tiada yang lain, selamanya.",
+        "body": "Pilih acara yang ingin diingatkan dan berapa awal anda mahu menerima peringatan.",
         "room": "Bilik Panel 2"
       },
       {
@@ -116,7 +114,7 @@
       },
       {
         "title": "Berfungsi di luar talian",
-        "body": "Semuanya ada dalam telefon anda. WiFi konvensyen mati pada waktu puncak kini masalah orang lain.",
+        "body": "Jadual disimpan pada telefon anda. Semak masa dan tempat walaupun tanpa Wi‑Fi.",
         "room": "Di mana-mana"
       }
     ]
@@ -131,7 +129,6 @@
     ]
   },
   "steps": {
-    "eyebrow": "Cara ia berfungsi",
     "title": "Tiga langkah, sifar persediaan",
     "items": [
       {
@@ -144,29 +141,28 @@
       },
       {
         "title": "Bina hujung minggu anda",
-        "body": "Tandakan bintang pada apa yang anda mahu. Kami ingatkan sebelum ia bermula."
+        "body": "Tandakan acara pilihan anda dengan bintang dan tetapkan peringatan sebelum acara bermula."
       }
     ]
   },
   "faq": {
-    "eyebrow": "Kaunter urusetia",
-    "title": "Soalan, dijawab",
+    "title": "Soalan lazim",
     "items": [
       {
         "q": "Adakah ia percuma?",
-        "a": "Ya. Jadual, import, peringatan dan mod luar talian semuanya percuma. Naik taraf ConPaws+ dengan ciri tambahan dirancang kemudian — tiada apa yang anda lihat di sini akan berpindah ke belakangnya."
+        "a": "Ya. Jadual, import, peringatan dan akses luar talian akan kekal percuma. Kami merancang untuk menawarkan ciri tambahan melalui ConPaws+ kelak."
       },
       {
         "q": "Perlukah saya akaun?",
-        "a": "Tidak. ConPaws berfungsi sepenuhnya tanpa akaun. Jadual anda tinggal dalam telefon anda, bukan pada pelayan kami."
+        "a": "Tidak. Anda boleh menggunakan ConPaws tanpa akaun. Jadual peribadi anda disimpan pada telefon anda."
       },
       {
         "q": "Bagaimana jika WiFi konvensyen mati?",
-        "a": "Tiada apa-apa berlaku. ConPaws mengutamakan luar talian: setiap ciri terus berfungsi tanpa satu bar pun di Dealers' Den bawah tanah."
+        "a": "Jadual yang disimpan, acara bertanda bintang dan peringatan masih boleh digunakan di luar talian. Sambungan internet diperlukan untuk memuat turun jadual atau mengemas kininya melalui pautan."
       },
       {
         "q": "Konvensyen mana yang disokong?",
-        "a": "Mana-mana yang menerbitkan kalendar `.ics` atau halaman [Sched](https://sched.com) — meliputi kebanyakan konvensyen furry. Anda juga boleh bina jadual secara manual untuk yang lain."
+        "a": "Cari konvensyen anda dalam katalog ConPaws. Anda juga boleh mengimport kalendar `.ics`, menggunakan pautan [Sched](https://sched.com) atau menyusun jadual sendiri."
       },
       {
         "id": "launch-timing",
@@ -180,9 +176,8 @@
     ]
   },
   "cta": {
-    "eyebrow": "Barisan pendaftaran",
     "title": "Tag nama anda menunggu di kaunter",
-    "body": "Sertai senarai menunggu dan anda akan terima tepat satu e-mel apabila beta dibuka — tiada yang lain, selamanya.",
+    "body": "Sertai senarai menunggu dan sahkan alamat e-mel anda. Apabila beta dibuka, kami akan menghantar satu e-mel jemputan.",
     "button": "Masuk barisan →"
   },
   "footer": {
@@ -194,21 +189,26 @@
     "designSystem": "Sistem reka bentuk"
   },
   "waitlist": {
+    "storePreview": "Pratonton",
     "badgeOpen": "Senarai menunggu beta dibuka",
     "badgeSoon": "Senarai menunggu beta tidak lama lagi",
     "title": "Jadual konvensyen anda, tersusun.",
     "titleAccent": "Jadual konvensyen",
-    "body": "Import jadual konvensyen, bina jadual anda sendiri, dapatkan peringatan — semuanya di luar talian, kerana WiFi konvensyen tidak pernah boleh diharap.",
+    "body": "Import jadual daripada Sched atau fail .ics dan tandakan acara pilihan anda dengan bintang. Jadual dan peringatan anda tetap berfungsi di luar talian.",
     "nameLabel": "Nama atau fursona anda",
     "emailLabel": "E-mel",
     "namePlaceholder": "Luna Starfall",
     "emailPlaceholder": "anda@contoh.com",
-    "honeypotLabel": "Syarikat",
     "submit": "Daftar untuk beta →",
     "submitting": "Mendaftar…",
     "submitClosed": "Pendaftaran dibuka tidak lama lagi",
-    "successToast": "Semak peti masuk anda.",
     "errorGeneric": "Ada sesuatu yang tidak kena.",
+    "errorEmail": "Masukkan alamat e-mel yang sah.",
+    "errorName": "Semak nama pada tag nama anda dan cuba lagi.",
+    "errorLimit": "Terlalu banyak percubaan. Cuba lagi dalam masa sejam.",
+    "errorVerification": "Kami tidak dapat mengesahkan pendaftaran anda. Sila cuba lagi.",
+    "errorUnavailable": "Pendaftaran tidak tersedia buat sementara waktu. Cuba lagi dalam beberapa minit.",
+    "errorSize": "Teks yang anda masukkan terlalu panjang. Pendekkan teks dan cuba lagi.",
     "errorRetry": "Ada sesuatu yang tidak kena. Cuba lagi?",
     "doneTitle": "Semak peti masuk anda.",
     "doneBody": "Pautan pengesahan sampai jika alamat ini baharu dalam senarai. Jika tiada apa-apa sampai, ia mungkin sudah mendaftar atau berhenti melanggan.",
@@ -225,7 +225,7 @@
         "body": "Tempat anda dikekalkan. Kami tidak akan e-mel lagi sehingga beta benar-benar dibuka."
       },
       {
-        "title": "Satu e-mel, kemudian jemputan",
+        "title": "Satu e-mel jemputan",
         "body": "Apabila ujian TestFlight dan Play bermula, anda dapat pautannya — iOS dan Android serentak."
       },
       {
@@ -258,10 +258,11 @@
     ]
   },
   "hero": {
-    "eyebrow": "Teman anda di konvensyen furry",
+    "sample": "Contoh jadual",
+    "hint": "Ketik bintang",
     "title": "Jadual konvensyen anda.",
-    "titleAccent": "Sedia di luar talian.",
-    "body": "Cari konvensyen anda atau import jadualnya. Tandakan acara pilihan dengan bintang, luangkan masa untuk meneroka, dan akses pelan anda walaupun Wi-Fi konvensyen terputus.",
+    "titleAccent": "Boleh digunakan di luar talian.",
+    "body": "Tandakan sesi panel dan perjumpaan fursuit dengan bintang. Cari bilik untuk sesi seterusnya walaupun tanpa Wi‑Fi.",
     "secondary": "Lihat aplikasi",
     "platforms": "Dalam pembangunan · iOS dan Android"
   },

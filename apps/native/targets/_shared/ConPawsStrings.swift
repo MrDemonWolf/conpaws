@@ -1,3 +1,11 @@
+//
+//  ConPawsStrings.swift
+//  ConPaws
+//
+//  Created by Nathanial Henniges on 2026-08-27.
+//  Copyright © 2026 MrDemonWolf, Inc. All rights reserved.
+//
+
 import Foundation
 
 /// The languages ConPaws ships, as the app spells them.
@@ -47,16 +55,17 @@ enum ConPawsLanguage: String, CaseIterable, Codable, Sendable {
     if let exact = allCases.first(where: { $0.rawValue.lowercased() == normalized }) {
       return exact
     }
-    let base = normalized.split(separator: "-").first.map(String.init) ?? normalized
-    // Regionless spellings of a language that only ships with regions. Without
-    // these a bare `es` or `zh` falls all the way through to English, which is
-    // a worse answer than either variant.
+    // Match resolveDeviceLocale in src/lib/i18n.ts for the gallery and
+    // first launch, when the device can supply a script or clock extension.
+    let subtags = normalized.split(separator: "-")
+    guard let base = subtags.first else { return .en }
+    let rest = subtags.dropFirst()
     switch base {
-    case "pt": return .ptBR
-    case "es": return .es419
+    case "pt": return rest.contains("pt") ? .ptPT : .ptBR
+    case "es": return rest.contains("es") ? .esES : .es419
     case "zh":
-      if ["zh-hant", "zh-hk", "zh-tw", "zh-mo"].contains(where: normalized.hasPrefix) { return .zhTW }
-      return .zhCN
+      return rest.contains { ["hant", "hk", "tw", "mo"].contains($0) } ? .zhTW : .zhCN
+    case "no", "nn": return .nb
     default: break
     }
     return allCases.first { $0.rawValue.lowercased() == base } ?? .en
@@ -264,7 +273,6 @@ struct ConPawsStrings: Codable, Sendable {
   let noPicksTitle: String
   let noPicksHint: String
   let noPicksWatchMessage: String
-  let noPicksComplication: String
   let finishedTitle: String
   let finishedHint: String
   let noConventionTitle: String
@@ -480,7 +488,6 @@ extension ConPawsStrings {
     noPicksTitle: "No panels picked",
     noPicksHint: "Choose a panel in ConPaws on your phone",
     noPicksWatchMessage: "Choose panels in ConPaws on your iPhone to see them here.",
-    noPicksComplication: "Add panels on iPhone",
     finishedTitle: "All the panels you picked have ended",
     finishedHint: "Browse the schedule in ConPaws to add more.",
     noConventionTitle: "Open ConPaws",
@@ -562,7 +569,6 @@ extension ConPawsStrings {
     noPicksTitle: "Keine Panels ausgewählt",
     noPicksHint: "Wähle ein Panel in ConPaws auf deinem Smartphone",
     noPicksWatchMessage: "Wähle Panels in ConPaws auf deinem iPhone aus, um sie hier zu sehen.",
-    noPicksComplication: "Panels auf dem iPhone hinzufügen",
     finishedTitle: "Alle ausgewählten Panels sind vorbei",
     finishedHint: "Durchsuche den Plan in ConPaws, um weitere hinzuzufügen.",
     noConventionTitle: "ConPaws öffnen",
@@ -640,7 +646,6 @@ extension ConPawsStrings {
     noPicksTitle: "No has elegido ningún panel",
     noPicksHint: "Elige un panel en ConPaws desde tu teléfono",
     noPicksWatchMessage: "Elige paneles en ConPaws en tu iPhone para verlos aquí.",
-    noPicksComplication: "Añadir paneles en el iPhone",
     finishedTitle: "Han terminado todos los paneles que elegiste",
     finishedHint: "Consulta el programa en ConPaws para añadir más.",
     noConventionTitle: "Abrir ConPaws",
@@ -718,7 +723,6 @@ extension ConPawsStrings {
     noPicksTitle: "Aucun panel choisi",
     noPicksHint: "Choisis un panel dans ConPaws sur ton téléphone",
     noPicksWatchMessage: "Choisis des panels dans ConPaws sur ton iPhone pour les voir ici.",
-    noPicksComplication: "Ajouter des panels sur iPhone",
     finishedTitle: "Tous les panels choisis sont terminés",
     finishedHint: "Parcours le programme dans ConPaws pour en ajouter.",
     noConventionTitle: "Ouvrir ConPaws",
@@ -777,7 +781,7 @@ extension ConPawsStrings {
     nothingUpcomingMessage: "Je opgeslagen conventies zijn afgelopen.",
     untilTheConvention: "Tot de conventie",
     comingUpTitle: "Binnenkort",
-    scheduleTitle: "Rooster",
+    scheduleTitle: "Programma",
     laterLabel: "Later",
     finishedComplication: "Vandaag geen panels meer",
     noEventsTodayTitle: "Geen evenementen vandaag",
@@ -796,7 +800,6 @@ extension ConPawsStrings {
     noPicksTitle: "Geen panels gekozen",
     noPicksHint: "Kies een panel in ConPaws op je telefoon",
     noPicksWatchMessage: "Kies panels in ConPaws op je iPhone om ze hier te zien.",
-    noPicksComplication: "Panels toevoegen op iPhone",
     finishedTitle: "Alle gekozen panels zijn afgelopen",
     finishedHint: "Bekijk het programma in ConPaws om meer toe te voegen.",
     noConventionTitle: "Open ConPaws",
@@ -884,7 +887,6 @@ extension ConPawsStrings {
     noPicksTitle: "Nie wybrano paneli",
     noPicksHint: "Wybierz panel w ConPaws na telefonie",
     noPicksWatchMessage: "Wybierz panele w ConPaws na iPhonie, aby zobaczyć je tutaj.",
-    noPicksComplication: "Dodaj panele na iPhonie",
     finishedTitle: "Wszystkie wybrane panele już się skończyły",
     finishedHint: "Przejrzyj program w ConPaws, aby dodać kolejne.",
     noConventionTitle: "Otwórz ConPaws",
@@ -962,7 +964,6 @@ extension ConPawsStrings {
     noPicksTitle: "Nenhum painel escolhido",
     noPicksHint: "Escolha um painel no ConPaws do seu celular",
     noPicksWatchMessage: "Escolha painéis no ConPaws do seu iPhone para vê-los aqui.",
-    noPicksComplication: "Adicionar painéis no iPhone",
     finishedTitle: "Todos os painéis escolhidos terminaram",
     finishedHint: "Consulte a programação no ConPaws para adicionar mais.",
     noConventionTitle: "Abrir ConPaws",
@@ -1040,7 +1041,6 @@ extension ConPawsStrings {
     noPicksTitle: "Inga paneler valda",
     noPicksHint: "Välj en panel i ConPaws på telefonen",
     noPicksWatchMessage: "Välj paneler i ConPaws på din iPhone för att se dem här.",
-    noPicksComplication: "Lägg till paneler på iPhone",
     finishedTitle: "Alla paneler du valt har avslutats",
     finishedHint: "Bläddra i schemat i ConPaws för att lägga till fler.",
     noConventionTitle: "Öppna ConPaws",
@@ -1118,7 +1118,6 @@ extension ConPawsStrings {
     noPicksTitle: "No elegiste ningún panel",
     noPicksHint: "Elige un panel en ConPaws desde tu teléfono",
     noPicksWatchMessage: "Elige paneles en ConPaws en tu iPhone para verlos aquí.",
-    noPicksComplication: "Agregar paneles en iPhone",
     finishedTitle: "Ya terminaron todos los paneles que elegiste",
     finishedHint: "Explora el programa en ConPaws para agregar más.",
     noConventionTitle: "Abrir ConPaws",
@@ -1177,7 +1176,7 @@ extension ConPawsStrings {
     nothingUpcomingMessage: "As tuas convenções guardadas terminaram.",
     untilTheConvention: "Até à convenção",
     comingUpTitle: "A seguir",
-    scheduleTitle: "Programa",
+    scheduleTitle: "Agenda",
     laterLabel: "Mais tarde",
     finishedComplication: "Hoje não há mais painéis",
     noEventsTodayTitle: "Sem eventos hoje",
@@ -1196,7 +1195,6 @@ extension ConPawsStrings {
     noPicksTitle: "Não escolheste painéis",
     noPicksHint: "Escolhe um painel no ConPaws do teu telemóvel",
     noPicksWatchMessage: "Escolhe painéis no ConPaws no teu iPhone para os veres aqui.",
-    noPicksComplication: "Adicionar painéis no iPhone",
     finishedTitle: "Todos os painéis que escolheste terminaram",
     finishedHint: "Consulta o programa no ConPaws para adicionares mais.",
     noConventionTitle: "Abrir ConPaws",
@@ -1274,7 +1272,6 @@ extension ConPawsStrings {
     noPicksTitle: "パネルが選択されていません",
     noPicksHint: "スマートフォンのConPawsでパネルを選んでください",
     noPicksWatchMessage: "iPhoneのConPawsでパネルを選ぶと、ここに表示されます。",
-    noPicksComplication: "iPhoneでパネルを追加",
     finishedTitle: "選択したパネルはすべて終了しました",
     finishedHint: "ConPawsのスケジュールから追加できます。",
     noConventionTitle: "ConPawsを開く",
@@ -1311,7 +1308,7 @@ extension ConPawsStrings {
     daysUnit: ConPawsPluralUnit(one: "%@ 天", other: "%@ 天"),
     monthsUnit: ConPawsPluralUnit(one: "%@ 個月", other: "%@ 個月"),
     minutesUnit: ConPawsPluralUnit(one: "%@ 分鐘", other: "%@ 分鐘"),
-    eventsUnit: ConPawsPluralUnit(one: "%@ 個議程", other: "%@ 個議程"),
+    eventsUnit: ConPawsPluralUnit(one: "%@ 個活動", other: "%@ 個活動"),
     compactNow: "現在",
     compactSoon: "即將",
     compactHoursFormat: "%@ 小時",
@@ -1326,17 +1323,17 @@ extension ConPawsStrings {
     comingUpA11yFormat: "接下來，%1$@，%2$@",
     startsWithCurrentA11yFormat: "%1$@後開始。進行中：%2$@。接下來：%3$@，開始時間%4$@。",
     startsA11yFormat: "%2$@將於%1$@後開始，時間為%3$@。",
-    nextEventA11yFormat: "下個議程：%1$@，%2$@開始",
-    noScheduleTitle: "尚無議程表",
+    nextEventA11yFormat: "下一場活動：%1$@，%2$@開始",
+    noScheduleTitle: "尚無行程",
     noScheduleMessage: "在 iPhone 上開啟 ConPaws 以同步展會。",
     nothingUpcomingTitle: "沒有接下來的安排",
     nothingUpcomingMessage: "你儲存的展會都已結束。",
     untilTheConvention: "距離展會",
     comingUpTitle: "接下來",
-    scheduleTitle: "議程表",
+    scheduleTitle: "行程",
     laterLabel: "稍後",
     finishedComplication: "今天沒有更多活動",
-    noEventsTodayTitle: "今天沒有議程",
+    noEventsTodayTitle: "今天沒有活動",
     noEventsTodayMessage: "今天沒有已儲存的活動。",
     minutesBeforeFormat: "提前 %@ 分鐘",
     hourBefore: "提前 1 小時",
@@ -1352,11 +1349,10 @@ extension ConPawsStrings {
     noPicksTitle: "尚未選擇活動",
     noPicksHint: "在手機上的 ConPaws 選擇一個活動",
     noPicksWatchMessage: "在 iPhone 的 ConPaws 選擇活動，就能在這裡查看。",
-    noPicksComplication: "在 iPhone 新增活動",
     finishedTitle: "你選擇的活動都已結束",
-    finishedHint: "前往 ConPaws 瀏覽時程並新增活動。",
+    finishedHint: "前往 ConPaws 瀏覽行程並新增活動。",
     noConventionTitle: "開啟 ConPaws",
-    noConventionHint: "選擇要在這裡顯示的聚會。",
+    noConventionHint: "選擇要在這裡顯示的展會。",
     noConventionComplication: "尚無計畫",
     openOnIphone: "在 iPhone 開啟 ConPaws",
     planLastUpdatedFormat: "計畫最後更新於此 · %@",
@@ -1372,8 +1368,8 @@ extension ConPawsStrings {
     saved: "已收藏",
     ended: "已結束",
     notChanged: "無法變更這個活動。你的行程維持原狀。",
-    complicationName: "ConPaws 議程表",
-    complicationDescription: "查看下一個活動、活動提醒，或距離展會開始的倒數計時。",
+    complicationName: "ConPaws 行程",
+    complicationDescription: "查看下一場活動、活動提醒，或距離展會開始的倒數計時。",
     previewEventTitle: "獸裝聚會",
     previewRoom: "A 廳",
   )
@@ -1404,7 +1400,7 @@ extension ConPawsStrings {
     comingUpA11yFormat: "接下来，%1$@，%2$@",
     startsWithCurrentA11yFormat: "%1$@后开始。正在进行：%2$@。接下来：%3$@，开始时间%4$@。",
     startsA11yFormat: "%2$@将于%1$@后开始，时间为%3$@。",
-    nextEventA11yFormat: "下个活动：%1$@，%2$@开始",
+    nextEventA11yFormat: "下一场活动：%1$@，%2$@开始",
     noScheduleTitle: "还没有日程",
     noScheduleMessage: "在 iPhone 上打开 ConPaws 以同步展会。",
     nothingUpcomingTitle: "没有接下来的安排",
@@ -1430,7 +1426,6 @@ extension ConPawsStrings {
     noPicksTitle: "尚未选择活动",
     noPicksHint: "在手机上的 ConPaws 选择一个活动",
     noPicksWatchMessage: "在 iPhone 的 ConPaws 选择活动，即可在这里查看。",
-    noPicksComplication: "在 iPhone 添加活动",
     finishedTitle: "你选择的活动都已结束",
     finishedHint: "前往 ConPaws 浏览日程并添加活动。",
     noConventionTitle: "打开 ConPaws",
@@ -1451,7 +1446,7 @@ extension ConPawsStrings {
     ended: "已结束",
     notChanged: "无法更改该活动。你的日程保持原样。",
     complicationName: "ConPaws 日程",
-    complicationDescription: "查看下一个活动、活动提醒，或距离展会开始的倒计时。",
+    complicationDescription: "查看下一场活动、活动提醒，或距离展会开始的倒计时。",
     previewEventTitle: "兽装聚会",
     previewRoom: "A 厅",
   )
@@ -1467,7 +1462,7 @@ extension ConPawsStrings {
     daysUnit: ConPawsPluralUnit(one: "%@일", other: "%@일"),
     monthsUnit: ConPawsPluralUnit(one: "%@개월", other: "%@개월"),
     minutesUnit: ConPawsPluralUnit(one: "%@분", other: "%@분"),
-    eventsUnit: ConPawsPluralUnit(one: "%@개", other: "%@개"),
+    eventsUnit: ConPawsPluralUnit(one: "이벤트 %@개", other: "이벤트 %@개"),
     compactNow: "지금",
     compactSoon: "곧",
     compactHoursFormat: "%@시간",
@@ -1482,7 +1477,7 @@ extension ConPawsStrings {
     comingUpA11yFormat: "다음 일정, %1$@, %2$@",
     startsWithCurrentA11yFormat: "%1$@ 후 시작. 진행 중: %2$@. 다음: %3$@, 시작 %4$@.",
     startsA11yFormat: "%1$@ 후 %2$@ 시작, 시간은 %3$@.",
-    nextEventA11yFormat: "다음 일정: %1$@, %2$@ 시작",
+    nextEventA11yFormat: "다음 이벤트: %1$@, %2$@ 시작",
     noScheduleTitle: "아직 일정이 없습니다",
     noScheduleMessage: "iPhone에서 ConPaws를 열어 컨벤션을 동기화하세요.",
     nothingUpcomingTitle: "예정된 일정 없음",
@@ -1492,8 +1487,8 @@ extension ConPawsStrings {
     scheduleTitle: "일정",
     laterLabel: "나중에",
     finishedComplication: "오늘은 더 이상 패널이 없습니다",
-    noEventsTodayTitle: "오늘 일정 없음",
-    noEventsTodayMessage: "오늘 저장된 일정이 없습니다.",
+    noEventsTodayTitle: "오늘 이벤트 없음",
+    noEventsTodayMessage: "오늘 일정에 저장한 이벤트가 없습니다.",
     minutesBeforeFormat: "%@분 전",
     hourBefore: "1시간 전",
     atEventTime: "이벤트 시작 시각",
@@ -1508,7 +1503,6 @@ extension ConPawsStrings {
     noPicksTitle: "선택한 패널 없음",
     noPicksHint: "휴대폰의 ConPaws에서 패널을 선택하세요",
     noPicksWatchMessage: "iPhone의 ConPaws에서 패널을 선택하면 여기에 표시됩니다.",
-    noPicksComplication: "iPhone에서 패널 추가",
     finishedTitle: "선택한 패널이 모두 끝났습니다",
     finishedHint: "ConPaws에서 일정을 둘러보고 더 추가하세요.",
     noConventionTitle: "ConPaws 열기",
@@ -1529,7 +1523,7 @@ extension ConPawsStrings {
     ended: "종료됨",
     notChanged: "이벤트를 변경하지 못했어요. 일정은 그대로 유지됩니다.",
     complicationName: "ConPaws 일정",
-    complicationDescription: "다음 일정, 해당 알림 또는 컨벤션까지의 카운트다운을 확인하세요.",
+    complicationDescription: "다음 이벤트와 일정 알림, 컨벤션까지 남은 시간을 확인하세요.",
     previewEventTitle: "퍼슈트 모임",
     previewRoom: "A홀",
   )
@@ -1586,7 +1580,6 @@ extension ConPawsStrings {
     noPicksTitle: "Nessun panel scelto",
     noPicksHint: "Scegli un panel in ConPaws sul telefono",
     noPicksWatchMessage: "Scegli i panel in ConPaws sul tuo iPhone per vederli qui.",
-    noPicksComplication: "Aggiungi panel su iPhone",
     finishedTitle: "Tutti i panel scelti sono terminati",
     finishedHint: "Sfoglia il programma in ConPaws per aggiungerne altri.",
     noConventionTitle: "Apri ConPaws",
@@ -1664,7 +1657,6 @@ extension ConPawsStrings {
     noPicksTitle: "Tiada panel dipilih",
     noPicksHint: "Pilih panel dalam ConPaws pada telefon anda",
     noPicksWatchMessage: "Pilih panel dalam ConPaws pada iPhone anda untuk melihatnya di sini.",
-    noPicksComplication: "Tambah panel pada iPhone",
     finishedTitle: "Semua panel pilihan anda telah tamat",
     finishedHint: "Lihat jadual dalam ConPaws untuk menambah lagi.",
     noConventionTitle: "Buka ConPaws",
@@ -1742,7 +1734,6 @@ extension ConPawsStrings {
     noPicksTitle: "Ingen paneler valgt",
     noPicksHint: "Vælg et panel i ConPaws på din telefon",
     noPicksWatchMessage: "Vælg paneler i ConPaws på din iPhone for at se dem her.",
-    noPicksComplication: "Tilføj paneler på iPhone",
     finishedTitle: "Alle de valgte paneler er afsluttet",
     finishedHint: "Gennemse programmet i ConPaws for at tilføje flere.",
     noConventionTitle: "Åbn ConPaws",
@@ -1820,7 +1811,6 @@ extension ConPawsStrings {
     noPicksTitle: "Ingen paneler valgt",
     noPicksHint: "Velg et panel i ConPaws på telefonen",
     noPicksWatchMessage: "Velg paneler i ConPaws på iPhone for å se dem her.",
-    noPicksComplication: "Legg til paneler på iPhone",
     finishedTitle: "Alle panelene du valgte, er ferdige",
     finishedHint: "Bla gjennom programmet i ConPaws for å legge til flere.",
     noConventionTitle: "Åpne ConPaws",
@@ -1898,7 +1888,6 @@ extension ConPawsStrings {
     noPicksTitle: "Paneeleja ei ole valittu",
     noPicksHint: "Valitse paneeli puhelimesi ConPaws-sovelluksessa",
     noPicksWatchMessage: "Valitse paneeleja iPhonen ConPaws-sovelluksessa nähdäksesi ne täällä.",
-    noPicksComplication: "Lisää paneeleja iPhonella",
     finishedTitle: "Kaikki valitsemasi paneelit ovat päättyneet",
     finishedHint: "Selaa aikataulua ConPawsissa lisätäksesi paneeleja.",
     noConventionTitle: "Avaa ConPaws",
@@ -1976,7 +1965,6 @@ extension ConPawsStrings {
     noPicksTitle: "Nejsou vybrané žádné panely",
     noPicksHint: "Vyber panel v ConPaws v telefonu",
     noPicksWatchMessage: "Vyber panely v ConPaws na iPhonu a zobrazí se tady.",
-    noPicksComplication: "Přidat panely na iPhonu",
     finishedTitle: "Všechny vybrané panely skončily",
     finishedHint: "Procházej program v ConPaws a přidej další.",
     noConventionTitle: "Otevřít ConPaws",
@@ -2013,7 +2001,7 @@ extension ConPawsStrings {
     daysUnit: ConPawsPluralUnit(one: "%@ nap", other: "%@ nap"),
     monthsUnit: ConPawsPluralUnit(one: "%@ hónap", other: "%@ hónap"),
     minutesUnit: ConPawsPluralUnit(one: "%@ perc", other: "%@ perc"),
-    eventsUnit: ConPawsPluralUnit(one: "%@ program", other: "%@ program"),
+    eventsUnit: ConPawsPluralUnit(one: "%@ esemény", other: "%@ esemény"),
     compactNow: "Most",
     compactSoon: "Hamarosan",
     compactHoursFormat: "%@ ó",
@@ -2028,18 +2016,18 @@ extension ConPawsStrings {
     comingUpA11yFormat: "Következik, %1$@, %2$@",
     startsWithCurrentA11yFormat: "%1$@ múlva kezdődik. Most zajlik: %2$@. Következő: %3$@, kezdés %4$@.",
     startsA11yFormat: "%1$@ múlva kezdődik: %2$@, %3$@.",
-    nextEventA11yFormat: "Következő program: %1$@, kezdés: %2$@",
+    nextEventA11yFormat: "Következő esemény: %1$@, kezdés: %2$@",
     noScheduleTitle: "Még nincs program",
-    noScheduleMessage: "Nyisd meg a ConPawst az iPhone-odon a convent szinkronizálásához.",
-    nothingUpcomingTitle: "Nincs közelgő",
-    nothingUpcomingMessage: "A mentett conventjeid véget értek.",
-    untilTheConvention: "A conventig",
+    noScheduleMessage: "A rendezvény szinkronizálásához nyisd meg a ConPawst az iPhone-odon.",
+    nothingUpcomingTitle: "Nincs közelgő rendezvény",
+    nothingUpcomingMessage: "A mentett rendezvényeid véget értek.",
+    untilTheConvention: "A con kezdetéig",
     comingUpTitle: "Következik",
     scheduleTitle: "Program",
     laterLabel: "Később",
     finishedComplication: "Mára nincs több panel",
-    noEventsTodayTitle: "Ma nincs program",
-    noEventsTodayMessage: "Mára nincs mentett programod.",
+    noEventsTodayTitle: "Ma nincs esemény",
+    noEventsTodayMessage: "Mára nincs mentett eseményed.",
     minutesBeforeFormat: "%@ perccel előtte",
     hourBefore: "1 órával előtte",
     atEventTime: "Az esemény kezdetekor",
@@ -2054,11 +2042,10 @@ extension ConPawsStrings {
     noPicksTitle: "Nincs kiválasztott panel",
     noPicksHint: "Válassz panelt a telefonodon lévő ConPawsban",
     noPicksWatchMessage: "Válassz paneleket az iPhone-on lévő ConPawsban, hogy itt lásd őket.",
-    noPicksComplication: "Panelek hozzáadása iPhone-on",
     finishedTitle: "Az összes kiválasztott panel véget ért",
-    finishedHint: "Böngészd a műsort a ConPawsban, és adj hozzá továbbiakat.",
+    finishedHint: "Böngészd a programot a ConPawsban, és adj hozzá további paneleket.",
     noConventionTitle: "ConPaws megnyitása",
-    noConventionHint: "Válassz egy találkozót, amely itt jelenjen meg.",
+    noConventionHint: "Válaszd ki az itt megjelenítendő rendezvényt.",
     noConventionComplication: "Még nincs terv",
     openOnIphone: "ConPaws megnyitása iPhone-on",
     planLastUpdatedFormat: "A terv utolsó frissítése itt · %@",
@@ -2075,7 +2062,7 @@ extension ConPawsStrings {
     ended: "Véget ért",
     notChanged: "Az eseményt nem sikerült módosítani. A programod változatlan maradt.",
     complicationName: "ConPaws-program",
-    complicationDescription: "Mutatja a következő programot, az emlékeztetőjét vagy a visszaszámlálást a convent kezdetéig.",
+    complicationDescription: "Mutatja a következő eseményt, az emlékeztetőt vagy a visszaszámlálást a con kezdetéig.",
     previewEventTitle: "Fursuit-találkozó",
     previewRoom: "A-terem",
   )
@@ -2132,7 +2119,6 @@ extension ConPawsStrings {
     noPicksTitle: "Панелі не вибрано",
     noPicksHint: "Вибери панель у ConPaws на телефоні",
     noPicksWatchMessage: "Вибери панелі в ConPaws на iPhone, щоб побачити їх тут.",
-    noPicksComplication: "Додати панелі на iPhone",
     finishedTitle: "Усі вибрані панелі завершилися",
     finishedHint: "Переглянь розклад у ConPaws, щоб додати інші.",
     noConventionTitle: "Відкрити ConPaws",
@@ -2210,7 +2196,6 @@ extension ConPawsStrings {
     noPicksTitle: "Панели не выбраны",
     noPicksHint: "Выбери панель в ConPaws на телефоне",
     noPicksWatchMessage: "Выбери панели в ConPaws на iPhone, чтобы увидеть их здесь.",
-    noPicksComplication: "Добавить панели на iPhone",
     finishedTitle: "Все выбранные панели завершились",
     finishedHint: "Открой расписание в ConPaws, чтобы добавить панели.",
     noConventionTitle: "Открыть ConPaws",

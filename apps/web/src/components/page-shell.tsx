@@ -40,7 +40,7 @@ export function PageShell({
       <SiteHeader locale={locale} messages={messages} />
       <div
         lang={locale}
-        className="marketing-shell relative z-content isolate mx-auto max-w-[1120px] px-6 pb-24"
+        className="marketing-shell relative z-content isolate mx-auto max-w-[1120px] pb-24"
       >
         <main id="main" className={cn(narrow && "mx-auto max-w-[760px]")}>
           {navAside ? <div className="pt-6">{navAside}</div> : null}

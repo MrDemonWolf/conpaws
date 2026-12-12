@@ -69,7 +69,7 @@
     "removeFromSchedule": "Прибрати з мого плану",
     "scheduleActionHint": "Оновлює цю панель у вашому плані.",
     "scheduleHint": {
-      "body": "Торкніться панелі, щоб додати її до плану. Збережені панелі з’являться на вкладці «План».",
+      "body": "Щоб зберегти панель, торкніться зірочки поруч із нею. Збережені панелі з’являться на вкладці «$t(schedule.title)».",
       "dismiss": "Закрити підказку"
     },
     "scheduleAddedAnnouncement": "«{{event}}» додано до вашого плану.",
@@ -98,17 +98,17 @@
       "dateLabel": "Дата *",
       "startLabel": "Початок *",
       "endLabel": "Завершення",
-      "endAccessibility": "Час завершення, необов'язково, 24-годинний формат ГГ:хх",
+      "endAccessibility": "Час завершення, необов'язково",
       "roomLabel": "Зала",
       "roomPlaceholder": "Необов'язково",
       "roomAccessibility": "Зала події, необов'язково",
-      "timeZoneHelp": "Дата й час використовують пояс {{timeZone}}. Час завершення — того самого дня.",
+      "timeZoneHelp": "Дата й час використовують пояс {{timeZone}}. Щоб подія завершилася наступного дня, виберіть час завершення, раніший за час початку.",
       "savedAnnouncement": "«{{event}}» додано до вашого плану.",
       "errors": {
         "title": "Назва обов'язкова.",
         "startTimeZone": "Такого часу початку не існує в часовому поясі конвенту.",
         "endTimeZone": "Такого часу завершення не існує в часовому поясі конвенту.",
-        "order": "Час завершення має бути пізнішим за час початку того самого дня.",
+        "order": "Час завершення має бути пізнішим за час початку.",
         "save": "Не вдалося зберегти подію. Інші ваші події не змінено."
       }
     },
@@ -155,8 +155,12 @@
     },
     "browse": {
       "allDays": "Усі",
-      "allDaysAccessibility": "Усі дні, днів: {{count}}",
-      "dayAccessibility": "{{day}}, панелей: {{count}}",
+      "allDaysAccessibility": "Усі дні, {{count}} днів",
+      "allDaysAccessibility_one": "Усі дні, {{count}} день",
+      "allDaysAccessibility_few": "Усі дні, {{count}} дні",
+      "dayAccessibility": "{{day}}, {{count}} панелей",
+      "dayAccessibility_one": "{{day}}, {{count}} панель",
+      "dayAccessibility_few": "{{day}}, {{count}} панелі",
       "allTimes": "Увесь час",
       "slotAccessibility": "Панелі з {{start}} до {{end}}",
       "headingSlot": "{{start}}–{{end}}",
@@ -198,11 +202,11 @@
     "plan": {
       "until": "До {{time}}",
       "gap": {
-        "free": "{{minutes}} хв вільно · Час дійти",
-        "freeHours": "{{hours}} год вільно · Час перепочити",
-        "freeHoursMinutes": "{{hours}} год {{minutes}} хв вільно · Час перепочити",
-        "backToBack": "Поспіль · Перевірте наступну залу",
-        "overlap": "Перетин {{minutes}} хв · Оберіть, що підходить"
+        "free": "{{minutes}} хв вільно",
+        "freeHours": "{{hours}} год вільно",
+        "freeHoursMinutes": "{{hours}} год {{minutes}} хв вільно",
+        "backToBack": "Поспіль",
+        "overlap": "Перетин {{minutes}} хв"
       },
       "status": {
         "now": "Зараз",
@@ -326,6 +330,7 @@
   },
   "home": {
     "title": "Конвенти",
+    "shortTitle": "Головна",
     "addConvention": "Додати конвент",
     "empty": {
       "title": "Конвентів поки немає",
@@ -469,8 +474,8 @@
     "eventFound": "{{count}} подія готова до імпорту",
     "eventsFound": "Подій готово до імпорту: {{count}}",
     "feedSource": {
-      "sched": "Sched feed",
-      "generic": "Calendar feed"
+      "sched": "Календар Sched",
+      "generic": "Стрічка календаря"
     },
     "cancellation": "Організатори скасували {{count}} подію",
     "cancellations": "Організатори скасували подій: {{count}}",
@@ -479,8 +484,8 @@
     "categories": "Категорії",
     "categoryEvent": "{{name}} · {{count}} подія",
     "categoryEvents": "{{name}} · {{count}}",
-    "importEvent": "Імпортувати подій: {{count}}",
-    "importEvents": "Імпортувати подій: {{count}}",
+    "importEvent": "Імпортувати {{count}} подію",
+    "importEvents": "Імпортувати події ({{count}})",
     "importing": "Імпортування...",
     "applying": "Застосування...",
     "applyUpdate": "Застосувати оновлення розкладу",
@@ -554,8 +559,8 @@
       "plus": {},
       "next": "Продовжити",
       "practiceNote": "Спробуйте тут. Цей приклад не змінить ваші конвенти.",
-      "viewsNote": "«Програма» показує розклад. «Мій план» містить ваш вибір. «Зараз» показує поточні та наступні події.",
-      "emptyPlan": "Ще нічого не заплановано. Відкрийте «Програма» і натисніть зірочку."
+      "viewsNote": "У розділі «Програма» є всі події, а в розділі «Мій план» — збережені. У розділі «Зараз» видно, що триває й що розпочнеться далі.",
+      "emptyPlan": "Ще нічого не заплановано. Відкрийте розділ «Програма» й натисніть зірочку."
     },
     "getStarted": {
       "title": "Нагадування, коли вам потрібно.",
@@ -722,11 +727,13 @@
       "support": "Підтримка",
       "helpCenter": "Довідковий центр",
       "email": "Ел. пошта",
-      "copyright": "ConPaws by MrDemonWolf, Inc."
+      "copyright": "ConPaws від MrDemonWolf, Inc."
     },
     "licenses": {
       "detailsTitle": "Деталі ліцензії",
-      "packageCount": "Пакетів: {{count}}",
+      "packageCount": "{{count}} пакетів",
+      "packageCount_one": "{{count}} пакет",
+      "packageCount_few": "{{count}} пакети",
       "searchPlaceholder": "Пошук пакетів або ліцензій",
       "noResultsTitle": "Ліцензій не знайдено",
       "noResultsDescription": "Спробуйте іншу назву пакета або ліцензії.",
@@ -899,6 +906,7 @@
       "offlineAvailable": "Доступно офлайн після завантаження"
     },
     "providedByStaff": "Додано командою ConPaws",
+    "listedByConvention": "Додано організаторами конвенту",
     "officialSite": "Офіційний сайт",
     "claimListing": "Організовуєте цей конвент? Заявіть права на запис",
     "officialSiteHint": "Відкриває сайт конвенту",

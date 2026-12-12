@@ -1,3 +1,11 @@
+//
+//  PlanActionButton.swift
+//  ConPaws
+//
+//  Created by Nathanial Henniges on 2026-11-23.
+//  Copyright © 2026 MrDemonWolf, Inc. All rights reserved.
+//
+
 import SwiftUI
 
 /// "Add to my plan" straight away; "Remove from my plan" after a
@@ -23,7 +31,10 @@ struct PlanActionButton: View {
   @State private var note = WatchPlanNote.none
 
   private var actionTitle: String {
-    action.kind == .add ? strings.addToPlan : strings.removeFromPlan
+    if action.isLocal {
+      return action.kind == .add ? strings.library.save : strings.library.remove
+    }
+    return action.kind == .add ? strings.addToPlan : strings.removeFromPlan
   }
 
   /// A dialog title cannot be marked `privacySensitive`, so wrist-down it
@@ -58,7 +69,7 @@ struct PlanActionButton: View {
             // language rather than the app's, and named no action.
             .accessibilityLabel(actionTitle)
         } else {
-          Text(actionTitle)
+          Text(actionTitle).lineLimit(nil).fixedSize(horizontal: false, vertical: true)
         }
       }
       .disabled(action.isPending)

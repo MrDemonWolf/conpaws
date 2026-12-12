@@ -79,7 +79,7 @@ export default async function OrganizationsPage({
             <h2 className="font-display text-base font-bold text-[#091533]">
               Confirm it's you to change access
             </h2>
-            <p className="mt-1 text-sm leading-6 text-slate-600">
+            <p className="mt-1 text-sm leading-relaxed text-slate-600">
               Handing over conventions and changing org teams need a code from
               the last two hours. We'll email one to {actor.email}.
             </p>
@@ -93,12 +93,12 @@ export default async function OrganizationsPage({
       ) : null}
 
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
-        <Surface className="overflow-hidden">
+        <Surface>
           <div className="border-b border-slate-100 px-5 py-4 sm:px-7">
             <h2 className="font-display text-base font-bold text-[#091533]">
               Partner organizations
             </h2>
-            <p className="mt-1 text-xs leading-5 text-slate-500">
+            <p className="mt-1 text-xs leading-relaxed text-slate-500">
               Open one to hand it a convention and manage its team.
             </p>
           </div>
@@ -171,7 +171,7 @@ export default async function OrganizationsPage({
           <h2 className="mt-3 font-display text-lg font-bold text-[#091533]">
             Create an organization
           </h2>
-          <p className="mt-2 text-sm leading-6 text-slate-600">
+          <p className="mt-2 text-sm leading-relaxed text-slate-600">
             Use the convention's own name. Its team sees it on their invite and
             in the console.
           </p>

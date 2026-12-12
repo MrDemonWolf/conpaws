@@ -34,8 +34,8 @@
       "dates": "Termine",
       "time": "Zeitzone der Convention",
       "schedule": "Zeitplan",
-      "scheduleReady_one": "{{count}} Programmpunkt · Bereit zum Download",
-      "scheduleReady_other": "{{count}} Programmpunkte · Bereit zum Download",
+      "scheduleReady_one": "{{count}} Event · Bereit zum Download",
+      "scheduleReady_other": "{{count}} Events · Bereit zum Download",
       "scheduleNotYet": "Noch nicht in ConPaws",
       "source": "Quelle",
       "sourceValue": "ConPaws-Katalog · Revision {{revision}}",
@@ -60,11 +60,12 @@
         "title": "Convention nicht gefunden",
         "body": "Möglicherweise wurde sie aus dem Katalog entfernt."
       },
-      "successAnnouncement": "{{name}} wurde heruntergeladen. Wähle deinen ersten Programmpunkt.",
+      "successAnnouncement": "{{name}} wurde heruntergeladen. Wähle dein erstes Event.",
       "venue": "Veranstaltungsort",
       "offlineAvailable": "Nach dem Download offline verfügbar"
     },
     "providedByStaff": "Von ConPaws-Mitarbeitenden bereitgestellt",
+    "listedByConvention": "Vom Veranstalter der Con eingetragen",
     "officialSite": "Offizielle Website",
     "claimListing": "Veranstaltest du diese Con? Eintrag übernehmen",
     "officialSiteHint": "Öffnet die Website der Veranstaltung",
@@ -140,7 +141,7 @@
     "removeFromSchedule": "Aus meinem Plan entfernen",
     "scheduleActionHint": "Aktualisiert dieses Panel in deinem Plan.",
     "scheduleHint": {
-      "body": "Tipp auf ein Panel, um es in deinen Plan aufzunehmen. Gespeicherte Panels erscheinen im Tab „Plan“.",
+      "body": "Tippe auf den Stern neben einem Panel. Gespeicherte Panels findest du im Tab „$t(schedule.title)“.",
       "dismiss": "Hinweis ausblenden"
     },
     "scheduleAddedAnnouncement": "{{event}} zu deinem Plan hinzugefügt.",
@@ -169,17 +170,17 @@
       "dateLabel": "Datum *",
       "startLabel": "Beginn *",
       "endLabel": "Ende",
-      "endAccessibility": "Endzeit, optional, 24-Stunden-Format HH:mm",
+      "endAccessibility": "Endzeit, optional",
       "roomLabel": "Raum",
       "roomPlaceholder": "Optional",
       "roomAccessibility": "Eventraum, optional",
-      "timeZoneHelp": "Datum und Zeiten verwenden {{timeZone}}. Die Endzeit liegt am selben Datum.",
+      "timeZoneHelp": "Datum und Zeiten verwenden {{timeZone}}. Wähle eine Endzeit vor der Startzeit, wenn das Event am nächsten Tag enden soll.",
       "savedAnnouncement": "{{event}} zu deinem Plan hinzugefügt.",
       "errors": {
         "title": "Ein Titel ist erforderlich.",
         "startTimeZone": "Diese Startzeit existiert in der Zeitzone der Convention nicht.",
         "endTimeZone": "Diese Endzeit existiert in der Zeitzone der Convention nicht.",
-        "order": "Die Endzeit muss am selben Datum nach der Startzeit liegen.",
+        "order": "Die Endzeit muss nach der Startzeit liegen.",
         "save": "Das Event konnte nicht gespeichert werden. Deine anderen Events wurden nicht geändert."
       }
     },
@@ -223,7 +224,9 @@
     "browse": {
       "allDays": "Alle",
       "allDaysAccessibility": "Alle Tage, {{count}} Tage",
+      "allDaysAccessibility_one": "Alle Tage, {{count}} Tag",
       "dayAccessibility": "{{day}}, {{count}} Panels",
+      "dayAccessibility_one": "{{day}}, {{count}} Panel",
       "allTimes": "Alle Zeiten",
       "slotAccessibility": "Panels zwischen {{start}} und {{end}}",
       "headingSlot": "{{start}}–{{end}}",
@@ -261,11 +264,11 @@
     "plan": {
       "until": "Bis {{time}}",
       "gap": {
-        "free": "{{minutes}} Min. frei · Zeit zum Hinkommen",
-        "freeHours": "{{hours}} Std. frei · Zeit zum Durchatmen",
-        "freeHoursMinutes": "{{hours}} Std. {{minutes}} Min. frei · Zeit zum Durchatmen",
-        "backToBack": "Direkt nacheinander · Prüf deinen nächsten Raum",
-        "overlap": "{{minutes}} Min. Überschneidung · Entscheide, was passt"
+        "free": "{{minutes}} Min. frei",
+        "freeHours": "{{hours}} Std. frei",
+        "freeHoursMinutes": "{{hours}} Std. {{minutes}} Min. frei",
+        "backToBack": "Direkt nacheinander",
+        "overlap": "{{minutes}} Min. Überschneidung"
       },
       "status": {
         "now": "Jetzt",
@@ -384,6 +387,7 @@
   "home": {
     "find": "Meine Convention finden",
     "title": "Conventions",
+    "shortTitle": "Start",
     "addConvention": "Convention hinzufügen",
     "empty": {
       "title": "Noch keine Conventions",
@@ -523,19 +527,19 @@
     "couldNotLoad": "Zeitplan konnte nicht geladen werden",
     "importedConvention": "Importierte Convention",
     "preview": "Vorschau",
-    "eventFound": "{{count}} Programmpunkt bereit zum Import",
-    "eventsFound": "{{count}} Programmpunkte bereit zum Import",
+    "eventFound": "{{count}} Event bereit zum Import",
+    "eventsFound": "{{count}} Events bereit zum Import",
     "feedSource": {
-      "sched": "Sched feed",
-      "generic": "Calendar feed"
+      "sched": "Sched-Kalender",
+      "generic": "Kalenderfeed"
     },
-    "cancellation": "{{count}} Programmpunkt wurde von der Convention abgesagt",
-    "cancellations": "{{count}} Programmpunkte wurden von der Convention abgesagt",
+    "cancellation": "{{count}} Event wurde vom Veranstalter abgesagt",
+    "cancellations": "{{count}} Events wurden vom Veranstalter abgesagt",
     "emptyUpdateTitle": "Keine aktiven Events",
     "emptyUpdateMessage": "Du prüfst die genaue Anzahl der Löschungen, bevor etwas geändert wird.",
     "categories": "Kategorien",
-    "categoryEvent": "{{name}} · {{count}} Programmpunkt",
-    "categoryEvents": "{{name}} · {{count}} Programmpunkte",
+    "categoryEvent": "{{name}} · {{count}} Event",
+    "categoryEvents": "{{name}} · {{count}} Events",
     "importEvent": "{{count}} Event importieren",
     "importEvents": "{{count}} Events importieren",
     "importing": "Importieren...",
@@ -611,7 +615,7 @@
       "plus": {},
       "next": "Weiter",
       "practiceNote": "Probiere es hier aus. Dieses Beispiel verändert deine Conventions nicht.",
-      "viewsNote": "„Programm“ zeigt den Zeitplan. „Mein Plan“ enthält deine Auswahl. „Jetzt“ zeigt aktuelle und nächste Events.",
+      "viewsNote": "Unter „Programm“ findest du alle Events, unter „Mein Plan“ deine Auswahl. „Jetzt“ zeigt dir, was gerade läuft und was als Nächstes kommt.",
       "emptyPlan": "Noch nichts geplant. Öffne „Programm“ und tippe auf den Stern."
     },
     "getStarted": {
@@ -775,11 +779,12 @@
       "support": "Support",
       "helpCenter": "Hilfebereich",
       "email": "E-Mail",
-      "copyright": "ConPaws by MrDemonWolf, Inc."
+      "copyright": "ConPaws von MrDemonWolf, Inc."
     },
     "licenses": {
       "detailsTitle": "Lizenzdetails",
       "packageCount": "{{count}} Pakete",
+      "packageCount_one": "{{count}} Paket",
       "searchPlaceholder": "Pakete oder Lizenzen suchen",
       "noResultsTitle": "Keine Lizenzen gefunden",
       "noResultsDescription": "Versuche es mit einem anderen Paket- oder Lizenznamen.",

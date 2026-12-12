@@ -46,6 +46,14 @@ function orgPage(orgId: string) {
   return `${ORGANIZATIONS}/${encodeURIComponent(orgId)}` as const;
 }
 
+async function requireOrgOwnerForForm(formData: FormData) {
+  const requestedOrg = formString(formData, "orgId");
+  const actor = await requireOrgOwner(requestedOrg, {
+    confirmAt: orgPage(requestedOrg),
+  });
+  return { actor, page: orgPage(actor.orgId) };
+}
+
 export async function createOrganization(formData: FormData) {
   const actor = await requireAdmin("owner");
   const parsed = organizationNameSchema.safeParse(formString(formData, "name"));
@@ -332,11 +340,7 @@ async function inviteRefusal(
  * admitMember). An org owner is held to ORG_INVITE_LIMITS.
  */
 export async function inviteOrgMember(formData: FormData) {
-  const requestedOrg = formString(formData, "orgId");
-  const actor = await requireOrgOwner(requestedOrg, {
-    confirmAt: orgPage(requestedOrg),
-  });
-  const page = orgPage(actor.orgId);
+  const { actor, page } = await requireOrgOwnerForForm(formData);
   const parsed = orgMemberInputSchema.safeParse({
     email: formString(formData, "email"),
     orgRole: formString(formData, "orgRole"),
@@ -411,11 +415,7 @@ export async function inviteOrgMember(formData: FormData) {
  * owner is held to ORG_INVITE_LIMITS.
  */
 export async function resendOrgInvite(formData: FormData) {
-  const requestedOrg = formString(formData, "orgId");
-  const actor = await requireOrgOwner(requestedOrg, {
-    confirmAt: orgPage(requestedOrg),
-  });
-  const page = orgPage(actor.orgId);
+  const { actor, page } = await requireOrgOwnerForForm(formData);
   const parsed = adminEmailAddress.safeParse(formString(formData, "email"));
   if (!parsed.success) redirect(`${page}?error=invalid`);
   const email = parsed.data;
@@ -475,11 +475,7 @@ export async function resendOrgInvite(formData: FormData) {
  * live invite), so withdrawing here never locks someone out elsewhere.
  */
 export async function revokeOrgInvite(formData: FormData) {
-  const requestedOrg = formString(formData, "orgId");
-  const actor = await requireOrgOwner(requestedOrg, {
-    confirmAt: orgPage(requestedOrg),
-  });
-  const page = orgPage(actor.orgId);
+  const { actor, page } = await requireOrgOwnerForForm(formData);
   const email = formString(formData, "email").toLowerCase();
   if (!email) redirect(`${page}?error=invalid`);
 
@@ -530,11 +526,7 @@ async function teamChangeError(
 
 /** Changes one org member's org role. The last org owner keeps it. */
 export async function updateOrgMemberRole(formData: FormData) {
-  const requestedOrg = formString(formData, "orgId");
-  const actor = await requireOrgOwner(requestedOrg, {
-    confirmAt: orgPage(requestedOrg),
-  });
-  const page = orgPage(actor.orgId);
+  const { actor, page } = await requireOrgOwnerForForm(formData);
   const email = formString(formData, "email").toLowerCase();
   const orgRole = formString(formData, "orgRole");
   if (!email || !isOrgRole(orgRole)) redirect(`${page}?error=invalid`);
@@ -559,11 +551,7 @@ export async function updateOrgMemberRole(formData: FormData) {
  * (see removeOrgMember). The last org owner cannot be removed.
  */
 export async function removeOrgTeamMember(formData: FormData) {
-  const requestedOrg = formString(formData, "orgId");
-  const actor = await requireOrgOwner(requestedOrg, {
-    confirmAt: orgPage(requestedOrg),
-  });
-  const page = orgPage(actor.orgId);
+  const { actor, page } = await requireOrgOwnerForForm(formData);
   const email = formString(formData, "email").toLowerCase();
   if (!email) redirect(`${page}?error=invalid`);
 

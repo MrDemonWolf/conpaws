@@ -69,7 +69,7 @@
     "removeFromSchedule": "移出我的計畫",
     "scheduleActionHint": "更新這場活動在計畫中的狀態。",
     "scheduleHint": {
-      "body": "點一下活動即可加入計畫。收藏的活動會顯示在「計畫」分頁。",
+      "body": "點一下活動旁的星號即可收藏。已收藏的活動會顯示在「$t(schedule.title)」分頁。",
       "dismiss": "關閉提示"
     },
     "scheduleAddedAnnouncement": "{{event}}已加入你的計畫。",
@@ -98,17 +98,17 @@
       "dateLabel": "日期 *",
       "startLabel": "開始 *",
       "endLabel": "結束",
-      "endAccessibility": "結束時間，選填，24 小時制 HH:mm",
+      "endAccessibility": "結束時間，選填",
       "roomLabel": "場地",
       "roomPlaceholder": "選填",
       "roomAccessibility": "活動場地，選填",
-      "timeZoneHelp": "日期與時間使用{{timeZone}}。結束時間須在同一天內。",
+      "timeZoneHelp": "日期與時間使用{{timeZone}}。若活動在隔天結束，請選擇比開始時間更早的結束時間。",
       "savedAnnouncement": "{{event}}已加入你的計畫。",
       "errors": {
         "title": "標題為必填。",
         "startTimeZone": "這個開始時間在展會時區中不存在。",
         "endTimeZone": "這個結束時間在展會時區中不存在。",
-        "order": "結束時間必須晚於同一天的開始時間。",
+        "order": "結束時間必須晚於開始時間。",
         "save": "無法儲存這個活動。其他活動沒有受到影響。"
       }
     },
@@ -152,7 +152,9 @@
     "browse": {
       "allDays": "全部",
       "allDaysAccessibility": "全部日期，共 {{count}} 天",
+      "allDaysAccessibility_one": "全部日期，共 {{count}} 天",
       "dayAccessibility": "{{day}}，{{count}} 場活動",
+      "dayAccessibility_one": "{{day}}，{{count}} 場活動",
       "allTimes": "所有時段",
       "slotAccessibility": "{{start}} 到 {{end}} 之間的活動",
       "headingSlot": "{{start}}–{{end}}",
@@ -190,11 +192,11 @@
     "plan": {
       "until": "至 {{time}}",
       "gap": {
-        "free": "空檔 {{minutes}} 分鐘 · 夠你趕過去",
-        "freeHours": "空檔 {{hours}} 小時 · 歇一歇",
-        "freeHoursMinutes": "空檔 {{hours}} 小時 {{minutes}} 分鐘 · 歇一歇",
-        "backToBack": "緊接著 · 確認下一個場地",
-        "overlap": "重疊 {{minutes}} 分鐘 · 選適合你的"
+        "free": "空檔 {{minutes}} 分鐘",
+        "freeHours": "空檔 {{hours}} 小時",
+        "freeHoursMinutes": "空檔 {{hours}} 小時 {{minutes}} 分鐘",
+        "backToBack": "緊接著",
+        "overlap": "重疊 {{minutes}} 分鐘"
       },
       "status": {
         "now": "進行中",
@@ -312,6 +314,7 @@
   },
   "home": {
     "title": "展會",
+    "shortTitle": "首頁",
     "addConvention": "加入展會",
     "empty": {
       "title": "還沒有展會",
@@ -455,8 +458,8 @@
     "eventFound": "{{count}} 個活動可匯入",
     "eventsFound": "{{count}} 個活動可匯入",
     "feedSource": {
-      "sched": "Sched feed",
-      "generic": "Calendar feed"
+      "sched": "Sched 行事曆來源",
+      "generic": "行事曆來源"
     },
     "cancellation": "展會已取消 {{count}} 個活動",
     "cancellations": "展會已取消 {{count}} 個活動",
@@ -704,11 +707,12 @@
       "support": "支援",
       "helpCenter": "說明中心",
       "email": "電子郵件",
-      "copyright": "ConPaws by MrDemonWolf, Inc."
+      "copyright": "ConPaws 由 MrDemonWolf, Inc. 開發。"
     },
     "licenses": {
       "detailsTitle": "授權詳細資訊",
       "packageCount": "{{count}} 個套件",
+      "packageCount_one": "{{count}} 個套件",
       "searchPlaceholder": "搜尋套件或授權",
       "noResultsTitle": "找不到授權",
       "noResultsDescription": "請換一個套件或授權名稱試試。",
@@ -879,6 +883,7 @@
       "offlineAvailable": "下載後可離線使用"
     },
     "providedByStaff": "由 ConPaws 工作人員提供",
+    "listedByConvention": "由展會主辦單位刊登",
     "officialSite": "官方網站",
     "claimListing": "您是這場獸聚的主辦方？認領此條目",
     "officialSiteHint": "開啟獸聚官方網站",

@@ -62,16 +62,20 @@ export default function ReminderDefaultScreen() {
   return (
     <SettingsFieldGroupScreen>
       <FieldGroup.Section disabled={isSaving}>
-        {CHOICES.map((minutes) =>
-          settingsChoiceRow({
+        {CHOICES.map((minutes) => {
+          const isSelected = minutes === selected;
+          return settingsChoiceRow({
             id: minutes,
             testID: `reminder-default-${minutes ?? "none"}`,
             title: reminderDefaultLabel(minutes, t),
-            selected: minutes === selected,
+            selected: isSelected,
             indicator: "radio",
+            supportingText: isSelected
+              ? t("settings.languages.selected")
+              : undefined,
             onPress: () => handleSelect(minutes),
-          }),
-        )}
+          });
+        })}
         {settingsFooter(t("settings.notifications.defaultLeadDescription"))}
       </FieldGroup.Section>
     </SettingsFieldGroupScreen>

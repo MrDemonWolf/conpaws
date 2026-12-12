@@ -2,6 +2,7 @@
   "catalog": {
     "title": "Find your convention",
     "providedByStaff": "Provided by ConPaws staff",
+    "listedByConvention": "Listed by the convention",
     "officialSite": "Official site",
     "claimListing": "Run this con? Claim it",
     "searchPlaceholder": "Search by name or city",
@@ -140,7 +141,7 @@
     "removeFromSchedule": "Remove from my plan",
     "scheduleActionHint": "Updates this panel in your plan.",
     "scheduleHint": {
-      "body": "Tap a panel to add it to your plan. Saved panels show up in the Schedule tab.",
+      "body": "Tap the star next to a panel to save it. Find saved panels in the $t(schedule.title) tab.",
       "dismiss": "Dismiss hint"
     },
     "scheduleAddedAnnouncement": "{{event}} added to your plan.",
@@ -169,17 +170,17 @@
       "dateLabel": "Date *",
       "startLabel": "Start *",
       "endLabel": "End",
-      "endAccessibility": "End time, optional, 24-hour HH:mm",
+      "endAccessibility": "End time, optional",
       "roomLabel": "Room",
       "roomPlaceholder": "Optional",
       "roomAccessibility": "Event room, optional",
-      "timeZoneHelp": "Date and times use {{timeZone}}. End time is on the same date.",
+      "timeZoneHelp": "Date and times use {{timeZone}}. To end the next day, choose an end time earlier than the start.",
       "savedAnnouncement": "{{event}} added to your plan.",
       "errors": {
         "title": "Title is required.",
         "startTimeZone": "That start time does not exist in the convention time zone.",
         "endTimeZone": "That end time does not exist in the convention time zone.",
-        "order": "End time must be later than start time on the same date.",
+        "order": "End time must be later than start time.",
         "save": "Could not save the event. Your other events were not changed."
       }
     },
@@ -223,7 +224,9 @@
     "browse": {
       "allDays": "All",
       "allDaysAccessibility": "All days, {{count}} days",
+      "allDaysAccessibility_one": "All days, {{count}} day",
       "dayAccessibility": "{{day}}, {{count}} panels",
+      "dayAccessibility_one": "{{day}}, {{count}} panel",
       "allTimes": "All times",
       "slotAccessibility": "Panels between {{start}} and {{end}}",
       "headingSlot": "{{start}}–{{end}}",
@@ -261,11 +264,11 @@
     "plan": {
       "until": "Until {{time}}",
       "gap": {
-        "free": "{{minutes}} min free · Time to get there",
-        "freeHours": "{{hours}} h free · Take a breather",
-        "freeHoursMinutes": "{{hours}} h {{minutes}} min free · Take a breather",
-        "backToBack": "Back-to-back · Check your next room",
-        "overlap": "{{minutes}} min overlap · Choose what works"
+        "free": "{{minutes}} min free",
+        "freeHours": "{{hours}} h free",
+        "freeHoursMinutes": "{{hours}} h {{minutes}} min free",
+        "backToBack": "Back-to-back",
+        "overlap": "{{minutes}} min overlap"
       },
       "status": {
         "now": "Now",
@@ -383,6 +386,7 @@
   },
   "home": {
     "title": "Conventions",
+    "shortTitle": "Home",
     "find": "Find my convention",
     "addConvention": "Add convention",
     "empty": {
@@ -780,6 +784,7 @@
     "licenses": {
       "detailsTitle": "License Details",
       "packageCount": "{{count}} packages",
+      "packageCount_one": "{{count}} package",
       "searchPlaceholder": "Search packages or licenses",
       "noResultsTitle": "No licenses found",
       "noResultsDescription": "Try a different package or license name.",

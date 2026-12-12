@@ -1,3 +1,11 @@
+//
+//  ConPawsSharedTests.swift
+//  ConPaws
+//
+//  Created by Nathanial Henniges on 2026-10-07.
+//  Copyright © 2026 MrDemonWolf, Inc. All rights reserved.
+//
+
 import Foundation
 import Testing
 @testable import ConPawsShared
@@ -154,6 +162,31 @@ struct ConPawsSharedTests {
   ])
   func appGroupIdentifierStripsWatchSuffixes(bundle: String, group: String) {
     #expect(ConPawsSnapshotStore.appGroupIdentifier(bundleIdentifier: bundle) == group)
+  }
+
+  @Test func watchReopensItsLastReadableScheduleOffline() throws {
+    let suite = "ConPawsSharedTests.\(UUID().uuidString)"
+    let writer = try #require(UserDefaults(suiteName: suite))
+    defer { writer.removePersistentDomain(forName: suite) }
+    let stored = """
+    {"schemaVersion":2,"generatedAtMs":1000,"localeIdentifier":"fr","conventions":[{
+      "id":"preview","name":"Preview Con","startAtMs":1,"endAtMs":86400000,
+      "timeZoneIdentifier":"UTC","dateRangeLabel":"Day 1",
+      "events":[{"id":"panel","title":"Drawing","room":"Hall A","startAtMs":7200000}]
+    }]}
+    """
+    #expect(ConPawsSnapshotStore.save(json: stored, to: writer))
+    #expect(!ConPawsSnapshotStore.save(json: "{", to: writer))
+    #expect(!ConPawsSnapshotStore.save(json: stored, to: nil))
+
+    let reader = try #require(UserDefaults(suiteName: suite))
+    let offline = ConPawsSnapshotStore.load(from: reader)
+    #expect(ConPawsSnapshotAge.isStale(offline, now: Date(timeIntervalSince1970: 3600)))
+    #expect(offline.strings.language == .fr)
+    let event = try #require(offline.conventions.first?.events.first)
+    #expect(event.title == "Drawing")
+    #expect(event.place == "Hall A")
+    #expect(event.startAtMs == 7200000)
   }
 
   @Test func snapshotDecodesAndFiltersBadRows() throws {

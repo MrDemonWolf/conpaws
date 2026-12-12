@@ -1,10 +1,10 @@
 import type { Viewport } from "next";
 import { Montserrat, Roboto_Mono } from "next/font/google";
-
+import { ThemeProvider } from "next-themes";
 import { JsonLd } from "@/components/json-ld";
 import { LocaleDetect } from "@/components/locale-detect";
-import Providers from "@/components/providers";
 import { ServiceWorker } from "@/components/service-worker";
+import { pausedMode } from "@/content/launch";
 import { type Locale, localeDir } from "@/i18n/config";
 import { graph, organizationNode, webSiteNode } from "@/lib/structured-data";
 
@@ -91,9 +91,9 @@ export function Document({
       <body
         className={`${montserrat.variable} ${robotoMono.variable} font-sans antialiased`}
       >
-        {/* First thing in the body so the language redirect is decided before
-            anything paints. Everything below it is content. */}
-        <LocaleDetect />
+        {/* Detect before paint, except when every route shows the English
+            pause screen and the URL no longer describes the content. */}
+        {!pausedMode && <LocaleDetect />}
         {/* Who publishes this and what site it is -- true of every page,
             including the legal pages and the 404, which is why it lives in the
             document rather than on the landing page. The app and FAQ entities
@@ -103,7 +103,16 @@ export function Document({
         {/* next-themes emits its existing synchronous script before content.
             It replaces the dark fallback with the saved or system theme.
             The variable above follows that theme once CSS has loaded. */}
-        <Providers>{children}</Providers>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          enableColorScheme
+          disableTransitionOnChange
+          scriptProps={{ "data-cfasync": "false" }}
+        >
+          {children}
+        </ThemeProvider>
         <ServiceWorker />
       </body>
     </html>

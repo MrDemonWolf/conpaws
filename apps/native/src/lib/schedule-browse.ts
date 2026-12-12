@@ -15,6 +15,7 @@ import {
   fromConventionTime,
   overlappingEventIds,
 } from "./convention-time";
+import { eventDurationMinutes } from "./event-time-format";
 
 export interface BrowseEvent {
   id: string;
@@ -82,6 +83,40 @@ export function isDropInEvent(
   return end - start >= DROP_IN_MIN_DURATION_MS;
 }
 
+type SessionWindow = Pick<BrowseEvent, "startTime" | "endTime" | "feedStatus">;
+
+/** Only published rooms can offer a visit. Retain the original hours for saved visits. */
+export function isPublishedDropIn(event: SessionWindow): boolean {
+  return event.feedStatus === null && isDropInEvent(event);
+}
+
+type BrowseWindow = SessionWindow & Pick<BrowseEvent, "isInSchedule">;
+
+/** A saved cancellation needs the full row with its status and removal action. */
+function browseKind(event: BrowseWindow) {
+  if (
+    !hasValidStart(event) ||
+    (event.feedStatus !== null && !event.isInSchedule)
+  )
+    return null;
+  return isPublishedDropIn(event) ? "dropIns" : "timed";
+}
+
+/** A published session that occupies a time slot in the attendee's plan. */
+export function isTimedSession(event: SessionWindow): boolean {
+  return (
+    event.feedStatus === null && hasValidStart(event) && !isDropInEvent(event)
+  );
+}
+
+/** A time commitment has a published end. A drop-in's opening hours are not
+ * the duration of a visit, and a withdrawn panel no longer takes up time. */
+export function timedSessionMinutes(event: SessionWindow): number | null {
+  if (!event.endTime || !isTimedSession(event)) return null;
+  const minutes = eventDurationMinutes(event.startTime, event.endTime);
+  return minutes || null;
+}
+
 /**
  * The convention's calendar days, inclusive, plus any extra day an event
  * happens to fall on (a pre-con party the night before, say). Keys are
@@ -117,18 +152,36 @@ export function conventionDayKeys(
   return [...keys].sort();
 }
 
-/** How many timed events start on each convention day. */
+/** The day strip announces counts for the kind of event being browsed. */
 export function dayCounts(
-  events: readonly Pick<BrowseEvent, "startTime" | "endTime">[],
+  events: readonly BrowseWindow[],
   timeZone: string,
+  kind: "timed" | "dropIns" = "timed",
 ): Map<string, number> {
   const counts = new Map<string, number>();
   for (const event of events) {
-    if (!hasValidStart(event) || isDropInEvent(event)) continue;
+    if (browseKind(event) !== kind) continue;
     const key = conventionDayKey(event.startTime, timeZone);
     counts.set(key, (counts.get(key) ?? 0) + 1);
   }
   return counts;
+}
+
+/** Browse groups by start day. An overnight room can still be open even
+ * when its start belongs to yesterday in the convention's time zone. */
+export function nextDropInDay(
+  events: readonly SessionWindow[],
+  timeZone: string,
+  now: number,
+): string | null {
+  let first = Infinity;
+  for (const event of events) {
+    if (!isPublishedDropIn(event) || effectiveEndMs(event) <= now) continue;
+    first = Math.min(first, startMs(event));
+  }
+  return Number.isFinite(first)
+    ? conventionDayKey(new Date(first), timeZone)
+    : null;
 }
 
 /**
@@ -173,13 +226,13 @@ export function hourSlotStartMs(
  * at 11 AM gets no 11 AM chip.
  */
 export function hourSlotsFor(
-  events: readonly Pick<BrowseEvent, "startTime" | "endTime">[],
+  events: readonly BrowseWindow[],
   dayKey: string | null,
   timeZone: string,
 ): number[] {
   const slots = new Set<number>();
   for (const event of events) {
-    if (!hasValidStart(event) || isDropInEvent(event)) continue;
+    if (browseKind(event) !== "timed") continue;
     if (
       dayKey !== null &&
       conventionDayKey(event.startTime, timeZone) !== dayKey
@@ -231,6 +284,7 @@ export interface BrowseFilters {
   slotStartMs: number | null;
   category: string | null;
   query: string;
+  dropInsOnly?: boolean;
 }
 
 export interface BrowseSelection<T extends BrowseEvent> {
@@ -238,7 +292,7 @@ export interface BrowseSelection<T extends BrowseEvent> {
   rows: T[];
   /** Drop-in programming for the selected day(s), after category and search. */
   dropIns: T[];
-  /** Timed events matching day/slot plus drop-ins on that day, before search/category. */
+  /** Matches for the day, hour and event type, before search/category. */
   total: number;
   /** Distinct days among all visible options, for the all-days heading. */
   dayCount: number;
@@ -263,42 +317,36 @@ export function selectBrowseEvents<T extends BrowseEvent>(
   timeZone: string,
 ): BrowseSelection<T> {
   const query = normalizeSearchQuery(filters.query);
-  const onDay = (event: T) =>
-    filters.dayKey === null ||
-    conventionDayKey(event.startTime, timeZone) === filters.dayKey;
-  const inCategory = (event: T) =>
-    filters.category === null || event.category === filters.category;
-
-  const valid = events.filter(hasValidStart);
-  const timed = valid.filter((event) => !isDropInEvent(event));
-
-  const byDayAndSlot = timed.filter(
-    (event) =>
-      onDay(event) &&
-      (filters.slotStartMs === null ||
-        matchesHourSlot(event, filters.slotStartMs)),
-  );
-  const rows = byDayAndSlot
-    .filter((event) => inCategory(event) && matchesSearch(event, query))
-    .sort(compareByStart);
-
-  const dropInsOnDay = valid.filter(
-    (event) => isDropInEvent(event) && onDay(event),
-  );
-  const dropIns = dropInsOnDay
-    .filter((event) => inCategory(event) && matchesSearch(event, query))
-    .sort(compareByStart);
-
-  const days = new Set(
-    [...rows, ...dropIns].map((event) =>
-      conventionDayKey(event.startTime, timeZone),
-    ),
-  );
+  const rows: T[] = [];
+  const dropIns: T[] = [];
+  const days = new Set<string>();
+  let total = 0;
+  for (const event of events) {
+    const kind = browseKind(event);
+    if (!kind) continue;
+    const dropIn = kind === "dropIns";
+    if (!dropIn) {
+      if (filters.dropInsOnly) continue;
+      if (
+        filters.slotStartMs !== null &&
+        !matchesHourSlot(event, filters.slotStartMs)
+      )
+        continue;
+    }
+    const day = conventionDayKey(event.startTime, timeZone);
+    if (filters.dayKey !== null && filters.dayKey !== day) continue;
+    total++;
+    if (filters.category !== null && filters.category !== event.category)
+      continue;
+    if (!matchesSearch(event, query)) continue;
+    days.add(day);
+    (dropIn ? dropIns : rows).push(event);
+  }
 
   return {
-    rows,
-    dropIns,
-    total: byDayAndSlot.length + dropInsOnDay.length,
+    rows: rows.sort(compareByStart),
+    dropIns: dropIns.sort(compareByStart),
+    total,
     dayCount: days.size,
   };
 }
@@ -315,12 +363,7 @@ export function conflictingSavedIds(
   >[],
 ): Set<string> {
   return overlappingEventIds(
-    events.filter(
-      (event) =>
-        event.isInSchedule &&
-        event.feedStatus === null &&
-        !isDropInEvent(event),
-    ),
+    events.filter((event) => event.isInSchedule && isTimedSession(event)),
   );
 }
 

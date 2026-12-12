@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 420" fill="none">
+  <defs>
+    <path id="contour" d="M480-47C366-16 332 20 322 101S412 210 365 284 246 367 252 484"/>
+    <radialGradient id="sky" cx="100%" cy="20%" r="72%">
+      <stop stop-color="#005575" stop-opacity=".46"/>
+      <stop offset="1" stop-color="#005575" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h480v420H0z"/>
+  <g stroke="#38c5ef" stroke-opacity=".2">
+    <use href="#contour" x="-26" opacity=".32"/>
+    <use href="#contour" x="-13" opacity=".6"/>
+    <use href="#contour"/>
+    <use href="#contour" x="13"/>
+    <use href="#contour" x="26"/>
+    <use href="#contour" x="39"/>
+    <use href="#contour" x="52"/>
+    <use href="#contour" x="65"/>
+    <use href="#contour" x="78"/>
+    <use href="#contour" x="91"/>
+    <use href="#contour" x="104"/>
+    <use href="#contour" x="117"/>
+    <use href="#contour" x="130"/>
+  </g>
+</svg>

@@ -6,7 +6,7 @@ import { adminSecurityHeaders } from "./src/lib/security-headers";
 const nextConfig: NextConfig = {
   typedRoutes: true,
   reactCompiler: true,
-  // Keep Next's image optimizer endpoint disabled while 16.2.12 is pinned.
+  // Serve bundled images directly on the Worker.
   images: { unoptimized: true },
   poweredByHeader: false,
   async headers() {

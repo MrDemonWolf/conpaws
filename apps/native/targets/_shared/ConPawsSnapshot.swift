@@ -1,3 +1,11 @@
+//
+//  ConPawsSnapshot.swift
+//  ConPaws
+//
+//  Created by Nathanial Henniges on 2026-08-20.
+//  Copyright © 2026 MrDemonWolf, Inc. All rights reserved.
+//
+
 import Foundation
 
 struct ConPawsSnapshot: Codable, Sendable {
@@ -7,6 +15,9 @@ struct ConPawsSnapshot: Codable, Sendable {
   let conventions: [ConPawsConventionSnapshot]
   /// Optional so snapshots from older app versions keep using the device clock.
   var timeFormat: String?
+  /// The phone had to omit saved or withdrawn rows to fit the transfer.
+  /// Older payloads omit the key and retain their original settlement rules.
+  var savedPlanTruncated: Bool?
   /// Watch commands the phone has finished with in the last day, whatever the
   /// outcome. A tap the phone declined never shows up as a change, so this is
   /// what frees its button. iOS payloads only; optional, so every older
@@ -18,6 +29,8 @@ struct ConPawsSnapshot: Codable, Sendable {
   /// optional, and decoded without ever throwing (see
   /// `ConPawsCommandOutcomes`), so every older payload still decodes.
   var commandOutcomes: ConPawsCommandOutcomes?
+  /// Set on the Watch's local projection of a download, whether it needs rechecking or not.
+  var downloadNeedsRecheck: Bool?
 
   /// What the targets show before the phone has sent a snapshot they can
   /// read, in the watch's own language: the app's language only arrives with
@@ -32,7 +45,9 @@ struct ConPawsSnapshot: Codable, Sendable {
       schemaVersion: 1,
       generatedAtMs: 0,
       localeIdentifier: localeIdentifier,
-      conventions: []
+      conventions: [],
+      // Missing or unreadable storage is no evidence that a removal landed.
+      savedPlanTruncated: true
     )
   }
 
@@ -77,6 +92,7 @@ struct ConPawsSnapshot: Codable, Sendable {
 
   func filteringInvalidRecords() -> ConPawsSnapshot {
     var seenConventions = Set<String>()
+    var truncated = savedPlanTruncated
     let validConventions = conventions.compactMap { convention -> ConPawsConventionSnapshot? in
       guard seenConventions.insert(convention.id).inserted,
         !convention.id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
@@ -98,6 +114,9 @@ struct ConPawsSnapshot: Codable, Sendable {
           seenEvents.insert(row.id).inserted && row.status != nil && Self.isValid(row.event)
         }
       }
+      if events.count != convention.events.count || withdrawn?.count != convention.withdrawn?.count {
+        truncated = true
+      }
       // Options pass the same checks, and continue the same id set: an option
       // repeating a saved event would offer to add what is already planned.
       let options = convention.options.map { options in
@@ -112,8 +131,10 @@ struct ConPawsSnapshot: Codable, Sendable {
         withdrawn: withdrawn
       )
     }
+    if validConventions.count != conventions.count { truncated = true }
     return ConPawsSnapshot(schemaVersion: schemaVersion, generatedAtMs: generatedAtMs,
       localeIdentifier: localeIdentifier, conventions: validConventions, timeFormat: timeFormat,
+      savedPlanTruncated: truncated,
       handledCommandIds: handledCommandIds, commandOutcomes: commandOutcomes)
   }
 
@@ -139,7 +160,7 @@ struct ConPawsConventionSnapshot: Codable, Identifiable, Hashable, Sendable {
   let startAtMs: Double
   let endAtMs: Double
   let timeZoneIdentifier: String
-  let dateRangeLabel: String
+  var dateRangeLabel: String
   let events: [ConPawsEventSnapshot]
   /// Unsaved panels the Watch may offer to add: the next six hours of them
   /// when the snapshot was made, soonest first. Sent by the iOS app only, so
@@ -347,7 +368,7 @@ extension ConPawsEventSnapshot {
 enum ConPawsSnapshotAge {
   static let staleAfter: TimeInterval = 30 * 60
 
-  /// When the phone made `snapshot`, or nil when it holds no conventions:
+  /// When the phone made `snapshot` or the Watch checked its download, or nil when it holds no conventions:
   /// with no plan there is no age to show or go stale. Every rule below
   /// starts here, so none can treat the empty snapshot differently.
   static func generatedDate(of snapshot: ConPawsSnapshot) -> Date? {
@@ -355,16 +376,18 @@ enum ConPawsSnapshotAge {
     return Date(timeIntervalSince1970: snapshot.generatedAtMs / 1_000)
   }
 
-  /// The moment `snapshot` turns stale, or nil when it never does: a week
-  /// after the phone made it while the screen only counts down to a
-  /// convention (`countdownStaleAfter`), half an hour after otherwise.
+  /// The moment `snapshot` turns stale, or nil when it never does. Healthy
+  /// downloads and phone countdowns get a week. Other phone plans get half an hour.
   ///
   /// The one rule the Watch app, the complication's entries and the timeline
   /// that places those entries all read. When each kept its own copy, a change
   /// to one could put the stale symbol at a moment with no timeline entry, and
   /// the face stayed wrong until the next snapshot.
   static func staleDate(of snapshot: ConPawsSnapshot, countingDown: Bool = false) -> Date? {
-    generatedDate(of: snapshot)?.addingTimeInterval(countingDown ? countdownStaleAfter : staleAfter)
+    guard let generated = generatedDate(of: snapshot) else { return nil }
+    if snapshot.downloadNeedsRecheck == true { return generated }
+    let interval = countingDown || snapshot.downloadNeedsRecheck == false ? countdownStaleAfter : staleAfter
+    return generated.addingTimeInterval(interval)
   }
 
   static func isStale(_ snapshot: ConPawsSnapshot, now: Date) -> Bool {
@@ -470,22 +493,29 @@ struct ConPawsWatchCommand: Codable, Hashable, Sendable {
   /// declined is only ever settled by the list; the effect check covers an
   /// app that does not send one.
   func isSettled(by snapshot: ConPawsSnapshot) -> Bool {
-    snapshot.handledCommandIds?.contains(id) == true || isShown(in: snapshot)
+    snapshot.handledCommandIds?.contains(id) == true || isShown(in: snapshot) == true
   }
 
-  /// Whether `snapshot` already shows what this command asked for: the event
-  /// among the convention's saved events after a save, gone from them after a
-  /// remove. A withdrawn panel is still saved.
-  func isShown(in snapshot: ConPawsSnapshot) -> Bool {
-    let isSaved = snapshot.conventions.contains { convention in
-      convention.id == conventionId
-        && (convention.events.contains { $0.id == eventId }
-          || convention.withdrawn?.contains { $0.id == eventId } == true)
+  /// Nil when the transfer might have dropped this row. A withdrawn panel
+  /// is still saved, and a row offered as an option is explicitly unsaved.
+  func isShown(in snapshot: ConPawsSnapshot) -> Bool? {
+    let convention = snapshot.conventions.first { $0.id == conventionId }
+    if convention?.events.contains(where: { $0.id == eventId }) == true
+      || convention?.withdrawn?.contains(where: { $0.id == eventId }) == true
+    {
+      return action == .save
     }
-    switch action {
-    case .save: return isSaved
-    case .remove: return !isSaved
-    }
+    if convention?.options?.contains(where: { $0.id == eventId }) == true { return action == .remove }
+    guard snapshot.savedPlanTruncated != true else { return nil }
+    guard action == .remove else { return false }
+
+    // The phone omits ended conventions and yesterday's finished withdrawals
+    // even on a full transfer. After local midnight, wait for a receipt
+    // instead of treating a missing row as proof the removal succeeded.
+    guard let convention else { return nil }
+    let sent = Date(timeIntervalSince1970: sentAtMs / 1_000)
+    let generated = Date(timeIntervalSince1970: snapshot.generatedAtMs / 1_000)
+    return sent < convention.calendar.startOfDay(for: generated) ? nil : true
   }
 }
 
@@ -524,10 +554,10 @@ enum ConPawsSnapshotStore {
     return "group.\(mainBundle)"
   }
 
-  static func load() -> ConPawsSnapshot {
-    snapshot(
-      fromStored: UserDefaults(suiteName: appGroupIdentifier())?.string(forKey: snapshotKey)
-    )
+  static func load(
+    from defaults: UserDefaults? = UserDefaults(suiteName: appGroupIdentifier())
+  ) -> ConPawsSnapshot {
+    snapshot(fromStored: defaults?.string(forKey: snapshotKey))
   }
 
   /// The stored snapshot, or the empty one when nothing is stored or this
@@ -559,12 +589,15 @@ enum ConPawsSnapshotStore {
     let localeIdentifier: String
   }
 
-  static func save(json: String) -> Bool {
+  static func save(
+    json: String,
+    to defaults: UserDefaults? = UserDefaults(suiteName: appGroupIdentifier())
+  ) -> Bool {
     guard
       let data = json.data(using: .utf8),
       let snapshot = try? JSONDecoder().decode(ConPawsSnapshot.self, from: data),
       supportedSchemaVersions.contains(snapshot.schemaVersion),
-      let defaults = UserDefaults(suiteName: appGroupIdentifier())
+      let defaults
     else {
       return false
     }

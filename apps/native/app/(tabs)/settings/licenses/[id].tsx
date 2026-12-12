@@ -1,6 +1,6 @@
 import FolderOffIcon from "@expo/material-symbols/folder_off.xml";
 import { Icon } from "@expo/ui";
-import { Stack, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { ScrollView, View } from "react-native";
 
@@ -8,7 +8,6 @@ import { Card, EmptyState, Row, Text } from "@/components/ui";
 import licenseManifest from "@/generated/open-source-licenses.json";
 import { useContentWidth } from "@/hooks/useContentWidth";
 import { useOpenLink } from "@/hooks/useOpenLink";
-import { GUTTER } from "@/lib/content-width";
 
 const NOT_FOUND_ICON = Icon.select({
   ios: "questionmark.folder",
@@ -21,16 +20,7 @@ function safeExternalUrl(value: string) {
 
 export default function LicenseDetailsScreen() {
   const { t } = useTranslation();
-  const { listPadding } = useContentWidth();
-  // Same rule as the licenses list: equal physical padding, and only when a
-  // wide window or a side inset asks for it.
-  const columnPadding =
-    listPadding.paddingHorizontal > 0
-      ? {
-          paddingLeft: GUTTER + listPadding.paddingHorizontal,
-          paddingRight: GUTTER + listPadding.paddingHorizontal,
-        }
-      : undefined;
+  const { columnPadding } = useContentWidth();
 
   const openLink = useOpenLink();
 
@@ -44,9 +34,6 @@ export default function LicenseDetailsScreen() {
   if (!packageInfo) {
     return (
       <View className="flex-1 bg-background">
-        <Stack.Screen
-          options={{ title: t("settings.licenses.detailsTitle") }}
-        />
         <EmptyState
           icon={NOT_FOUND_ICON}
           title={t("settings.licenses.packageNotFoundTitle")}
@@ -75,19 +62,15 @@ export default function LicenseDetailsScreen() {
   return (
     <ScrollView
       contentInsetAdjustmentBehavior="automatic"
-      contentContainerClassName="gap-4 px-4 pt-4 pb-10"
+      contentContainerClassName="gap-4 pt-4 pb-10"
       contentContainerStyle={columnPadding}
     >
-      <Stack.Screen options={{ title: packageInfo.name }} />
       <Card accessible accessibilityRole="summary" className="gap-1">
         <Text selectable variant="h3" className="text-xl">
           {packageInfo.name}
         </Text>
         <Text selectable variant="caption">
           {t("settings.licenses.version", { version: packageInfo.version })}
-        </Text>
-        <Text selectable variant="caption">
-          {t("settings.licenses.license", { license: packageInfo.license })}
         </Text>
       </Card>
 

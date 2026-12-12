@@ -38,16 +38,20 @@ export default function TimeFormatScreen() {
   return (
     <SettingsFieldGroupScreen>
       <FieldGroup.Section disabled={saving}>
-        {CHOICES.map((choice) =>
-          settingsChoiceRow({
+        {CHOICES.map((choice) => {
+          const isSelected = choice === selected;
+          return settingsChoiceRow({
             id: choice,
             testID: `time-format-${choice}`,
             title: t(`settings.timeFormat.${timeFormatLabelKey(choice)}`),
-            selected: choice === selected,
+            selected: isSelected,
             indicator: "radio",
+            supportingText: isSelected
+              ? t("settings.languages.selected")
+              : undefined,
             onPress: () => void select(choice),
-          }),
-        )}
+          });
+        })}
       </FieldGroup.Section>
     </SettingsFieldGroupScreen>
   );

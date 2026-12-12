@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { Document, rootViewport } from "@/components/document";
 import { notFoundMetadata } from "@/components/not-found-page";
 import { SiteModePage } from "@/components/site-mode-page";
-import { LAUNCH } from "@/content/launch";
+import { pausedMode } from "@/content/launch";
 import { getMessages } from "@/i18n";
 import { isLocale } from "@/i18n/config";
 import { rootMetadata } from "@/lib/root-metadata";
@@ -27,11 +27,6 @@ import { rootMetadata } from "@/lib/root-metadata";
  * Unknown single-segment paths also match `[locale]`. Use English for their
  * error document so they keep the site's styling and fonts.
  */
-
-const pausedMode =
-  LAUNCH.mode === "maintenance" || LAUNCH.mode === "coming-soon"
-    ? LAUNCH.mode
-    : null;
 
 export async function generateMetadata({
   params,

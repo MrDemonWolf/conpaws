@@ -23,16 +23,16 @@ describe("describeAgendaGap", () => {
         entry("a", at(14), at(15)),
         entry("b", at(15, 45), at(16)),
       ),
-    ).toEqual({ kind: "free", minutes: 45, hint: "short" });
+    ).toEqual({ kind: "free", minutes: 45 });
   });
 
-  it("calls an hour or more a long break", () => {
+  it("measures the full break across the hour boundary", () => {
     expect(
       describeAgendaGap(
         entry("a", at(14), at(15)),
         entry("b", at(16, 15), at(17)),
       ),
-    ).toEqual({ kind: "free", minutes: 75, hint: "long" });
+    ).toEqual({ kind: "free", minutes: 75 });
   });
 
   it("recognises back-to-back events", () => {
@@ -139,21 +139,127 @@ describe("buildAgendaRows", () => {
       "story",
     ]);
     expect(rows[1]).toMatchObject({
-      gap: { kind: "free", minutes: 120, hint: "long" },
+      gap: { kind: "free", minutes: 120 },
     });
     expect(rows[3]).toMatchObject({ gap: { kind: "overlap", minutes: 25 } });
     expect(rows[0]).toMatchObject({ status: "endedToday" });
     expect(rows[2]).toMatchObject({ status: "now" });
   });
 
-  it("skips the gap between entries of different groups", () => {
+  it("measures overlaps and breaks from the last end of a nested block", () => {
     const rows = buildAgendaRows(
       [
-        { ...entry("a", at(14), at(15)), group: "x" },
-        { ...entry("b", at(16), at(17)), group: "y" },
+        entry("long", at(13), at(16)),
+        entry("first", at(14), at(14, 30)),
+        entry("second", at(15), at(15, 30)),
+        entry("next", at(16, 20), at(17)),
       ],
-      { ...options, sameGroup: (left, right) => left.group === right.group },
+      { ...options, titleOf: (row) => row.id },
+    );
+    expect(rows[1]).toEqual({
+      kind: "gap",
+      id: "gap:long:first",
+      gap: { kind: "overlap", minutes: 30 },
+    });
+    expect(rows[3]).toMatchObject({
+      id: "gap:first:second",
+      gap: { kind: "overlap", minutes: 30, conflictingTitle: "long" },
+    });
+    expect(rows[5]).toEqual({
+      kind: "gap",
+      id: "gap:second:next",
+      gap: { kind: "free", minutes: 20 },
+    });
+  });
+
+  it("keeps a direct overlap compact even inside a longer event", () => {
+    const rows = buildAgendaRows(
+      [
+        entry("long", at(13), at(16)),
+        entry("first", at(14), at(14, 45)),
+        entry("second", at(14, 30), at(14, 45)),
+      ],
+      { ...options, titleOf: (row) => row.id },
+    );
+    expect(rows[3]).toEqual({
+      kind: "gap",
+      id: "gap:first:second",
+      gap: { kind: "overlap", minutes: 15 },
+    });
+  });
+
+  it("recognises a back-to-back start at the end of an extended overlap", () => {
+    const rows = buildAgendaRows(
+      [
+        entry("first", at(13), at(14, 30)),
+        entry("long", at(14), at(16)),
+        entry("short", at(15), at(15, 30)),
+        entry("next", at(16), at(17)),
+      ],
+      options,
+    );
+    expect(rows[5]).toMatchObject({ gap: { kind: "backToBack" } });
+  });
+
+  it.each(["cancelled", "removed"])(
+    "keeps a %s row without measuring against its end",
+    (status) => {
+      const rows = buildAgendaRows(
+        [
+          { ...entry("long", at(13), at(16)), status: null },
+          { ...entry("gone", at(14), at(17)), status },
+          { ...entry("short", at(15), at(15, 30)), status: null },
+          { ...entry("next", at(16, 20), at(17)), status: null },
+        ],
+        {
+          ...options,
+          measurable: (row) => !row.status,
+        },
+      );
+      expect(rows.map((row) => row.id)).toEqual([
+        "long",
+        "gone",
+        "short",
+        "gap:short:next",
+        "next",
+      ]);
+      expect(rows[3]).toMatchObject({ gap: { kind: "free", minutes: 20 } });
+    },
+  );
+
+  it("skips the gap between entries at different conventions", () => {
+    const rows = buildAgendaRows(
+      [
+        { ...entry("a", at(14), at(15)), conventionId: "x" },
+        { ...entry("b", at(16), at(17)), conventionId: "y" },
+      ],
+      options,
     );
     expect(rows.map((row) => row.kind)).toEqual(["agenda", "agenda"]);
+  });
+
+  it("keeps separate end times when schedules from two conventions interleave", () => {
+    const rows = buildAgendaRows(
+      [
+        { ...entry("long", at(13), at(16)), conventionId: "x" },
+        { ...entry("a", at(14), at(14, 20)), conventionId: "y" },
+        { ...entry("b", at(14, 30), at(15)), conventionId: "y" },
+        { ...entry("short", at(15), at(15, 20)), conventionId: "x" },
+        { ...entry("next", at(15, 30), at(16)), conventionId: "x" },
+      ],
+      options,
+    );
+    expect(rows.filter((row) => row.kind === "gap")).toEqual([
+      {
+        kind: "gap",
+        id: "gap:a:b",
+        gap: { kind: "free", minutes: 10 },
+      },
+      {
+        kind: "gap",
+        id: "gap:short:next",
+        gap: { kind: "overlap", minutes: 30 },
+      },
+    ]);
   });
 });

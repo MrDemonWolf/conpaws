@@ -1,3 +1,11 @@
+//
+//  ComplicationFaceTests.swift
+//  ConPaws
+//
+//  Created by Nathanial Henniges on 2026-11-23.
+//  Copyright © 2026 MrDemonWolf, Inc. All rights reserved.
+//
+
 import Foundation
 import Testing
 @testable import ConPawsShared
@@ -17,6 +25,53 @@ struct ComplicationFaceTests {
 
   private func time(_ date: Date) -> String {
     ConPawsFormat.time(date, in: FaceFixture.convention(), locale: locale)
+  }
+
+  @Test func partialSyncCannotAnnounceAnEmptyOrFinishedPlan() throws {
+    let now = FaceFixture.local(21, 14)
+    let past = FaceFixture.event("Talk", from: FaceFixture.local(21, 9), until: FaceFixture.local(21, 10))
+    let ended = FaceFixture.convention([past], until: FaceFixture.local(21, 12))
+    let cases: [[ConPawsConventionSnapshot]] = [
+      [], [FaceFixture.convention()], [FaceFixture.convention([past])], [ended],
+    ]
+    for conventions in cases {
+      var snapshot = FaceFixture.snapshot(conventions, generatedAt: now)
+      snapshot.savedPlanTruncated = true
+      let card = ConPawsComplicationProjection(snapshot: snapshot, now: now)
+      let status = try #require(card.status(strings: strings))
+      #expect(card.link == .home)
+      #expect(status.title == "Partial plan")
+      #expect(status.detail == strings.openOnIphone)
+      #expect(Face.circular(card, strings: strings, locale: locale) == .glyph(.symbol("iphone")))
+      for redacted in [true, false] {
+        let inline = Face.inline(card, strings: strings, locale: locale, redacted: redacted)
+        #expect(inline.lines == [status.title])
+        #expect(inline.symbol == "iphone")
+        #expect(Face.bezel(card, strings: strings, redacted: redacted)?.text == status.title)
+        let corner = Face.corner(card, strings: strings, locale: locale, redacted: redacted)
+        #expect(corner.label == .text(status.title, isPrivate: false))
+        let spoken = ConPawsComplicationSpeech.summary(
+          card, strings: strings, locale: locale, redacted: redacted, stale: nil)
+        #expect(spoken == ConPawsComplicationSpeech.status(status))
+      }
+    }
+  }
+
+  @Test func shortenedPlanKeepsKnownPicksAndStopsAtTheLastKnownEnd() {
+    let start = FaceFixture.local(21, 16)
+    let end = FaceFixture.local(21, 17)
+    let now = FaceFixture.local(21, 15)
+    let event = FaceFixture.event("Talk", from: start, until: end)
+    var snapshot = FaceFixture.snapshot([FaceFixture.convention([event])], generatedAt: now)
+    snapshot.savedPlanTruncated = true
+    let before = ConPawsComplicationProjection(snapshot: snapshot, now: now)
+    #expect(before.nextEvent == event)
+    #expect(ConPawsComplicationProjection(snapshot: snapshot, now: start).activeEvent == event)
+    #expect(ConPawsComplicationTimeline.plan(snapshot: snapshot, now: now).contains { $0.date == end })
+    let after = ConPawsComplicationProjection(snapshot: snapshot, now: end)
+    #expect(after.status(strings: strings)?.title == "Partial plan")
+    #expect(after.isStale)
+    #expect(Face.inline(after, strings: strings, locale: locale, redacted: false).symbol == Face.staleSymbol)
   }
 
   // MARK: Circular
@@ -225,7 +280,7 @@ struct ComplicationFaceTests {
     #expect(Face.bezel(countdown, strings: strings, redacted: true) == .init(text: "FurCon", isPrivate: false))
     let status = FaceFixture.projection([], at: FaceFixture.local(21, 12))
     #expect(
-      Face.bezel(status, strings: strings, redacted: true) == .init(text: "Add panels on iPhone", isPrivate: false)
+      Face.bezel(status, strings: strings, redacted: true) == .init(text: "No panels picked", isPrivate: false)
     )
   }
 
@@ -369,14 +424,13 @@ struct ComplicationFaceTests {
     )
   }
 
-  /// A status heading runs to 32 characters in German, so the two long ones
-  /// fall back to a few words when the slot cannot hold them.
+  /// Longer status headings fall back to a few words when the slot is narrow.
   @Test func inlineStatusIsItsTitleThenAShortLineAndAStalePlanSwapsTheSymbol() {
     let now = FaceFixture.local(21, 12)
     let fresh = FaceFixture.projection([], at: now)
     #expect(
       Face.inline(fresh, strings: strings, locale: locale, redacted: false)
-        == .init(symbol: nil, lines: ["Add panels on iPhone", "No panels yet"])
+        == .init(symbol: nil, lines: ["No panels picked", "No panels yet"])
     )
     let finished = FaceFixture.projection([FaceFixture.artJam], at: FaceFixture.local(21, 15))
     #expect(

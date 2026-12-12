@@ -27,17 +27,19 @@ name: Native navigation and convention action smoke
       - tapOn: "Add convention"
       - assertVisible: "Add sample conventions"
       - tapOn: "Add sample conventions"
-- assertVisible: ".*ConPaws Preview Con.*"
+- extendedWaitUntil:
+    visible: ".*ConPaws Preview Con.*"
+    timeout: 60000
+- runFlow: navigate-back.yaml
+
+# A returning device can have only past samples. Reveal them without
+# modifying any saved conventions.
 - runFlow:
     when:
-      platform: Android
+      visible: "Show archived conventions"
     commands:
-      - back
-- runFlow:
-    when:
-      platform: iOS
-    commands:
-      - tapOn: "Back"
+      - tapOn: "Show archived conventions"
+      - assertVisible: ".*ConPaws Preview Con.*"
 
 # The native row menu must expose Edit and Delete. Cancel must leave the
 # convention visible, including after opening and closing the edit form.
@@ -62,9 +64,33 @@ name: Native navigation and convention action smoke
 - tapOn: "Create convention"
 - assertVisible:
     id: convention-name-input
+# Picking a zone before typing must still protect the draft. iOS initially
+# keeps the picker under Advanced. Use any zone other than the device default.
+- runFlow:
+    when:
+      notVisible:
+        id: time-zone-picker
+    commands:
+      - tapOn: "Advanced"
+- tapOn:
+    id: time-zone-picker
+- tapOn:
+    id: "time-zone-option-.*"
+    selected: false
+- tapOn: "Cancel"
+- assertVisible: "Discard changes?"
+- tapOn: "Discard"
+- tapOn: "Add convention"
+- tapOn: "Create convention"
+# SwiftUI exposes the whole row under this ID. Its lower line is editable.
 - tapOn:
     id: convention-name-input
+    point: "50%,68%"
 - inputText: "Wolf Test Draft"
+- assertVisible: "Wolf Test Draft"
+- assertVisible:
+    text: "Add"
+    enabled: true
 - tapOn: "Cancel"
 - assertVisible: "Discard changes?"
 - tapOn: "Keep Editing"
@@ -85,6 +111,11 @@ name: Native navigation and convention action smoke
     when:
       platform: iOS
     commands:
+      # Refocus after Keep Editing. Discarding a focused SwiftUI form row
+      # previously terminated the app on iPhone.
+      - tapOn:
+          id: convention-name-input
+          point: "50%,68%"
       - tapOn: "Cancel"
       - assertVisible: "Discard changes?"
       - tapOn: "Discard"
@@ -98,15 +129,40 @@ name: Native navigation and convention action smoke
 - assertVisible: "System"
 - assertVisible: "Light"
 - assertVisible: "Dark"
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - back
-- runFlow:
-    when:
-      platform: iOS
-    commands:
-      - tapOn: "Back"
+- runFlow: navigate-back.yaml
+- assertVisible:
+    id: haptics-switch
 - tapOn: "Schedule"
-- assertVisible: "Schedule"
+# A tab label alone is visible even when its screen never opened. Sample
+# dates persist across runs, so exercise both the plan and caught-up routes.
+- extendedWaitUntil:
+    visible: ".*ConPaws Preview Con.*"
+    timeout: 15000
+- runFlow:
+    when:
+      notVisible: "View convention"
+    file: open-saved-event.yaml
+    env:
+      EVENT_INDEX: 0
+# A second saved event exercises the other pane on a wide screen. Only
+# one event may remain near the end of the sample convention.
+- runFlow:
+    when:
+      visible:
+        id: "schedule-event-conpaws-preview-event-.*"
+        index: 1
+    file: open-saved-event.yaml
+    env:
+      EVENT_INDEX: 1
+- runFlow:
+    when:
+      visible: "View convention"
+    commands:
+      - tapOn: "View convention"
+      - extendedWaitUntil:
+          visible:
+            id: browse-drop-ins
+          timeout: 15000
+      - assertVisible: ".*ConPaws Preview Con.*"
+      - tapOn: "Schedule"
+      - assertVisible: "View convention"

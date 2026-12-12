@@ -5,14 +5,16 @@ import {
   type EventSheetConflict,
   EventSheetContent,
 } from "@/components/convention-detail/EventActionSheet";
-import * as conventionsRepo from "@/db/repositories/conventions";
-import * as eventsRepo from "@/db/repositories/events";
 import { useEventScheduleMutations } from "@/hooks/useEventScheduleMutations";
 import { useTrackedEvent } from "@/hooks/useTrackedEvent";
 import {
   compareCandidates,
   overlapMinutesBetween,
 } from "@/lib/compare-candidates";
+import {
+  conventionEventsQueryOptions,
+  conventionQueryOptions,
+} from "@/lib/convention-queries";
 import { useHour12 } from "@/lib/device-clock";
 import { displayTimeZone } from "@/lib/display-time-zone";
 import { plannedEvent } from "@/lib/drop-in-visit";
@@ -30,17 +32,11 @@ export default function EventSheetRoute() {
   }>();
   const hour12 = useHour12();
 
-  const { data: convention } = useQuery({
-    queryKey: ["convention", id],
-    queryFn: () => conventionsRepo.getById(id ?? ""),
-    enabled: !!id,
-  });
+  const { data: convention } = useQuery(conventionQueryOptions(id));
 
-  const { data: events = [], isSuccess } = useQuery({
-    queryKey: ["events", id],
-    queryFn: () => eventsRepo.getByConventionId(id ?? ""),
-    enabled: !!id,
-  });
+  const { data: events = [], isSuccess } = useQuery(
+    conventionEventsQueryOptions(id),
+  );
   const event = events.find((item) => item.id === eventId) ?? null;
 
   const { toggleScheduleMutation, setReminderMutation, removeVisitMutation } =

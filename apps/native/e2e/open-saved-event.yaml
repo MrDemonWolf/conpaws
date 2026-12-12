@@ -1,0 +1,13 @@
+appId: ${APP_ID}
+---
+- tapOn:
+    id: "schedule-event-conpaws-preview-event-.*"
+    index: ${EVENT_INDEX}
+- extendedWaitUntil:
+    visible:
+      id: "convention-event-conpaws-preview-event-.*"
+    timeout: 15000
+- tapOn: "Schedule"
+- assertVisible:
+    id: "schedule-event-conpaws-preview-event-.*"
+    index: ${EVENT_INDEX}

@@ -1,7 +1,6 @@
+import { CompassPaw } from "@conpaws/ui/components/compass-paw";
 import type { Metadata } from "next";
 import Link from "next/link";
-
-import { CompassPaw } from "@/components/compass-paw";
 import { NavPill, PageShell } from "@/components/page-shell";
 import { getMessages } from "@/i18n";
 import { DEFAULT_LOCALE } from "@/i18n/config";
@@ -46,7 +45,7 @@ const ELSEWHERE = (["/", "/support", "/privacy"] as const).map((href, i) => ({
 export function NotFoundPage() {
   return (
     <PageShell messages={messages} navAside={<NavPill>404</NavPill>}>
-      <section className="relative mt-8 overflow-hidden rounded-[32px] border border-primary/20 bg-[radial-gradient(ellipse_at_50%_0%,rgb(15_172_237/0.13),transparent_58%),linear-gradient(155deg,#0b1a3a,#101b32_62%,#0b1428)] px-5 py-12 text-center shadow-[0_24px_90px_rgb(0_0_0/0.2)] sm:px-12 sm:py-16">
+      <section className="relative mt-8 overflow-hidden rounded-[32px] border border-primary/20 bg-card text-card-foreground px-5 py-12 text-center shadow-sm sm:px-12 sm:py-16">
         <CompassPaw
           aria-hidden="true"
           className="-left-10 -bottom-10 absolute h-[180px] w-[180px] rotate-[-15deg] text-muted-foreground opacity-[0.06]"
@@ -81,7 +80,7 @@ export function NotFoundPage() {
 
         <Link
           href="/"
-          className="mt-8 inline-flex min-h-14 items-center justify-center rounded-xl bg-primary px-8 py-4 font-bold text-[14px] text-primary-foreground uppercase tracking-[0.14em] transition hover:shadow-[0_0_36px_rgb(15_172_237/0.35)] hover:brightness-110 active:scale-[0.99]"
+          className="mt-8 inline-flex min-h-14 items-center justify-center rounded-xl bg-primary px-8 py-4 font-bold text-[14px] text-primary-foreground uppercase tracking-[0.14em] motion-safe:transition hover:shadow-[0_0_36px_rgb(15_172_237/0.35)] hover:brightness-110 motion-safe:active:scale-[0.99]"
         >
           {messages.notFound.cta} ←
         </Link>

@@ -69,7 +69,7 @@
     "removeFromSchedule": "Usuń z mojego planu",
     "scheduleActionHint": "Aktualizuje ten panel w Twoim planie.",
     "scheduleHint": {
-      "body": "Stuknij panel, aby dodać go do planu. Zapisane panele pojawią się w zakładce Plan.",
+      "body": "Aby zapisać panel, stuknij gwiazdkę obok niego. Zapisane panele znajdziesz w zakładce „$t(schedule.title)”.",
       "dismiss": "Ukryj wskazówkę"
     },
     "scheduleAddedAnnouncement": "{{event}} dodano do Twojego planu.",
@@ -98,17 +98,17 @@
       "dateLabel": "Data *",
       "startLabel": "Początek *",
       "endLabel": "Koniec",
-      "endAccessibility": "Czas zakończenia, opcjonalny, format 24-godzinny HH:mm",
+      "endAccessibility": "Czas zakończenia, opcjonalny",
       "roomLabel": "Sala",
       "roomPlaceholder": "Opcjonalnie",
       "roomAccessibility": "Sala wydarzenia, opcjonalna",
-      "timeZoneHelp": "Data i godziny używają strefy {{timeZone}}. Czas zakończenia przypada tego samego dnia.",
+      "timeZoneHelp": "Data i godziny używają strefy {{timeZone}}. Aby wydarzenie zakończyło się następnego dnia, wybierz godzinę zakończenia wcześniejszą niż godzina rozpoczęcia.",
       "savedAnnouncement": "{{event}} dodano do Twojego planu.",
       "errors": {
         "title": "Tytuł jest wymagany.",
         "startTimeZone": "Ten czas rozpoczęcia nie istnieje w strefie czasowej konwentu.",
         "endTimeZone": "Ten czas zakończenia nie istnieje w strefie czasowej konwentu.",
-        "order": "Czas zakończenia musi być późniejszy niż rozpoczęcia tego samego dnia.",
+        "order": "Czas zakończenia musi być późniejszy niż czas rozpoczęcia.",
         "save": "Nie udało się zapisać wydarzenia. Inne wydarzenia nie zostały zmienione."
       }
     },
@@ -156,7 +156,10 @@
     "browse": {
       "allDays": "Wszystkie",
       "allDaysAccessibility": "Wszystkie dni, {{count}} dni",
+      "allDaysAccessibility_one": "Wszystkie dni, {{count}} dzień",
       "dayAccessibility": "{{day}}, {{count}} paneli",
+      "dayAccessibility_one": "{{day}}, {{count}} panel",
+      "dayAccessibility_few": "{{day}}, {{count}} panele",
       "allTimes": "Wszystkie godziny",
       "slotAccessibility": "Panele między {{start}} a {{end}}",
       "headingSlot": "{{start}}–{{end}}",
@@ -195,11 +198,11 @@
     "plan": {
       "until": "Do {{time}}",
       "gap": {
-        "free": "{{minutes}} min wolnego · Czas na dojście",
-        "freeHours": "{{hours}} h wolnego · Czas na oddech",
-        "freeHoursMinutes": "{{hours}} h {{minutes}} min wolnego · Czas na oddech",
-        "backToBack": "Jeden po drugim · Sprawdź następną salę",
-        "overlap": "{{minutes}} min nakładania · Wybierz, co Ci pasuje"
+        "free": "{{minutes}} min wolnego",
+        "freeHours": "{{hours}} h wolnego",
+        "freeHoursMinutes": "{{hours}} h {{minutes}} min wolnego",
+        "backToBack": "Jeden po drugim",
+        "overlap": "{{minutes}} min nakładania"
       },
       "status": {
         "now": "Teraz",
@@ -322,6 +325,7 @@
   },
   "home": {
     "title": "Konwenty",
+    "shortTitle": "Start",
     "addConvention": "Dodaj Konwent",
     "empty": {
       "title": "Brak konwentów",
@@ -465,8 +469,8 @@
     "eventFound": "{{count}} wydarzenie gotowe do zaimportowania",
     "eventsFound": "Wydarzeń gotowych do zaimportowania: {{count}}",
     "feedSource": {
-      "sched": "Sched feed",
-      "generic": "Calendar feed"
+      "sched": "Kalendarz Sched",
+      "generic": "Źródło kalendarza"
     },
     "cancellation": "Organizator odwołał {{count}} wydarzenie",
     "cancellations": "Organizator odwołał wydarzeń: {{count}}",
@@ -550,7 +554,7 @@
       "plus": {},
       "next": "Dalej",
       "practiceNote": "Wypróbuj tutaj. Ten przykład nie zmieni twoich konwentów.",
-      "viewsNote": "Program pokazuje program. Mój plan zawiera twoje wybory. Teraz pokazuje trwające i najbliższe wydarzenia.",
+      "viewsNote": "W widoku „Program” znajdziesz wszystkie wydarzenia, a w widoku „Mój plan” te zapisane. „Teraz” pokazuje, co trwa i co zacznie się wkrótce.",
       "emptyPlan": "Jeszcze nic nie planujesz. Otwórz Program i dotknij gwiazdki."
     },
     "getStarted": {
@@ -718,11 +722,13 @@
       "support": "Pomoc",
       "helpCenter": "Centrum pomocy",
       "email": "E-mail",
-      "copyright": "ConPaws by MrDemonWolf, Inc."
+      "copyright": "ConPaws od MrDemonWolf, Inc."
     },
     "licenses": {
       "detailsTitle": "Szczegóły licencji",
-      "packageCount": "Pakiety: {{count}}",
+      "packageCount": "{{count}} pakietów",
+      "packageCount_one": "{{count}} pakiet",
+      "packageCount_few": "{{count}} pakiety",
       "searchPlaceholder": "Szukaj pakietów lub licencji",
       "noResultsTitle": "Nie znaleziono licencji",
       "noResultsDescription": "Spróbuj użyć innej nazwy pakietu lub licencji.",
@@ -895,6 +901,7 @@
       "offlineAvailable": "Dostępne offline po pobraniu"
     },
     "providedByStaff": "Dodane przez zespół ConPaws",
+    "listedByConvention": "Dodane przez organizatorów konwentu",
     "officialSite": "Oficjalna strona",
     "claimListing": "Organizujesz ten konwent? Przejmij wpis",
     "officialSiteHint": "Otwiera stronę konwentu",

@@ -1,3 +1,11 @@
+//
+//  TapResultTests.swift
+//  ConPaws
+//
+//  Created by Nathanial Henniges on 2026-11-23.
+//  Copyright © 2026 MrDemonWolf, Inc. All rights reserved.
+//
+
 import Foundation
 import Testing
 @testable import ConPawsShared
@@ -90,6 +98,85 @@ struct TapResultTests {
     snapshot = withWithdrawn(snapshot, "cancelled")
     #expect(tap.result(shown: snapshot, receipts: snapshot) == nil)
     #expect(tap.result(shown: self.snapshot(saved: [], handled: [:]), receipts: snapshot) == .landed)
+  }
+
+  @Test func aWithdrawalAgingOutAtLocalMidnightCannotConfirmAnOfflineRemoval() throws {
+    // 23:50 to 00:20 in Tokyo, still the same UTC day. The phone omits
+    // yesterday's ended withdrawals even if they are still saved.
+    let tap = command(.remove, event: "cancelled", id: "tap", sentAt: now.addingTimeInterval(-1_800))
+    let waiting = table(tap)
+    let stored = try JSONEncoder().encode(snapshot(saved: [], handled: [:], zone: "Asia/Tokyo"))
+    let shown = try JSONDecoder().decode(ConPawsSnapshot.self, from: stored)
+    #expect(!tap.isSettled(by: shown))
+    #expect(ConPawsPendingCommands.settling(waiting, by: shown, at: now).pending == waiting)
+
+    let failed = snapshot(saved: [], handled: ["tap": .failed], zone: "Asia/Tokyo")
+    #expect(tap.result(shown: failed, receipts: failed) == .declined(.failed))
+    let older = snapshot(saved: [], handled: ["tap": .superseded])
+    let replay = ConPawsPendingCommands.settling(waiting, byReceiptsIn: older, shown: shown)
+    #expect(replay.results == ["cancelled": .declined(.changedOnIphone)])
+
+    let applied = snapshot(saved: [], handled: ["tap": .applied], zone: "Asia/Tokyo")
+    #expect(tap.result(shown: applied, receipts: applied) == .acknowledged)
+    let offered = snapshot(saved: [], handled: [:], options: ["cancelled"], zone: "Asia/Tokyo")
+    #expect(tap.result(shown: offered, receipts: offered) == .landed)
+    let sameDay = snapshot(saved: [], handled: [:])
+    #expect(tap.result(shown: sameDay, receipts: sameDay) == .landed)
+  }
+
+  @Test func droppingAnEndedConventionCannotConfirmARemoval() {
+    let tap = ConPawsWatchCommand(action: .remove, eventID: "panel", conventionID: "ended",
+      sentAt: now, id: "tap")
+    let shown = snapshot(saved: [], handled: [:])
+    #expect(!tap.isSettled(by: shown))
+    let failed = snapshot(saved: [], handled: ["tap": .failed])
+    #expect(tap.result(shown: failed, receipts: failed) == .declined(.failed))
+  }
+
+  @Test func aTruncatedPlanCannotConfirmRemovalByOmissionEvenAfterRelaunch() throws {
+    let raw = #"{"schemaVersion":2,"generatedAtMs":100,"localeIdentifier":"en","conventions":[],"savedPlanTruncated":true}"#
+    let incoming = try JSONDecoder().decode(ConPawsSnapshot.self, from: Data(raw.utf8))
+    let stored = try JSONEncoder().encode(incoming.filteringInvalidRecords())
+    let partial = try JSONDecoder().decode(ConPawsSnapshot.self, from: stored)
+    let remove = command(.remove, event: "panel", id: "tap")
+    let waiting = table(remove)
+    #expect(partial.savedPlanTruncated == true)
+    #expect(!remove.isSettled(by: .empty))
+    #expect(!remove.isSettled(by: partial))
+    let settlement = ConPawsPendingCommands.settling(waiting, by: partial, at: now)
+    #expect(settlement.pending == waiting)
+    #expect(settlement.results.isEmpty)
+
+    let older = snapshot(saved: [], handled: ["tap": .failed])
+    let rejected = ConPawsPendingCommands.settling(waiting, byReceiptsIn: older, shown: partial)
+    #expect(rejected.pending.isEmpty)
+    #expect(rejected.results == ["panel": .declined(.failed)])
+    let full = snapshot(saved: [], handled: [:])
+    #expect(remove.result(shown: full, receipts: full) == .landed)
+  }
+
+  @Test func aReceiptWithoutVisibleStateEndsTheWaitSilently() {
+    var partial = snapshot(saved: [], handled: ["a": .applied, "b": .unchanged, "c": .superseded])
+    partial.savedPlanTruncated = true
+    let actions = table(command(.remove, event: "one", id: "a"), command(.save, event: "two", id: "b"))
+    let handled = ConPawsPendingCommands.settling(actions, by: partial, at: now)
+    #expect(handled.pending.isEmpty)
+    #expect(handled.results == ["one": .acknowledged, "two": .acknowledged])
+    #expect(ConPawsWatchTapLog.haptic(for: handled.results.values) == nil)
+    #expect(ConPawsWatchTapLog.announcedDecline(in: handled.results) == nil)
+    let declined = command(.remove, event: "three", id: "c")
+    #expect(declined.result(shown: partial, receipts: partial) == .declined(.changedOnIphone))
+  }
+
+  @Test func aPartialPlanStillSettlesRowsItExplicitlyShows() {
+    var partial = snapshot(saved: ["saved", ""], handled: [:], options: ["option"])
+    partial = withWithdrawn(partial, "withdrawn").filteringInvalidRecords()
+    #expect(partial.savedPlanTruncated == true)
+    let actions = table(command(.save, event: "saved", id: "a"),
+      command(.remove, event: "option", id: "b"), command(.remove, event: "withdrawn", id: "c"))
+    let result = ConPawsPendingCommands.settling(actions, by: partial, at: now)
+    #expect(result.results == ["saved": .landed, "option": .landed])
+    #expect(Set(result.pending.keys) == ["withdrawn"])
   }
 
   // MARK: Settling the pending table
@@ -241,7 +328,9 @@ struct TapResultTests {
 
   private func snapshot(
     saved: [String],
-    handled: [String: ConPawsWatchCommandOutcome]
+    handled: [String: ConPawsWatchCommandOutcome],
+    options: [String]? = nil,
+    zone: String = "UTC"
   ) -> ConPawsSnapshot {
     ConPawsSnapshot(
       schemaVersion: 2,
@@ -253,10 +342,10 @@ struct TapResultTests {
           name: "Convention",
           startAtMs: now.addingTimeInterval(-86_400).timeIntervalSince1970 * 1_000,
           endAtMs: now.addingTimeInterval(86_400).timeIntervalSince1970 * 1_000,
-          timeZoneIdentifier: "UTC",
+          timeZoneIdentifier: zone,
           dateRangeLabel: "",
           events: saved.map(event),
-          options: nil
+          options: options?.map(event)
         ),
       ],
       handledCommandIds: handled.isEmpty ? nil : handled.keys.sorted(),
@@ -274,7 +363,7 @@ struct TapResultTests {
         ConPawsConventionSnapshot(
           id: convention.id, name: convention.name, startAtMs: convention.startAtMs,
           endAtMs: convention.endAtMs, timeZoneIdentifier: convention.timeZoneIdentifier,
-          dateRangeLabel: convention.dateRangeLabel, events: convention.events, options: nil,
+          dateRangeLabel: convention.dateRangeLabel, events: convention.events, options: convention.options,
           withdrawn: [ConPawsWithdrawnEvent(event: event(eventID), status: .cancelled)]
         ),
       ],

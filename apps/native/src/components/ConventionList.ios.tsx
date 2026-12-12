@@ -17,9 +17,11 @@ import {
   buttonStyle,
   contentShape,
   disabled,
+  fixedSize,
   font,
   foregroundStyle,
   frame,
+  lineLimit,
   listRowInsets,
   listStyle,
   padding,
@@ -120,7 +122,14 @@ export function ConventionList<T extends { id: string }>({
                 contentShape(shapes.rectangle()),
               ]}
             >
-              <VStack alignment="leading" spacing={3}>
+              <VStack
+                alignment="leading"
+                spacing={3}
+                modifiers={[
+                  lineLimit(),
+                  fixedSize({ horizontal: false, vertical: true }),
+                ]}
+              >
                 <Text
                   modifiers={[font({ textStyle: "body", weight: "semibold" })]}
                 >

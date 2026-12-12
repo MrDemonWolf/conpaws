@@ -1,7 +1,15 @@
+//
+//  ConPawsComplicationTimeline.swift
+//  ConPaws
+//
+//  Created by Nathanial Henniges on 2026-11-20.
+//  Copyright © 2026 MrDemonWolf, Inc. All rights reserved.
+//
+
 import Foundation
 
-/// What the Watch complication shows at one moment, resolved from the snapshot
-/// the phone last sent. Foundation-only, so swift-tests can cover it; the views
+/// What the Watch complication shows at one moment, resolved from the latest
+/// saved snapshot. Foundation-only, so swift-tests can cover it; the views
 /// that draw each state stay in targets/watch-widget.
 struct ConPawsComplicationProjection {
   enum State {
@@ -9,17 +17,20 @@ struct ConPawsComplicationProjection {
     case leave(ConPawsEventSnapshot?, ConPawsEventSnapshot, ConPawsConventionSnapshot)
     case next(ConPawsEventSnapshot?, ConPawsEventSnapshot, ConPawsConventionSnapshot)
     case current(ConPawsEventSnapshot, ConPawsConventionSnapshot)
+    /// No retained picks remain. A shortened phone transfer cannot tell us
+    /// whether the rest of the plan is empty, finished or even on this Watch.
+    case incomplete
     case finished(ConPawsConventionSnapshot)
     case noPicks(ConPawsConventionSnapshot)
     /// Every saved convention is over, and the resolver fell back to the
-    /// one that ended last. "No more panels today" and "Add panels on
-    /// iPhone" were wrong on every day after it.
+    /// one that ended last.
     case ended(ConPawsConventionSnapshot)
     case noConvention
   }
 
   let now: Date
   let resolved: ConPawsScheduleState
+  private let partialPhonePlan: Bool
   /// When the snapshot turns stale for the card shown at `now`; nil when it
   /// never does. A countdown waits a week, the plan's cards half an hour.
   let staleDate: Date?
@@ -33,7 +44,7 @@ struct ConPawsComplicationProjection {
   var state: State {
     switch resolved {
     case .noConvention:
-      .noConvention
+      partialPhonePlan ? .incomplete : .noConvention
     case .countdown(let convention):
       .comingUp(convention)
     case .next(let convention, let current, let upcoming):
@@ -42,6 +53,8 @@ struct ConPawsComplicationProjection {
         : .next(current, upcoming, convention)
     case .currentOnly(let convention, let event):
       .current(event, convention)
+    case .finished where partialPhonePlan, .noPicks where partialPhonePlan:
+      .incomplete
     case .finished(let convention):
       convention.hasPassed(at: now) ? .ended(convention) : .finished(convention)
     case .noPicks(let convention):
@@ -59,14 +72,16 @@ struct ConPawsComplicationProjection {
   /// countdown; nil for the rest.
   func status(strings: ConPawsStrings) -> Status? {
     switch state {
+    case .incomplete:
+      Status(title: strings.complication.partialPlan, detail: strings.openOnIphone)
     case .finished:
       Status(title: strings.finishedComplication, detail: strings.finishedTitle)
     case .noPicks:
-      Status(title: strings.noPicksComplication, detail: strings.noPicksTitle)
+      Status(title: strings.noPicksTitle, detail: strings.noConventionTitle)
     case .ended:
       Status(title: strings.nothingUpcomingTitle, detail: strings.nothingUpcomingMessage)
     case .noConvention:
-      Status(title: strings.noConventionComplication, detail: strings.openOnIphone)
+      Status(title: strings.noConventionComplication, detail: strings.noConventionTitle)
     case .comingUp, .leave, .next, .current:
       nil
     }
@@ -78,7 +93,7 @@ struct ConPawsComplicationProjection {
     switch state {
     case .comingUp(let convention): convention.startDate
     case .leave(_, let upcoming, _): upcoming.startDate
-    case .next, .current, .finished, .noPicks, .ended, .noConvention: nil
+    case .next, .current, .finished, .noPicks, .ended, .noConvention, .incomplete: nil
     }
   }
 
@@ -139,7 +154,7 @@ struct ConPawsComplicationProjection {
       }
     case .current(let event, _):
       candidates.append(ConPawsScheduleResolver.effectiveEnd(of: event))
-    case .finished, .noPicks, .ended, .noConvention:
+    case .finished, .noPicks, .ended, .noConvention, .incomplete:
       break
     }
     // Which convention the card follows can change wherever any of them
@@ -157,6 +172,7 @@ struct ConPawsComplicationProjection {
 
   init(snapshot: ConPawsSnapshot, now: Date) {
     self.now = now
+    partialPhonePlan = snapshot.hasPartialPhonePlan
     conventions = snapshot.conventions
     resolved = ConPawsScheduleResolver.resolve(
       snapshot: snapshot,

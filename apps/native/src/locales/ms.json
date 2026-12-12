@@ -8,7 +8,7 @@
     "delete": "Padam",
     "archive": "Arkibkan",
     "unarchive": "Keluarkan dari arkib",
-    "edit": "Edit",
+    "edit": "Sunting",
     "done": "Selesai",
     "loading": "Memuatkan...",
     "error": "Ada masalah berlaku",
@@ -69,7 +69,7 @@
     "removeFromSchedule": "Keluarkan daripada pelan saya",
     "scheduleActionHint": "Mengemas kini panel ini dalam pelan anda.",
     "scheduleHint": {
-      "body": "Ketik panel untuk menambahnya ke pelan anda. Panel yang disimpan muncul dalam tab Pelan.",
+      "body": "Ketik bintang di sebelah panel untuk menyimpannya. Panel yang disimpan dipaparkan dalam tab $t(schedule.title).",
       "dismiss": "Tutup petua"
     },
     "scheduleAddedAnnouncement": "{{event}} ditambah ke pelan anda.",
@@ -98,17 +98,17 @@
       "dateLabel": "Tarikh *",
       "startLabel": "Mula *",
       "endLabel": "Tamat",
-      "endAccessibility": "Waktu tamat, pilihan, format 24 jam HH:mm",
+      "endAccessibility": "Waktu tamat, pilihan",
       "roomLabel": "Bilik",
       "roomPlaceholder": "Pilihan",
       "roomAccessibility": "Bilik acara, pilihan",
-      "timeZoneHelp": "Tarikh dan waktu menggunakan {{timeZone}}. Waktu tamat adalah pada tarikh yang sama.",
+      "timeZoneHelp": "Tarikh dan waktu menggunakan {{timeZone}}. Untuk tamat pada hari berikutnya, pilih waktu tamat yang lebih awal daripada waktu mula.",
       "savedAnnouncement": "{{event}} ditambah ke pelan anda.",
       "errors": {
         "title": "Tajuk diperlukan.",
         "startTimeZone": "Waktu mula itu tidak wujud dalam zon waktu konvensyen.",
         "endTimeZone": "Waktu tamat itu tidak wujud dalam zon waktu konvensyen.",
-        "order": "Waktu tamat mesti lebih lewat daripada waktu mula pada tarikh yang sama.",
+        "order": "Waktu tamat mesti lebih lewat daripada waktu mula.",
         "save": "Acara tidak dapat disimpan. Acara anda yang lain tidak diubah."
       }
     },
@@ -152,7 +152,9 @@
     "browse": {
       "allDays": "Semua",
       "allDaysAccessibility": "Semua hari, {{count}} hari",
+      "allDaysAccessibility_one": "Semua hari, {{count}} hari",
       "dayAccessibility": "{{day}}, {{count}} panel",
+      "dayAccessibility_one": "{{day}}, {{count}} panel",
       "allTimes": "Semua masa",
       "slotAccessibility": "Panel antara {{start}} dan {{end}}",
       "headingSlot": "{{start}}–{{end}}",
@@ -190,11 +192,11 @@
     "plan": {
       "until": "Hingga {{time}}",
       "gap": {
-        "free": "{{minutes}} min lapang · Masa untuk bergerak",
-        "freeHours": "{{hours}} j lapang · Masa untuk berehat",
-        "freeHoursMinutes": "{{hours}} j {{minutes}} min lapang · Masa untuk berehat",
-        "backToBack": "Berturut-turut · Semak bilik seterusnya",
-        "overlap": "Bertindih {{minutes}} min · Pilih yang sesuai"
+        "free": "{{minutes}} min lapang",
+        "freeHours": "{{hours}} j lapang",
+        "freeHoursMinutes": "{{hours}} j {{minutes}} min lapang",
+        "backToBack": "Berturut-turut",
+        "overlap": "Bertindih {{minutes}} min"
       },
       "status": {
         "now": "Sekarang",
@@ -312,6 +314,7 @@
   },
   "home": {
     "title": "Konvensyen",
+    "shortTitle": "Utama",
     "addConvention": "Tambah Konvensyen",
     "empty": {
       "title": "Belum ada konvensyen",
@@ -455,8 +458,8 @@
     "eventFound": "{{count}} acara sedia diimport",
     "eventsFound": "{{count}} acara sedia diimport",
     "feedSource": {
-      "sched": "Sched feed",
-      "generic": "Calendar feed"
+      "sched": "Kalendar Sched",
+      "generic": "Suapan kalendar"
     },
     "cancellation": "{{count}} acara dibatalkan oleh konvensyen",
     "cancellations": "{{count}} acara dibatalkan oleh konvensyen",
@@ -548,7 +551,7 @@
       "subtitle": "Menyimpan acara dan menetapkan peringatan ialah pilihan yang berasingan.",
       "importSchedule": "Import jadual",
       "exploreFirst": "Teroka dahulu",
-      "localPrivacy": "Tiada akaun diperlukan. Data anda kekal setempat.",
+      "localPrivacy": "Akaun tidak diperlukan. Data anda kekal pada peranti anda.",
       "find": "Cari konvensyen saya",
       "example": "Contoh acara",
       "sampleOnly": "Contoh sahaja. Tiada pemberitahuan akan dihantar.",
@@ -704,11 +707,12 @@
       "support": "Sokongan",
       "helpCenter": "Pusat Bantuan",
       "email": "E-mel",
-      "copyright": "ConPaws by MrDemonWolf, Inc."
+      "copyright": "ConPaws oleh MrDemonWolf, Inc."
     },
     "licenses": {
       "detailsTitle": "Butiran Lesen",
       "packageCount": "{{count}} pakej",
+      "packageCount_one": "{{count}} pakej",
       "searchPlaceholder": "Cari pakej atau lesen",
       "noResultsTitle": "Tiada lesen ditemui",
       "noResultsDescription": "Cuba nama pakej atau lesen lain.",
@@ -879,6 +883,7 @@
       "offlineAvailable": "Tersedia di luar talian selepas dimuat turun"
     },
     "providedByStaff": "Disediakan oleh kakitangan ConPaws",
+    "listedByConvention": "Disenaraikan oleh penganjur konvensyen",
     "officialSite": "Laman rasmi",
     "claimListing": "Anda mengendalikan kon ini? Tuntut penyenaraian",
     "officialSiteHint": "Membuka laman web konvensyen",

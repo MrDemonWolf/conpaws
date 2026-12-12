@@ -19,6 +19,11 @@ export const LAUNCH: LaunchConfig = {
   maintenanceMessage: env.NEXT_PUBLIC_MAINTENANCE_MESSAGE,
 };
 
+export const pausedMode =
+  LAUNCH.mode === "maintenance" || LAUNCH.mode === "coming-soon"
+    ? LAUNCH.mode
+    : null;
+
 export function validateLaunch(config: LaunchConfig = LAUNCH) {
   if (config.mode === "coming-soon" && !config.countdownAt) {
     throw new Error(

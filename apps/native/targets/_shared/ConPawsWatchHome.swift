@@ -1,3 +1,11 @@
+//
+//  ConPawsWatchHome.swift
+//  ConPaws
+//
+//  Created by Nathanial Henniges on 2026-11-23.
+//  Copyright © 2026 MrDemonWolf, Inc. All rights reserved.
+//
+
 import Foundation
 
 // What the Watch app's Home and Today screens show, and where it can push.
@@ -12,6 +20,16 @@ import Foundation
 /// -- with it, at the exact moment that screen mattered. The convention id
 /// travels with the event id so the lookup is exact.
 enum WatchRoute: Hashable, Sendable {
+  case conventions
+  case phone(String)
+  case catalog
+  case download(String)
+  case program(String)
+  case session(downloadID: String, eventID: String)
+  /// A saved item opened from My plan returns there when it is removed.
+  /// All events uses .session, so an unsaved event can still be viewed.
+  case downloadEvent(downloadID: String, eventID: String)
+  case phoneEvent(conventionID: String, eventID: String)
   case today
   case event(conventionID: String, eventID: String)
   /// An unsaved panel from "Other options this hour". Kept when the panel is
@@ -42,11 +60,26 @@ extension WatchRoute {
   /// show. An option's screen stays while the panel is either offered or
   /// saved, so adding it from there keeps the reader on it. Either stays,
   /// marked, while the panel is saved but withdrawn by the convention.
-  static func pruned(_ path: [WatchRoute], against snapshot: ConPawsSnapshot) -> [WatchRoute] {
-    path.filter { route in
+  static func pruned(
+    _ path: [WatchRoute], against snapshot: ConPawsSnapshot,
+    phone: ConPawsSnapshot? = nil, library: WatchLibrary = WatchLibrary()
+  ) -> [WatchRoute] {
+    let synced = phone ?? snapshot
+    return path.filter { route in
       switch route {
-      case .today:
+      case .today, .conventions, .catalog:
         true
+      case .phone(let id):
+        synced.conventions.contains { $0.id == id }
+      case .phoneEvent(let id, let eventID):
+        synced.event(id: eventID, in: id) != nil || synced.withdrawnEvent(id: eventID, in: id) != nil
+      case .downloadEvent(let id, let eventID):
+        library.downloads.contains { download in
+          download.id == id && (download.convention.events.contains { $0.id == eventID }
+            || download.convention.withdrawn?.contains { $0.id == eventID } == true)
+        }
+      case .download(let id), .program(let id), .session(let id, _):
+        library.downloads.contains { $0.id == id }
       case .event(let conventionID, let eventID):
         snapshot.event(id: eventID, in: conventionID) != nil
           || snapshot.withdrawnEvent(id: eventID, in: conventionID) != nil
@@ -59,6 +92,12 @@ extension WatchRoute {
   }
 }
 
+extension ConPawsSnapshot {
+  /// A first launch also marks removals as unconfirmed, but no phone has sent
+  /// a plan yet. Only show the warning for a real, shortened transfer.
+  var hasPartialPhonePlan: Bool { generatedAtMs > 0 && savedPlanTruncated == true }
+}
+
 /// The Home and Today screens' panels at one moment, projected once per tick
 /// so every section reads the same answer.
 struct WatchScheduleProjection {
@@ -67,6 +106,7 @@ struct WatchScheduleProjection {
 
   let now: Date
   let state: ConPawsScheduleState
+  let hasPartialPhonePlan: Bool
   /// Up to `laterLimit` saved events after Up Next, soonest first.
   let laterEvents: [ConPawsEventSnapshot]
   /// Every saved event starting today in the convention's time zone, the ones
@@ -95,6 +135,7 @@ struct WatchScheduleProjection {
     )
     self.now = now
     self.state = state
+    hasPartialPhonePlan = snapshot.hasPartialPhonePlan
 
     guard let convention = state.convention else {
       laterEvents = []
@@ -113,6 +154,61 @@ struct WatchScheduleProjection {
     // another zone belongs to that convention's evening.
     let calendar = convention.calendar
     todayEvents = sorted.filter { calendar.isDate($0.startDate, inSameDayAs: now) }
+  }
+}
+
+/// Home redraws every minute, so it can show the minutes left alongside
+/// whole hours. Both the clock and VoiceOver use that same rounded wait.
+struct WatchEventCountdown {
+  let count: ConPawsComplicationFace.Count
+  let remainder: String?
+  let spoken: String
+  let progress: Double
+
+  /// The circular complication stacks a trimmed unit. Home draws it beside
+  /// the number, preserving the locale's own spacing ("20 min", "20分").
+  var inlineUnit: String { String(count.text.dropFirst(count.value.count)) }
+
+  init?(from now: Date, to start: Date, timeZone: TimeZone, strings: ConPawsStrings) {
+    let seconds = start.timeIntervalSince(now)
+    guard seconds > 0 else { return nil }
+
+    // A clock dial fills once, over the last hour. It never resets when
+    // a reminder fires or another panel finishes.
+    progress = ConPawsCountdown.leaveProgress(from: now, to: start, windowMinutes: 60)
+    if seconds < 86_400 {
+      let minutes = Int((seconds / 60).rounded(.up))
+      let hours = minutes / 60
+      let partialHour = minutes % 60
+      if minutes <= 60 {
+        count = .init(value: String(minutes), format: strings.compactMinutesFormat, strings: strings)
+        remainder = nil
+        spoken = strings.minutes(minutes)
+      } else {
+        count = .init(value: String(hours), format: strings.compactHoursFormat, strings: strings)
+        remainder = partialHour > 0 ? strings.compactMinutes(partialHour) : nil
+        spoken = partialHour > 0
+          ? strings.duration(strings.hours(hours), strings.minutes(partialHour))
+          : strings.hours(hours)
+      }
+    } else {
+      // Count elapsed days in the convention's calendar. A 25-hour wait
+      // spanning two midnights is still only one day and one hour.
+      let calendar = ConPawsCalendar.convention(in: timeZone)
+      let parts = calendar.dateComponents([.day, .hour], from: now, to: start)
+      let days = parts.day ?? 0
+      let hours = parts.hour ?? 0
+      if days > 0 {
+        count = .init(value: String(days), format: strings.compactDaysFormat, strings: strings)
+        remainder = hours > 0 ? strings.compactHours(hours) : nil
+        spoken = hours > 0 ? strings.duration(strings.days(days), strings.hours(hours)) : strings.days(days)
+      } else {
+        // A fall-back day can last 25 hours.
+        count = .init(value: String(hours), format: strings.compactHoursFormat, strings: strings)
+        remainder = nil
+        spoken = strings.hours(hours)
+      }
+    }
   }
 }
 

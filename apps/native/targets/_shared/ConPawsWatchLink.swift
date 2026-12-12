@@ -1,3 +1,11 @@
+//
+//  ConPawsWatchLink.swift
+//  ConPaws
+//
+//  Created by Nathanial Henniges on 2026-11-23.
+//  Copyright © 2026 MrDemonWolf, Inc. All rights reserved.
+//
+
 import Foundation
 
 /// Where a tap on the complication opens the Watch app.
@@ -84,7 +92,7 @@ extension ConPawsComplicationProjection {
       .next(_, let event, let convention),
       .current(let event, let convention):
       .event(conventionID: convention.id, eventID: event.id)
-    case .comingUp, .finished, .noPicks, .ended, .noConvention:
+    case .comingUp, .finished, .noPicks, .ended, .noConvention, .incomplete:
       .home
     }
   }

@@ -1,3 +1,11 @@
+//
+//  ConPawsMark.swift
+//  ConPaws
+//
+//  Created by Nathanial Henniges on 2026-08-28.
+//  Copyright © 2026 MrDemonWolf, Inc. All rights reserved.
+//
+
 import SwiftUI
 
 /// The ConPaws compass-paw mark, drawn as one fillable path.

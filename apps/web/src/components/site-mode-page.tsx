@@ -1,4 +1,4 @@
-import { CompassPaw } from "@/components/compass-paw";
+import { CompassPaw } from "@conpaws/ui/components/compass-paw";
 import { Countdown } from "@/components/countdown";
 import { NavPill, PageShell } from "@/components/page-shell";
 import { LAUNCH, type LaunchConfig, type SiteMode } from "@/content/launch";
@@ -39,7 +39,7 @@ export function SiteModePage({
       messages={messages}
       navAside={<NavPill>{copy.eyebrow}</NavPill>}
     >
-      <section className="relative mx-auto my-10 grid min-h-[min(62svh,680px)] max-w-[920px] place-items-center overflow-hidden rounded-[32px] border border-primary/20 bg-[radial-gradient(ellipse_at_50%_0%,rgb(15_172_237/0.16),transparent_58%),linear-gradient(155deg,#0b1a3a,#101b32_62%,#0b1428)] px-5 py-14 text-center shadow-[0_24px_90px_rgb(0_0_0/0.22)] sm:my-14 sm:px-12 sm:py-20">
+      <section className="relative mx-auto my-10 grid min-h-[min(62svh,680px)] max-w-[920px] place-items-center overflow-hidden rounded-[32px] border border-primary/20 bg-card text-card-foreground px-5 py-14 text-center shadow-sm sm:my-14 sm:px-12 sm:py-20">
         <CompassPaw
           aria-hidden="true"
           className="pointer-events-none absolute -right-14 -bottom-16 h-[240px] w-[240px] rotate-[-18deg] text-primary opacity-[0.08] sm:-right-10 sm:-bottom-20 sm:h-[320px] sm:w-[320px]"

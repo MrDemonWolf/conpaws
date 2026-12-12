@@ -1,3 +1,11 @@
+//
+//  WatchRootView.swift
+//  ConPaws
+//
+//  Created by Nathanial Henniges on 2026-11-23.
+//  Copyright © 2026 MrDemonWolf, Inc. All rights reserved.
+//
+
 import SwiftUI
 
 /// The root screen for whichever state the schedule is in.
@@ -14,6 +22,7 @@ struct WatchRootView: View {
   let now: Date
   let isUsingSavedSchedule: Bool
   let snapshotDate: Date?
+  var downloadID: String?
 
   var body: some View {
     // Projected once per tick so every section reads the same answer.
@@ -25,12 +34,10 @@ struct WatchRootView: View {
 
     switch schedule.state {
     case .noConvention:
-      // "Open ConPaws" read oddly from inside the ConPaws watch app; these
-      // purpose-built strings say where to go instead.
       EmptyScheduleView(
-        title: strings.noScheduleTitle,
-        message: strings.noScheduleMessage,
-        systemImage: "iphone"
+        title: schedule.hasPartialPhonePlan ? strings.library.myPlan : strings.noScheduleTitle,
+        message: schedule.hasPartialPhonePlan ? strings.library.incompletePlan : strings.library.chooseHint,
+        library: strings
       )
     case .countdown(let convention):
       PreConventionView(
@@ -49,16 +56,18 @@ struct WatchRootView: View {
       // saved panels the convention withdrew: with every one withdrawn the
       // plan has nothing live, and this is the only screen left to reach them.
       let options = convention.optionsThisHour(at: now)
-      if schedule.isOverWithoutPicks {
+      if schedule.isOverWithoutPicks && !schedule.hasPartialPhonePlan {
         EmptyScheduleView(
           title: strings.nothingUpcomingTitle,
           message: strings.nothingUpcomingMessage,
-          systemImage: "checkmark.circle"
+          systemImage: "checkmark.circle",
+          library: strings
         )
       } else if options.isEmpty, !schedule.hasWithdrawnToShow {
         EmptyScheduleView(
-          title: strings.noPicksTitle,
-          message: strings.noPicksWatchMessage
+          title: downloadID != nil || schedule.hasPartialPhonePlan ? convention.name : strings.noPicksTitle,
+          message: strings.watchPlanHint(downloaded: downloadID != nil, incomplete: schedule.hasPartialPhonePlan),
+          library: strings
         )
       } else {
         NoPicksOptionsView(

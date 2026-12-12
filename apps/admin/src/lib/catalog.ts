@@ -1,5 +1,7 @@
+import { createCatalogClock } from "@conpaws/catalog/clock";
 import { z } from "zod";
 import { adminEmailAddress } from "./admin-email-address";
+import { ORG_ROLES } from "./org-roles";
 
 const isoDate = z.iso.date({
   error: "Enter a real date in YYYY-MM-DD format.",
@@ -26,14 +28,10 @@ const slug = z
 const timezone = z
   .string()
   .min(1)
-  .refine((value) => {
-    try {
-      new Intl.DateTimeFormat("en", { timeZone: value });
-      return true;
-    } catch {
-      return false;
-    }
-  }, "Choose a valid IANA time zone.");
+  .refine(
+    (value) => createCatalogClock(value) !== null,
+    "Choose a valid IANA time zone.",
+  );
 
 const httpsUrl = z.url({
   protocol: /^https$/,
@@ -114,7 +112,7 @@ export const memberInputSchema = z.object({
 /** An org team invite. Only org roles: platform roles are never granted here. */
 export const orgMemberInputSchema = z.object({
   email: adminEmailAddress,
-  orgRole: z.enum(["org_owner", "org_editor"]),
+  orgRole: z.enum(ORG_ROLES),
 });
 
 /** Shown to partners and in emails, so one plain line of text. */
@@ -134,25 +132,13 @@ export function isUniqueConstraintError(error: unknown) {
 
 export type ConventionInput = z.infer<typeof conventionInputSchema>;
 export type ScheduleEventInput = z.infer<typeof scheduleEventInputSchema>;
-export type MemberInput = z.infer<typeof memberInputSchema>;
 
 export function todayInTimezone(timezone: string, date = new Date()) {
-  let effectiveTimezone = timezone;
-  try {
-    new Intl.DateTimeFormat("en", { timeZone: effectiveTimezone });
-  } catch {
-    effectiveTimezone = "UTC";
-  }
-  const parts = new Intl.DateTimeFormat("en", {
-    timeZone: effectiveTimezone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(date);
-  const values = Object.fromEntries(
-    parts.map((part) => [part.type, part.value]),
+  const clock = createCatalogClock(timezone);
+  return (clock?.localMinute(date.getTime()) ?? date.toISOString()).slice(
+    0,
+    10,
   );
-  return `${values.year}-${values.month}-${values.day}`;
 }
 
 export interface PublicScheduleEvent {
@@ -296,19 +282,17 @@ export function getPublicationIssues(input: {
   ) {
     issues.push("Add at least one session or mark the schedule not released.");
   }
-  const clock = new Intl.DateTimeFormat("en-CA", {
-    timeZone: input.convention.timezone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  });
+  const clock = createCatalogClock(input.convention.timezone);
+  if (!clock) {
+    issues.push("Choose a valid IANA time zone.");
+    return issues;
+  }
   for (const session of input.sessions) {
     if (
-      !isValidZonedDateTime(session.startsAt, clock) ||
-      !isValidZonedDateTime(session.endsAt, clock)
+      !localMinute.safeParse(session.startsAt).success ||
+      !localMinute.safeParse(session.endsAt).success ||
+      !clock.hasMinute(session.startsAt) ||
+      !clock.hasMinute(session.endsAt)
     ) {
       issues.push(
         `“${session.title}” has a time that does not exist in ${input.convention.timezone}. Check the start and end times.`,
@@ -473,21 +457,4 @@ export function getSnapshotChanges(
 export function formString(formData: FormData, key: string) {
   const value = formData.get(key);
   return typeof value === "string" ? value.trim() : "";
-}
-
-function isValidZonedDateTime(value: string, clock: Intl.DateTimeFormat) {
-  if (!localMinute.safeParse(value).success) return false;
-  const wallTime = Date.parse(`${value}:00.000Z`);
-  const wallClockAt = (instant: number) => {
-    const parts = Object.fromEntries(
-      clock.formatToParts(instant).map((part) => [part.type, part.value]),
-    );
-    return `${parts.year?.padStart(4, "0")}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
-  };
-  // Try offsets on both sides of a clock change; repeated times are valid, skipped times are not.
-  return [-86_400_000, 0, 86_400_000].some((dayOffset) => {
-    const sample = wallTime + dayOffset;
-    const zoneOffset = Date.parse(`${wallClockAt(sample)}:00.000Z`) - sample;
-    return wallClockAt(wallTime - zoneOffset) === value;
-  });
 }

@@ -34,8 +34,8 @@
       "dates": "Dates",
       "time": "Fuseau horaire de la convention",
       "schedule": "Programme",
-      "scheduleReady_one": "{{count}} activité · Prêt à télécharger",
-      "scheduleReady_other": "{{count}} activités · Prêtes à télécharger",
+      "scheduleReady_one": "{{count}} événement · Prêt à télécharger",
+      "scheduleReady_other": "{{count}} événements · Prêts à télécharger",
       "scheduleNotYet": "Pas encore dans ConPaws",
       "source": "Source",
       "sourceValue": "Catalogue ConPaws · révision {{revision}}",
@@ -60,11 +60,12 @@
         "title": "Convention introuvable",
         "body": "Elle a peut-être été retirée du catalogue."
       },
-      "successAnnouncement": "{{name}} téléchargée. Choisissez votre première activité.",
+      "successAnnouncement": "{{name}} téléchargée. Choisissez votre premier événement.",
       "venue": "Lieu",
       "offlineAvailable": "Disponible hors ligne après téléchargement"
     },
     "providedByStaff": "Fourni par l’équipe ConPaws",
+    "listedByConvention": "Fiche publiée par l’équipe de la convention",
     "officialSite": "Site officiel",
     "claimListing": "Vous organisez cette convention ? Revendiquez-la",
     "officialSiteHint": "Ouvre le site de la convention",
@@ -97,7 +98,7 @@
     "new": "Nouvelle Convention",
     "create": "Créer une convention",
     "edit": "Modifier la convention",
-    "import": "Importer le Programme",
+    "import": "Importer le programme",
     "detail": "Détails de la Convention",
     "loadingTitle": "Chargement de la convention",
     "loadErrorSubtitle": "Impossible de charger la convention ou ses événements.",
@@ -113,8 +114,8 @@
     "runsAlongsideOne": "Se déroule en même temps qu'un autre événement",
     "runsAlongsideMany": "Se déroule en même temps que {{count}} autres événements",
     "sameTimeGroup": "{{count}} événements en même temps",
-    "addEvent": "Ajouter un Événement",
-    "importSchedule": "Importer le Programme",
+    "addEvent": "Ajouter un événement",
+    "importSchedule": "Importer le programme",
     "startDate": "Date de Début",
     "endDate": "Date de Fin",
     "timeZone": "Fuseau horaire",
@@ -140,7 +141,7 @@
     "removeFromSchedule": "Retirer de mon plan",
     "scheduleActionHint": "Met à jour ce panel dans ton plan.",
     "scheduleHint": {
-      "body": "Touche un panel pour l’ajouter à ton plan. Les panels enregistrés apparaissent dans l’onglet Plan.",
+      "body": "Touche l’étoile à côté d’un panel pour l’enregistrer. Retrouve tes panels dans l’onglet « $t(schedule.title) ».",
       "dismiss": "Masquer l'astuce"
     },
     "scheduleAddedAnnouncement": "{{event}} ajouté à ton plan.",
@@ -169,23 +170,23 @@
       "dateLabel": "Date *",
       "startLabel": "Début *",
       "endLabel": "Fin",
-      "endAccessibility": "Heure de fin, facultative, format 24 heures HH:mm",
+      "endAccessibility": "Heure de fin, facultative",
       "roomLabel": "Salle",
       "roomPlaceholder": "Facultatif",
       "roomAccessibility": "Salle de l'événement, facultative",
-      "timeZoneHelp": "La date et les heures utilisent {{timeZone}}. L'heure de fin est à la même date.",
+      "timeZoneHelp": "La date et les heures utilisent {{timeZone}}. Pour terminer le lendemain, choisis une heure de fin antérieure à l’heure de début.",
       "savedAnnouncement": "{{event}} ajouté à ton plan.",
       "errors": {
         "title": "Le titre est obligatoire.",
         "startTimeZone": "Cette heure de début n'existe pas dans le fuseau horaire de la convention.",
         "endTimeZone": "Cette heure de fin n'existe pas dans le fuseau horaire de la convention.",
-        "order": "L'heure de fin doit être postérieure à l'heure de début à la même date.",
+        "order": "L'heure de fin doit être postérieure à l'heure de début.",
         "save": "Impossible d'enregistrer l'événement. Vos autres événements n'ont pas été modifiés."
       }
     },
     "ageRatings": {
       "teen": "13+ Ados",
-      "mature": "17+ Averti",
+      "mature": "17+ Public averti",
       "adult": "18+ Adultes"
     },
     "nameTooLong": "Le nom doit faire {{max}} caractères ou moins.",
@@ -223,7 +224,10 @@
     "browse": {
       "allDays": "Tous",
       "allDaysAccessibility": "Tous les jours, {{count}} jours",
+      "allDaysAccessibility_one": "Tous les jours, {{count}} jour",
       "dayAccessibility": "{{day}}, {{count}} panels",
+      "dayAccessibility_one": "{{day}}, {{count}} panel",
+      "dayAccessibility_zero": "{{day}}, {{count}} panels",
       "allTimes": "Toutes les heures",
       "slotAccessibility": "Panels entre {{start}} et {{end}}",
       "headingSlot": "{{start}}–{{end}}",
@@ -261,11 +265,11 @@
     "plan": {
       "until": "Jusqu’à {{time}}",
       "gap": {
-        "free": "{{minutes}} min de libre · Le temps d’y aller",
-        "freeHours": "{{hours}} h de libre · Le temps de souffler",
-        "freeHoursMinutes": "{{hours}} h {{minutes}} min de libre · Le temps de souffler",
-        "backToBack": "Enchaînés · Vérifie ta prochaine salle",
-        "overlap": "{{minutes}} min de chevauchement · Choisis ce qui te convient"
+        "free": "{{minutes}} min de libre",
+        "freeHours": "{{hours}} h de libre",
+        "freeHoursMinutes": "{{hours}} h {{minutes}} min de libre",
+        "backToBack": "Enchaînés",
+        "overlap": "{{minutes}} min de chevauchement"
       },
       "status": {
         "now": "Maintenant",
@@ -384,6 +388,7 @@
   "home": {
     "find": "Trouver ma convention",
     "title": "Conventions",
+    "shortTitle": "Accueil",
     "addConvention": "Ajouter une Convention",
     "empty": {
       "title": "Aucune convention pour l'instant",
@@ -508,7 +513,7 @@
     }
   },
   "import": {
-    "title": "Importer le Programme",
+    "title": "Importer le programme",
     "source": "Source",
     "url": "Lien du programme",
     "file": "Fichier calendrier",
@@ -526,8 +531,8 @@
     "eventFound": "{{count}} événement prêt à importer",
     "eventsFound": "{{count}} événements prêts à importer",
     "feedSource": {
-      "sched": "Sched feed",
-      "generic": "Calendar feed"
+      "sched": "Flux Sched",
+      "generic": "Flux de calendrier"
     },
     "cancellation": "{{count}} événement a été annulé par la convention",
     "cancellations": "{{count}} événements ont été annulés par la convention",
@@ -611,7 +616,7 @@
       "plus": {},
       "next": "Continuer",
       "practiceNote": "Essaie ici. Cet exemple ne modifiera pas tes conventions.",
-      "viewsNote": "Programme affiche le programme. Mon plan contient tes choix. Maintenant affiche les événements en cours et à venir.",
+      "viewsNote": "« Programme » affiche tous les événements et « Mon plan », ceux que tu as enregistrés. « Maintenant » indique les événements en cours et à venir.",
       "emptyPlan": "Rien de prévu. Va dans Programme et touche l’étoile."
     },
     "getStarted": {
@@ -620,7 +625,7 @@
       "subtitle": "Enregistrer un événement et définir un rappel sont deux choix distincts.",
       "importSchedule": "Importer un programme",
       "exploreFirst": "Explorer d’abord",
-      "localPrivacy": "Aucun compte requis. Vos données restent en local.",
+      "localPrivacy": "Pas besoin de compte. Tes données restent sur ton appareil.",
       "example": "Exemple d’événement",
       "sampleOnly": "Exemple uniquement. Aucune notification ne sera envoyée.",
       "permissionNote": "Ton téléphone demande l’autorisation d’envoyer des notifications quand tu définis un vrai rappel. Tu peux utiliser ConPaws sans notifications."
@@ -775,11 +780,13 @@
       "support": "Assistance",
       "helpCenter": "Centre d'aide",
       "email": "E-mail",
-      "copyright": "ConPaws by MrDemonWolf, Inc."
+      "copyright": "ConPaws par MrDemonWolf, Inc."
     },
     "licenses": {
       "detailsTitle": "Détails de la licence",
       "packageCount": "{{count}} paquets",
+      "packageCount_one": "{{count}} paquet",
+      "packageCount_zero": "{{count}} paquets",
       "searchPlaceholder": "Rechercher des paquets ou licences",
       "noResultsTitle": "Aucune licence trouvée",
       "noResultsDescription": "Essayez un autre nom de paquet ou de licence.",

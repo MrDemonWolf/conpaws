@@ -1,6 +1,7 @@
 import { execSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { createInstance } from "i18next";
 import { describe, expect, it } from "vitest";
 
 import en from "./en.json";
@@ -29,6 +30,24 @@ describe("locale catalogs", () => {
     expect(locales.length).toBe(22);
   });
 
+  it.each(["en", ...locales])(
+    "%s directs users to the actual Schedule tab",
+    async (locale) => {
+      const translation = JSON.parse(
+        readFileSync(path.join(dir, `${locale}.json`), "utf8"),
+      );
+      const app = createInstance();
+      await app.init({
+        lng: locale,
+        fallbackLng: false,
+        resources: { [locale]: { translation } },
+      });
+      const hint = app.t("convention.scheduleHint.body");
+      expect(hint).toContain(translation.schedule.title);
+      expect(hint).not.toContain("$t(");
+    },
+  );
+
   it.each(locales)("%s has exactly the same keys as en", (locale) => {
     const catalog = JSON.parse(
       readFileSync(path.join(dir, `${locale}.json`), "utf8"),
@@ -42,6 +61,24 @@ describe("locale catalogs", () => {
       withoutLocalePluralForms(enKeys).sort(),
     );
   });
+
+  it.each(locales)(
+    "%s localizes the import source while retaining brand names",
+    (locale) => {
+      const catalog: typeof en = JSON.parse(
+        readFileSync(path.join(dir, `${locale}.json`), "utf8"),
+      );
+      expect(catalog.import.feedSource.sched).toContain("Sched");
+      expect(catalog.import.feedSource.sched).not.toBe(
+        en.import.feedSource.sched,
+      );
+      expect(catalog.import.feedSource.generic).not.toBe(
+        en.import.feedSource.generic,
+      );
+      expect(catalog.settings.about.copyright).toContain("ConPaws");
+      expect(catalog.settings.about.copyright).toContain("MrDemonWolf, Inc.");
+    },
+  );
 });
 
 /**

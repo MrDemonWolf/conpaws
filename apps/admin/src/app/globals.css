@@ -8,7 +8,8 @@
 
 :root {
   color-scheme: light;
-  --admin-header-height: calc(4rem + env(safe-area-inset-top) + 1px);
+  --admin-header-height: calc(65px + env(safe-area-inset-top));
+  --admin-nav-space: calc(144px + env(safe-area-inset-bottom));
   --background: #f5f7fb;
   --foreground: #091533;
   --card: #ffffff;
@@ -18,47 +19,140 @@
   --secondary: #eef2f7;
   --secondary-foreground: #091533;
   --muted: #f1f5f9;
-  --muted-foreground: #64748b;
+  --muted-foreground: #52647d;
   --accent: #eaf7fc;
   --accent-foreground: #091533;
   --border: #dce3ec;
   --input: #7d8ba0; /* form-control borders need 3:1 (WCAG 1.4.11) on white and on --background */
-  --ring: #0faced;
   --radius: 0.75rem;
 }
 
 html {
-  color-scheme: light;
+  scroll-padding-top: calc(var(--admin-header-height) + 1rem);
+  scroll-padding-bottom: var(--admin-nav-space);
 }
 
 body {
-  min-width: 320px;
+  overflow-wrap: anywhere;
   color: var(--foreground);
   background: var(--background);
   font-family: var(--font-roboto), Arial, sans-serif;
   font-feature-settings: "tnum" 1;
 }
 
+/* Scale the labels, but keep 44px targets, icons and gaps at their usual
+   size. The reserved bottom space fits two rows at 200% text. */
+.admin-header,
+.admin-main,
+.admin-mobile-nav {
+  --spacing: 4px;
+}
+
 .admin-header {
   padding-top: env(safe-area-inset-top);
 }
 
+.admin-header,
+.admin-mobile-nav {
+  background: var(--card);
+}
+
+/* Keep a solid fallback wherever blur or transparency is unavailable. */
+@supports (backdrop-filter: blur(1px)) {
+  .admin-header,
+  .admin-mobile-nav {
+    background: color-mix(in srgb, var(--card) 88%, transparent);
+    backdrop-filter: blur(18px) saturate(135%);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more),
+  (forced-colors: active) {
+  .admin-header,
+  .admin-mobile-nav {
+    background: var(--card);
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+}
+
+@media (prefers-contrast: more), (forced-colors: active) {
+  .admin-shell :is([aria-current="page"], [aria-pressed="true"]) {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+}
+
+.convention-card:focus-visible {
+  outline-offset: -4px;
+}
+
+.admin-header-panel {
+  position: absolute;
+  z-index: 30;
+  margin-top: 8px;
+  max-width: calc(
+    100vw -
+    32px -
+    env(safe-area-inset-left) -
+    env(safe-area-inset-right)
+  );
+  max-height: calc(
+    100dvh -
+    var(--admin-header-height) -
+    var(--admin-nav-space) -
+    8px
+  );
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 .admin-main {
-  padding-bottom: calc(7rem + env(safe-area-inset-bottom));
+  padding-bottom: var(--admin-nav-space);
 }
 
 .admin-mobile-nav {
-  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  padding-left: max(8px, env(safe-area-inset-left));
+  padding-right: max(8px, env(safe-area-inset-right));
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
+}
+
+@media (width < 64rem) {
+  .admin-shell {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
 }
 
 @media (width >= 64rem) {
+  :root {
+    --admin-nav-space: 1rem;
+  }
+
   .admin-main {
     padding-bottom: 2.5rem;
   }
 }
 
-.admin-section-nav {
-  top: var(--admin-header-height);
+@media (height < 32rem) {
+  html {
+    scroll-padding-top: 1rem;
+  }
+
+  .admin-header {
+    position: relative;
+  }
+
+  /* Let the page scroll the panels with the header. At large font sizes,
+     reserving both bars here can leave no room for a single control. */
+  .admin-header-panel {
+    max-height: none;
+    overflow: visible;
+  }
+
+  [data-offline-status] {
+    position: static;
+  }
 }
 
 h1,
@@ -71,7 +165,7 @@ h4 {
 input,
 select,
 textarea {
-  font-size: 16px;
+  font-size: max(16px, 1rem);
 }
 
 ::selection {

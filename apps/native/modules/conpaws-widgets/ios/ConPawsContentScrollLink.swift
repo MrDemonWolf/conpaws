@@ -1,3 +1,11 @@
+//
+//  ConPawsContentScrollLink.swift
+//  ConPaws
+//
+//  Created by Nathanial Henniges on 2026-11-22.
+//  Copyright © 2026 MrDemonWolf, Inc. All rights reserved.
+//
+
 #if os(iOS)
 import ExpoModulesCore
 import UIKit

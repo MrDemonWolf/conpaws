@@ -1,3 +1,5 @@
+import { STACKED_FONT_SCALE } from "./text-scale";
+
 /**
  * Width rules for wide windows: iPad (full screen, Split View, Stage Manager),
  * the unfolded iPhone Duo, Android tablets and foldables.
@@ -33,6 +35,8 @@ export const PHONE_MAX_WIDTH = 480;
 
 /** Readable content column, excluding the gutters on each side. */
 export const READABLE_MAX = 680;
+/** Leave at least a small phone's reading width in each half of a split view. */
+const PANE_MIN = 320;
 /** Full-width buttons and action bars. */
 export const ACTIONS_MAX = 448;
 /** The Browse / My plan / Now segmented control. */
@@ -89,7 +93,10 @@ export interface WindowMetrics {
   /** Horizontal safe-area insets of the window. */
   safeLeft: number;
   safeRight: number;
+  rtl?: boolean;
 }
+
+type InlinePadding = { paddingStart: number; paddingEnd: number };
 
 export interface ContentWidth {
   widthClass: WidthClass;
@@ -104,14 +111,12 @@ export interface ContentWidth {
   /** Distance from each window edge to content, safe area included. */
   left: number;
   right: number;
-  /**
-   * Content padding for a full-window React Native list whose rows keep
-   * their own `px-4` gutter. Symmetric on purpose: app.config.ts turns right
-   * to left off only until an RTL locale ships, and React Native swaps
-   * physical left and right padding in an RTL layout, which would put a
-   * one-sided safe-area inset on the wrong edge.
-   */
-  listPadding: { paddingHorizontal: number };
+  /** React Native list whose rows already provide their own gutter. */
+  listPadding: InlinePadding;
+  /** Outer edges of two equal panes, or null when the rows need one column. */
+  panePadding: InlinePadding | null;
+  /** React Native content that needs both the column and its gutters. */
+  columnPadding: InlinePadding;
   /**
    * SwiftUI List row insets, per physical side. SwiftUI already keeps rows
    * out of the horizontal safe area, so each side leaves out its own safe
@@ -145,7 +150,23 @@ export function contentWidth(metrics: WindowMetrics): ContentWidth {
   const centeredInset = roomy ? (width - column) / 2 : GUTTER;
   const left = Math.max(safeLeft + GUTTER, centeredInset);
   const right = Math.max(safeRight + GUTTER, centeredInset);
-  // `centeredInset` is GUTTER when not roomy, so phones keep 16 on each side.
+  // Insets are physical. Map to logical edges once so a side rail stays
+  // clear in either layout direction without wasting space opposite it.
+  const paddingStart = metrics.rtl ? right : left;
+  const paddingEnd = metrics.rtl ? left : right;
+  // Keep the seam at the window midpoint. A side rail on one side must not
+  // shift a card or an event's clock over the fold.
+  const half = width / 2;
+  const capInset = half - outerCap(READABLE_MAX, fontScale);
+  const panePadding =
+    roomy &&
+    fontScale < STACKED_FONT_SCALE &&
+    half - Math.max(safeLeft, safeRight) >= outerCap(PANE_MIN, fontScale)
+      ? {
+          paddingStart: Math.max(capInset, metrics.rtl ? safeRight : safeLeft),
+          paddingEnd: Math.max(capInset, metrics.rtl ? safeLeft : safeRight),
+        }
+      : null;
   const rowInset = {
     left: Math.max(GUTTER, centeredInset - safeLeft),
     right: Math.max(GUTTER, centeredInset - safeRight),
@@ -158,7 +179,12 @@ export function contentWidth(metrics: WindowMetrics): ContentWidth {
     centeredInset,
     left,
     right,
-    listPadding: { paddingHorizontal: Math.max(left, right) - GUTTER },
+    listPadding: {
+      paddingStart: paddingStart - GUTTER,
+      paddingEnd: paddingEnd - GUTTER,
+    },
+    panePadding,
+    columnPadding: { paddingStart, paddingEnd },
     rowInset,
     formSectionMargin: roomy && centeredInset > 20 ? centeredInset : null,
     formGutter: roomy ? centeredInset - GUTTER : 0,

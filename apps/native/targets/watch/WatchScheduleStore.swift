@@ -1,3 +1,11 @@
+//
+//  WatchScheduleStore.swift
+//  ConPaws
+//
+//  Created by Nathanial Henniges on 2026-08-20.
+//  Copyright © 2026 MrDemonWolf, Inc. All rights reserved.
+//
+
 import Combine
 import Foundation
 import WatchConnectivity
@@ -18,6 +26,12 @@ final class WatchScheduleStore: NSObject, ObservableObject {
 
   private nonisolated let receiveQueue = DispatchQueue(label: "com.mrdemonwolf.conpaws.watch-receive")
   @Published private(set) var snapshot = ConPawsSnapshotStore.load()
+  @Published private(set) var library = WatchLibrary()
+  @Published var libraryError: String?
+  private let programs = WatchProgramStorage()
+  private var canWriteLibrary = false
+
+  var displayedSnapshot: ConPawsSnapshot { library.displaying(snapshot) }
 
   /// Saves and removes sent to the phone that no snapshot has shown yet,
   /// keyed by event id and kept across launches; see
@@ -31,16 +45,20 @@ final class WatchScheduleStore: NSObject, ObservableObject {
   /// the face flag the same moment. The countdown screen reads the slower
   /// `isCountdownStale`, as the complication's countdown does.
   func isUsingSavedSchedule(at now: Date) -> Bool {
-    ConPawsSnapshotAge.isStale(snapshot, now: now)
+    ConPawsSnapshotAge.isStale(displayedSnapshot, now: now)
   }
 
-  /// When the snapshot was produced on the phone, for the "Updated…" footer.
+  /// When the currently displayed schedule was last checked.
   var snapshotDate: Date? {
-    ConPawsSnapshotAge.generatedDate(of: snapshot)
+    ConPawsSnapshotAge.generatedDate(of: displayedSnapshot)
   }
 
   private override init() {
     super.init()
+    loadLibrary(reload: false)
+    if canWriteLibrary && FileManager.default.fileExists(atPath: WatchLibrary.file.path) {
+      programs.removeInterruptedDownloads(keeping: Set(library.downloads.map(\.fileID)))
+    }
     pendingCommands = ConPawsPendingCommands.load()
     // Kept for the buttons, but no buzz: nothing on screen asked yet.
     settlePendingCommands(against: snapshot, now: Date(), tellsWearer: false)
@@ -80,6 +98,112 @@ final class WatchScheduleStore: NSObject, ObservableObject {
     }
   }
 
+  // MARK: On-Watch library
+
+  func loadLibrary(reload: Bool = true) {
+    do {
+      library = try WatchLibrary.read()
+      canWriteLibrary = true
+      libraryError = nil
+      if reload { reloadComplication() }
+    } catch {
+      // Never overwrite an unreadable file with an empty library.
+      canWriteLibrary = false
+      libraryError = snapshot.strings.library.loadError
+    }
+  }
+
+  private func commit(_ change: (inout WatchLibrary) throws -> Void) throws {
+    guard canWriteLibrary else { throw CocoaError(.fileReadUnknown) }
+    var next = library
+    try change(&next)
+    try next.write()
+    library = next
+    reloadComplication()
+  }
+
+  @discardableResult
+  func choose(_ source: WatchSource) -> Bool {
+    do {
+      try commit { next in
+        next.selection = source
+        next.selection = next.persistentSelection(in: snapshot)
+      }
+      return true
+    } catch {
+      libraryError = snapshot.strings.library.storageError
+      return false
+    }
+  }
+
+  func program(for download: WatchDownload) async throws -> WatchCatalogProgram {
+    try await programs.program(for: download)
+  }
+
+  func refresh(_ download: WatchDownload) async throws {
+    do {
+      let entry = try await WatchCatalogClient().currentEntry(id: download.id, revision: download.revision)
+      try await self.download(entry, replacing: download)
+    } catch WatchCatalogClient.ScheduleError.unpublished(let entry) {
+      try Task.checkCancellation()
+      try commit { try $0.noteUnpublished(download, revision: entry.revision) }
+      throw WatchCatalogClient.ScheduleError.unpublished(entry)
+    } catch WatchCatalogClient.ScheduleError.notListed {
+      try Task.checkCancellation()
+      try commit { try $0.noteNotListed(download) }
+      throw WatchCatalogClient.ScheduleError.notListed
+    }
+  }
+
+  func download(_ entry: WatchCatalogEntry, replacing old: WatchDownload? = nil) async throws {
+    let program = try await WatchCatalogClient().program(for: entry, refreshing: old != nil)
+    let fileID = try await programs.stage(program)
+    do {
+      try Task.checkCancellation()
+      // Two overlapping requests, or a deletion during a refresh, must
+      // never bring an old edition back. Use any edits made in the meantime.
+      let current = library.downloads.first { $0.id == entry.id }
+      guard current?.fileID == old?.fileID else { throw CancellationError() }
+      let updated = try WatchDownload.updating(current, with: program, fileID: fileID,
+        at: Date(), locale: snapshot.locale)
+      try commit { $0.replace(updated) }
+    } catch {
+      await programs.remove(fileID)
+      throw error
+    }
+    if let old { await programs.remove(old.fileID) }
+  }
+
+  func edit(_ event: ConPawsEventSnapshot, in download: WatchDownload, save: Bool) {
+    guard let current = library.downloads.first(where: { $0.fileID == download.fileID }) else { return }
+    do {
+      try commit { $0.replace(current.editing(event, save: save)) }
+    } catch {
+      libraryError = snapshot.strings.library.storageError
+    }
+  }
+
+  func delete(_ download: WatchDownload) -> Bool {
+    guard library.downloads.contains(where: { $0.fileID == download.fileID }) else { return false }
+    do {
+      try commit { $0.delete(download.id) }
+      Task { await programs.remove(download.fileID) }
+      return true
+    } catch {
+      libraryError = snapshot.strings.library.storageError
+      return false
+    }
+  }
+
+  private func reloadComplication() {
+    WidgetCenter.shared.reloadTimelines(ofKind: ConPawsWidgetKind.watchComplication)
+    // A complication on no face never runs its timeline. Refresh the Smart
+    // Stack’s clues for every selection, edit, and phone delivery as well.
+    if #available(watchOS 11.0, *) {
+      WidgetCenter.shared.invalidateRelevance(ofKind: ConPawsWidgetKind.watchComplication)
+    }
+  }
+
   // MARK: Commands to the phone
 
   /// The action waiting on this event, if any. Expired entries read as none,
@@ -97,6 +221,10 @@ final class WatchScheduleStore: NSObject, ObservableObject {
     event: ConPawsEventSnapshot,
     convention: ConPawsConventionSnapshot
   ) {
+    // Only local identifiers from the latest phone snapshot belong here.
+    guard snapshot.event(id: event.id, in: convention.id) != nil
+      || snapshot.option(id: event.id, in: convention.id) != nil
+      || snapshot.withdrawnEvent(id: event.id, in: convention.id) != nil else { return }
     let command = ConPawsWatchCommand(action: action, eventID: event.id, conventionID: convention.id)
     guard command.isValid else { return }
     tapFeedback.forget(event.id)
@@ -252,15 +380,14 @@ final class WatchScheduleStore: NSObject, ObservableObject {
     }
 
     DispatchQueue.main.async { [weak self] in
-      self?.snapshot = candidate
-      WidgetCenter.shared.reloadTimelines(ofKind: ConPawsWidgetKind.watchComplication)
-      // The timeline refreshes the Smart Stack's clues only when it runs,
-      // which a complication on no face never does; asking here re-reads
-      // them for the stack either way.
-      if #available(watchOS 11.0, *) {
-        WidgetCenter.shared.invalidateRelevance(ofKind: ConPawsWidgetKind.watchComplication)
+      guard let self else { return }
+      snapshot = candidate
+      // A successful reset reloads the complication itself. Even if the
+      // pin can't be rewritten, the new phone snapshot is available.
+      if library.persistentSelection(in: candidate) == library.selection || !choose(.automatic) {
+        reloadComplication()
       }
-      self?.settlePendingCommands(against: candidate, now: Date())
+      settlePendingCommands(against: candidate, now: Date())
     }
   }
 }

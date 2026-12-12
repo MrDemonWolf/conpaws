@@ -154,13 +154,9 @@ export async function getDashboardData(scope: CatalogScope, now = new Date()) {
   };
 }
 
-export async function getConventions(
-  scope: CatalogScope,
-  input: { query?: string; status?: string } = {},
-) {
-  const db = await getCatalogDb();
+function conventionFilters(scope: CatalogScope, search?: string) {
   const conditions = [conventionsInScope(scope)];
-  const query = input.query?.trim();
+  const query = search?.trim();
   if (query) {
     const pattern = `%${query}%`;
     conditions.push(
@@ -174,6 +170,31 @@ export async function getConventions(
       ),
     );
   }
+  return conditions;
+}
+
+/** Each status count includes the current search, never another team's rows. */
+export async function getConventionCounts(scope: CatalogScope, query?: string) {
+  const db = await getCatalogDb();
+  const rows = await db
+    .select({ status: conventions.status, total: count() })
+    .from(conventions)
+    .where(and(...conventionFilters(scope, query)))
+    .groupBy(conventions.status);
+  const counts = { all: 0, draft: 0, published: 0, archived: 0 };
+  for (const { status, total } of rows) {
+    counts[status] = total;
+    counts.all += total;
+  }
+  return counts;
+}
+
+export async function getConventions(
+  scope: CatalogScope,
+  input: { query?: string; status?: string; newestFirst?: boolean } = {},
+) {
+  const db = await getCatalogDb();
+  const conditions = conventionFilters(scope, input.query);
   if (
     input.status === "draft" ||
     input.status === "published" ||
@@ -185,7 +206,12 @@ export async function getConventions(
     .select()
     .from(conventions)
     .where(and(...conditions))
-    .orderBy(asc(conventions.startsOn), asc(conventions.name));
+    .orderBy(
+      input.newestFirst
+        ? desc(conventions.startsOn)
+        : asc(conventions.startsOn),
+      asc(conventions.name),
+    );
 }
 
 /**

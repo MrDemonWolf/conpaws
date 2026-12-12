@@ -1,6 +1,15 @@
+//
+//  ScheduleHomeView.swift
+//  ConPaws
+//
+//  Created by Nathanial Henniges on 2026-11-23.
+//  Copyright © 2026 MrDemonWolf, Inc. All rights reserved.
+//
+
 import SwiftUI
 
 struct ScheduleHomeView: View {
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.locale) private var locale
   let schedule: WatchScheduleProjection
   let isUsingSavedSchedule: Bool
@@ -16,7 +25,7 @@ struct ScheduleHomeView: View {
   @State private var isOnTop = false
 
   var body: some View {
-    let goEvent = schedule.goEvent
+    let next = schedule.nextEvent
     let goAnnouncement = schedule.goAnnouncement
     // Withdrawn panels included, so a day whose saved panels were all
     // cancelled still reaches Today, where they show struck through.
@@ -25,22 +34,36 @@ struct ScheduleHomeView: View {
     ScrollView {
       LazyVStack(alignment: .leading, spacing: WatchMetrics.cardSpacing) {
         if let convention = schedule.convention {
-          header(convention)
+          if let next {
+            if dynamicTypeSize.isAccessibilitySize {
+              countdownTitle
+                .padding(.horizontal, WatchMetrics.cardInset)
+            }
+            GoCard(
+              event: next,
+              convention: convention,
+              now: schedule.now,
+              strings: strings,
+              isUsingSavedSchedule: isUsingSavedSchedule,
+              inGoWindow: schedule.goEvent != nil,
+              isOnTop: isOnTop
+            )
+          } else {
+            header(convention)
+          }
 
-          // The outcome first, centered, before any link: it used to render
-          // at the very bottom, under the Today row, as two overlapping lines.
-          if case .finished = schedule.state {
+          if schedule.hasPartialPhonePlan {
+            Text(strings.library.incompletePlan)
+              .font(.footnote)
+              .foregroundStyle(.secondary)
+              .fixedSize(horizontal: false, vertical: true)
+              .padding(.horizontal, WatchMetrics.cardInset)
+          } else if case .finished = schedule.state {
             FinishedStatusView(convention: convention, now: schedule.now, strings: strings)
           }
 
-          // Time to go: Up Next moves above the running panel, as the Go
-          // card, for as long as the complication shows its leave countdown.
-          if let goEvent {
-            goCard(goEvent, in: convention)
-          }
-
           if let current = schedule.activeEvent {
-            if schedule.nextEvent == nil {
+            if next == nil {
               currentOnlyHero(current, in: convention)
             } else {
               EventCard(
@@ -56,33 +79,21 @@ struct ScheduleHomeView: View {
             }
           }
 
-          if let next = schedule.nextEvent, goEvent == nil {
-            nextHero(next, in: convention)
+          ForEach(schedule.laterEvents) { event in
+            EventCard(
+              eyebrow: ConPawsFormat.nextEventTime(
+                event.startDate,
+                relativeTo: schedule.now,
+                in: convention,
+                locale: locale,
+                strings: strings
+              ),
+              event: event,
+              conventionID: convention.id
+            ) {}
           }
 
-          if !schedule.laterEvents.isEmpty {
-            SectionLabel(title: strings.laterLabel)
-            ForEach(schedule.laterEvents) { event in
-              EventCard(
-                // Day-aware: a bare "11:00 AM" for tomorrow's panel read as
-                // later today.
-                eyebrow: ConPawsFormat.nextEventTime(
-                  event.startDate,
-                  relativeTo: schedule.now,
-                  in: convention,
-                  locale: locale,
-                  strings: strings
-                ),
-                event: event,
-                conventionID: convention.id,
-                accented: false
-              ) {
-                if let place = event.shortPlace {
-                  Text(place).privacySensitive()
-                }
-              }
-            }
-          }
+          if next != nil { header(convention) }
 
           // Hidden on a day with no picks rather than offering "Today 0" and
           // an empty screen behind it.
@@ -99,17 +110,33 @@ struct ScheduleHomeView: View {
           )
         }
 
+        WatchLibraryLinks(strings: strings)
+
         if isUsingSavedSchedule {
           SavedScheduleLabel(strings: strings, snapshotDate: snapshotDate, now: schedule.now)
             .padding(.horizontal, WatchMetrics.cardInset)
         }
       }
-      .padding(.horizontal, 4)
+      .padding(.horizontal, 10)
       .padding(.bottom, 8)
     }
-    .navigationTitle(strings.scheduleTitle)
+    .navigationTitle(next == nil ? strings.scheduleTitle : "")
+    .toolbarTitleDisplayMode(.inline)
     .toolbar {
-      if todayCount > 0 {
+      // The inline navigation title sits below the clock on watchOS. Use
+      // the space beside it, or allow the heading to wrap in the scroll
+      // view at accessibility sizes. Today is also available as a row.
+      if next != nil && !dynamicTypeSize.isAccessibilitySize {
+        ToolbarItem(placement: .topBarLeading) {
+          countdownTitle
+            .lineLimit(1)
+            .allowsTightening(true)
+            .minimumScaleFactor(0.75)
+            // The countdown already announces the remaining time. watchOS
+            // otherwise exposes this static toolbar label as a button.
+            .accessibilityHidden(true)
+        }
+      } else if next == nil && todayCount > 0 {
         ToolbarItem(placement: .topBarTrailing) {
           NavigationLink(value: WatchRoute.today) {
             Label(strings.today, systemImage: "list.bullet")
@@ -124,6 +151,13 @@ struct ScheduleHomeView: View {
       await tapWhenWindowOpens(goAnnouncement)
     }
     .sensoryFeedback(.start, trigger: goTaps)
+  }
+
+  private var countdownTitle: some View {
+    Text(strings.startsIn)
+      .font(.caption.weight(.semibold))
+      .foregroundStyle(Color.accentColor)
+      .accessibilityAddTraits(.isHeader)
   }
 
   /// Sleeps until the minute tick that draws Up Next's Go card, then taps the
@@ -154,125 +188,19 @@ struct ScheduleHomeView: View {
       Text(convention.name)
         .font(.caption.bold())
         .foregroundStyle(.secondary)
-        .lineLimit(2)
+        .fixedSize(horizontal: false, vertical: true)
         .accessibilityAddTraits(.isHeader)
       Spacer(minLength: 0)
-      if isUsingSavedSchedule {
-        // Seen at the top, where the eye lands; spoken once, by the footer,
-        // which carries the full sentence and when the plan last synced.
-        Image(systemName: "exclamationmark.arrow.circlepath")
+      if isUsingSavedSchedule && schedule.nextEvent == nil {
+        // When there's a countdown it shows this flag instead of the dial.
+        // The footer speaks the full sentence and when the plan last synced.
+        Image(systemName: ConPawsComplicationFace.staleSymbol)
           .font(.caption)
           .foregroundStyle(.secondary)
           .accessibilityHidden(true)
       }
     }
     .padding(.horizontal, WatchMetrics.cardInset)
-  }
-
-  private func goCard(
-    _ next: ConPawsEventSnapshot,
-    in convention: ConPawsConventionSnapshot
-  ) -> some View {
-    // The Up Next card's rule. Every reminder the app offers is an hour or
-    // less, so this is a timer; a longer lead from elsewhere reads the
-    // ladder under UP NEXT rather than "STARTS IN In 2 hours".
-    let showsTimer = ConPawsCountdown.showsLiveTimer(
-      from: schedule.now,
-      to: next.startDate,
-      within: ConPawsCountdown.eventTimerWindow
-    )
-    return GoCard(
-      eyebrow: showsTimer ? strings.startsInCaps : strings.upNextCaps,
-      event: next,
-      conventionID: convention.id,
-      opensOnDoubleTap: isOnTop
-    ) {
-      AdaptiveCountdownView(
-        target: next.startDate,
-        now: schedule.now,
-        timeZone: convention.timeZone,
-        showsTimer: showsTimer,
-        strings: strings
-      )
-    }
-  }
-
-  private func nextHero(
-    _ next: ConPawsEventSnapshot,
-    in convention: ConPawsConventionSnapshot
-  ) -> some View {
-    // One answer for both the eyebrow and the value line. Separate boundary
-    // tests left the first minute of every leave window reading
-    // "STARTS IN / Starting soon" instead of a ticking timer.
-    let showsTimer = ConPawsCountdown.showsLiveTimer(
-      from: schedule.now,
-      to: next.startDate,
-      within: ConPawsCountdown.eventTimerWindow
-    )
-    let isToday = ConPawsFormat.dayLabel(
-      next.startDate,
-      relativeTo: schedule.now,
-      in: convention,
-      locale: locale,
-      strings: strings
-    ) == nil
-
-    return HeroCard(
-      eyebrow: showsTimer ? strings.startsInCaps : strings.upNextCaps,
-      event: next,
-      conventionID: convention.id
-    ) {
-      if showsTimer {
-        AdaptiveCountdownView(
-          target: next.startDate,
-          now: schedule.now,
-          timeZone: convention.timeZone,
-          showsTimer: true,
-          strings: strings
-        )
-      } else if isToday {
-        // "In 3 hours": the same ladder the complication reads. Another day
-        // gets no value line; the detail line already says "Tomorrow".
-        AdaptiveCountdownView(
-          target: next.startDate,
-          now: schedule.now,
-          timeZone: convention.timeZone,
-          showsTimer: false,
-          strings: strings
-        )
-      }
-    } detail: {
-      TimeAndPlace(
-        time: ConPawsFormat.nextEventTime(
-          next.startDate,
-          relativeTo: schedule.now,
-          in: convention,
-          locale: locale,
-          strings: strings
-        ),
-        place: next.shortPlace
-      )
-      // Only while it is still to come: after it fires, "Reminder at…"
-      // describes the past. The bell says "reminder", so the line keeps the
-      // time and the offset; VoiceOver, which cannot see the bell, gets the
-      // whole sentence.
-      let reminder = ConPawsFormat.upcomingReminderTime(
-        next, now: schedule.now, in: convention, locale: locale, strings: strings
-      )
-      let spoken = ConPawsFormat.upcomingReminderAt(
-        next, now: schedule.now, in: convention, locale: locale, strings: strings
-      )
-      if let reminder, let spoken {
-        Label {
-          Text(reminder)
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityLabel(spoken)
-        } icon: {
-          Image(systemName: "bell")
-            .accessibilityHidden(true)
-        }
-      }
-    }
   }
 
   private func currentOnlyHero(
@@ -284,12 +212,9 @@ struct ScheduleHomeView: View {
       locale: locale,
       strings: strings
     )
-    return HeroCard(
-      eyebrow: "\(strings.happeningNowCaps) · \(timing)",
-      event: current,
-      conventionID: convention.id
-    ) {
-      EmptyView()
+    return HeroCard(event: current, conventionID: convention.id) {
+      Text("\(strings.happeningNowCaps) · \(timing)")
+        .font(.caption2.bold())
     } detail: {
       if let place = current.shortPlace {
         Text(place).privacySensitive()

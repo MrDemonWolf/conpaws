@@ -1,3 +1,11 @@
+//
+//  widgets.swift
+//  ConPaws
+//
+//  Created by Nathanial Henniges on 2026-08-20.
+//  Copyright © 2026 MrDemonWolf, Inc. All rights reserved.
+//
+
 import Foundation
 import SwiftUI
 import WidgetKit
@@ -71,7 +79,7 @@ private struct ConPawsWatchProvider: TimelineProvider {
   }
 
   func getSnapshot(in context: Context, completion: @escaping (ConPawsWatchEntry) -> Void) {
-    let cached = ConPawsSnapshotStore.load()
+    let cached = WatchLibrary.loadForWatch()
     completion(context.isPreview
       ? .preview
       : ConPawsWatchEntry(date: .now, snapshot: cached, relevance: nil))
@@ -81,7 +89,7 @@ private struct ConPawsWatchProvider: TimelineProvider {
     in context: Context,
     completion: @escaping (Timeline<ConPawsWatchEntry>) -> Void
   ) {
-    let snapshot = ConPawsSnapshotStore.load()
+    let snapshot = WatchLibrary.loadForWatch()
     let now = Date.now
     // An entry for every moment the card reads differently, planned in
     // targets/_shared so swift-tests covers it. Around a saved panel's start
@@ -172,7 +180,7 @@ private struct RectangularWidgetView: View {
         )
       case let .current(event, convention):
         CurrentWidgetView(event: event, convention: convention, strings: entry.strings)
-      case .finished, .noPicks, .ended, .noConvention:
+      case .finished, .noPicks, .ended, .noConvention, .incomplete:
         // Worded in targets/_shared, so swift-tests covers which words
         // each state gets.
         if let status = schedule.status(strings: entry.strings) {

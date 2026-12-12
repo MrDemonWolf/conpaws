@@ -1,10 +1,16 @@
+//
+//  HeroCard.swift
+//  ConPaws
+//
+//  Created by Nathanial Henniges on 2026-11-23.
+//  Copyright © 2026 MrDemonWolf, Inc. All rights reserved.
+//
+
 import SwiftUI
 
-/// The card that answers "what now": the next event, or the running one when
-/// nothing follows it. Tinted so it stands apart from the Later cards.
+/// One tap target for the countdown, event title and directions. Only event
+/// details are private so the wearer can still read times with the wrist down.
 struct HeroCard<Value: View, Detail: View>: View {
-  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-  let eyebrow: String
   let event: ConPawsEventSnapshot
   let conventionID: String
   @ViewBuilder var value: Value
@@ -12,35 +18,26 @@ struct HeroCard<Value: View, Detail: View>: View {
 
   var body: some View {
     NavigationLink(value: WatchRoute.event(conventionID: conventionID, eventID: event.id)) {
-      VStack(alignment: .leading, spacing: 2) {
-        Text(eyebrow)
-          .font(.caption2.bold())
-          .foregroundStyle(Color.accentColor)
-        // Directly under its eyebrow, so "STARTS IN" and its timer read as
-        // one phrase instead of having the title between them.
+      VStack(spacing: 4) {
         value
-          .font(.title3.bold())
-          .monospacedDigit()
           .foregroundStyle(Color.accentColor)
-          .lineLimit(1)
-          .minimumScaleFactor(0.7)
         Text(event.title)
-          .font(.headline)
-          .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 3)
+          .font(.title3.bold())
+          .allowsTightening(true)
           .privacySensitive()
-          .padding(.top, 1)
-        VStack(alignment: .leading, spacing: 1) {
+        VStack(spacing: 3) {
           detail
         }
-        .font(.caption)
-        .foregroundStyle(.secondary)
-        .lineLimit(2)
+        .font(.caption.weight(.semibold))
+        .foregroundStyle(Color.primary.opacity(0.82))
       }
-      .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-      .padding(.horizontal, WatchMetrics.cardInset)
-      .padding(.vertical, 9)
-      .cardBackground(Color.accentColor.opacity(0.22))
-      .contentShape(.rect)
+      .multilineTextAlignment(.center)
+      .lineLimit(nil)
+      .fixedSize(horizontal: false, vertical: true)
+      .frame(maxWidth: .infinity, minHeight: 44)
+      .padding(.horizontal, 4)
+      .padding(.bottom, 4)
+      .contentShape(.rect(cornerRadius: WatchMetrics.cornerRadius))
     }
     .buttonStyle(.plain)
     .accessibilityElement(children: .combine)
