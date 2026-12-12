@@ -65,6 +65,7 @@ export function formatMinutesLeft(minutes: number, t: TFunction): string {
 
 type FormatterKind =
   | "time"
+  | "timeWithOffset"
   | "shortTime"
   | "dayLabel"
   | "date"
@@ -76,6 +77,11 @@ type FormatterKind =
 
 const FORMATTER_OPTIONS: Record<FormatterKind, Intl.DateTimeFormatOptions> = {
   time: { hour: "numeric", minute: "2-digit" },
+  timeWithOffset: {
+    hour: "numeric",
+    minute: "2-digit",
+    timeZoneName: "shortOffset",
+  },
   shortTime: { timeStyle: "short" },
   dayLabel: { weekday: "long", month: "long", day: "numeric" },
   date: { dateStyle: "medium" },
@@ -124,7 +130,9 @@ export function scheduleFormatter(
     ...FORMATTER_OPTIONS[kind],
     ...(timeZone === undefined ? {} : { timeZone }),
     ...(hourCycle === undefined ? {} : { hourCycle }),
-    ...(kind === "time" && hourWidth ? hourWidth : {}),
+    ...((kind === "time" || kind === "timeWithOffset") && hourWidth
+      ? hourWidth
+      : {}),
   });
   formatterCache.set(key, formatter);
   return formatter;
@@ -386,29 +394,32 @@ export function formatDayKeyMonth(dayKey: string, locale: string): string {
 
 /**
  * The clock split from its day period, for a time column that sets "2:00"
- * large and "PM" small. Locales without a day period get only the clock.
+ * large and "PM" small. Keep the complete localized label for speech and
+ * for locales where the day period comes first, such as "午後2:00".
  */
 export function formatClockParts(
   isoString: string,
   timeZone: string,
   locale: string,
   hour12?: boolean,
-): { clock: string; dayPeriod?: string } {
+): { clock: string; dayPeriod?: string; label: string } {
   const value = new Date(isoString);
-  if (Number.isNaN(value.getTime())) return { clock: "" };
+  if (Number.isNaN(value.getTime())) return { clock: "", label: "" };
   const parts = scheduleFormatter(
     "time",
     locale,
     timeZone,
     hour12,
   ).formatToParts(value);
+  const label = parts.map((part) => part.value).join("");
   const dayPeriod = parts.find((part) => part.type === "dayPeriod")?.value;
+  if (!dayPeriod) return { clock: label, label };
   const clock = parts
     .filter((part) => part.type !== "dayPeriod")
     .map((part) => part.value)
     .join("")
     .trim();
-  return dayPeriod ? { clock, dayPeriod } : { clock };
+  return { clock, dayPeriod, label };
 }
 
 /** Whole minutes between start and end, or null when the end is unknown or invalid. */

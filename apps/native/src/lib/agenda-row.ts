@@ -25,7 +25,7 @@ export function agendaRowProps(
 ): AgendaRowProps {
   const { timeZone, locale, hour12, colorScheme, t } = options;
   const { startTime, endTime } = event;
-  const { clock, dayPeriod } = formatClockParts(
+  const { clock, dayPeriod, label } = formatClockParts(
     startTime,
     timeZone,
     locale,
@@ -36,6 +36,7 @@ export function agendaRowProps(
   return {
     title: event.title,
     startClock: clock,
+    startLabel: label,
     dayPeriod,
     untilLabel: end ? t("convention.plan.until", { time: end }) : undefined,
     room: event.room ?? event.location ?? undefined,

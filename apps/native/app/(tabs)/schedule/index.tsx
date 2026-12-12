@@ -4,12 +4,12 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { SectionList, useWindowDimensions, View } from "react-native";
+import { AppState, SectionList, useWindowDimensions, View } from "react-native";
 import { ERROR_ICON } from "@/components/icons";
 import { ReminderNoticeBanner } from "@/components/ReminderNoticeBanner";
 import { SectionHeader } from "@/components/SectionHeader";
-import { AgendaGapRow } from "@/components/schedule/AgendaGapRow";
 import { AgendaRow } from "@/components/schedule/AgendaRow";
+import { TimelineGap } from "@/components/schedule/ScheduleTimeline";
 import { TrackedEventBanner } from "@/components/TrackedEventBanner";
 import {
   Button,
@@ -39,7 +39,6 @@ import {
   groupPersonalScheduleByDay,
   hasEndedStarredEvents,
   type PersonalScheduleEntry,
-  spansMultipleConventions,
 } from "@/lib/personal-schedule";
 import {
   getReminderReconciliation,
@@ -51,6 +50,8 @@ import {
   scheduleContentStyle,
   shouldBounceSchedule,
 } from "@/lib/schedule-list-styles";
+import { scheduleOverview, scheduleTimeRange } from "@/lib/schedule-timeline";
+import { localizedTimeZoneName } from "@/lib/time-zone-name";
 
 const EMPTY_ICON = Icon.select({
   ios: "star",
@@ -108,10 +109,18 @@ export default function ScheduleScreen() {
   const [now, setNow] = useState(() => new Date());
   useFocusEffect(
     useCallback(() => {
-      setNow(new Date());
+      const updateClock = () => setNow(new Date());
+      updateClock();
       queryClient.invalidateQueries({ queryKey: ["schedule"] });
-      const interval = setInterval(() => setNow(new Date()), 30_000);
-      return () => clearInterval(interval);
+      const interval = setInterval(updateClock, 30_000);
+      // Unlocking a phone can resume this tab without a navigation focus event.
+      const subscription = AppState.addEventListener("change", (state) => {
+        if (state === "active") updateClock();
+      });
+      return () => {
+        clearInterval(interval);
+        subscription.remove();
+      };
     }, [queryClient]),
   );
 
@@ -152,9 +161,15 @@ export default function ScheduleScreen() {
     ).length,
     overflow: reminderOverflow,
   });
-  const showConventionName = useMemo(
-    () => spansMultipleConventions(entries),
-    [entries],
+  const { featuredId, singleConvention } = useMemo(
+    () => scheduleOverview(days),
+    [days],
+  );
+  const showConventionName = !singleConvention;
+  const zone = singleConvention?.timeZone;
+  const zoneName = useMemo(
+    () => (zone ? localizedTimeZoneName(zone, locale) : null),
+    [zone, locale],
   );
 
   /**
@@ -197,16 +212,31 @@ export default function ScheduleScreen() {
 
   const renderSectionHeader = useCallback(
     ({ section }: { section: ScheduleSection }) => (
-      <SectionHeader title={formatDayKeyLabel(section.key, locale)} />
+      <SectionHeader
+        title={formatDayKeyLabel(section.key, locale)}
+        className={
+          section === sections[0]
+            ? "pt-2"
+            : "mx-4 mt-3 border-border border-t px-0 pt-3"
+        }
+      />
     ),
-    [locale],
+    [locale, sections],
   );
 
   const renderItem = useCallback(
-    ({ item }: { item: ScheduleRow }) => {
+    ({
+      item,
+      index,
+      section,
+    }: {
+      item: ScheduleRow;
+      index: number;
+      section: ScheduleSection;
+    }) => {
       if (item.kind === "gap") {
         return (
-          <AgendaGapRow gap={item.gap} label={agendaGapLabel(item.gap, t)} />
+          <TimelineGap gap={item.gap} label={agendaGapLabel(item.gap, t)} />
         );
       }
       const { entry, status } = item;
@@ -220,6 +250,21 @@ export default function ScheduleScreen() {
             colorScheme,
             t,
           })}
+          timeline={{
+            first: index === 0,
+            last: index === section.data.length - 1,
+            featured:
+              event.id === featuredId
+                ? {
+                    label: t(
+                      status === "now"
+                        ? "convention.now.happeningNow"
+                        : "convention.now.upNext",
+                    ),
+                    timeRange: scheduleTimeRange(entry, locale, hour12, t),
+                  }
+                : undefined,
+          }}
           contextLabel={showConventionName ? entry.conventionName : undefined}
           hasConflict={conflictingEventIds.has(event.id)}
           accessibilityHint={t("schedule.openConventionHint")}
@@ -244,7 +289,15 @@ export default function ScheduleScreen() {
         />
       );
     },
-    [colorScheme, conflictingEventIds, hour12, locale, showConventionName, t],
+    [
+      colorScheme,
+      conflictingEventIds,
+      featuredId,
+      hour12,
+      locale,
+      showConventionName,
+      t,
+    ],
   );
 
   if (isLoading) {
@@ -281,21 +334,37 @@ export default function ScheduleScreen() {
         // are not part of `sections`, and VirtualizedList reuses cached cells
         // whenever the data identity is unchanged. A joined string rather than
         // an object so the identity only changes when one of these does.
-        extraData={`${locale}|${hour12}|${showConventionName}|${fontScale}`}
+        extraData={`${locale}|${hour12}|${showConventionName}|${fontScale}|${featuredId ?? ""}|${colorScheme}`}
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={contentContainerStyle}
         stickySectionHeadersEnabled={false}
         ListHeaderComponent={
           sections.length > 0 ? (
             <View className="pb-1">
-              <View className="gap-1 px-4 pt-1 pb-2">
-                {linkedConvention ? (
-                  <Text variant="label">{linkedConvention.name}</Text>
-                ) : null}
-                <Text variant="caption" className="text-muted-foreground">
-                  {t("schedule.timesShownInConventionTime")}
-                </Text>
-              </View>
+              <Text
+                variant="caption"
+                className="px-4 pt-1 text-foreground"
+                accessibilityLabel={
+                  singleConvention && zoneName
+                    ? `${singleConvention.conventionName}, ${t("convention.timesShownIn", { timeZone: zoneName })}`
+                    : undefined
+                }
+              >
+                {singleConvention && zoneName ? (
+                  <>
+                    <Text
+                      variant="caption"
+                      className="font-semibold text-foreground"
+                    >
+                      {singleConvention.conventionName}
+                    </Text>
+                    {" · "}
+                    {zoneName}
+                  </>
+                ) : (
+                  t("schedule.timesShownInConventionTime")
+                )}
+              </Text>
               {/* Widget deep links land here, so this is where a user with
                   notifications revoked most needs to hear reminders are
                   paused. */}
