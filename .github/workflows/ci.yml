@@ -160,29 +160,15 @@ jobs:
           source ../../scripts/worker-preview.sh
           start_worker_preview 8790 /health bunx wrangler dev --local --persist-to "${RUNNER_TEMP}/api-state"
 
-          curl --silent --show-error --fail "$worker_origin/health" |
-            jq --exit-status '.status == "ok"' >/dev/null
+          bun scripts/e2e.ts "$worker_origin" empty
 
-          list_status="$(
-            curl --silent --show-error \
-              --output "${RUNNER_TEMP}/api-list.json" \
-              --write-out "%{http_code}" \
-              "$worker_origin/v1/conventions"
-          )"
-          if [[ "$list_status" != "503" ]] ||
-            ! jq --exit-status '.error == "catalog_unavailable"' "${RUNNER_TEMP}/api-list.json" >/dev/null; then
-            echo "::error title=API fail-closed check failed::Expected a 503 catalog_unavailable body without a catalog, received $list_status."
-            exit 1
-          fi
-
-          old_prefix_status="$(
-            curl --silent --show-error --output /dev/null --write-out "%{http_code}" \
-              "$worker_origin/api/v1/conventions"
-          )"
-          if [[ "$old_prefix_status" != "404" ]]; then
-            echo "::error title=API prefix check failed::/api/v1 must not exist on the API Worker, received $old_prefix_status."
-            exit 1
-          fi
+      - name: Check the public API against the local admin publication
+        working-directory: apps/api
+        shell: bash
+        run: |
+          source ../../scripts/worker-preview.sh
+          start_worker_preview 8790 /health bunx wrangler dev --local --persist-to ../admin/.wrangler/state
+          bun scripts/e2e.ts "$worker_origin" published
 
   infrastructure:
     name: Validate deployment descriptors
