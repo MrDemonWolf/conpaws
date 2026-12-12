@@ -6,6 +6,7 @@ import { groupPersonalScheduleByDay } from "./personal-schedule";
 import {
   buildScheduleTimeline,
   dropInConventionId,
+  scheduleDays,
   scheduleDetails,
   scheduleOverview,
   scheduleTimeRange,
@@ -234,6 +235,72 @@ describe("Schedule highlight", () => {
       featuredId: tokyo.id,
       singleConvention: undefined,
     });
+  });
+});
+
+describe("day shortcuts on a wide schedule", () => {
+  const now = new Date(next.startTime);
+  const tomorrow = {
+    ...later,
+    id: "tomorrow",
+    startTime: "2026-09-05T15:00:00Z",
+    endTime: "2026-09-05T16:00:00Z",
+  };
+
+  it("counts the featured event once and jumps only to another visible row", () => {
+    const days = groupPersonalScheduleByDay([later, tomorrow, next], now);
+    expect(scheduleDays(days, next.id)).toEqual([
+      { key: "2026-09-04", count: 2, targetId: later.id, last: later },
+      { key: "2026-09-05", count: 1, targetId: tomorrow.id, last: tomorrow },
+    ]);
+    expect(scheduleDays(days, later.id)[0].targetId).toBe(next.id);
+    expect(scheduleDays(days, tomorrow.id)[1].targetId).toBeUndefined();
+  });
+
+  it("takes the latest finish even when a shorter panel starts later", () => {
+    const short = {
+      ...later,
+      startTime: "2026-09-04T23:40:00Z",
+      endTime: "2026-09-04T23:50:00Z",
+    };
+    expect(
+      scheduleDays(groupPersonalScheduleByDay([next, short], now), next.id)[0]
+        .last,
+    ).toBe(next);
+  });
+
+  it.each([
+    { endTime: null },
+    { endTime: "2026-09-05T10:30:00Z" },
+    { timeZone: "America/Denver" },
+  ])("does not claim an exact finish for an ambiguous day (%o)", (change) => {
+    const days = groupPersonalScheduleByDay(
+      [next, { ...later, ...change }],
+      now,
+    );
+    expect(scheduleDays(days, next.id)[0]).toEqual({
+      key: "2026-09-04",
+      count: 2,
+      targetId: later.id,
+      last: undefined,
+    });
+  });
+
+  it("omits withdrawn rows and can skip an entire cancelled day", () => {
+    const days = groupPersonalScheduleByDay(
+      [
+        next,
+        { ...later, event: { ...later.event, feedStatus: "removed" as const } },
+        {
+          ...tomorrow,
+          event: { ...tomorrow.event, feedStatus: "cancelled" as const },
+        },
+      ],
+      now,
+    );
+    expect(scheduleDays(days, next.id)).toEqual([
+      { key: "2026-09-04", count: 1, targetId: undefined, last: next },
+    ]);
   });
 });
 

@@ -54,4 +54,12 @@ describe("compare card accessibility", () => {
     const card = renderCard({ summary: `${"a".repeat(99)}🐾more` });
     expect(card.accessibilityLabel).toMatch(/🐾…$/u);
   });
+
+  it("keeps whole words at a nearby break in a long summary", () => {
+    const first = "Bring a sketchbook. ".repeat(4);
+    const card = renderCard({
+      summary: `${first}Meet near the registration table.`,
+    });
+    expect(card.accessibilityLabel).toContain("Meet near the…");
+  });
 });

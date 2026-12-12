@@ -10,7 +10,24 @@ import { type AgendaGap, type AgendaStatus, splitMinutes } from "./agenda-gaps";
 export function agendaExcerpt(title: string, description?: string | null) {
   const text = description?.trim().replace(/\s+/g, " ");
   if (!text || text === title.trim().replace(/\s+/g, " ")) return undefined;
-  return text.replace(/^(.{100}).+$/u, "$1…");
+  // Prefer a nearby word boundary. The Unicode fallback also handles
+  // continuous text and long URLs without breaking a surrogate pair.
+  return text.replace(
+    /^(.{100})(.).*$/u,
+    (_match, start: string, next: string) => {
+      const excerpt = next === " " ? start : start.replace(/ \S{1,20}$/u, "");
+      return `${excerpt.trimEnd()}…`;
+    },
+  );
+}
+
+export function savedCountLabel(count: number, t: TFunction): string {
+  return t(
+    count === 1
+      ? "convention.plan.savedCountOne"
+      : "convention.plan.savedCountMany",
+    { count },
+  );
 }
 
 /** The text of a gap row between two saved events. */

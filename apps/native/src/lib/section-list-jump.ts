@@ -157,7 +157,7 @@ export function createSectionListJump(actions: {
 
   return {
     cancel,
-    jump(location: Location, id: string, onVisible: () => void) {
+    jump(location: Location, id: string, onVisible?: () => void) {
       begin(location, id, onVisible);
       attempt();
     },

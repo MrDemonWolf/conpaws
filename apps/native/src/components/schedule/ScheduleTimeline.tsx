@@ -118,12 +118,7 @@ export function TimelineEvent({
               {row.contextLabel}
             </Text>
           ) : null}
-          <View
-            className={cn(
-              "gap-2 pt-0.5",
-              !expanded && "flex-row flex-wrap gap-x-4",
-            )}
-          >
+          <View className="flex-row flex-wrap gap-x-4 gap-y-2 pt-0.5">
             <View className="max-w-full flex-row items-center gap-1.5">
               <Clock size={expanded ? 18 : 15} color={primaryForeground} />
               <Text

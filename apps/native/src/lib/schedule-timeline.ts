@@ -87,6 +87,43 @@ export function scheduleDetails(
   };
 }
 
+/** Count the featured event once, but only link to rows still in the other
+ * pane. A later start can finish earlier than a session it overlaps. */
+export function scheduleDays(
+  days: readonly PersonalScheduleDay<VisibleEntry>[],
+  featuredId: string,
+) {
+  return days.flatMap(({ key, data }) => {
+    const live = data.filter((row) => row.event.feedStatus === null);
+    if (!live.length) return [];
+    let last: VisibleEntry | undefined;
+    let latestEnd = -Infinity;
+    for (const entry of live) {
+      if (
+        !entry.endTime ||
+        entry.timeZone !== live[0].timeZone ||
+        !timedSessionMinutes({ ...entry, feedStatus: entry.event.feedStatus })
+      ) {
+        last = undefined;
+        break;
+      }
+      const end = Date.parse(entry.endTime);
+      if (end > latestEnd) {
+        last = entry;
+        latestEnd = end;
+      }
+    }
+    return [
+      {
+        key,
+        count: live.length,
+        targetId: live.find((entry) => entry.id !== featuredId)?.id,
+        last,
+      },
+    ];
+  });
+}
+
 /** Split only after building the entire timeline. A featured event may still
  * affect a later break, even on the following day. Keep its own gap beside it. */
 export function splitScheduleTimeline<T extends PersonalScheduleEntry>(

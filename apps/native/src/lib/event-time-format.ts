@@ -68,6 +68,7 @@ type FormatterKind =
   | "timeWithOffset"
   | "shortTime"
   | "dayLabel"
+  | "shortDayLabel"
   | "date"
   | "dateAndTime"
   | "weekdayShort"
@@ -84,6 +85,7 @@ const FORMATTER_OPTIONS: Record<FormatterKind, Intl.DateTimeFormatOptions> = {
   },
   shortTime: { timeStyle: "short" },
   dayLabel: { weekday: "long", month: "long", day: "numeric" },
+  shortDayLabel: { weekday: "short", month: "short", day: "numeric" },
   date: { dateStyle: "medium" },
   dateAndTime: { dateStyle: "full", timeStyle: "short" },
   weekdayShort: { weekday: "short" },
@@ -317,10 +319,16 @@ export function formatNowHeroTimes({
  * Formatted in UTC: handing "2026-07-04" to a formatter in the device's zone
  * renders it as the 3rd anywhere west of Greenwich.
  */
-export function formatDayKeyLabel(dayKey: string, locale: string): string {
-  return scheduleFormatter("dayLabel", locale, "UTC").format(
-    new Date(`${dayKey}T00:00:00Z`),
-  );
+export function formatDayKeyLabel(
+  dayKey: string,
+  locale: string,
+  length: "long" | "short" = "long",
+): string {
+  return scheduleFormatter(
+    length === "short" ? "shortDayLabel" : "dayLabel",
+    locale,
+    "UTC",
+  ).format(new Date(`${dayKey}T00:00:00Z`));
 }
 
 /**

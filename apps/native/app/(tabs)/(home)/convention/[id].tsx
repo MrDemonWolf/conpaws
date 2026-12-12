@@ -66,7 +66,7 @@ import { useNotificationPermission } from "@/hooks/useNotificationPermission";
 import { useResolvedColorScheme } from "@/hooks/useResolvedColorScheme";
 import { useScheduleRefresh } from "@/hooks/useScheduleRefresh";
 import { useSectionListJump } from "@/hooks/useSectionListJump";
-import { agendaGapLabel } from "@/lib/agenda-labels";
+import { agendaGapLabel, savedCountLabel } from "@/lib/agenda-labels";
 import { agendaRowProps } from "@/lib/agenda-row";
 import { categoryAccentColor } from "@/lib/category-color";
 import { compareCandidates } from "@/lib/compare-candidates";
@@ -758,12 +758,7 @@ export default function ConventionDetailScreen() {
           return (
             <SectionHeader
               title={formatDayKeyLabel(heading.dayKey, locale)}
-              subtitle={t(
-                heading.count === 1
-                  ? "convention.plan.savedCountOne"
-                  : "convention.plan.savedCountMany",
-                { count: heading.count },
-              )}
+              subtitle={savedCountLabel(heading.count, t)}
             />
           );
         case "dropIns":

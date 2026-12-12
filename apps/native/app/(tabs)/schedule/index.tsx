@@ -17,6 +17,7 @@ import { ReminderNoticeBanner } from "@/components/ReminderNoticeBanner";
 import { SectionHeader } from "@/components/SectionHeader";
 import { AgendaGapRow } from "@/components/schedule/AgendaGapRow";
 import { AgendaRow } from "@/components/schedule/AgendaRow";
+import { ScheduleDays } from "@/components/schedule/ScheduleDays";
 import { TimelineGap } from "@/components/schedule/ScheduleTimeline";
 import { TrackedEventBanner } from "@/components/TrackedEventBanner";
 import {
@@ -63,11 +64,13 @@ import {
   buildScheduleTimeline,
   dropInConventionId,
   type ScheduleSection,
+  scheduleDays,
   scheduleDetails,
   scheduleOverview,
   scheduleTimeRange,
   splitScheduleTimeline,
 } from "@/lib/schedule-timeline";
+import { findSectionRow } from "@/lib/section-list-jump";
 import { localizedTimeZoneName } from "@/lib/time-zone-name";
 
 // A change of day can leave only the end of the previous event in view
@@ -215,6 +218,10 @@ export default function ScheduleScreen() {
   const sections = panes?.sections ?? timeline;
   const focus = panes?.focus;
   const split = !!focus;
+  const dayLinks = useMemo(
+    () => (focus ? scheduleDays(days, focus.row.id) : []),
+    [days, focus],
+  );
   const firstId = sections[0]?.data[0]?.id;
   const layout = useRef({ split, firstId });
   useLayoutEffect(() => {
@@ -384,7 +391,10 @@ export default function ScheduleScreen() {
     ) : undefined;
   const dropIns =
     entries.length > 0 ? (
-      <ReadableColumn max={ACTIONS_MAX} className="px-4 py-4">
+      <ReadableColumn
+        max={ACTIONS_MAX}
+        className={focus ? "px-4 pt-1 pb-4" : "px-4 py-4"}
+      >
         <Button
           variant="outline"
           onPress={() => {
@@ -418,7 +428,7 @@ export default function ScheduleScreen() {
           contentInsetAdjustmentBehavior="automatic"
           contentContainerStyle={{
             paddingStart: panePadding.paddingStart,
-            paddingBottom: 24,
+            paddingBottom: 16,
           }}
         >
           {header}
@@ -454,6 +464,20 @@ export default function ScheduleScreen() {
             />
           ) : null}
           {dropIns}
+          <ScheduleDays
+            days={dayLinks}
+            locale={locale}
+            hour12={hour12}
+            onJump={(eventId) => {
+              const row = findSectionRow(
+                sections,
+                (item) => item.id === eventId,
+              );
+              if (!row) return;
+              const { id, ...indices } = row;
+              listJump.jump({ ...indices, animated: true }, id);
+            }}
+          />
         </ScrollView>
       ) : null}
       <SectionList<ScheduleRow, DaySection>
