@@ -340,6 +340,9 @@ jobs:
       - name: Test widget and Watch logic
         run: swift test --package-path apps/native/swift-tests
 
+      - name: Type-check Watch app and complication against the watchOS SDK
+        run: bash scripts/check-watch-swift.sh
+
   verify:
     name: CI / Verify
     if: always()
