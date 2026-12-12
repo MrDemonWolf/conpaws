@@ -458,6 +458,17 @@ describe("iOS native stack headers", () => {
   });
 });
 
+// UIKit adjusts a scroll view for the large title and iPad tab bar. A plain
+// safe area lets the first placeholders show through both bars.
+it.each([
+  ["schedule tab", scheduleScreenSource],
+  ["convention detail", conventionDetailSource],
+])("%s uses the native header inset while loading", (_name, source) => {
+  expect(source).toMatch(
+    /<SkeletonUnderHeader>\s*(?:<ScheduleSkeleton\b|\{skeleton\})/,
+  );
+});
+
 describe("Schedule tab", () => {
   // Same failure the convention schedule hit: with bouncing hard-coded off,
   // a list short enough to fit gives the iOS large title no content inset to

@@ -16,6 +16,7 @@ import {
   EmptyState,
   ReadableColumn,
   ScheduleSkeleton,
+  SkeletonUnderHeader,
   Text,
 } from "@/components/ui";
 import * as eventsRepo from "@/db/repositories/events";
@@ -247,7 +248,11 @@ export default function ScheduleScreen() {
   );
 
   if (isLoading) {
-    return <ScheduleSkeleton />;
+    return (
+      <SkeletonUnderHeader>
+        <ScheduleSkeleton />
+      </SkeletonUnderHeader>
+    );
   }
 
   if (isError) {

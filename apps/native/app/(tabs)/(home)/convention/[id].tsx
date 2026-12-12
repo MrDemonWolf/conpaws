@@ -54,6 +54,7 @@ import {
   SafeView,
   ScheduleSkeleton,
   Skeleton,
+  SkeletonUnderHeader,
   Text,
 } from "@/components/ui";
 import * as eventsRepo from "@/db/repositories/events";
@@ -800,6 +801,15 @@ export default function ConventionDetailScreen() {
     (previewState !== "error" && (conventionLoading || eventsLoading));
 
   if (isLoading) {
+    const skeleton = (
+      <ScheduleSkeleton>
+        <View className="gap-4 px-4 pt-3 pb-2">
+          <Skeleton className="h-10 rounded-xl" />
+          <Skeleton className="h-14 w-4/5" />
+          <Skeleton className="h-12" />
+        </View>
+      </ScheduleSkeleton>
+    );
     return (
       <>
         <Stack.Screen
@@ -807,16 +817,11 @@ export default function ConventionDetailScreen() {
             title: convention?.name ?? t("convention.loadingTitle"),
           }}
         />
-        {/* The skeleton shares the list’s horizontal padding. */}
-        <SafeView edges={["top", "bottom"]}>
-          <ScheduleSkeleton>
-            <View className="gap-4 px-4 pt-3 pb-2">
-              <Skeleton className="h-10 rounded-xl" />
-              <Skeleton className="h-14 w-4/5" />
-              <Skeleton className="h-12" />
-            </View>
-          </ScheduleSkeleton>
-        </SafeView>
+        {process.env.EXPO_OS === "ios" ? (
+          <SkeletonUnderHeader>{skeleton}</SkeletonUnderHeader>
+        ) : (
+          <SafeView edges={["top", "bottom"]}>{skeleton}</SafeView>
+        )}
       </>
     );
   }
