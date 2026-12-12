@@ -10,17 +10,34 @@ import SwiftUI
 
 struct TodayRow: View {
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-  let event: ConPawsEventSnapshot
+  @Environment(\.redactionReasons) private var redactionReasons
+  let row: WatchTodayRow
+  let route: WatchRoute
   let timeRange: String
   let isRunning: Bool
   let hasEnded: Bool
-  /// "Cancelled" or "Off the schedule" for a panel the convention withdrew;
-  /// nil for a live one.
-  var withdrawnLabel: String?
+  let strings: ConPawsStrings
 
-  private var isWithdrawn: Bool { withdrawnLabel != nil }
+  private var event: ConPawsEventSnapshot { row.event }
+  private var isWithdrawn: Bool { row.status != nil }
+  private var withdrawnLabel: String? { row.status.map(strings.withdrawnStrings.label(for:)) }
 
   var body: some View {
+    NavigationLink(value: route) { content }
+      // A custom label replaces privacySensitive text. Only speak the clock
+      // wrist-down, and never send a wearer to a withdrawn panel's room.
+      .accessibilityLabel(
+        redactionReasons.contains(.privacy)
+          ? timeRange
+          : [event.title, timeRange, isWithdrawn ? nil : event.shortPlace]
+            .compactMap { $0 }
+            .joined(separator: ", ")
+      )
+      // The accent bar, check and cross are hidden from VoiceOver.
+      .accessibilityValue(withdrawnLabel ?? (isRunning ? strings.now : hasEnded ? strings.ended : ""))
+  }
+
+  private var content: some View {
     HStack(spacing: 6) {
       if isRunning {
         // Mockup frame 2: the running event is marked, not styled by

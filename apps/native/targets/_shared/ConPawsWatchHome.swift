@@ -20,6 +20,16 @@ import Foundation
 /// -- with it, at the exact moment that screen mattered. The convention id
 /// travels with the event id so the lookup is exact.
 enum WatchRoute: Hashable, Sendable {
+  case conventions
+  case phone(String)
+  case catalog
+  case download(String)
+  case program(String)
+  case session(downloadID: String, eventID: String)
+  /// A saved item opened from My plan returns there when it is removed.
+  /// All events uses .session, so an unsaved event can still be viewed.
+  case downloadEvent(downloadID: String, eventID: String)
+  case phoneEvent(conventionID: String, eventID: String)
   case today
   case event(conventionID: String, eventID: String)
   /// An unsaved panel from "Other options this hour". Kept when the panel is
@@ -50,11 +60,26 @@ extension WatchRoute {
   /// show. An option's screen stays while the panel is either offered or
   /// saved, so adding it from there keeps the reader on it. Either stays,
   /// marked, while the panel is saved but withdrawn by the convention.
-  static func pruned(_ path: [WatchRoute], against snapshot: ConPawsSnapshot) -> [WatchRoute] {
-    path.filter { route in
+  static func pruned(
+    _ path: [WatchRoute], against snapshot: ConPawsSnapshot,
+    phone: ConPawsSnapshot? = nil, library: WatchLibrary = WatchLibrary()
+  ) -> [WatchRoute] {
+    let synced = phone ?? snapshot
+    return path.filter { route in
       switch route {
-      case .today:
+      case .today, .conventions, .catalog:
         true
+      case .phone(let id):
+        synced.conventions.contains { $0.id == id }
+      case .phoneEvent(let id, let eventID):
+        synced.event(id: eventID, in: id) != nil || synced.withdrawnEvent(id: eventID, in: id) != nil
+      case .downloadEvent(let id, let eventID):
+        library.downloads.contains { download in
+          download.id == id && (download.convention.events.contains { $0.id == eventID }
+            || download.convention.withdrawn?.contains { $0.id == eventID } == true)
+        }
+      case .download(let id), .program(let id), .session(let id, _):
+        library.downloads.contains { $0.id == id }
       case .event(let conventionID, let eventID):
         snapshot.event(id: eventID, in: conventionID) != nil
           || snapshot.withdrawnEvent(id: eventID, in: conventionID) != nil

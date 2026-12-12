@@ -18,6 +18,7 @@ struct WatchPlanAction {
   let kind: Kind
   /// Sent and not yet confirmed by a snapshot from the phone.
   let isPending: Bool
+  var isLocal = false
   let perform: () -> Void
 
   /// The command this button sends to the phone.

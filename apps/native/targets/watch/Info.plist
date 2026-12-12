@@ -41,8 +41,10 @@
          install with "cannot be installed at this time". -->
     <key>WKApplication</key>
     <true/>
+    <!-- A wearer can download and keep a public schedule on the Watch
+         without installing or opening the iPhone app. -->
     <key>WKRunsIndependentlyOfCompanionApp</key>
-    <false/>
+    <true/>
     <!-- A leave-countdown app that dismisses to the watch face on wrist-down
          defeats its own purpose; opting in keeps the countdown glanceable.
          The Watch views mark only event titles, rooms, age ratings and

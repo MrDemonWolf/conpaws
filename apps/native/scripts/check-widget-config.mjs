@@ -50,6 +50,7 @@ for (const [name, suffix] of [
     const info = config.getInfoPlist();
     if (name === "ConPawsWatch") {
       assert.equal(info.WKApplication, true);
+      assert.equal(info.WKRunsIndependentlyOfCompanionApp, true);
     } else {
       assert.equal(
         info.NSExtension.NSExtensionPointIdentifier,

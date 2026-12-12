@@ -1,0 +1,141 @@
+//
+//  WatchConventionView.swift
+//  ConPaws
+//
+//  Created by Nathanial Henniges on 2026-12-11.
+//  Copyright © 2026 MrDemonWolf, Inc. All rights reserved.
+//
+
+import SwiftUI
+
+struct WatchConventionView: View {
+  @ObservedObject var store: WatchScheduleStore
+  @Binding var path: [WatchRoute]
+  let convention: ConPawsConventionSnapshot
+  var download: WatchDownload?
+  @State private var refreshing = false
+  @State private var status: String?
+  @State private var confirmingDelete = false
+
+  private var words: WatchLibraryStrings { store.snapshot.strings.library }
+
+  var body: some View {
+    let source = download.map { WatchSource.download($0.id) } ?? .phone(convention.id)
+    let rows = WatchTodayRow.merging(saved: convention.events, withdrawn: convention.withdrawn ?? [])
+    List {
+      VStack(alignment: .leading, spacing: 3) {
+        Text(verbatim: convention.name).font(.headline)
+        Text(convention.dateRangeLabel).font(.footnote)
+        if download != nil {
+          Label(words.stored, systemImage: "arrow.down.circle.fill")
+            .font(.footnote).foregroundStyle(.secondary)
+        }
+      }
+      .fixedSize(horizontal: false, vertical: true)
+      .listRowBackground(Color.clear)
+      .accessibilityElement(children: .combine)
+
+      if source == store.library.selection {
+        Label(words.showingNow, systemImage: "checkmark.circle.fill")
+          .foregroundStyle(Color.accentColor)
+          .accessibilityAddTraits(.isSelected)
+      } else {
+        Button {
+          if store.choose(source) { path.removeAll() }
+        } label: {
+          Label(words.showOnWatch, systemImage: "applewatch")
+            .font(.body.weight(.semibold))
+            .foregroundStyle(Color.accentColor)
+            .frame(minHeight: 44)
+        }
+        .disabled(refreshing)
+      }
+
+      if let download {
+        NavigationLink(value: WatchRoute.program(download.id)) {
+          Label(words.allEvents, systemImage: "list.bullet").frame(minHeight: 44)
+        }
+      }
+
+      Section(words.myPlan) {
+        if rows.isEmpty {
+          Text(download == nil ? store.snapshot.strings.noPicksWatchMessage : words.noPlan)
+            .font(.footnote).foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        ForEach(rows) { row in
+          planRow(row)
+        }
+      }
+
+      if let download { manage(download) }
+    }
+    .navigationTitle(download == nil ? words.fromPhone : words.onWatch)
+    .listStyle(.plain)
+    .lineLimit(nil)
+  }
+
+  private func planRow(_ row: WatchTodayRow) -> some View {
+    let event = row.event
+    let locale = store.snapshot.locale
+    let strings = store.snapshot.strings
+    let route = download.map { WatchRoute.downloadEvent(downloadID: $0.id, eventID: event.id) }
+      ?? .phoneEvent(conventionID: convention.id, eventID: event.id)
+    var day = Date.FormatStyle.dateTime.weekday(.abbreviated).month(.abbreviated).day().locale(locale)
+    day.timeZone = convention.timeZone
+    let time = ConPawsFormat.timeRange(event, in: convention, locale: locale)
+    let timeRange = "\(event.startDate.formatted(day)) · \(time)"
+    return TimelineView(.everyMinute) { context in
+      let ended = row.status == nil && ConPawsScheduleResolver.effectiveEnd(of: event) <= context.date
+      TodayRow(
+        row: row, route: route, timeRange: timeRange,
+        isRunning: row.status == nil && event.startDate <= context.date && !ended,
+        hasEnded: ended, strings: strings
+      )
+    }
+  }
+
+  private func manage(_ download: WatchDownload) -> some View {
+    Section {
+      Button {
+        status = nil
+        refreshing = true
+      } label: {
+        if refreshing {
+          ProgressView().accessibilityLabel(words.loading)
+        } else {
+          Label(words.refresh, systemImage: "arrow.clockwise").frame(minHeight: 44)
+        }
+      }
+      .disabled(refreshing)
+      .task(id: refreshing) {
+        guard refreshing else { return }
+        defer { refreshing = false }
+        do {
+          try await store.refresh(download)
+          status = words.updated
+        } catch {
+          guard !Task.isCancelled else { return }
+          status = words.checkFailed
+        }
+        if let status { AccessibilityNotification.Announcement(status).post() }
+      }
+      if let status { Text(status).font(.footnote) }
+      Button(role: .destructive) {
+        confirmingDelete = true
+      } label: {
+        Label(words.deleteDownload, systemImage: "trash").frame(minHeight: 44)
+      }
+      .disabled(refreshing)
+      .confirmationDialog(words.deleteDownload, isPresented: $confirmingDelete, titleVisibility: .visible) {
+        Button(words.deleteDownload, role: .destructive) {
+          if store.delete(download) { path = [.conventions] }
+        }
+      } message: {
+        Text(words.deleteHint)
+      }
+    } footer: {
+      Text(words.downloadHint)
+    }
+  }
+}

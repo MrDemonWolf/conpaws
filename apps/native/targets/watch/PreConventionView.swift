@@ -26,50 +26,58 @@ struct PreConventionView: View {
     // bottom of a 46mm screen -- it was already hidden from VoiceOver, so it
     // cost a line and carried nothing.
     CenteredScrollView {
-      VStack(spacing: 8) {
-        Text(convention.name)
-          .font(.headline)
-
-        VStack(spacing: 2) {
-          AdaptiveCountdownView(
-            target: convention.startDate,
-            now: now,
-            timeZone: convention.timeZone,
-            showsTimer: showsTimer,
-            strings: strings
-          )
-          .font(.title2.bold())
-          .foregroundStyle(Color.accentColor)
-          .monospacedDigit()
-          .lineLimit(1)
-          .minimumScaleFactor(0.7)
-
-          // Only under the ticking timer. Beside "In 12 days" or "Tomorrow"
-          // it read as the same thing said twice.
-          if showsTimer {
-            Text(strings.untilTheConvention)
-              .font(.caption2)
-              .foregroundStyle(.secondary)
-          }
-        }
-
-        Text(convention.dateRangeLabel)
-          .font(.caption)
-
-        if isUsingSavedSchedule {
-          SavedScheduleLabel(
-            strings: strings,
-            snapshotDate: snapshotDate,
-            now: now,
-            alignment: .center
-          )
-        }
+      VStack(spacing: WatchMetrics.cardSpacing) {
+        countdown(showsTimer: showsTimer)
+        WatchLibraryLinks(strings: strings)
       }
-      .multilineTextAlignment(.center)
-      .frame(maxWidth: .infinity)
-      .padding(.horizontal, 8)
-      .accessibilityElement(children: .combine)
+      .padding(.horizontal, 4)
     }
     .navigationTitle(strings.comingUpTitle)
+  }
+
+  private func countdown(showsTimer: Bool) -> some View {
+    VStack(spacing: 8) {
+      Text(convention.name)
+        .font(.headline)
+
+      VStack(spacing: 2) {
+        AdaptiveCountdownView(
+          target: convention.startDate,
+          now: now,
+          timeZone: convention.timeZone,
+          showsTimer: showsTimer,
+          strings: strings
+        )
+        .font(.title2.bold())
+        .foregroundStyle(Color.accentColor)
+        .monospacedDigit()
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+
+        // Only under the ticking timer. Beside "In 12 days" or "Tomorrow"
+        // it read as the same thing said twice.
+        if showsTimer {
+          Text(strings.untilTheConvention)
+            .font(.caption2)
+            .foregroundStyle(.secondary)
+        }
+      }
+
+      Text(convention.dateRangeLabel)
+        .font(.caption)
+
+      if isUsingSavedSchedule {
+        SavedScheduleLabel(
+          strings: strings,
+          snapshotDate: snapshotDate,
+          now: now,
+          alignment: .center
+        )
+      }
+    }
+    .multilineTextAlignment(.center)
+    .frame(maxWidth: .infinity)
+    .padding(.horizontal, 8)
+    .accessibilityElement(children: .combine)
   }
 }

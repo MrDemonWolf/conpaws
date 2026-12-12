@@ -31,7 +31,10 @@ struct PlanActionButton: View {
   @State private var note = WatchPlanNote.none
 
   private var actionTitle: String {
-    action.kind == .add ? strings.addToPlan : strings.removeFromPlan
+    if action.isLocal {
+      return action.kind == .add ? strings.library.save : strings.library.remove
+    }
+    return action.kind == .add ? strings.addToPlan : strings.removeFromPlan
   }
 
   /// A dialog title cannot be marked `privacySensitive`, so wrist-down it
@@ -66,7 +69,7 @@ struct PlanActionButton: View {
             // language rather than the app's, and named no action.
             .accessibilityLabel(actionTitle)
         } else {
-          Text(actionTitle)
+          Text(actionTitle).lineLimit(nil).fixedSize(horizontal: false, vertical: true)
         }
       }
       .disabled(action.isPending)

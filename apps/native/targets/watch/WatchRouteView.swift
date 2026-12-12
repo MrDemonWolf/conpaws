@@ -12,53 +12,68 @@ import SwiftUI
 struct WatchRouteView: View {
   @ObservedObject var store: WatchScheduleStore
   let route: WatchRoute
+  @Binding var path: [WatchRoute]
 
   var body: some View {
-    TimelineView(.everyMinute) { context in
-      let snapshot = store.snapshot
-      switch route {
-      case .today:
+    switch route {
+    case .conventions:
+      WatchConventionsView(store: store, path: $path)
+    case .catalog:
+      WatchCatalogView(store: store, path: $path)
+    case .phone(let id):
+      if let convention = store.snapshot.conventions.first(where: { $0.id == id }) {
+        WatchConventionView(store: store, path: $path, convention: convention)
+      }
+    case .download(let id):
+      if let entry = store.library.downloads.first(where: { $0.id == id }) {
+        WatchConventionView(store: store, path: $path, convention: entry.localized(in: store.snapshot.locale),
+          download: entry)
+      }
+    case .program(let id):
+      WatchProgramView(store: store, downloadID: id)
+    case .session(let id, let eventID), .downloadEvent(let id, let eventID):
+      WatchSessionView(store: store, downloadID: id, eventID: eventID)
+    case .today:
+      TimelineView(.everyMinute) { context in
+        let snapshot = store.displayedSnapshot
         TodayListView(
           schedule: WatchScheduleProjection(snapshot: snapshot, now: context.date),
           strings: snapshot.strings
         )
-      case .event(let conventionID, let eventID):
-        // A miss lasts one frame at most: ContentView pops the route as soon
-        // as the snapshot that dropped the event lands.
-        if let found = snapshot.event(id: eventID, in: conventionID) {
-          EventDetailView(
-            event: found.event,
-            convention: found.convention,
-            now: context.date,
-            strings: snapshot.strings,
-            planAction: planAction(.remove, found.event, found.convention, now: context.date)
-          )
-        } else if let found = snapshot.withdrawnEvent(id: eventID, in: conventionID) {
-          withdrawnDetail(found.withdrawn, in: found.convention, snapshot: snapshot, now: context.date)
-        }
-      case .option(let conventionID, let eventID):
-        if let found = snapshot.event(id: eventID, in: conventionID) {
-          // Added from this screen and confirmed by the phone.
-          EventDetailView(
-            event: found.event,
-            convention: found.convention,
-            now: context.date,
-            strings: snapshot.strings,
-            planAction: planAction(.remove, found.event, found.convention, now: context.date),
-            confirmsSaved: true
-          )
-        } else if let found = snapshot.option(id: eventID, in: conventionID) {
-          EventDetailView(
-            event: found.event,
-            convention: found.convention,
-            now: context.date,
-            strings: snapshot.strings,
-            planAction: planAction(.add, found.event, found.convention, now: context.date)
-          )
-        } else if let found = snapshot.withdrawnEvent(id: eventID, in: conventionID) {
-          // Added from here, then withdrawn by the convention.
-          withdrawnDetail(found.withdrawn, in: found.convention, snapshot: snapshot, now: context.date)
-        }
+      }
+    case .event(let conventionID, let eventID), .phoneEvent(let conventionID, let eventID):
+      if case .event = route, let download = store.library.activeDownload {
+        WatchSessionView(store: store, downloadID: download.id, eventID: eventID)
+      } else {
+        phoneDetail(conventionID, eventID, isOption: false)
+      }
+    case .option(let conventionID, let eventID):
+      phoneDetail(conventionID, eventID, isOption: true)
+    }
+  }
+
+  private func phoneDetail(_ conventionID: String, _ eventID: String, isOption: Bool) -> some View {
+    TimelineView(.everyMinute) { context in
+      let snapshot = store.snapshot
+      if let found = snapshot.event(id: eventID, in: conventionID) {
+        EventDetailView(
+          event: found.event,
+          convention: found.convention,
+          now: context.date,
+          strings: snapshot.strings,
+          planAction: planAction(.remove, found.event, found.convention, now: context.date),
+          confirmsSaved: isOption
+        )
+      } else if isOption, let found = snapshot.option(id: eventID, in: conventionID) {
+        EventDetailView(
+          event: found.event,
+          convention: found.convention,
+          now: context.date,
+          strings: snapshot.strings,
+          planAction: planAction(.add, found.event, found.convention, now: context.date)
+        )
+      } else if let found = snapshot.withdrawnEvent(id: eventID, in: conventionID) {
+        withdrawnDetail(found.withdrawn, in: found.convention, snapshot: snapshot, now: context.date)
       }
     }
   }

@@ -9,8 +9,8 @@
 import SwiftUI
 
 struct TodayListView: View {
+  @Environment(\.watchDownloadID) private var downloadID
   @Environment(\.locale) private var locale
-  @Environment(\.redactionReasons) private var redactionReasons
   /// One-shot, so coming back from a detail screen keeps the reader's place
   /// instead of jumping back to the running event.
   @State private var didScrollToNow = false
@@ -35,37 +35,14 @@ struct TodayListView: View {
     ScrollViewReader { proxy in
       List(rows) { row in
         let event = row.event
-        // Never running or over: a withdrawn panel did not happen.
-        let withdrawnLabel = row.status.map(strings.withdrawnStrings.label(for:))
-        let isRunning = withdrawnLabel == nil && event.id == schedule.activeEvent?.id
-        let hasEnded = withdrawnLabel == nil
-          && ConPawsScheduleResolver.effectiveEnd(of: event) <= schedule.now
-        let timeRange = ConPawsFormat.timeRange(event, in: convention, locale: locale)
-        // A withdrawn panel opens the same screen, which then shows it marked
-        // and offers only to remove it.
-        NavigationLink(value: WatchRoute.event(conventionID: convention.id, eventID: event.id)) {
-          TodayRow(
-            event: event,
-            timeRange: timeRange,
-            isRunning: isRunning,
-            hasEnded: hasEnded,
-            withdrawnLabel: withdrawnLabel
-          )
-        }
-        // This label replaces the row's Texts, so their `privacySensitive`
-        // never reaches it: wrist-down it must leave the title and room out
-        // itself and speak only the time that stays drawn. A withdrawn row
-        // draws no room.
-        .accessibilityLabel(
-          redactionReasons.contains(.privacy)
-            ? timeRange
-            : [event.title, timeRange, withdrawnLabel == nil ? event.shortPlace : nil]
-              .compactMap { $0 }
-              .joined(separator: ", ")
+        TodayRow(
+          row: row,
+          route: .event(conventionID: convention.id, eventID: event.id),
+          timeRange: ConPawsFormat.timeRange(event, in: convention, locale: locale),
+          isRunning: row.status == nil && event.id == schedule.activeEvent?.id,
+          hasEnded: row.status == nil && ConPawsScheduleResolver.effectiveEnd(of: event) <= schedule.now,
+          strings: strings
         )
-        // The accent bar, the check and the cross are hidden from VoiceOver,
-        // so the running row, the ended ones and the withdrawn ones say so.
-        .accessibilityValue(withdrawnLabel ?? (isRunning ? strings.now : hasEnded ? strings.ended : ""))
       }
       // ponytail: plain, not .carousel — carousel scales rows toward the
       // screen center, so a single-event day renders as an oversized slab.
@@ -96,8 +73,8 @@ struct TodayListView: View {
     case .noConvention:
       EmptyScheduleView(
         title: strings.noScheduleTitle,
-        message: strings.noScheduleMessage,
-        systemImage: "iphone"
+        message: strings.library.chooseHint,
+        library: strings
       )
     case .noPicks where schedule.isOverWithoutPicks:
       EmptyScheduleView(
@@ -106,7 +83,8 @@ struct TodayListView: View {
         systemImage: "checkmark.circle"
       )
     case .noPicks:
-      EmptyScheduleView(title: strings.noPicksTitle, message: strings.noPicksWatchMessage)
+      EmptyScheduleView(title: strings.noPicksTitle,
+        message: downloadID == nil ? strings.noPicksWatchMessage : strings.library.noPlan, library: strings)
     case .finished:
       // Not "No more panels today": that was wrong on every day after the
       // convention, and this screen is about today's list.

@@ -10,6 +10,7 @@ import SwiftUI
 
 /// The finished state's message, centered under the header.
 struct FinishedStatusView: View {
+  @Environment(\.watchDownloadID) private var downloadID
   let convention: ConPawsConventionSnapshot
   let now: Date
   let strings: ConPawsStrings
@@ -22,10 +23,7 @@ struct FinishedStatusView: View {
         .accessibilityHidden(true)
       Text(strings.finishedTitle)
         .font(.headline)
-      // Only while the convention is still on, when adding a panel on the
-      // phone is still worth doing. The watch has no schedule to browse, so
-      // this points at the phone rather than at "the schedule in ConPaws".
-      if convention.endDate > now {
+      if convention.endDate > now, downloadID == nil {
         Text(strings.openOnIphone)
           .font(.caption)
           .foregroundStyle(.secondary)

@@ -9,6 +9,7 @@
 import SwiftUI
 
 struct SavedScheduleLabel: View {
+  @Environment(\.watchDownloadID) private var downloadID
   @Environment(\.locale) private var locale
   let strings: ConPawsStrings
   var snapshotDate: Date?
@@ -37,7 +38,7 @@ struct SavedScheduleLabel: View {
         } icon: {
           Image(systemName: "exclamationmark.arrow.circlepath")
         }
-        Text(strings.openOnIphone)
+        Text(downloadID == nil ? strings.openOnIphone : strings.library.refresh)
       }
       .font(.caption2)
       .foregroundStyle(.secondary)

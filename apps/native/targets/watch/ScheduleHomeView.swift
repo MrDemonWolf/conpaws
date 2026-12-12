@@ -104,6 +104,8 @@ struct ScheduleHomeView: View {
           )
         }
 
+        WatchLibraryLinks(strings: strings)
+
         if isUsingSavedSchedule {
           SavedScheduleLabel(strings: strings, snapshotDate: snapshotDate, now: schedule.now)
             .padding(.horizontal, WatchMetrics.cardInset)

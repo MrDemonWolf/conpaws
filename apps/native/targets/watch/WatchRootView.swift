@@ -22,6 +22,7 @@ struct WatchRootView: View {
   let now: Date
   let isUsingSavedSchedule: Bool
   let snapshotDate: Date?
+  var downloadID: String?
 
   var body: some View {
     // Projected once per tick so every section reads the same answer.
@@ -33,12 +34,10 @@ struct WatchRootView: View {
 
     switch schedule.state {
     case .noConvention:
-      // "Open ConPaws" read oddly from inside the ConPaws watch app; these
-      // purpose-built strings say where to go instead.
       EmptyScheduleView(
         title: strings.noScheduleTitle,
-        message: strings.noScheduleMessage,
-        systemImage: "iphone"
+        message: strings.library.chooseHint,
+        library: strings
       )
     case .countdown(let convention):
       PreConventionView(
@@ -61,12 +60,14 @@ struct WatchRootView: View {
         EmptyScheduleView(
           title: strings.nothingUpcomingTitle,
           message: strings.nothingUpcomingMessage,
-          systemImage: "checkmark.circle"
+          systemImage: "checkmark.circle",
+          library: strings
         )
       } else if options.isEmpty, !schedule.hasWithdrawnToShow {
         EmptyScheduleView(
-          title: strings.noPicksTitle,
-          message: strings.noPicksWatchMessage
+          title: downloadID == nil ? strings.noPicksTitle : convention.name,
+          message: downloadID == nil ? strings.noPicksWatchMessage : strings.library.noPlan,
+          library: strings
         )
       } else {
         NoPicksOptionsView(
