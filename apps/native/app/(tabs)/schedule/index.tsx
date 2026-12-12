@@ -44,7 +44,7 @@ import {
   getReminderReconciliation,
   resolveReminderNotice,
 } from "@/lib/reminder-notice";
-import { conflictingSavedIds, isDropInEvent } from "@/lib/schedule-browse";
+import { conflictingSavedIds, isTimedSession } from "@/lib/schedule-browse";
 import {
   canScrollSchedule,
   scheduleContentStyle,
@@ -188,18 +188,13 @@ export default function ScheduleScreen() {
     return days.map((day) => {
       const first = day.data[0];
       const todayKey = first ? conventionDayKey(now, first.timeZone) : day.key;
-      const measurable = (entry: ScheduleEntry) =>
-        entry.event.feedStatus === null && !isDropInEvent(entry.event);
       return {
         key: day.key,
         data: buildAgendaRows(day.data, {
           nowMs,
           timeZone: first?.timeZone ?? "UTC",
           todayKey,
-          sameGroup: (previous, next) =>
-            previous.conventionId === next.conventionId &&
-            measurable(previous) &&
-            measurable(next),
+          measurable: (entry) => isTimedSession(entry.event),
         }),
       };
     });

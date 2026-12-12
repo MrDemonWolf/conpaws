@@ -82,6 +82,15 @@ export function isDropInEvent(
   return end - start >= DROP_IN_MIN_DURATION_MS;
 }
 
+/** A published session that occupies a time slot in the attendee's plan. */
+export function isTimedSession(
+  event: Pick<BrowseEvent, "startTime" | "endTime" | "feedStatus">,
+): boolean {
+  return (
+    event.feedStatus === null && hasValidStart(event) && !isDropInEvent(event)
+  );
+}
+
 /**
  * The convention's calendar days, inclusive, plus any extra day an event
  * happens to fall on (a pre-con party the night before, say). Keys are
@@ -315,12 +324,7 @@ export function conflictingSavedIds(
   >[],
 ): Set<string> {
   return overlappingEventIds(
-    events.filter(
-      (event) =>
-        event.isInSchedule &&
-        event.feedStatus === null &&
-        !isDropInEvent(event),
-    ),
+    events.filter((event) => event.isInSchedule && isTimedSession(event)),
   );
 }
 

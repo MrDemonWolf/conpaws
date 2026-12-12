@@ -23,7 +23,7 @@ import {
   type BrowseSelection,
   HOUR_MS,
   hourSlotStartMs,
-  isDropInEvent,
+  isTimedSession,
   matchesHourSlot,
 } from "./schedule-browse";
 import { getNowAndNextEvents } from "./schedule-view";
@@ -54,8 +54,7 @@ function overlapsFor<T extends BrowseEvent>(
 ): ReadonlyMap<string, OverlapInfo> {
   const info = overlapInfoAmong(
     events,
-    (event) =>
-      event.isInSchedule && event.feedStatus === null && !isDropInEvent(event),
+    (event) => event.isInSchedule && isTimedSession(event),
   );
   const byId = new Map<string, OverlapInfo>();
   events.forEach((event, index) => {
@@ -158,11 +157,9 @@ export function buildAgendaSections<T extends BrowseEvent>(
         Date.parse(left.startTime) - Date.parse(right.startTime) ||
         left.id.localeCompare(right.id),
     );
-    const measurable = (event: T) =>
-      event.feedStatus === null && !isDropInEvent(event);
     const rows = buildAgendaRows(ordered, {
       ...options,
-      sameGroup: (previous, next) => measurable(previous) && measurable(next),
+      measurable: isTimedSession,
     }).map<ScheduleRow<T>>((row) =>
       row.kind === "gap"
         ? { kind: "gap", id: row.id, gap: row.gap }
@@ -216,14 +213,10 @@ export function buildNowSections<T extends BrowseEvent>(
   nowMs: number,
   timeZone: string,
 ): NowSelection<T> {
-  const live = (event: T) =>
-    event.feedStatus === null &&
-    !isDropInEvent(event) &&
-    Number.isFinite(Date.parse(event.startTime));
   const byStart = (left: T, right: T) =>
     Date.parse(left.startTime) - Date.parse(right.startTime) ||
     left.id.localeCompare(right.id);
-  const savedLive = saved.filter(live);
+  const savedLive = saved.filter(isTimedSession);
   const { current } = getNowAndNextEvents(savedLive, new Date(nowMs));
 
   const todayKey = conventionDayKey(new Date(nowMs), timeZone);
@@ -274,7 +267,7 @@ export function buildNowSections<T extends BrowseEvent>(
     .filter(
       (event) =>
         !event.isInSchedule &&
-        live(event) &&
+        isTimedSession(event) &&
         matchesHourSlot(event, slot) &&
         (event.endTime
           ? Date.parse(event.endTime) > nowMs

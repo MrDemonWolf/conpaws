@@ -19,6 +19,7 @@ export type AgendaGap =
 
 export interface AgendaEntryLike {
   id: string;
+  conventionId?: string;
   startTime: string;
   endTime: string | null;
 }
@@ -32,16 +33,25 @@ function parse(value: string | null): number | null {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
+function publishedEnd(entry: AgendaEntryLike): number | null {
+  const start = parse(entry.startTime);
+  const end = parse(entry.endTime);
+  return start !== null && end !== null && end > start ? end : null;
+}
+
 export function describeAgendaGap(
   previous: AgendaEntryLike,
   next: AgendaEntryLike,
 ): AgendaGap | null {
-  const previousEnd = parse(previous.endTime);
-  const previousStart = parse(previous.startTime);
+  return gapAfter(publishedEnd(previous), next);
+}
+
+function gapAfter(
+  previousEnd: number | null,
+  next: AgendaEntryLike,
+): AgendaGap | null {
   const nextStart = parse(next.startTime);
-  if (previousEnd === null || previousStart === null || nextStart === null)
-    return null;
-  if (previousEnd <= previousStart) return null;
+  if (previousEnd === null || nextStart === null) return null;
 
   const minutes = Math.round((nextStart - previousEnd) / 60_000);
   if (minutes > 0) {
@@ -99,12 +109,8 @@ export interface BuildAgendaRowsOptions<T> {
   nowMs: number;
   timeZone: string;
   todayKey: string;
-  /**
-   * Whether two consecutive entries can have a gap row between them. The
-   * pooled Schedule tab passes "same convention": the walk between two cons
-   * is not a break.
-   */
-  sameGroup?: (previous: T, next: T) => boolean;
+  /** Canceled and drop-in events stay visible without occupying a time slot. */
+  measurable?: (entry: T) => boolean;
 }
 
 /**
@@ -117,6 +123,9 @@ export function buildAgendaRows<T extends AgendaEntryLike>(
   options: BuildAgendaRowsOptions<T>,
 ): AgendaRowItem<T>[] {
   const rows: AgendaRowItem<T>[] = [];
+  // The pooled Schedule may interleave two conventions. A short panel inside
+  // a longer one cannot free time while that longer panel is still running.
+  const latestEnds = new Map<string | undefined, number>();
   entries.forEach((entry, index) => {
     rows.push({
       kind: "agenda",
@@ -131,10 +140,18 @@ export function buildAgendaRows<T extends AgendaEntryLike>(
     });
 
     const next = entries[index + 1];
-    if (!next) return;
-    if (options.sameGroup && !options.sameGroup(entry, next)) return;
+    if (!next || (options.measurable && !options.measurable(entry))) return;
+    const end = publishedEnd(entry);
+    if (end === null) return;
+    const latest = Math.max(end, latestEnds.get(entry.conventionId) ?? end);
+    latestEnds.set(entry.conventionId, latest);
+    if (
+      entry.conventionId !== next.conventionId ||
+      (options.measurable && !options.measurable(next))
+    )
+      return;
 
-    const gap = describeAgendaGap(entry, next);
+    const gap = gapAfter(latest, next);
     if (gap) rows.push({ kind: "gap", id: `gap:${entry.id}:${next.id}`, gap });
   });
   return rows;
