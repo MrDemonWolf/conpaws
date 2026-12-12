@@ -127,6 +127,18 @@ const measureText = (page: Page, rootSelector: string) =>
       const decoration = element.closest('[aria-hidden="true"]');
       if (decoration && !control?.contains(decoration)) continue;
       const range = document.createRange();
+      // A last letter can wrap to a line of its own without causing overflow.
+      // The English heading fits whole words even at 320px with doubled text.
+      if (element.closest("#hero-title:lang(en)")) {
+        for (const word of node.textContent.matchAll(/\S+/g)) {
+          range.setStart(node, word.index);
+          range.setEnd(node, word.index + word[0].length);
+          const lines = new Set(
+            Array.from(range.getClientRects(), (rect) => Math.round(rect.top)),
+          );
+          if (lines.size > 1) offenders.push(`hero splits “${word[0]}”`);
+        }
+      }
       range.selectNodeContents(node);
       const fragments = Array.from(range.getClientRects()).filter(
         (rect) => rect.width > 0 && rect.height > 0,

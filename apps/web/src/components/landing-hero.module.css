@@ -26,7 +26,8 @@
 }
 
 .intro h1 {
-  font-size: clamp(2rem, 11.2vw, 3.5rem);
+  /* Leave room for “schedule.” at twice the text size, after page gutters. */
+  font-size: clamp(1.625rem, 10cqi, 3.5rem);
   line-height: 1.04;
   font-weight: 800;
   letter-spacing: -0.032em;
@@ -48,6 +49,23 @@
   content: "";
   margin-inline-start: 0.15em;
   background: url("/paw-trail.svg") right center / contain no-repeat;
+}
+
+/* At large text sizes give translated words the full line and prefer the
+ * document language's syllable breaks over a single stranded letter. */
+@container (width < 12em) {
+  .intro h1 > span {
+    hyphens: auto;
+    hyphenate-limit-chars: 8 3 3;
+  }
+
+  .title {
+    display: block;
+  }
+
+  .title::after {
+    content: none;
+  }
 }
 
 /* "Konventprogram" is one word in the Scandinavian catalogs. */
@@ -223,10 +241,6 @@ html[class~="dark"] .demo {
 @media (max-width: 22rem), (max-height: 43rem) and (max-width: 30rem) {
   .intro {
     padding-block: 1rem;
-  }
-
-  .intro h1 {
-    font-size: clamp(2rem, 10.5vw, 2.5rem);
   }
 
   .intro p {
