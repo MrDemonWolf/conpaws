@@ -145,7 +145,7 @@ enum ConPawsComplicationSpeech {
         redacted: redacted,
         strings: strings
       )
-    case .finished, .noPicks, .ended, .noConvention:
+    case .finished, .noPicks, .ended, .noConvention, .incomplete:
       spoken = projection.status(strings: strings).map(status) ?? ""
     }
     return withStale(spoken, stale: stale)

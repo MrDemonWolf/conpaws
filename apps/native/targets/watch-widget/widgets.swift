@@ -180,7 +180,7 @@ private struct RectangularWidgetView: View {
         )
       case let .current(event, convention):
         CurrentWidgetView(event: event, convention: convention, strings: entry.strings)
-      case .finished, .noPicks, .ended, .noConvention:
+      case .finished, .noPicks, .ended, .noConvention, .incomplete:
         // Worded in targets/_shared, so swift-tests covers which words
         // each state gets.
         if let status = schedule.status(strings: entry.strings) {

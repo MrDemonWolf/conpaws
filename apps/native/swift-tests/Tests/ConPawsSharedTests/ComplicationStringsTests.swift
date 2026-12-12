@@ -30,6 +30,7 @@ struct ComplicationStringsTests {
     let strings = ConPawsComplicationStrings.table(for: language)
     #expect(strings.inlineNoPicks != english.inlineNoPicks)
     #expect(strings.inlineFinished != english.inlineFinished)
+    #expect(strings.partialPlan != english.partialPlan)
   }
 
   @Test(arguments: ConPawsLanguage.allCases)
@@ -58,6 +59,7 @@ struct ComplicationStringsTests {
   func inlineStatusFitsTheSlot(language: ConPawsLanguage) {
     let strings = ConPawsComplicationStrings.table(for: language)
     let full = ConPawsStrings.table(for: language)
+    #expect((1...18).contains(strings.partialPlan.count))
     for (short, heading) in [
       (strings.inlineNoPicks, full.noPicksTitle),
       (strings.inlineFinished, full.finishedComplication),

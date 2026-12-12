@@ -514,6 +514,8 @@ struct ComplicationTimelineTests {
       "ended \(convention.id)"
     case .noConvention:
       "no convention"
+    case .incomplete:
+      "partial plan"
     }
     return "\(shown) stale:\(stale)"
   }

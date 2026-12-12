@@ -28,6 +28,7 @@ enum ConPawsComplicationFace {
   /// The symbol every family draws for a plan that may be out of date, the
   /// same one the rectangular card's eyebrow trails.
   static let staleSymbol = "exclamationmark.arrow.circlepath"
+  private static let partialPlanSymbol = "iphone"
 
   // MARK: Pieces
 
@@ -141,6 +142,8 @@ enum ConPawsComplicationFace {
       // Stale, the ring gives its place to the flag and the end time stays.
       let end = clock(interval.upperBound, timeZone: convention.timeZone, locale: locale)
       return .stack(glyph, value: end.digits, detail: end.period.isEmpty ? nil : end.period)
+    case .incomplete:
+      return .glyph(.symbol(stale ? staleSymbol : partialPlanSymbol))
     case .finished, .noPicks, .ended, .noConvention:
       return .glyph(stale ? .symbol(staleSymbol) : .mark)
     }
@@ -198,7 +201,7 @@ enum ConPawsComplicationFace {
       guard !redacted else { return nil }
       let text = [event.title, event.shortPlace].compactMap { $0 }.joined(separator: " · ")
       return Bezel(text: text, isPrivate: true)
-    case .finished, .noPicks, .ended, .noConvention:
+    case .finished, .noPicks, .ended, .noConvention, .incomplete:
       return projection.status(strings: strings).map { Bezel(text: $0.title, isPrivate: false) }
     }
   }
@@ -304,6 +307,12 @@ enum ConPawsComplicationFace {
         label: .panel(interval),
         isStale: stale
       )
+    case .incomplete:
+      return Corner(
+        content: .glyph(.symbol(partialPlanSymbol)),
+        label: .text(strings.complication.partialPlan, isPrivate: false),
+        isStale: stale
+      )
     case .finished, .noPicks, .ended, .noConvention:
       return Corner(content: .glyph(.mark), label: .empty, isStale: stale)
     }
@@ -374,6 +383,9 @@ enum ConPawsComplicationFace {
         : event.currentTimingLabel(timeZone: convention.timeZone, locale: locale, strings: strings)
       symbol = "clock"
       lines = withRoom(timing, event, redacted: redacted)
+    case .incomplete:
+      symbol = partialPlanSymbol
+      lines = [strings.complication.partialPlan]
     case .noPicks:
       symbol = nil
       lines = statusLines(strings.noPicksTitle, fallback: strings.complication.inlineNoPicks)

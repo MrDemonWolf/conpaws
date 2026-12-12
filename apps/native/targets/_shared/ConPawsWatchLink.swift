@@ -92,7 +92,7 @@ extension ConPawsComplicationProjection {
       .next(_, let event, let convention),
       .current(let event, let convention):
       .event(conventionID: convention.id, eventID: event.id)
-    case .comingUp, .finished, .noPicks, .ended, .noConvention:
+    case .comingUp, .finished, .noPicks, .ended, .noConvention, .incomplete:
       .home
     }
   }

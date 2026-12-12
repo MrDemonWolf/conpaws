@@ -27,6 +27,53 @@ struct ComplicationFaceTests {
     ConPawsFormat.time(date, in: FaceFixture.convention(), locale: locale)
   }
 
+  @Test func partialSyncCannotAnnounceAnEmptyOrFinishedPlan() throws {
+    let now = FaceFixture.local(21, 14)
+    let past = FaceFixture.event("Talk", from: FaceFixture.local(21, 9), until: FaceFixture.local(21, 10))
+    let ended = FaceFixture.convention([past], until: FaceFixture.local(21, 12))
+    let cases: [[ConPawsConventionSnapshot]] = [
+      [], [FaceFixture.convention()], [FaceFixture.convention([past])], [ended],
+    ]
+    for conventions in cases {
+      var snapshot = FaceFixture.snapshot(conventions, generatedAt: now)
+      snapshot.savedPlanTruncated = true
+      let card = ConPawsComplicationProjection(snapshot: snapshot, now: now)
+      let status = try #require(card.status(strings: strings))
+      #expect(card.link == .home)
+      #expect(status.title == "Partial plan")
+      #expect(status.detail == strings.openOnIphone)
+      #expect(Face.circular(card, strings: strings, locale: locale) == .glyph(.symbol("iphone")))
+      for redacted in [true, false] {
+        let inline = Face.inline(card, strings: strings, locale: locale, redacted: redacted)
+        #expect(inline.lines == [status.title])
+        #expect(inline.symbol == "iphone")
+        #expect(Face.bezel(card, strings: strings, redacted: redacted)?.text == status.title)
+        let corner = Face.corner(card, strings: strings, locale: locale, redacted: redacted)
+        #expect(corner.label == .text(status.title, isPrivate: false))
+        let spoken = ConPawsComplicationSpeech.summary(
+          card, strings: strings, locale: locale, redacted: redacted, stale: nil)
+        #expect(spoken == ConPawsComplicationSpeech.status(status))
+      }
+    }
+  }
+
+  @Test func shortenedPlanKeepsKnownPicksAndStopsAtTheLastKnownEnd() {
+    let start = FaceFixture.local(21, 16)
+    let end = FaceFixture.local(21, 17)
+    let now = FaceFixture.local(21, 15)
+    let event = FaceFixture.event("Talk", from: start, until: end)
+    var snapshot = FaceFixture.snapshot([FaceFixture.convention([event])], generatedAt: now)
+    snapshot.savedPlanTruncated = true
+    let before = ConPawsComplicationProjection(snapshot: snapshot, now: now)
+    #expect(before.nextEvent == event)
+    #expect(ConPawsComplicationProjection(snapshot: snapshot, now: start).activeEvent == event)
+    #expect(ConPawsComplicationTimeline.plan(snapshot: snapshot, now: now).contains { $0.date == end })
+    let after = ConPawsComplicationProjection(snapshot: snapshot, now: end)
+    #expect(after.status(strings: strings)?.title == "Partial plan")
+    #expect(after.isStale)
+    #expect(Face.inline(after, strings: strings, locale: locale, redacted: false).symbol == Face.staleSymbol)
+  }
+
   // MARK: Circular
 
   /// The week before a convention fills the ring; the centre is the wait as

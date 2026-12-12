@@ -109,6 +109,8 @@ struct ConPawsWatchLibraryTests {
     let copy = try download(program([session("local", after: 30)]))
     let local = WatchLibrary(selection: .download(copy.id), downloads: [copy])
     #expect(!local.displaying(partial).hasPartialPhonePlan)
+    let face = ConPawsComplicationProjection(snapshot: local.displaying(partial), now: now)
+    #expect(face.status(strings: words)?.title == words.noPicksTitle)
     #expect(words.watchPlanHint(downloaded: true, incomplete: partial.hasPartialPhonePlan) == words.library.noPlan)
   }
 
