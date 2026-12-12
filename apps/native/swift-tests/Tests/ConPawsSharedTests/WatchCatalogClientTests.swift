@@ -56,6 +56,13 @@ struct WatchCatalogClientTests {
     }
   }
 
+  @Test(arguments: ["malformed", "unsupported"])
+  func refreshRejectsAListedIDWithAnUnreadableEntry(id: String) async {
+    await #expect(throws: URLError(.cannotParseResponse)) {
+      try await client.currentEntry(id: id, revision: 1)
+    }
+  }
+
   @Test func confirmationNeedsANewerMatchingEmptyEdition() async throws {
     let edition = try #require(try await client.list().last)
     await #expect(throws: WatchCatalogClient.ScheduleError.unpublished(edition)) {
@@ -262,7 +269,10 @@ private final class CatalogFixture: URLProtocol {
         .replacingOccurrences(of: "\"conventions\"", with: "\"sample-lakeside\"")
       let conflicting = meadow.replacingOccurrences(of: "\"meadow\"", with: "\"unconfirmed\"")
         .replacingOccurrences(of: "sample-meadow", with: "other-meadow")
-      return #"{"version":1,"conventions":[\#(row),{},\#(row),\#(conflicting),\#(meadow)]}"#
+      let unsupported = row.replacingOccurrences(of: "\"edition\"", with: "\"unsupported\"")
+        .replacingOccurrences(of: "\"sample-lakeside\"", with: "\"future-lakeside\"")
+        .replacingOccurrences(of: "\"complete\"", with: "\"future\"")
+      return #"{"version":1,"conventions":[\#(row),{"id":"malformed"},\#(row),\#(conflicting),\#(meadow),\#(unsupported)]}"#
     }
     if slug == "sample-meadow" || slug == "other-meadow" {
       return #"{"version":1,"convention":\#(meadow)}"#

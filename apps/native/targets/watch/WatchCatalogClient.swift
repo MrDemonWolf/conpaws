@@ -122,10 +122,14 @@ struct WatchCatalogClient: Sendable {
   }
 
   func list() async throws -> [WatchCatalogEntry] {
+    try await fetchIndex().catalog()
+  }
+
+  private func fetchIndex() async throws -> Index {
     let index: Index = try await fetch()
     guard index.version == 1 else { throw URLError(.cannotParseResponse) }
     try Task.checkCancellation()
-    return try Self.catalog(index.conventions.map(\.entry))
+    return index
   }
 
   static func catalog(_ rows: [WatchCatalogEntry?]) throws -> [WatchCatalogEntry] {
@@ -147,7 +151,11 @@ struct WatchCatalogClient: Sendable {
   /// Resolve the stable edition ID again. A slug can change or be reassigned
   /// and the local file we are trying to repair may no longer be readable.
   func currentEntry(id: String, revision: Int) async throws -> WatchCatalogEntry {
-    guard let entry = try await list().first(where: { $0.id == id }) else {
+    let index = try await fetchIndex()
+    guard let entry = try index.catalog().first(where: { $0.id == id }) else {
+      if index.conventions.contains(where: { $0.id == id }) {
+        throw URLError(.cannotParseResponse)
+      }
       throw ScheduleError.notListed
     }
     guard entry.revision >= revision else { throw URLError(.cannotParseResponse) }
@@ -262,9 +270,20 @@ struct WatchCatalogClient: Sendable {
     let version: Int
     let conventions: [Row]
 
+    func catalog() throws -> [WatchCatalogEntry] {
+      try WatchCatalogClient.catalog(conventions.map(\.entry))
+    }
+
     struct Row: Decodable {
+      private enum CodingKeys: String, CodingKey { case id }
+
+      let id: String?
       let entry: WatchCatalogEntry?
-      init(from decoder: Decoder) { entry = try? WatchCatalogEntry(from: decoder) }
+
+      init(from decoder: Decoder) {
+        entry = try? WatchCatalogEntry(from: decoder)
+        id = entry?.id ?? (try? decoder.container(keyedBy: CodingKeys.self).decode(String.self, forKey: .id))
+      }
     }
   }
 
