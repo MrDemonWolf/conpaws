@@ -123,11 +123,7 @@ function ManualEventModalContent({
       times.startTime.getTime() !== initialTimes.startTime.getTime());
 
   function requestClose() {
-    if (!isDirty) {
-      onClose();
-      return;
-    }
-    confirmDiscardChanges(t, onClose);
+    confirmDiscardChanges(t, isDirty, onClose);
   }
 
   function showError(reason: NonNullable<typeof error>) {

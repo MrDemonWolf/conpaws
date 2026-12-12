@@ -1,4 +1,5 @@
 import { Stack } from "expo-router";
+import { Keyboard } from "react-native";
 import type { FormModalHeaderProps } from "./FormModalHeader.types";
 
 /** The stack provides the localized title and the sheet's safe area. */
@@ -20,7 +21,10 @@ export function FormModalHeader({
       {confirmLabel && onConfirm ? (
         <Stack.Toolbar placement="right">
           <Stack.Toolbar.Button
-            onPress={onConfirm}
+            onPress={() => {
+              Keyboard.dismiss();
+              onConfirm();
+            }}
             disabled={confirmDisabled}
             variant="done"
           >

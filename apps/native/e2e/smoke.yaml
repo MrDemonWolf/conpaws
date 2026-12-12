@@ -111,6 +111,11 @@ name: Native navigation and convention action smoke
     when:
       platform: iOS
     commands:
+      # Refocus after Keep Editing. Discarding a focused SwiftUI form row
+      # previously terminated the app on iPhone.
+      - tapOn:
+          id: convention-name-input
+          point: "50%,68%"
       - tapOn: "Cancel"
       - assertVisible: "Discard changes?"
       - tapOn: "Discard"
