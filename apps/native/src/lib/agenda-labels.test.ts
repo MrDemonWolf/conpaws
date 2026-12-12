@@ -25,19 +25,25 @@ describe("agendaGapLabel", () => {
   });
 
   it("keeps a short break in minutes", () => {
-    expect(
-      agendaGapLabel({ kind: "free", minutes: 45, hint: "short" }, t),
-    ).toBe('convention.plan.gap.free|{"minutes":45}');
+    expect(agendaGapLabel({ kind: "free", minutes: 45 }, t)).toBe(
+      'convention.plan.gap.free|{"minutes":45}',
+    );
+  });
+
+  it("switches to hours at exactly sixty minutes", () => {
+    expect(agendaGapLabel({ kind: "free", minutes: 60 }, t)).toBe(
+      'convention.plan.gap.freeHours|{"hours":1}',
+    );
   });
 
   it("says whole hours without a minutes part", () => {
-    expect(
-      agendaGapLabel({ kind: "free", minutes: 120, hint: "long" }, t),
-    ).toBe('convention.plan.gap.freeHours|{"hours":2}');
+    expect(agendaGapLabel({ kind: "free", minutes: 120 }, t)).toBe(
+      'convention.plan.gap.freeHours|{"hours":2}',
+    );
   });
 
   it("splits a long break into hours and minutes", () => {
-    expect(agendaGapLabel({ kind: "free", minutes: 95, hint: "long" }, t)).toBe(
+    expect(agendaGapLabel({ kind: "free", minutes: 95 }, t)).toBe(
       'convention.plan.gap.freeHoursMinutes|{"hours":1,"minutes":35}',
     );
   });

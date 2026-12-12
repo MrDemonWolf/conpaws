@@ -192,11 +192,11 @@
     "plan": {
       "until": "{{time}}까지",
       "gap": {
-        "free": "{{minutes}}분 여유 · 이동할 시간",
-        "freeHours": "{{hours}}시간 여유 · 잠시 쉬어 가세요",
-        "freeHoursMinutes": "{{hours}}시간 {{minutes}}분 여유 · 잠시 쉬어 가세요",
-        "backToBack": "바로 이어짐 · 다음 장소를 확인하세요",
-        "overlap": "{{minutes}}분 겹침 · 맞는 쪽을 고르세요"
+        "free": "{{minutes}}분 여유",
+        "freeHours": "{{hours}}시간 여유",
+        "freeHoursMinutes": "{{hours}}시간 {{minutes}}분 여유",
+        "backToBack": "바로 이어짐",
+        "overlap": "{{minutes}}분 겹침"
       },
       "status": {
         "now": "지금",

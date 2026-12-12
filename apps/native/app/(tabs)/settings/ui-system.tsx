@@ -500,8 +500,8 @@ export default function UiSystemScreen() {
                   onPress={() => undefined}
                 />
                 <AgendaGapRow
-                  gap={{ kind: "free", minutes: 45, hint: "short" }}
-                  label="45 min free · Time to get there"
+                  gap={{ kind: "free", minutes: 45 }}
+                  label={t("convention.plan.gap.free", { minutes: 45 })}
                 />
                 <AgendaRow
                   title="Late-night art jam"

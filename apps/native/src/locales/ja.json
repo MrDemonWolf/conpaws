@@ -192,11 +192,11 @@
     "plan": {
       "until": "{{time}}まで",
       "gap": {
-        "free": "{{minutes}}分の空き · 移動の時間",
-        "freeHours": "{{hours}}時間の空き · ひと休みできます",
-        "freeHoursMinutes": "{{hours}}時間{{minutes}}分の空き · ひと休みできます",
-        "backToBack": "連続 · 次の会場を確認",
-        "overlap": "{{minutes}}分重複 · 合う方を選んで"
+        "free": "{{minutes}}分の空き",
+        "freeHours": "{{hours}}時間の空き",
+        "freeHoursMinutes": "{{hours}}時間{{minutes}}分の空き",
+        "backToBack": "連続",
+        "overlap": "{{minutes}}分重複"
       },
       "status": {
         "now": "開催中",

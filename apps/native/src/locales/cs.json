@@ -274,11 +274,11 @@
     "plan": {
       "until": "Do {{time}}",
       "gap": {
-        "free": "{{minutes}} min volno · Čas na přesun",
-        "freeHours": "{{hours}} h volno · Čas si vydechnout",
-        "freeHoursMinutes": "{{hours}} h {{minutes}} min volno · Čas si vydechnout",
-        "backToBack": "Hned po sobě · Zkontroluj svou další místnost",
-        "overlap": "Překryv {{minutes}} min · Vyber, co ti vyhovuje"
+        "free": "{{minutes}} min volno",
+        "freeHours": "{{hours}} h volno",
+        "freeHoursMinutes": "{{hours}} h {{minutes}} min volno",
+        "backToBack": "Hned po sobě",
+        "overlap": "Překryv {{minutes}} min"
       },
       "status": {
         "now": "Teď",

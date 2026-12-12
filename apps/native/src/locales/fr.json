@@ -265,11 +265,11 @@
     "plan": {
       "until": "Jusqu’à {{time}}",
       "gap": {
-        "free": "{{minutes}} min de libre · Le temps d’y aller",
-        "freeHours": "{{hours}} h de libre · Le temps de souffler",
-        "freeHoursMinutes": "{{hours}} h {{minutes}} min de libre · Le temps de souffler",
-        "backToBack": "Enchaînés · Vérifie ta prochaine salle",
-        "overlap": "{{minutes}} min de chevauchement · Choisis ce qui te convient"
+        "free": "{{minutes}} min de libre",
+        "freeHours": "{{hours}} h de libre",
+        "freeHoursMinutes": "{{hours}} h {{minutes}} min de libre",
+        "backToBack": "Enchaînés",
+        "overlap": "{{minutes}} min de chevauchement"
       },
       "status": {
         "now": "Maintenant",

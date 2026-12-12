@@ -192,11 +192,11 @@
     "plan": {
       "until": "Till {{time}}",
       "gap": {
-        "free": "{{minutes}} min ledigt · Tid att ta sig dit",
-        "freeHours": "{{hours}} h ledigt · Tid att andas",
-        "freeHoursMinutes": "{{hours}} h {{minutes}} min ledigt · Tid att andas",
-        "backToBack": "Direkt efter varandra · Kolla nästa rum",
-        "overlap": "{{minutes}} min överlapp · Välj det som passar"
+        "free": "{{minutes}} min ledigt",
+        "freeHours": "{{hours}} h ledigt",
+        "freeHoursMinutes": "{{hours}} h {{minutes}} min ledigt",
+        "backToBack": "Direkt efter varandra",
+        "overlap": "{{minutes}} min överlapp"
       },
       "status": {
         "now": "Nu",

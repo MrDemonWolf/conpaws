@@ -192,11 +192,11 @@
     "plan": {
       "until": "Tot {{time}}",
       "gap": {
-        "free": "{{minutes}} min vrij · Tijd om er te komen",
-        "freeHours": "{{hours}} u vrij · Tijd om even te ademen",
-        "freeHoursMinutes": "{{hours}} u {{minutes}} min vrij · Tijd om even te ademen",
-        "backToBack": "Direct na elkaar · Check je volgende zaal",
-        "overlap": "{{minutes}} min overlap · Kies wat werkt"
+        "free": "{{minutes}} min vrij",
+        "freeHours": "{{hours}} u vrij",
+        "freeHoursMinutes": "{{hours}} u {{minutes}} min vrij",
+        "backToBack": "Direct na elkaar",
+        "overlap": "{{minutes}} min overlap"
       },
       "status": {
         "now": "Nu",

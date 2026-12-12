@@ -202,11 +202,11 @@
     "plan": {
       "until": "До {{time}}",
       "gap": {
-        "free": "{{minutes}} мин свободно · Время дойти",
-        "freeHours": "{{hours}} ч свободно · Время передохнуть",
-        "freeHoursMinutes": "{{hours}} ч {{minutes}} мин свободно · Время передохнуть",
-        "backToBack": "Подряд · Проверьте следующий зал",
-        "overlap": "Пересечение {{minutes}} мин · Выберите, что подходит"
+        "free": "{{minutes}} мин свободно",
+        "freeHours": "{{hours}} ч свободно",
+        "freeHoursMinutes": "{{hours}} ч {{minutes}} мин свободно",
+        "backToBack": "Подряд",
+        "overlap": "Пересечение {{minutes}} мин"
       },
       "status": {
         "now": "Сейчас",

@@ -192,11 +192,11 @@
     "plan": {
       "until": "Hingga {{time}}",
       "gap": {
-        "free": "{{minutes}} min lapang · Masa untuk bergerak",
-        "freeHours": "{{hours}} j lapang · Masa untuk berehat",
-        "freeHoursMinutes": "{{hours}} j {{minutes}} min lapang · Masa untuk berehat",
-        "backToBack": "Berturut-turut · Semak bilik seterusnya",
-        "overlap": "Bertindih {{minutes}} min · Pilih yang sesuai"
+        "free": "{{minutes}} min lapang",
+        "freeHours": "{{hours}} j lapang",
+        "freeHoursMinutes": "{{hours}} j {{minutes}} min lapang",
+        "backToBack": "Berturut-turut",
+        "overlap": "Bertindih {{minutes}} min"
       },
       "status": {
         "now": "Sekarang",

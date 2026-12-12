@@ -264,11 +264,11 @@
     "plan": {
       "until": "Indtil {{time}}",
       "gap": {
-        "free": "{{minutes}} min fri · Tid til at nå frem",
-        "freeHours": "{{hours}} t fri · Tid til en pause",
-        "freeHoursMinutes": "{{hours}} t {{minutes}} min fri · Tid til en pause",
-        "backToBack": "Lige efter hinanden · Tjek dit næste lokale",
-        "overlap": "{{minutes}} min overlap · Vælg det, der passer"
+        "free": "{{minutes}} min fri",
+        "freeHours": "{{hours}} t fri",
+        "freeHoursMinutes": "{{hours}} t {{minutes}} min fri",
+        "backToBack": "Lige efter hinanden",
+        "overlap": "{{minutes}} min overlap"
       },
       "status": {
         "now": "Nu",

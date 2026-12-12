@@ -202,11 +202,11 @@
     "plan": {
       "until": "До {{time}}",
       "gap": {
-        "free": "{{minutes}} хв вільно · Час дійти",
-        "freeHours": "{{hours}} год вільно · Час перепочити",
-        "freeHoursMinutes": "{{hours}} год {{minutes}} хв вільно · Час перепочити",
-        "backToBack": "Поспіль · Перевірте наступну залу",
-        "overlap": "Перетин {{minutes}} хв · Оберіть, що підходить"
+        "free": "{{minutes}} хв вільно",
+        "freeHours": "{{hours}} год вільно",
+        "freeHoursMinutes": "{{hours}} год {{minutes}} хв вільно",
+        "backToBack": "Поспіль",
+        "overlap": "Перетин {{minutes}} хв"
       },
       "status": {
         "now": "Зараз",

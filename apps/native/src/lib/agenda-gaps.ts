@@ -13,7 +13,7 @@ import { conventionDayKey } from "./convention-time";
 import { effectiveEndMs, NO_END_FALLBACK_MS } from "./schedule-browse";
 
 export type AgendaGap =
-  | { kind: "free"; minutes: number; hint: "short" | "long" }
+  | { kind: "free"; minutes: number }
   | { kind: "backToBack" }
   | { kind: "overlap"; minutes: number };
 
@@ -23,9 +23,6 @@ export interface AgendaEntryLike {
   startTime: string;
   endTime: string | null;
 }
-
-/** An hour or more is long enough to sit down; less is time to walk. */
-const LONG_BREAK_MINUTES = 60;
 
 function parse(value: string | null): number | null {
   if (!value) return null;
@@ -54,13 +51,7 @@ function gapAfter(
   if (previousEnd === null || nextStart === null) return null;
 
   const minutes = Math.round((nextStart - previousEnd) / 60_000);
-  if (minutes > 0) {
-    return {
-      kind: "free",
-      minutes,
-      hint: minutes >= LONG_BREAK_MINUTES ? "long" : "short",
-    };
-  }
+  if (minutes > 0) return { kind: "free", minutes };
   if (minutes === 0) return { kind: "backToBack" };
 
   // The overlap is the intersection, never the raw difference: a short panel

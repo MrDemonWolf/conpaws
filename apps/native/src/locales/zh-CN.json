@@ -192,11 +192,11 @@
     "plan": {
       "until": "至 {{time}}",
       "gap": {
-        "free": "空闲 {{minutes}} 分钟 · 够你赶过去",
-        "freeHours": "空闲 {{hours}} 小时 · 歇一歇",
-        "freeHoursMinutes": "空闲 {{hours}} 小时 {{minutes}} 分钟 · 歇一歇",
-        "backToBack": "紧接着 · 确认下一个场地",
-        "overlap": "重叠 {{minutes}} 分钟 · 选适合你的"
+        "free": "空闲 {{minutes}} 分钟",
+        "freeHours": "空闲 {{hours}} 小时",
+        "freeHoursMinutes": "空闲 {{hours}} 小时 {{minutes}} 分钟",
+        "backToBack": "紧接着",
+        "overlap": "重叠 {{minutes}} 分钟"
       },
       "status": {
         "now": "进行中",

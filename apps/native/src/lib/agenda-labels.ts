@@ -11,9 +11,8 @@ export function agendaGapLabel(gap: AgendaGap, t: TFunction): string {
   if (gap.kind === "backToBack") return t("convention.plan.gap.backToBack");
   if (gap.kind === "overlap")
     return t("convention.plan.gap.overlap", { minutes: gap.minutes });
-  if (gap.hint === "short")
-    return t("convention.plan.gap.free", { minutes: gap.minutes });
   const { hours, minutes } = splitMinutes(gap.minutes);
+  if (hours === 0) return t("convention.plan.gap.free", { minutes });
   return minutes === 0
     ? t("convention.plan.gap.freeHours", { hours })
     : t("convention.plan.gap.freeHoursMinutes", { hours, minutes });

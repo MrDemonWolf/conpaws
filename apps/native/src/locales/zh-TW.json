@@ -192,11 +192,11 @@
     "plan": {
       "until": "至 {{time}}",
       "gap": {
-        "free": "空檔 {{minutes}} 分鐘 · 夠你趕過去",
-        "freeHours": "空檔 {{hours}} 小時 · 歇一歇",
-        "freeHoursMinutes": "空檔 {{hours}} 小時 {{minutes}} 分鐘 · 歇一歇",
-        "backToBack": "緊接著 · 確認下一個場地",
-        "overlap": "重疊 {{minutes}} 分鐘 · 選適合你的"
+        "free": "空檔 {{minutes}} 分鐘",
+        "freeHours": "空檔 {{hours}} 小時",
+        "freeHoursMinutes": "空檔 {{hours}} 小時 {{minutes}} 分鐘",
+        "backToBack": "緊接著",
+        "overlap": "重疊 {{minutes}} 分鐘"
       },
       "status": {
         "now": "進行中",

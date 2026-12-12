@@ -264,11 +264,11 @@
     "plan": {
       "until": "Klo {{time}} asti",
       "gap": {
-        "free": "{{minutes}} min vapaata · Aikaa siirtyä",
-        "freeHours": "{{hours}} h vapaata · Aikaa hengähtää",
-        "freeHoursMinutes": "{{hours}} h {{minutes}} min vapaata · Aikaa hengähtää",
-        "backToBack": "Peräkkäin · Tarkista seuraava sali",
-        "overlap": "{{minutes}} min päällekkäin · Valitse, mikä sopii"
+        "free": "{{minutes}} min vapaata",
+        "freeHours": "{{hours}} h vapaata",
+        "freeHoursMinutes": "{{hours}} h {{minutes}} min vapaata",
+        "backToBack": "Peräkkäin",
+        "overlap": "{{minutes}} min päällekkäin"
       },
       "status": {
         "now": "Nyt",

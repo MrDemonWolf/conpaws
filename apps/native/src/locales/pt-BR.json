@@ -193,11 +193,11 @@
     "plan": {
       "until": "Até {{time}}",
       "gap": {
-        "free": "{{minutes}} min livres · Tempo para chegar",
-        "freeHours": "{{hours}} h livres · Tempo para respirar",
-        "freeHoursMinutes": "{{hours}} h {{minutes}} min livres · Tempo para respirar",
-        "backToBack": "Um atrás do outro · Confira sua próxima sala",
-        "overlap": "{{minutes}} min de sobreposição · Escolha o que funciona"
+        "free": "{{minutes}} min livres",
+        "freeHours": "{{hours}} h livres",
+        "freeHoursMinutes": "{{hours}} h {{minutes}} min livres",
+        "backToBack": "Um atrás do outro",
+        "overlap": "{{minutes}} min de sobreposição"
       },
       "status": {
         "now": "Agora",

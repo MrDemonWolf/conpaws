@@ -264,11 +264,11 @@
     "plan": {
       "until": "{{time}}-ig",
       "gap": {
-        "free": "{{minutes}} perc szabad · Idő odaérni",
-        "freeHours": "{{hours}} óra szabad · Idő egy kis pihenőre",
-        "freeHoursMinutes": "{{hours}} óra {{minutes}} perc szabad · Idő egy kis pihenőre",
-        "backToBack": "Egymás után · Nézd meg a következő termet",
-        "overlap": "{{minutes}} perc átfedés · Válaszd, ami jó neked"
+        "free": "{{minutes}} perc szabad",
+        "freeHours": "{{hours}} óra szabad",
+        "freeHoursMinutes": "{{hours}} óra {{minutes}} perc szabad",
+        "backToBack": "Egymás után",
+        "overlap": "{{minutes}} perc átfedés"
       },
       "status": {
         "now": "Most",

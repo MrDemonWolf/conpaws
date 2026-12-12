@@ -23,16 +23,16 @@ describe("describeAgendaGap", () => {
         entry("a", at(14), at(15)),
         entry("b", at(15, 45), at(16)),
       ),
-    ).toEqual({ kind: "free", minutes: 45, hint: "short" });
+    ).toEqual({ kind: "free", minutes: 45 });
   });
 
-  it("calls an hour or more a long break", () => {
+  it("measures the full break across the hour boundary", () => {
     expect(
       describeAgendaGap(
         entry("a", at(14), at(15)),
         entry("b", at(16, 15), at(17)),
       ),
-    ).toEqual({ kind: "free", minutes: 75, hint: "long" });
+    ).toEqual({ kind: "free", minutes: 75 });
   });
 
   it("recognises back-to-back events", () => {
@@ -139,7 +139,7 @@ describe("buildAgendaRows", () => {
       "story",
     ]);
     expect(rows[1]).toMatchObject({
-      gap: { kind: "free", minutes: 120, hint: "long" },
+      gap: { kind: "free", minutes: 120 },
     });
     expect(rows[3]).toMatchObject({ gap: { kind: "overlap", minutes: 25 } });
     expect(rows[0]).toMatchObject({ status: "endedToday" });
@@ -162,7 +162,7 @@ describe("buildAgendaRows", () => {
     });
     expect(rows[5]).toMatchObject({
       id: "gap:second:next",
-      gap: { kind: "free", minutes: 20, hint: "short" },
+      gap: { kind: "free", minutes: 20 },
     });
   });
 
@@ -231,7 +231,7 @@ describe("buildAgendaRows", () => {
       {
         kind: "gap",
         id: "gap:a:b",
-        gap: { kind: "free", minutes: 10, hint: "short" },
+        gap: { kind: "free", minutes: 10 },
       },
       {
         kind: "gap",

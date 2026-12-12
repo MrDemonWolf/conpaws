@@ -1,45 +1,59 @@
-import { memo } from "react";
-import { View } from "react-native";
+import { ArrowRight, Coffee, TriangleAlert } from "lucide-react-native";
+import { memo, type ReactNode } from "react";
+import { useWindowDimensions, View } from "react-native";
 import { Text } from "@/components/ui";
+import { useResolvedColorScheme } from "@/hooks/useResolvedColorScheme";
 import type { AgendaGap } from "@/lib/agenda-gaps";
+import { themeTokens } from "@/lib/theme-tokens";
 import { cn } from "@/lib/utils";
 
 interface AgendaGapRowProps {
   gap: AgendaGap;
-  /** Already worded by the screen: "45 min free · Time to get there". */
   label: string;
+  /** The Schedule tab carries its clock gutter and rail through the break. */
+  children?: ReactNode;
 }
 
-/**
- * The quiet line between two saved events. Plain text, not a button: there
- * is nothing to do with a gap except know it is there.
- */
+const gapIcons = {
+  free: Coffee,
+  overlap: TriangleAlert,
+  backToBack: ArrowRight,
+};
+
 export const AgendaGapRow = memo(function AgendaGapRow({
   gap,
   label,
+  children,
 }: AgendaGapRowProps) {
+  const { fontScale } = useWindowDimensions();
+  const tokens = themeTokens[useResolvedColorScheme()];
+  const overlap = gap.kind === "overlap";
+  const Icon = gapIcons[gap.kind];
   return (
     <View
+      accessible
       accessibilityRole="text"
-      className="flex-row items-center gap-3 px-4 py-2"
+      accessibilityLabel={label}
+      className="flex-row items-center px-4"
     >
-      <View className="min-w-16 items-end">
-        <View
-          className={cn(
-            "h-4 w-0.5 rounded-full",
-            gap.kind === "overlap" ? "bg-destructive" : "bg-border",
-          )}
+      {children}
+      <View className="flex-1 flex-row items-center gap-2 py-3">
+        <Icon
+          size={Math.min(24, Math.round(17 * Math.max(1, fontScale)))}
+          color={overlap ? tokens.destructive : tokens.mutedForeground}
+          accessible={false}
         />
+        <Text
+          variant="label"
+          className={cn(
+            "shrink tabular-nums",
+            overlap ? "text-destructive" : "text-muted-foreground",
+          )}
+        >
+          {label}
+        </Text>
+        <View className="h-px flex-1 bg-border" />
       </View>
-      <Text
-        variant="caption"
-        className={cn(
-          "flex-1",
-          gap.kind === "overlap" ? "text-destructive" : "text-muted-foreground",
-        )}
-      >
-        {label}
-      </Text>
     </View>
   );
 });

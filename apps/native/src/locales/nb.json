@@ -192,11 +192,11 @@
     "plan": {
       "until": "Til {{time}}",
       "gap": {
-        "free": "{{minutes}} min ledig · Tid til å komme deg dit",
-        "freeHours": "{{hours}} t ledig · Tid til en pust i bakken",
-        "freeHoursMinutes": "{{hours}} t {{minutes}} min ledig · Tid til en pust i bakken",
-        "backToBack": "Rett etter hverandre · Sjekk neste rom",
-        "overlap": "{{minutes}} min overlapp · Velg det som passer"
+        "free": "{{minutes}} min ledig",
+        "freeHours": "{{hours}} t ledig",
+        "freeHoursMinutes": "{{hours}} t {{minutes}} min ledig",
+        "backToBack": "Rett etter hverandre",
+        "overlap": "{{minutes}} min overlapp"
       },
       "status": {
         "now": "Nå",

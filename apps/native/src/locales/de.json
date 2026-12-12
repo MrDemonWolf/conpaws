@@ -264,11 +264,11 @@
     "plan": {
       "until": "Bis {{time}}",
       "gap": {
-        "free": "{{minutes}} Min. frei · Zeit zum Hinkommen",
-        "freeHours": "{{hours}} Std. frei · Zeit zum Durchatmen",
-        "freeHoursMinutes": "{{hours}} Std. {{minutes}} Min. frei · Zeit zum Durchatmen",
-        "backToBack": "Direkt nacheinander · Prüf deinen nächsten Raum",
-        "overlap": "{{minutes}} Min. Überschneidung · Entscheide, was passt"
+        "free": "{{minutes}} Min. frei",
+        "freeHours": "{{hours}} Std. frei",
+        "freeHoursMinutes": "{{hours}} Std. {{minutes}} Min. frei",
+        "backToBack": "Direkt nacheinander",
+        "overlap": "{{minutes}} Min. Überschneidung"
       },
       "status": {
         "now": "Jetzt",

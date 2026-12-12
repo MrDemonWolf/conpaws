@@ -1,12 +1,4 @@
-import {
-  ArrowRight,
-  ChevronRight,
-  Clock,
-  Coffee,
-  MapPin,
-  Star,
-  TriangleAlert,
-} from "lucide-react-native";
+import { ChevronRight, Clock, MapPin, Star } from "lucide-react-native";
 import type { ReactNode } from "react";
 import { useWindowDimensions, View } from "react-native";
 import { Text } from "@/components/ui";
@@ -15,6 +7,7 @@ import type { AgendaGap } from "@/lib/agenda-gaps";
 import { STACKED_FONT_SCALE } from "@/lib/text-scale";
 import { themeTokens } from "@/lib/theme-tokens";
 import { cn } from "@/lib/utils";
+import { AgendaGapRow } from "./AgendaGapRow";
 import type { AgendaRowProps } from "./AgendaRow";
 
 export interface TimelinePosition {
@@ -58,36 +51,11 @@ function Rail({
 
 export function TimelineGap({ gap, label }: { gap: AgendaGap; label: string }) {
   const { fontScale } = useWindowDimensions();
-  const tokens = themeTokens[useResolvedColorScheme()];
-  const overlap = gap.kind === "overlap";
-  const Icon = overlap
-    ? TriangleAlert
-    : gap.kind === "free"
-      ? Coffee
-      : ArrowRight;
   return (
-    <View
-      accessible
-      accessibilityRole="text"
-      accessibilityLabel={label}
-      className="flex-row items-center px-4"
-    >
+    <AgendaGapRow gap={gap} label={label}>
       <View style={{ width: clockWidth(fontScale) }} />
       <Rail fontScale={fontScale} />
-      <Icon
-        size={15}
-        color={overlap ? tokens.destructive : tokens.mutedForeground}
-      />
-      <Text
-        variant="caption"
-        className={cn(
-          "ms-2 flex-1 py-2",
-          overlap ? "text-destructive" : "text-foreground opacity-75",
-        )}
-      >
-        {label}
-      </Text>
-    </View>
+    </AgendaGapRow>
   );
 }
 
