@@ -1258,7 +1258,12 @@ export default function ConventionDetailScreen() {
                 count: selection.dropIns.length,
               }),
               selected: dropInsOnly,
-              onPress: () => setDropInsOnly((selected) => !selected),
+              onPress: () => {
+                // Pin the day the count describes before changing the strip's
+                // counts. The first day with rooms may differ from the first panel.
+                setBrowse({ dayKey: selectedDayKey });
+                setDropInsOnly((selected) => !selected);
+              },
             }
           : null
       }
@@ -1478,6 +1483,9 @@ export default function ConventionDetailScreen() {
         ) : null}
       </Stack.Toolbar>
       <SectionList
+        // A fresh shortcut should open at the filters even if this tab was
+        // scrolled deep into the same day. Let iOS apply its own top inset.
+        key={highlight.dropIns ? (highlightAt ?? "dropIns") : "schedule"}
         {...listProps}
         alwaysBounceVertical={shouldBounceSchedule(
           sections,
