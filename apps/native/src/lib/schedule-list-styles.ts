@@ -1,3 +1,4 @@
+import type { ContentWidth } from "./content-width";
 import { STACKED_FONT_SCALE } from "./text-scale";
 
 /**
@@ -26,7 +27,7 @@ export type ScheduleContentKind = "list" | "empty" | "blank";
  */
 export function scheduleContentStyle(
   kind: ScheduleContentKind,
-  padding: { paddingHorizontal: number },
+  padding: ContentWidth["listPadding"],
   fontScale = 1,
 ) {
   switch (kind) {

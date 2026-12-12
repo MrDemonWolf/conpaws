@@ -7,25 +7,28 @@ import {
 } from "./schedule-list-styles";
 
 describe("scheduleContentStyle", () => {
-  const none = { paddingHorizontal: 0 };
+  const none = { paddingStart: 0, paddingEnd: 0 };
 
   it("keeps the phone content styles exactly", () => {
     // Zero horizontal padding is the React Native default, so a phone in
     // portrait lays out as it did with the old constants.
     expect(scheduleContentStyle("list", none)).toEqual({
       paddingBottom: 24,
-      paddingHorizontal: 0,
+      paddingStart: 0,
+      paddingEnd: 0,
     });
     expect(scheduleContentStyle("empty", none)).toEqual({
       flexGrow: 1,
-      paddingHorizontal: 0,
+      paddingStart: 0,
+      paddingEnd: 0,
     });
     expect(scheduleContentStyle("blank", none)).toEqual({
       flexGrow: 1,
       justifyContent: "center",
       paddingBottom: 48,
       paddingTop: 24,
-      paddingHorizontal: 0,
+      paddingStart: 0,
+      paddingEnd: 0,
     });
   });
 
@@ -36,7 +39,7 @@ describe("scheduleContentStyle", () => {
   });
 
   it("lays every kind into the readable column", () => {
-    const column = { paddingHorizontal: 61 };
+    const column = { paddingStart: 0, paddingEnd: 84 };
     for (const kind of ["list", "empty", "blank"] as const) {
       expect(scheduleContentStyle(kind, column)).toMatchObject(column);
     }

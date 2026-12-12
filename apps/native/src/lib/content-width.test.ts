@@ -54,7 +54,10 @@ describe("phones keep their layout", () => {
         for (const fontScale of FONT_SCALES) {
           const layout = contentWidth(metrics(width, height, { fontScale }));
           expect(layout.roomy).toBe(false);
-          expect(layout.listPadding).toEqual({ paddingHorizontal: 0 });
+          expect(layout.listPadding).toEqual({
+            paddingStart: 0,
+            paddingEnd: 0,
+          });
           expect(layout.rowInset).toEqual({ left: GUTTER, right: GUTTER });
           expect(layout.formSectionMargin).toBeNull();
           expect(layout.formGutter).toBe(0);
@@ -82,7 +85,8 @@ describe("phones keep their layout", () => {
         // Wider than 600, so the width class alone would call it expanded.
         expect(layout.widthClass).toBe("expanded");
         expect(layout.listPadding).toEqual({
-          paddingHorizontal: Math.max(safeLeft, safeRight),
+          paddingStart: safeLeft,
+          paddingEnd: safeRight,
         });
         expect(layout.rowInset).toEqual({ left: GUTTER, right: GUTTER });
         expect(layout.formSectionMargin).toBeNull();
@@ -94,12 +98,24 @@ describe("phones keep their layout", () => {
     },
   );
 
-  it("puts a one-sided safe area on both sides, so RTL cannot flip it", () => {
-    const layout = contentWidth(metrics(915, 412, { safeRight: 48 }));
-    expect(layout.left).toBe(GUTTER);
-    expect(layout.right).toBe(48 + GUTTER);
-    expect(layout.listPadding).toEqual({ paddingHorizontal: 48 });
-  });
+  it.each([false, true])(
+    "reserves only the occupied edge for a side rail (RTL %s)",
+    (rtl) => {
+      const window = metrics(466, 678, { safeRight: 84 });
+      const { listPadding, columnPadding } = contentWidth({ ...window, rtl });
+      expect(listPadding).toEqual({
+        paddingStart: rtl ? 84 : 0,
+        paddingEnd: rtl ? 0 : 84,
+      });
+      expect(columnPadding).toEqual({
+        paddingStart: listPadding.paddingStart + GUTTER,
+        paddingEnd: listPadding.paddingEnd + GUTTER,
+      });
+      expect(
+        window.width - columnPadding.paddingStart - columnPadding.paddingEnd,
+      ).toBe(350);
+    },
+  );
 });
 
 describe("caps", () => {
@@ -148,7 +164,10 @@ describe("the readable column", () => {
     expect(layout.widthClass).toBe("medium");
     expect(layout.column).toBe(READABLE_MAX);
     expect(layout.centeredInset).toBe(77);
-    expect(layout.listPadding).toEqual({ paddingHorizontal: 77 - GUTTER });
+    expect(layout.listPadding).toEqual({
+      paddingStart: 77 - GUTTER,
+      paddingEnd: 77 - GUTTER,
+    });
     expect(layout.rowInset).toEqual({ left: 77, right: 77 });
     expect(layout.formSectionMargin).toBe(77);
     expect(layout.formGutter).toBe(77 - GUTTER);
@@ -174,7 +193,7 @@ describe("the readable column", () => {
     const layout = contentWidth(metrics(620, 900));
     expect(layout.column).toBe(620 - 2 * GUTTER);
     expect(layout.centeredInset).toBe(GUTTER);
-    expect(layout.listPadding).toEqual({ paddingHorizontal: 0 });
+    expect(layout.listPadding).toEqual({ paddingStart: 0, paddingEnd: 0 });
     // The column is no narrower than the system's own form margins.
     expect(layout.formSectionMargin).toBeNull();
   });
@@ -183,7 +202,7 @@ describe("the readable column", () => {
     // The closed iPhone Duo moves sheet bars into a side rail.
     const layout = contentWidth(metrics(700, 700, { safeLeft: 84 }));
     expect(layout.left).toBeGreaterThanOrEqual(84 + GUTTER);
-    expect(layout.listPadding.paddingHorizontal).toBe(84);
+    expect(layout.listPadding).toEqual({ paddingStart: 84, paddingEnd: 0 });
     // SwiftUI applies the safe area itself, so the row inset leaves it out.
     expect(layout.rowInset).toEqual({ left: GUTTER, right: GUTTER });
   });
@@ -204,11 +223,11 @@ describe("the readable column", () => {
       });
       // SwiftUI adds the safe area to the row inset; React Native lists add
       // their px-4 gutter to listPadding. Both must land on the same column.
-      const rnEdge = layout.listPadding.paddingHorizontal + GUTTER;
+      const { paddingStart, paddingEnd } = layout.listPadding;
       const rowLeft = safeLeft + layout.rowInset.left;
       const rowRight = width - safeRight - layout.rowInset.right;
-      expect(rowLeft).toBe(rnEdge);
-      expect(rowRight).toBe(width - rnEdge);
+      expect(rowLeft).toBe(paddingStart + GUTTER);
+      expect(rowRight).toBe(width - paddingEnd - GUTTER);
       expect(rowRight - rowLeft).toBe(READABLE_MAX);
     },
   );
@@ -217,7 +236,7 @@ describe("the readable column", () => {
     for (const width of [320, 375, 507, 599]) {
       const layout = contentWidth(metrics(width, 1194));
       expect(layout.roomy).toBe(false);
-      expect(layout.listPadding).toEqual({ paddingHorizontal: 0 });
+      expect(layout.listPadding).toEqual({ paddingStart: 0, paddingEnd: 0 });
     }
   });
 });

@@ -12,7 +12,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Constants from "expo-constants";
 import * as DocumentPicker from "expo-document-picker";
 import { File } from "expo-file-system";
-import { router, Stack, useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useTheme } from "expo-router/react-navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -776,28 +776,13 @@ export default function ImportScreen() {
 
   return (
     <SafeView edges={FORM_SAFE_EDGES}>
-      {process.env.EXPO_OS === "ios" ? (
-        <Stack.Toolbar placement="left">
-          <Stack.Toolbar.Button
-            onPress={handleCancel}
-            // Only the database write is uninterruptible. A URL fetch can run
-            // for the full 30s timeout, and disabling Cancel through it left
-            // the one wait long enough to need an escape without one.
-            disabled={importBusy}
-          >
-            {t("common.cancel")}
-          </Stack.Toolbar.Button>
-        </Stack.Toolbar>
-      ) : (
-        <FormModalHeader
-          title={t("import.title")}
-          cancelLabel={t("common.cancel")}
-          // FormModalHeader has no disabled state for Cancel, so the press
-          // is dropped instead. Dropped only during the write — a fetch stays
-          // cancellable, see the toolbar note above.
-          onCancel={importBusy ? () => undefined : handleCancel}
-        />
-      )}
+      <FormModalHeader
+        title={t("import.title")}
+        cancelLabel={t("common.cancel")}
+        onCancel={handleCancel}
+        // Keep network requests cancellable. Only the database write must finish.
+        cancelDisabled={importBusy}
+      />
 
       <Host
         colorScheme={resolvedColorScheme}

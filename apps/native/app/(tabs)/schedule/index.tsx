@@ -18,31 +18,21 @@ import {
   ScheduleSkeleton,
   Text,
 } from "@/components/ui";
-import * as conventionsRepo from "@/db/repositories/conventions";
 import * as eventsRepo from "@/db/repositories/events";
 import type { ConventionEvent } from "@/db/schema";
 import { useContentWidth } from "@/hooks/useContentWidth";
 import { useNotificationPermission } from "@/hooks/useNotificationPermission";
 import { useResolvedColorScheme } from "@/hooks/useResolvedColorScheme";
-import { ageBadgeFor } from "@/lib/age-badge";
 import { type AgendaRowItem, buildAgendaRows } from "@/lib/agenda-gaps";
-import {
-  agendaGapLabel,
-  agendaStatusLabel,
-  eventReminderLabel,
-  feedStatusLabel,
-} from "@/lib/agenda-labels";
-import { categoryAccentColor } from "@/lib/category-color";
+import { agendaGapLabel } from "@/lib/agenda-labels";
+import { agendaRowProps } from "@/lib/agenda-row";
 import { ACTIONS_MAX } from "@/lib/content-width";
+import { conventionQueryOptions } from "@/lib/convention-queries";
 import { conventionDayKey, isValidTimeZone } from "@/lib/convention-time";
 import { useHour12 } from "@/lib/device-clock";
 import { getDeviceTimeZone } from "@/lib/display-time-zone";
 import { plannedEvent } from "@/lib/drop-in-visit";
-import {
-  formatClockParts,
-  formatDayKeyLabel,
-  formatEventEndTime,
-} from "@/lib/event-time-format";
+import { formatDayKeyLabel } from "@/lib/event-time-format";
 import { currentLocale } from "@/lib/i18n";
 import {
   groupPersonalScheduleByDay,
@@ -107,11 +97,9 @@ export default function ScheduleScreen() {
     queryKey: ["schedule"],
     queryFn: eventsRepo.getAllInSchedule,
   });
-  const { data: linkedConvention } = useQuery({
-    queryKey: ["convention", conventionId],
-    queryFn: () => conventionsRepo.getById(conventionId ?? ""),
-    enabled: !!conventionId,
-  });
+  const { data: linkedConvention } = useQuery(
+    conventionQueryOptions(conventionId),
+  );
 
   // Stars are toggled from the convention screen and its sheets, so the
   // pooled list is stale by definition every time it comes back into view.
@@ -222,45 +210,17 @@ export default function ScheduleScreen() {
       }
       const { entry, status } = item;
       const event = entry.event;
-      const parts = formatClockParts(
-        entry.startTime,
-        entry.timeZone,
-        locale,
-        hour12,
-      );
-      const end = formatEventEndTime(
-        entry.startTime,
-        entry.endTime,
-        entry.timeZone,
-        locale,
-        hour12,
-      );
-      const ageBadge = ageBadgeFor(event.ageRating);
       return (
         <AgendaRow
-          title={event.title}
-          startClock={parts.clock}
-          dayPeriod={parts.dayPeriod}
-          untilLabel={
-            end ? t("convention.plan.until", { time: end }) : undefined
-          }
-          room={event.room ?? event.location ?? undefined}
+          {...agendaRowProps(event, status, {
+            timeZone: entry.timeZone,
+            locale,
+            hour12,
+            colorScheme,
+            t,
+          })}
           contextLabel={showConventionName ? entry.conventionName : undefined}
-          accentColor={categoryAccentColor(event.category, colorScheme)}
-          status={status}
-          statusLabel={agendaStatusLabel(status, t)}
           hasConflict={conflictingEventIds.has(event.id)}
-          conflictLabel={t("convention.overlapLabel")}
-          feedStatusLabel={feedStatusLabel(event.feedStatus, t) ?? undefined}
-          reminderLabel={eventReminderLabel(event.reminderMinutes, t)}
-          ageBadge={
-            ageBadge
-              ? { variant: ageBadge.variant, label: t(ageBadge.key) }
-              : undefined
-          }
-          contentWarningLabel={
-            event.contentWarning ? t("convention.contentWarning") : undefined
-          }
           accessibilityHint={t("schedule.openConventionHint")}
           // There is no standalone event screen -- the sheet that owns
           // stars and reminders lives on the convention. Send the row
@@ -292,7 +252,7 @@ export default function ScheduleScreen() {
 
   if (isError) {
     return (
-      <View className="flex-1 bg-background">
+      <View className="flex-1 bg-background" style={listPadding}>
         <EmptyState
           icon={ERROR_ICON}
           title={t("schedule.loadError")}

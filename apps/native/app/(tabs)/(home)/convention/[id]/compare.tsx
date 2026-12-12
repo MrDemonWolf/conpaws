@@ -6,8 +6,6 @@ import { ScrollView, View } from "react-native";
 import { CompareCard } from "@/components/schedule/CompareCard";
 import { SheetHeader } from "@/components/schedule/SheetHeader";
 import { Button, Text } from "@/components/ui";
-import * as conventionsRepo from "@/db/repositories/conventions";
-import * as eventsRepo from "@/db/repositories/events";
 import { useEventScheduleMutations } from "@/hooks/useEventScheduleMutations";
 import { useResolvedColorScheme } from "@/hooks/useResolvedColorScheme";
 import { categoryAccentColor } from "@/lib/category-color";
@@ -16,6 +14,10 @@ import {
   overlapMinutesBetween,
   planAfterChoice,
 } from "@/lib/compare-candidates";
+import {
+  conventionEventsQueryOptions,
+  conventionQueryOptions,
+} from "@/lib/convention-queries";
 import { useHour12 } from "@/lib/device-clock";
 import { displayTimeZone } from "@/lib/display-time-zone";
 import { plannedEvent } from "@/lib/drop-in-visit";
@@ -44,16 +46,10 @@ export default function CompareSheetRoute() {
   const hour12 = useHour12();
   const colorScheme = useResolvedColorScheme();
 
-  const { data: convention } = useQuery({
-    queryKey: ["convention", id],
-    queryFn: () => conventionsRepo.getById(id ?? ""),
-    enabled: !!id,
-  });
-  const { data: events = [], isSuccess } = useQuery({
-    queryKey: ["events", id],
-    queryFn: () => eventsRepo.getByConventionId(id ?? ""),
-    enabled: !!id,
-  });
+  const { data: convention } = useQuery(conventionQueryOptions(id));
+  const { data: events = [], isSuccess } = useQuery(
+    conventionEventsQueryOptions(id),
+  );
 
   const set = useMemo(
     () =>

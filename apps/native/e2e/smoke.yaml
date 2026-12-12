@@ -30,16 +30,7 @@ name: Native navigation and convention action smoke
 - extendedWaitUntil:
     visible: ".*ConPaws Preview Con.*"
     timeout: 60000
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - back
-- runFlow:
-    when:
-      platform: iOS
-    commands:
-      - tapOn: "Back"
+- runFlow: navigate-back.yaml
 
 # A returning device can have only past samples. Reveal them without
 # modifying any saved conventions.
@@ -115,15 +106,8 @@ name: Native navigation and convention action smoke
 - assertVisible: "System"
 - assertVisible: "Light"
 - assertVisible: "Dark"
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      - back
-- runFlow:
-    when:
-      platform: iOS
-    commands:
-      - tapOn: "Back"
+- runFlow: navigate-back.yaml
+- assertVisible:
+    id: haptics-switch
 - tapOn: "Schedule"
 - assertVisible: "Schedule"

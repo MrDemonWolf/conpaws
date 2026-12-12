@@ -1,0 +1,24 @@
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+
+# The compact side toolbar exposes only the native BackButton identifier.
+# Both destinations are tab roots with no other back button.
+- runFlow:
+    when:
+      platform: iOS
+      visible:
+        id: BackButton
+    commands:
+      - tapOn:
+          id: BackButton
+- runFlow:
+    when:
+      platform: iOS
+      visible: "Back"
+    commands:
+      - tapOn: "Back"

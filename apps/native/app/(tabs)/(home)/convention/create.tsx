@@ -1,24 +1,17 @@
-import { FieldGroup, Host, TextInput } from "@expo/ui";
 import { useQueryClient } from "@tanstack/react-query";
 import { addDays, format, max, startOfDay } from "date-fns";
 import * as Location from "expo-location";
-import { router, Stack } from "expo-router";
-import { useTheme } from "expo-router/react-navigation";
+import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, Keyboard } from "react-native";
+import { Alert } from "react-native";
 import tzLookup from "tz-lookup";
+import { ConventionForm } from "@/components/ConventionForm";
 import {
   useConventionDateField,
   useConventionTimeZoneField,
 } from "@/components/ConventionFormFields";
-import { FormModalHeader } from "@/components/FormModalHeader";
-import { FORM_SAFE_EDGES } from "@/components/FormModalHeader.shared";
-import { SafeView } from "@/components/ui";
-import { FieldRow as ListItem } from "@/components/ui/FieldRow";
-import { NativeText } from "@/components/ui/NativeText";
 import * as conventionsRepo from "@/db/repositories/conventions";
-import { useReadableFieldGroup } from "@/hooks/useReadableFieldGroup";
 import { useResolvedColorScheme } from "@/hooks/useResolvedColorScheme";
 import { useUnsavedChangesGuard } from "@/hooks/useUnsavedChangesGuard";
 import {
@@ -46,10 +39,7 @@ export default function CreateConventionScreen() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const resolvedColorScheme = useResolvedColorScheme();
-  const readableGroup = useReadableFieldGroup();
   const locale = currentLocale();
-  const { colors } = useTheme();
-  const seedColor = colors.primary;
   const deviceTimeZone = getDeviceTimeZone();
   // Only iOS can turn the location into a zone. Elsewhere the zone row is the
   // only way to set it, so Advanced starts open and the location footer that
@@ -239,96 +229,21 @@ export default function CreateConventionScreen() {
   });
 
   return (
-    <SafeView edges={FORM_SAFE_EDGES}>
-      {process.env.EXPO_OS === "ios" ? (
-        <>
-          <Stack.Toolbar placement="left">
-            <Stack.Toolbar.Button onPress={handleCancel} disabled={saving}>
-              {t("common.cancel")}
-            </Stack.Toolbar.Button>
-          </Stack.Toolbar>
-          <Stack.Toolbar placement="right">
-            <Stack.Toolbar.Button
-              onPress={handleCreate}
-              disabled={!canCreate}
-              variant="done"
-            >
-              {t("common.add")}
-            </Stack.Toolbar.Button>
-          </Stack.Toolbar>
-        </>
-      ) : (
-        <FormModalHeader
-          title={t("convention.new")}
-          cancelLabel={t("common.cancel")}
-          // FormModalHeader has no disabled state for Cancel, so the press is
-          // dropped while saving, as on the edit form.
-          onCancel={saving ? () => undefined : handleCancel}
-          confirmLabel={t("common.add")}
-          onConfirm={handleCreate}
-          confirmDisabled={!canCreate}
-        />
-      )}
-
-      <Host
-        colorScheme={resolvedColorScheme}
-        seedColor={seedColor}
-        style={{ flex: 1 }}
-        useViewportSizeMeasurement
-      >
-        <FieldGroup {...readableGroup}>
-          <FieldGroup.Section>
-            <ListItem
-              supportingText={
-                <TextInput
-                  defaultValue={name}
-                  onChangeText={setName}
-                  placeholder={t("convention.namePlaceholder")}
-                  autoCapitalize="words"
-                  returnKeyType="done"
-                  onSubmitEditing={Keyboard.dismiss}
-                  testID="convention-name-input"
-                />
-              }
-            >
-              {t("convention.name")}
-            </ListItem>
-            <ListItem
-              supportingText={
-                <TextInput
-                  defaultValue={location}
-                  onChangeText={setLocation}
-                  placeholder={t("convention.locationPlaceholder")}
-                  autoCapitalize="words"
-                  returnKeyType="done"
-                  onSubmitEditing={Keyboard.dismiss}
-                  testID="convention-location-input"
-                />
-              }
-            >
-              {t("convention.location")}
-            </ListItem>
-            {startDateField.row}
-            {endDateField.row}
-            {timeZoneField.row}
-            {/* @expo/ui keeps only a section's last footer, so this one
-                carries every note: the name limit, so Add greys out with the
-                reason shown, and, where the save geocodes the location into a
-                zone (which can take seconds), a note saying so. */}
-            <FieldGroup.SectionFooter>
-              <NativeText>
-                {conventionFormFooter(validation, t, {
-                  locationSetsTimeZone: canInferTimeZone,
-                })}
-              </NativeText>
-            </FieldGroup.SectionFooter>
-          </FieldGroup.Section>
-        </FieldGroup>
-      </Host>
-      {startDateField.dialog}
-      {endDateField.dialog}
-
-      {timeZoneField.modal}
-    </SafeView>
+    <ConventionForm
+      mode="create"
+      values={values}
+      onNameChange={setName}
+      onLocationChange={setLocation}
+      startDateField={startDateField}
+      endDateField={endDateField}
+      timeZoneField={timeZoneField}
+      footer={conventionFormFooter(validation, t, {
+        locationSetsTimeZone: canInferTimeZone,
+      })}
+      saving={saving}
+      canSubmit={canCreate}
+      onSubmit={handleCreate}
+      onCancel={handleCancel}
+    />
   );
 }

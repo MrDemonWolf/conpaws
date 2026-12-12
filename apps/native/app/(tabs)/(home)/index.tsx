@@ -29,6 +29,7 @@ import {
 } from "@/components/ui";
 import * as conventionsRepo from "@/db/repositories/conventions";
 import type { Convention } from "@/db/schema";
+import { useContentWidth } from "@/hooks/useContentWidth";
 import { useDelayedLoading } from "@/hooks/useDelayedLoading";
 import { ACTIONS_MAX } from "@/lib/content-width";
 import {
@@ -157,6 +158,7 @@ function ConventionEmptyState({
 export default function HomeScreen() {
   const { t } = useTranslation();
   const { fontScale } = useWindowDimensions();
+  const { listPadding } = useContentWidth();
   const queryClient = useQueryClient();
   const [sort, setSort] = useState<ConventionSort>("upcoming");
   const [archiveExpanded, setArchiveExpanded] = useState(false);
@@ -452,7 +454,7 @@ export default function HomeScreen() {
         <View className="flex-1 bg-background" />
       )
     ) : isError ? (
-      <View className="flex-1 bg-background">
+      <View className="flex-1 bg-background" style={listPadding}>
         <EmptyState
           icon={ERROR_ICON}
           title={t("common.error")}
@@ -471,6 +473,7 @@ export default function HomeScreen() {
         bounces={fontScale > 1.2}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
+          ...listPadding,
           flexGrow: 1,
           justifyContent: "center",
           paddingTop: 48,

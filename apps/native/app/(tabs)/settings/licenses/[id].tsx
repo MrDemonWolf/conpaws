@@ -8,7 +8,6 @@ import { Card, EmptyState, Row, Text } from "@/components/ui";
 import licenseManifest from "@/generated/open-source-licenses.json";
 import { useContentWidth } from "@/hooks/useContentWidth";
 import { useOpenLink } from "@/hooks/useOpenLink";
-import { GUTTER } from "@/lib/content-width";
 
 const NOT_FOUND_ICON = Icon.select({
   ios: "questionmark.folder",
@@ -21,16 +20,7 @@ function safeExternalUrl(value: string) {
 
 export default function LicenseDetailsScreen() {
   const { t } = useTranslation();
-  const { listPadding } = useContentWidth();
-  // Same rule as the licenses list: equal physical padding, and only when a
-  // wide window or a side inset asks for it.
-  const columnPadding =
-    listPadding.paddingHorizontal > 0
-      ? {
-          paddingLeft: GUTTER + listPadding.paddingHorizontal,
-          paddingRight: GUTTER + listPadding.paddingHorizontal,
-        }
-      : undefined;
+  const { columnPadding } = useContentWidth();
 
   const openLink = useOpenLink();
 
@@ -75,7 +65,7 @@ export default function LicenseDetailsScreen() {
   return (
     <ScrollView
       contentInsetAdjustmentBehavior="automatic"
-      contentContainerClassName="gap-4 px-4 pt-4 pb-10"
+      contentContainerClassName="gap-4 pt-4 pb-10"
       contentContainerStyle={columnPadding}
     >
       <Stack.Screen options={{ title: packageInfo.name }} />

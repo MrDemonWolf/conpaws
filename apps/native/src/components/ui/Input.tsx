@@ -1,7 +1,8 @@
 import type { ComponentPropsWithRef } from "react";
-import { TextInput, View } from "react-native";
+import { TextInput, useWindowDimensions, View } from "react-native";
 import { useResolvedColorScheme } from "@/hooks/useResolvedColorScheme";
 import { cn } from "@/lib/utils";
+import { TAP_TARGET } from "./Row";
 import { Text } from "./Text";
 
 /**
@@ -34,6 +35,13 @@ export function Input({
   ...props
 }: InputProps) {
   const placeholderColor = usePlaceholderTextColor();
+  const { fontScale } = useWindowDimensions();
+  // UIKit keeps the old placeholder metrics on a live Dynamic Type change.
+  // Recreate only controlled fields so an uncontrolled draft cannot be lost.
+  const fieldKey =
+    process.env.EXPO_OS === "ios" && props.value != null
+      ? fontScale
+      : undefined;
 
   return (
     <View className="gap-1.5">
@@ -43,11 +51,9 @@ export function Input({
         </Text>
       ) : null}
       <TextInput
-        // Matches the field chrome the app actually ships. Until now this
-        // component rendered only in the dev gallery while the three real
-        // fields pasted their own `bg-card ... px-4 py-3` string, so the
-        // design system and the product disagreed about what an input is.
+        key={fieldKey}
         className={cn(
+          TAP_TARGET,
           "border rounded-xl px-4 py-3 text-body text-foreground bg-card",
           error ? "border-destructive" : "border-border",
           className,

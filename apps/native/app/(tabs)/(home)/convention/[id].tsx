@@ -56,7 +56,6 @@ import {
   Skeleton,
   Text,
 } from "@/components/ui";
-import * as conventionsRepo from "@/db/repositories/conventions";
 import * as eventsRepo from "@/db/repositories/events";
 import type { ConventionEvent } from "@/db/schema";
 import { useContentWidth } from "@/hooks/useContentWidth";
@@ -64,15 +63,14 @@ import { useEventScheduleMutations } from "@/hooks/useEventScheduleMutations";
 import { useNotificationPermission } from "@/hooks/useNotificationPermission";
 import { useResolvedColorScheme } from "@/hooks/useResolvedColorScheme";
 import { useScheduleRefresh } from "@/hooks/useScheduleRefresh";
-import { ageBadgeFor } from "@/lib/age-badge";
-import {
-  agendaGapLabel,
-  agendaStatusLabel,
-  eventReminderLabel,
-  feedStatusLabel,
-} from "@/lib/agenda-labels";
+import { agendaGapLabel } from "@/lib/agenda-labels";
+import { agendaRowProps } from "@/lib/agenda-row";
 import { categoryAccentColor } from "@/lib/category-color";
 import { compareCandidates } from "@/lib/compare-candidates";
+import {
+  conventionEventsQueryOptions,
+  conventionQueryOptions,
+} from "@/lib/convention-queries";
 import { conventionDayKey } from "@/lib/convention-time";
 import { resolveConventionPreviewState } from "@/lib/developer-tools";
 import { useHour12 } from "@/lib/device-clock";
@@ -80,7 +78,6 @@ import { displayTimeZone } from "@/lib/display-time-zone";
 import { hasVisit, plannedEvent } from "@/lib/drop-in-visit";
 import { shouldShowProvenance } from "@/lib/event-indicators";
 import {
-  formatClockParts,
   formatConventionDate,
   formatDayKeyLabel,
   formatDayKeyMonth,
@@ -286,22 +283,14 @@ export default function ConventionDetailScreen() {
     isLoading: conventionLoading,
     isError: conventionError,
     refetch: refetchConvention,
-  } = useQuery({
-    queryKey: ["convention", id],
-    queryFn: () => conventionsRepo.getById(id ?? ""),
-    enabled: !!id,
-  });
+  } = useQuery(conventionQueryOptions(id));
 
   const {
     data: storedEvents = [],
     isLoading: eventsLoading,
     isError: eventsError,
     refetch: refetchEvents,
-  } = useQuery({
-    queryKey: ["events", id],
-    queryFn: () => eventsRepo.getByConventionId(id ?? ""),
-    enabled: !!id,
-  });
+  } = useQuery(conventionEventsQueryOptions(id));
   const events = previewState === "empty" ? [] : storedEvents;
 
   const scheduleRefresh = useScheduleRefresh(convention);
@@ -714,52 +703,20 @@ export default function ConventionDetailScreen() {
         }
         case "agenda": {
           const event = item.event;
-          const parts = formatClockParts(
-            event.startTime,
-            conventionTimeZone,
-            locale,
-            hour12,
-          );
-          const end = formatEventEndTime(
-            event.startTime,
-            event.endTime,
-            conventionTimeZone,
-            locale,
-            hour12,
-          );
-          const ageBadge = ageBadgeFor(event.ageRating);
           return (
             <SwipeToggleRow
               removeLabel={t("common.remove")}
               onToggle={() => toggleSchedule(event)}
             >
               <AgendaRow
-                title={event.title}
-                startClock={parts.clock}
-                dayPeriod={parts.dayPeriod}
-                untilLabel={
-                  end ? t("convention.plan.until", { time: end }) : undefined
-                }
-                room={event.room ?? event.location ?? undefined}
-                accentColor={categoryAccentColor(event.category, colorScheme)}
-                status={item.status}
-                statusLabel={agendaStatusLabel(item.status, t)}
+                {...agendaRowProps(event, item.status, {
+                  timeZone: conventionTimeZone,
+                  locale,
+                  hour12,
+                  colorScheme,
+                  t,
+                })}
                 hasConflict={conflictingEventIds.has(event.id)}
-                conflictLabel={t("convention.overlapLabel")}
-                feedStatusLabel={
-                  feedStatusLabel(event.feedStatus, t) ?? undefined
-                }
-                reminderLabel={eventReminderLabel(event.reminderMinutes, t)}
-                ageBadge={
-                  ageBadge
-                    ? { variant: ageBadge.variant, label: t(ageBadge.key) }
-                    : undefined
-                }
-                contentWarningLabel={
-                  event.contentWarning
-                    ? t("convention.contentWarning")
-                    : undefined
-                }
                 accessibilityHint={t("convention.eventActionsHint")}
                 onPress={() => openEventActions(event)}
                 onLongPress={() => openEventActions(event)}
@@ -850,7 +807,8 @@ export default function ConventionDetailScreen() {
             title: convention?.name ?? t("convention.loadingTitle"),
           }}
         />
-        <SafeView>
+        {/* The skeleton shares the list’s horizontal padding. */}
+        <SafeView edges={["top", "bottom"]}>
           <ScheduleSkeleton>
             <View className="gap-4 px-4 pt-3 pb-2">
               <Skeleton className="h-10 rounded-xl" />
@@ -893,14 +851,14 @@ export default function ConventionDetailScreen() {
     return (
       <>
         <Stack.Screen options={{ title: t("convention.detail") }} />
-        <View className="flex-1 bg-background">
+        <SafeView>
           <EmptyState
             icon={NOT_FOUND_ICON}
             title={t("convention.notFound")}
             ctaLabel={t("convention.goBack")}
             onCta={() => router.back()}
           />
-        </View>
+        </SafeView>
       </>
     );
   }
