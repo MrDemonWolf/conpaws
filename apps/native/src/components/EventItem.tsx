@@ -5,8 +5,10 @@ import { Badge, PRESS_DIM, Text } from "@/components/ui";
 import { useResolvedColorScheme } from "@/hooks/useResolvedColorScheme";
 import { ageBadgeFor } from "@/lib/age-badge";
 import { feedStatusLabel as describeFeedStatus } from "@/lib/agenda-labels";
+import { isRoomy } from "@/lib/content-width";
 import type { ClusterPosition } from "@/lib/day-band";
 import type { AgeRating } from "@/lib/event-categories";
+import { formatEventDuration } from "@/lib/event-time-format";
 import { STACKED_FONT_SCALE } from "@/lib/text-scale";
 import { themeTokens } from "@/lib/theme-tokens";
 import { cn } from "@/lib/utils";
@@ -15,6 +17,7 @@ interface EventItemProps {
   title: string;
   startTime: string;
   endTime?: string;
+  durationMinutes?: number | null;
   room?: string;
   category?: string;
   description?: string | null;
@@ -79,6 +82,7 @@ export function EventItem({
   title,
   startTime,
   endTime,
+  durationMinutes,
   room,
   category,
   description,
@@ -102,14 +106,35 @@ export function EventItem({
   testID,
 }: EventItemProps) {
   const { t } = useTranslation();
-  const { fontScale } = useWindowDimensions();
-  // Past this scale the 80pt time column squeezes titles to a few letters.
+  const { width, height, fontScale } = useWindowDimensions();
   const stacked = fontScale >= STACKED_FONT_SCALE;
+  // The onboarding example sits in a narrower card than the window.
+  const wide = interactive && !stacked && isRoomy(width, height);
+  const titleSize = wide ? "body" : "label";
+  const detailSize = wide ? "label" : "caption";
+  const duration =
+    wide && durationMinutes != null && durationMinutes > 0
+      ? formatEventDuration(durationMinutes, t)
+      : null;
   const isDark = useResolvedColorScheme() === "dark";
   const ageBadge = ageBadgeFor(ageRating);
   const ageLabel = ageBadge ? t(ageBadge.key) : null;
   const feedStatusLabel = describeFeedStatus(feedStatus, t);
-  const meta = [category, room].filter(Boolean).join(" · ");
+  const categoryLabel = wide && category === room ? undefined : category;
+  const meta =
+    wide && room ? (
+      <>
+        <Text
+          variant={detailSize}
+          className={feedStatus ? undefined : "font-semibold text-foreground"}
+        >
+          {room}
+        </Text>
+        {categoryLabel ? ` · ${categoryLabel}` : null}
+      </>
+    ) : (
+      [categoryLabel, room].filter(Boolean).join(" · ")
+    );
   const summary = description?.trim() ? description.trim() : null;
 
   const accessibilityDetails = [
@@ -125,7 +150,8 @@ export function EventItem({
     // gate before the description, not buried after it.
     ageLabel,
     room,
-    category,
+    categoryLabel,
+    duration,
     isInSchedule
       ? t("convention.inMySchedule")
       : t("convention.notInMySchedule"),
@@ -210,13 +236,31 @@ export function EventItem({
           style={{ backgroundColor: accentColor }}
         />
       ) : null}
-      <View className="min-w-20 shrink-0">
-        <Text variant="label" className="tabular-nums text-primary">
+      {/* Align titles across rows even when a translated duration or a
+          next-day end needs more room. Let long labels wrap naturally. */}
+      <View
+        className="min-w-20 shrink-0"
+        style={
+          wide ? { width: Math.round(96 * Math.max(1, fontScale)) } : undefined
+        }
+      >
+        <Text
+          variant={titleSize}
+          className={cn("tabular-nums text-primary", wide && "font-semibold")}
+        >
           {startTime}
         </Text>
         {endTime ? (
-          <Text variant="caption" className="tabular-nums">
+          <Text variant={detailSize} className="tabular-nums">
             {endTime}
+          </Text>
+        ) : null}
+        {duration ? (
+          <Text
+            variant={detailSize}
+            className="pt-1 text-muted-foreground tabular-nums"
+          >
+            {duration}
           </Text>
         ) : null}
       </View>
@@ -227,7 +271,7 @@ export function EventItem({
       <View className={cn("gap-1.5", stacked ? "self-stretch" : "flex-1")}>
         <View className="flex-row items-start justify-between gap-2">
           <Text
-            variant="label"
+            variant={titleSize}
             className={cn(
               "flex-1 font-semibold",
               // Dimmed, never struck through. A line through the title is
@@ -272,9 +316,9 @@ export function EventItem({
             ) : null}
             {meta ? (
               <Text
-                variant="caption"
-                className="shrink"
-                numberOfLines={stacked ? undefined : 1}
+                variant={detailSize}
+                className="shrink text-muted-foreground"
+                numberOfLines={stacked ? undefined : wide ? 2 : 1}
                 ellipsizeMode="tail"
               >
                 {meta}
@@ -287,8 +331,10 @@ export function EventItem({
           // Truncated here; the full text lives in the event's action sheet,
           // which is what tapping the row already opens.
           <Text
-            variant="caption"
-            className="text-muted-foreground"
+            variant={detailSize}
+            className={
+              wide ? "font-normal text-foreground" : "text-muted-foreground"
+            }
             numberOfLines={2}
             ellipsizeMode="tail"
           >

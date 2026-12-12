@@ -15,6 +15,7 @@ import {
   fromConventionTime,
   overlappingEventIds,
 } from "./convention-time";
+import { eventDurationMinutes } from "./event-time-format";
 
 export interface BrowseEvent {
   id: string;
@@ -89,6 +90,16 @@ export function isTimedSession(
   return (
     event.feedStatus === null && hasValidStart(event) && !isDropInEvent(event)
   );
+}
+
+/** A time commitment has a published end. A drop-in's opening hours are not
+ * the duration of a visit, and a withdrawn panel no longer takes up time. */
+export function timedSessionMinutes(
+  event: Pick<BrowseEvent, "startTime" | "endTime" | "feedStatus">,
+): number | null {
+  if (!event.endTime || !isTimedSession(event)) return null;
+  const minutes = eventDurationMinutes(event.startTime, event.endTime);
+  return minutes || null;
 }
 
 /**
