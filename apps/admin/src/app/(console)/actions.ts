@@ -20,6 +20,7 @@ import {
 import { getAdminBindings, getCatalogDatabase } from "../../lib/db";
 import { adminPublicUrl } from "../../lib/public-url";
 import { buildPublicSnapshot, getConventionWorkspace } from "../../lib/queries";
+import { invalidSessionEnd } from "../../lib/session-order";
 import { ADMIN_ROLE_SQL, isAdminRole, SIGN_IN_POLICY } from "../../lib/sign-in";
 
 function conventionValues(formData: FormData) {
@@ -64,6 +65,24 @@ function eventValues(formData: FormData) {
     endsAt: sessionMinute(formData, "endsAt"),
     status: formString(formData, "status") || "scheduled",
   });
+}
+
+function invalidSessionField(
+  formData: FormData,
+  parsed: ReturnType<typeof eventValues>,
+) {
+  if (parsed.success) return undefined;
+  const field = parsed.error.issues[0]?.path[0];
+  if (field !== "startsAt" && field !== "endsAt") return field;
+  // The stored value combines two controls. Point at the one that needs changing.
+  const local = sessionMinute(formData, field);
+  const date = conventionInputSchema.shape.startsOn.safeParse(
+    local.split("T", 1)[0],
+  );
+  if (!date.success) return `${field}Date`;
+  return field === "endsAt"
+    ? (invalidSessionEnd(sessionMinute(formData, "startsAt"), local) ?? field)
+    : field;
 }
 
 function validationQuery(
@@ -315,7 +334,7 @@ export async function createScheduleEvent(formData: FormData) {
   if (!parsed.success || !Number.isFinite(expectedUpdatedAt)) {
     const query = validationQuery(
       "invalid-event",
-      parsed.success ? undefined : parsed.error.issues[0]?.path[0],
+      invalidSessionField(formData, parsed),
     );
     redirect(`/conventions/${conventionId}?${query}#add-session`);
   }
@@ -409,7 +428,7 @@ export async function updateScheduleEvent(formData: FormData) {
   ) {
     const query = validationQuery(
       "invalid-event",
-      parsed.success ? undefined : parsed.error.issues[0]?.path[0],
+      invalidSessionField(formData, parsed),
       session.id,
     );
     redirect(`/conventions/${conventionId}?${query}${anchor}`);

@@ -1,19 +1,18 @@
 import type { ConventionInput, ScheduleEventInput } from "../lib/catalog";
+import { SessionTimes } from "./session-times";
 import { Field, TextAreaField } from "./ui";
 
 export function SessionFields({
   convention,
   event,
   fieldError,
-  dateError,
 }: {
   convention: Pick<ConventionInput, "startsOn" | "endsOn">;
   event?: Omit<ScheduleEventInput, "status"> & { id: string };
   fieldError: (
-    name: keyof ScheduleEventInput,
+    name: keyof ScheduleEventInput | "startsAtDate" | "endsAtDate",
     eventId?: string,
   ) => string | undefined;
-  dateError: boolean;
 }) {
   return (
     <>
@@ -39,11 +38,10 @@ export function SessionFields({
           maxLength={100}
         />
       </div>
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,19.5rem),1fr))] gap-3">
+      <SessionTimes>
         {(["startsAt", "endsAt"] as const).map((name) => {
           const label = name === "startsAt" ? "Start" : "End";
           const value = event?.[name];
-          const error = fieldError(name, event?.id);
           return (
             <div key={name} className="flex min-w-0 flex-wrap gap-3">
               <Field
@@ -54,7 +52,7 @@ export function SessionFields({
                 min={convention.startsOn}
                 max={convention.endsOn}
                 defaultValue={value?.slice(0, 10)}
-                error={dateError ? error : undefined}
+                error={fieldError(`${name}Date`, event?.id)}
                 required
               />
               <Field
@@ -63,13 +61,13 @@ export function SessionFields({
                 label={`${label} time`}
                 type="time"
                 defaultValue={value?.slice(11)}
-                error={dateError ? undefined : error}
+                error={fieldError(name, event?.id)}
                 required
               />
             </div>
           );
         })}
-      </div>
+      </SessionTimes>
       <TextAreaField
         name="description"
         label="Description"

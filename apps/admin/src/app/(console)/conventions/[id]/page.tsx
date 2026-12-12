@@ -482,7 +482,6 @@ export default async function ConventionWorkspacePage({
                         event={event}
                         convention={convention}
                         fieldError={sessionFieldError}
-                        dateError={errorKey === "event-date"}
                       />
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <SelectField
@@ -568,7 +567,6 @@ export default async function ConventionWorkspacePage({
               <SessionFields
                 convention={convention}
                 fieldError={sessionFieldError}
-                dateError={errorKey === "event-date"}
               />
               <div className="flex justify-end">
                 <Button type="submit" variant="secondary">

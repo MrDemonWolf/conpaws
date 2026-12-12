@@ -131,6 +131,44 @@ describe("schedule validation feedback", () => {
     );
   });
 
+  it("marks the end date when an edit ends on the previous calendar day", async () => {
+    const edit = {
+      ...overnight,
+      eventId: "11",
+      eventUpdatedAt: "0",
+      conventionUpdatedAt: "0",
+      startsAtDate: "2026-11-02",
+      startsAtTime: "09:00",
+      endsAtDate: "2026-11-01",
+      endsAtTime: "10:00",
+    };
+    const url = await redirectOf(() => updateScheduleEvent(form(edit)));
+    const html = await render(
+      Object.fromEntries(new URL(url, "https://example.test").searchParams),
+    );
+    expect(html.match(/aria-invalid="true"/g)).toHaveLength(1);
+    const target = html.split('id="session-11"')[1]?.split("</details>")[0];
+    expect(target).toMatch(
+      /<input (?=[^>]*name="endsAtDate")[^>]*aria-invalid="true"/,
+    );
+    expect(target).toContain("Choose the start date or a later date.");
+  });
+
+  it("identifies an incomplete start date separately from its clock time", async () => {
+    const url = await redirectOf(() =>
+      createScheduleEvent(form({ ...overnight, startsAtDate: "" })),
+    );
+    const html = await render(
+      Object.fromEntries(new URL(url, "https://example.test").searchParams),
+    );
+    expect(html.match(/aria-invalid="true"/g)).toHaveLength(1);
+    const target = html.split('id="add-session"')[1]?.split("</form>")[0];
+    expect(target).toMatch(
+      /<input (?=[^>]*name="startsAtDate")[^>]*aria-invalid="true"/,
+    );
+    expect(target).toContain("Enter a valid start date.");
+  });
+
   it("marks a revision live only while the convention is published", async () => {
     catalog.exec(
       `INSERT INTO convention_revisions (

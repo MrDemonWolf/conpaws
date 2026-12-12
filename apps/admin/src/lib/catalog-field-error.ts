@@ -1,6 +1,7 @@
 import type { z } from "zod";
 import { messageForKey } from "./admin-error-message";
 import { conventionInputSchema, scheduleEventInputSchema } from "./catalog";
+import { sessionEndErrors } from "./session-order";
 
 const convention = conventionInputSchema.shape;
 const session = scheduleEventInputSchema.shape;
@@ -35,22 +36,27 @@ const sessionFieldMessages = {
   title: lengthHint(session.title),
   description: lengthHint(session.description.unwrap()),
   room: lengthHint(session.room.unwrap()),
-  startsAt: "Enter a valid local start date and time.",
-  endsAt: "Enter a valid local end time after the start time.",
+  startsAtDate: "Enter a valid start date.",
+  startsAt: "Enter a valid local start time.",
+  ...sessionEndErrors,
   status: "Choose a session status from the list.",
-} satisfies Record<keyof typeof session, string>;
+} satisfies Record<
+  keyof typeof session | "startsAtDate" | "endsAtDate",
+  string
+>;
 
 export function catalogFieldError(
   query: Record<string, string | string[] | undefined>,
   field: string,
 ) {
-  if (query.field !== field) return undefined;
   if (
     query.error === "event-date" &&
-    (field === "startsAt" || field === "endsAt")
+    (query.field === "startsAt" || query.field === "endsAt") &&
+    field === `${query.field}Date`
   ) {
     return "Choose a date within the convention dates.";
   }
+  if (query.field !== field) return undefined;
   if (query.error === "invalid")
     return messageForKey(conventionFieldMessages, field);
   if (query.error === "invalid-event")
