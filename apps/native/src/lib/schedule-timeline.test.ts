@@ -5,6 +5,7 @@ import { agendaGapLabel } from "./agenda-labels";
 import { groupPersonalScheduleByDay } from "./personal-schedule";
 import {
   buildScheduleTimeline,
+  dropInConventionId,
   scheduleDetails,
   scheduleOverview,
   scheduleTimeRange,
@@ -233,6 +234,30 @@ describe("Schedule highlight", () => {
       featuredId: tokyo.id,
       singleConvention: undefined,
     });
+  });
+});
+
+describe("Find a drop-in", () => {
+  const other = { ...next, id: "other", conventionId: "other-convention" };
+
+  it("ignores an older convention that has disappeared from the timeline", () => {
+    const entries = [other, later];
+    const days = groupPersonalScheduleByDay(entries, new Date(later.startTime));
+    expect(
+      dropInConventionId(entries, scheduleOverview(days).singleConvention),
+    ).toBe(later.conventionId);
+  });
+
+  it("uses the featured convention, leaving an unscoped mixed list to Home", () => {
+    expect(dropInConventionId([next, other], other)).toBe(other.conventionId);
+    expect(dropInConventionId([next, other], undefined)).toBeUndefined();
+  });
+
+  it("retains the single-convention shortcut after the final event", () => {
+    expect(dropInConventionId([next, later], undefined)).toBe(
+      next.conventionId,
+    );
+    expect(dropInConventionId([], undefined)).toBeUndefined();
   });
 });
 

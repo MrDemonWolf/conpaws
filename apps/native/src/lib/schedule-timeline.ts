@@ -151,6 +151,18 @@ export function scheduleOverview(
   };
 }
 
+/** A break belongs to the featured event or the one visible convention.
+ * After the last event, only open a convention if there is no ambiguity. */
+export function dropInConventionId(
+  entries: readonly PersonalScheduleEntry[],
+  context: PersonalScheduleEntry | undefined,
+) {
+  if (context) return context.conventionId;
+  return spansMultipleConventions(entries)
+    ? undefined
+    : entries[0]?.conventionId;
+}
+
 /** Keep the localized day period in its own language's position. A range
  * crossing midnight needs the ending weekday, even within a single hour. */
 export function scheduleTimeRange(

@@ -61,6 +61,7 @@ import {
 } from "@/lib/schedule-list-styles";
 import {
   buildScheduleTimeline,
+  dropInConventionId,
   type ScheduleSection,
   scheduleDetails,
   scheduleOverview,
@@ -387,13 +388,14 @@ export default function ScheduleScreen() {
         <Button
           variant="outline"
           onPress={() => {
-            const conventionIds = new Set(
-              entries.map((entry) => entry.conventionId),
+            const id = dropInConventionId(
+              entries,
+              focus?.row.entry ?? singleConvention,
             );
-            if (conventionIds.size === 1) {
+            if (id) {
               router.push({
                 pathname: "/convention/[id]",
-                params: { id: entries[0].conventionId, dropIns: "1" },
+                params: { id, dropIns: "1" },
               });
             } else {
               router.navigate("/(tabs)/(home)");
