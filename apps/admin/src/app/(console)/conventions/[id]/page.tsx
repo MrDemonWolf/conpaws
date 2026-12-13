@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { ConventionFields } from "../../../../components/convention-fields";
 import { Icon } from "../../../../components/icons";
+import { SessionFields } from "../../../../components/session-fields";
 import {
   Banner,
   Button,
@@ -11,7 +12,6 @@ import {
   SelectField,
   StatusPill,
   Surface,
-  TextAreaField,
 } from "../../../../components/ui";
 import {
   adminErrorMessage,
@@ -68,8 +68,11 @@ const errorMessages: Record<string, string> = {
     "This convention changed while you were restoring. Reload and try again.",
 };
 
-function dateTime(value: string) {
-  return value.replace("T", " ");
+function sessionRange(start: string, end: string) {
+  const startDate = start.slice(0, 10);
+  const endDate = end.slice(0, 10);
+  const nextDate = startDate === endDate ? "" : `${formatDate(endDate)} `;
+  return `${formatDate(startDate)} ${start.slice(11)} – ${nextDate}${end.slice(11)}`;
 }
 
 function parseRevisionSnapshot(json: string) {
@@ -153,10 +156,14 @@ export default async function ConventionWorkspacePage({
     search.set("sessionsPage", String(page));
     return `/conventions/${id}?${search.toString()}#schedule`;
   };
+  const cancelledCount = sessions.filter(
+    (event) => event.status === "cancelled",
+  ).length;
   const currentRevision = convention.publishedRevision ?? 0;
   const liveRevision = revisions.find(
     (revision) => revision.revision === currentRevision,
   );
+  const isLive = convention.status === "published" && Boolean(liveRevision);
   const currentSnapshot = buildPublicSnapshot({
     convention,
     sessions,
@@ -178,7 +185,7 @@ export default async function ConventionWorkspacePage({
   // The live revision keeps the label it was published with; the draft's
   // listing source (set only by the hand-over) takes over on the next publish.
   const liveLabel =
-    convention.status === "published" && parsedLiveSnapshot
+    isLive && parsedLiveSnapshot
       ? providedByLabels[parsedLiveSnapshot.providedBy]
       : null;
   const nextLabel = providedByLabels[convention.listingSource];
@@ -221,7 +228,7 @@ export default async function ConventionWorkspacePage({
   const pageError =
     messageForKey(errorMessages, errorKey) ?? adminErrorMessage(errorKey);
   const showLiveRevision =
-    Boolean(liveRevision) &&
+    isLive &&
     (query.published === String(currentRevision) ||
       query.restored === String(currentRevision));
   const saved =
@@ -241,7 +248,21 @@ export default async function ConventionWorkspacePage({
         eyebrow={`Convention · ${convention.slug}`}
         title={convention.name}
         description={`${convention.city}, ${convention.region || convention.country} · ${formatDate(convention.startsOn)}–${formatDate(convention.endsOn)} · ${convention.timezone}`}
-        action={<StatusPill status={convention.status} />}
+        action={
+          isLive ? (
+            <div className="flex flex-wrap gap-2">
+              <StatusPill
+                status="published"
+                label={`Live v${currentRevision}`}
+              />
+              {hasUnpublishedChanges ? (
+                <StatusPill status="draft" label="Unpublished edits" />
+              ) : null}
+            </div>
+          ) : (
+            <StatusPill status={convention.status} />
+          )
+        }
       />
       {pageError ? <Banner tone="error">{pageError}</Banner> : null}
       {showLiveRevision ? (
@@ -252,60 +273,64 @@ export default async function ConventionWorkspacePage({
       {saved ? (
         <Banner tone="success">
           {saved === "session"
-            ? "Schedule changes saved as a private draft."
-            : "Convention details saved as a private draft."}{" "}
-          Publish a new revision when it is ready for attendees.
+            ? "Schedule saved."
+            : "Convention details saved."}{" "}
+          {isLive
+            ? hasUnpublishedChanges
+              ? `Attendees still see v${currentRevision}. Publish to share your edits.`
+              : `Your draft matches live version v${currentRevision}.`
+            : "This draft is private until you publish it."}
         </Banner>
       ) : null}
 
       <nav
         aria-label="Convention sections"
-        className="admin-section-nav sticky z-10 -mx-4 mb-5 grid grid-cols-3 gap-2 border-y border-slate-200 bg-[#f5f7fb]/95 px-4 py-2 backdrop-blur lg:static lg:mx-0 lg:mb-5 lg:border-0 lg:bg-transparent lg:px-0 lg:py-0"
+        className="mb-5 flex flex-wrap gap-2"
       >
-        <a
-          href={sourceCheckComplete ? "#setup-details" : "#organizer-source"}
-          className="flex min-h-14 min-w-0 flex-col justify-center rounded-xl border border-slate-200 bg-white px-2 py-2 shadow-sm outline-none transition hover:border-sky-300 focus-visible:ring-4 focus-visible:ring-sky-200 sm:px-3"
-        >
-          <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-500 sm:tracking-[0.12em]">
-            01 Details
-          </span>
-          <span
-            className={`mt-0.5 text-[10px] font-semibold leading-4 ${sourceCheckComplete ? "text-emerald-700" : "text-amber-800"}`}
-          >
-            {sourceCheckComplete ? "Source checked" : "Verify source"}
-          </span>
-        </a>
-        <a
-          href="#schedule"
-          className="flex min-h-14 min-w-0 flex-col justify-center rounded-xl border border-slate-200 bg-white px-2 py-2 shadow-sm outline-none transition hover:border-sky-300 focus-visible:ring-4 focus-visible:ring-sky-200 sm:px-3"
-        >
-          <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-500 sm:tracking-[0.12em]">
-            02 Schedule
-          </span>
-          <span className="mt-0.5 truncate text-[10px] font-semibold leading-4 text-slate-700">
-            {sessions.length
+        {[
+          {
+            href: sourceCheckComplete ? "#setup-details" : "#organizer-source",
+            title: "01 Details",
+            status: sourceCheckComplete ? "Source checked" : "Verify source",
+            color: sourceCheckComplete ? "text-emerald-700" : "text-amber-800",
+          },
+          {
+            href: "#schedule",
+            title: "02 Schedule",
+            status: sessions.length
               ? `${sessions.length} ${sessions.length === 1 ? "session" : "sessions"}`
-              : "Add sessions"}
-          </span>
-        </a>
-        <a
-          href="#publish"
-          className="flex min-h-14 min-w-0 flex-col justify-center rounded-xl border border-slate-200 bg-white px-2 py-2 shadow-sm outline-none transition hover:border-sky-300 focus-visible:ring-4 focus-visible:ring-sky-200 sm:px-3"
-        >
-          <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-500 sm:tracking-[0.12em]">
-            03 Publish
-          </span>
-          <span
-            className={`mt-0.5 truncate text-[10px] font-semibold leading-4 ${publicationIssues.length ? "text-amber-800" : hasUnpublishedChanges ? "text-emerald-700" : "text-slate-600"}`}
+              : "Add sessions",
+            color: "text-slate-700",
+          },
+          {
+            href: "#publish",
+            title: "03 Publish",
+            status: publishStepStatus,
+            color: publicationIssues.length
+              ? "text-amber-800"
+              : hasUnpublishedChanges
+                ? "text-emerald-700"
+                : "text-slate-600",
+          },
+        ].map(({ href, title, status, color }) => (
+          <a
+            key={href}
+            href={href}
+            className="flex min-h-14 min-w-0 flex-1 basis-[8em] flex-col justify-center rounded-xl border border-slate-200 bg-white p-2 text-[11px] shadow-sm outline-none transition hover:border-sky-300 focus-visible:ring-4 focus-visible:ring-sky-200 sm:px-3"
           >
-            {publishStepStatus}
-          </span>
-        </a>
+            <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-500 sm:tracking-[0.12em]">
+              {title}
+            </span>
+            <span className={`mt-0.5 font-semibold leading-snug ${color}`}>
+              {status}
+            </span>
+          </a>
+        ))}
       </nav>
 
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="grid gap-5">
-          <Surface id="setup-details" className="scroll-mt-36 overflow-hidden">
+          <Surface id="setup-details">
             <details
               open={
                 !convention.sourceVerifiedAt ||
@@ -314,14 +339,13 @@ export default async function ConventionWorkspacePage({
               }
               className="group/details"
             >
-              <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 border-b border-slate-100 px-5 py-4 outline-none focus-visible:ring-4 focus-visible:ring-sky-200 sm:px-7 [&::-webkit-details-marker]:hidden">
-                <span className="min-w-0">
-                  <span className="block font-display text-base font-bold text-[#091533]">
+              <summary className="flex min-h-16 cursor-pointer list-none flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-slate-100 px-[20px] py-4 outline-none focus-visible:ring-4 focus-visible:ring-sky-200 sm:px-7 [&::-webkit-details-marker]:hidden">
+                <span className="min-w-0 flex-[1_1_10.5em]">
+                  <span className="block text-balance font-display text-base font-bold text-[#091533]">
                     Convention details
                   </span>
-                  <span className="mt-1 block text-xs leading-5 text-slate-500">
-                    Changes here update your private draft. The attendee copy
-                    remains on its published revision.
+                  <span className="mt-1 block text-pretty text-xs leading-relaxed text-slate-500">
+                    Edits stay private until you publish.
                   </span>
                 </span>
                 <span className="flex shrink-0 items-center gap-2 text-xs font-semibold text-slate-600">
@@ -354,13 +378,13 @@ export default async function ConventionWorkspacePage({
             </details>
           </Surface>
 
-          <Surface id="schedule" className="scroll-mt-36 overflow-hidden">
+          <Surface id="schedule">
             <div className="flex flex-col gap-2 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-7">
               <div>
                 <h2 className="font-display text-base font-bold text-[#091533]">
                   Schedule
                 </h2>
-                <p className="mt-1 text-xs leading-5 text-slate-500">
+                <p className="mt-1 text-xs leading-relaxed text-slate-500">
                   Times are local to {convention.timezone}. Cancellations reach
                   attendees on the next publish.
                 </p>
@@ -376,20 +400,15 @@ export default async function ConventionWorkspacePage({
                 method="get"
                 className="grid gap-3 border-b border-slate-100 bg-slate-50/60 p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end sm:px-7"
               >
-                <label htmlFor="schedule-search" className="block">
-                  <span className="mb-1.5 block text-sm font-semibold text-slate-800">
-                    Find a session
-                  </span>
-                  <input
-                    id="schedule-search"
-                    type="search"
-                    name="sessionSearch"
-                    defaultValue={sessionSearch}
-                    placeholder="Search titles, rooms and descriptions"
-                    className="min-h-12 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-base text-slate-900 outline-none focus:border-sky-500 focus:ring-4 focus:ring-sky-100"
-                  />
-                  <input type="hidden" name="sessionsPage" value="1" />
-                </label>
+                <Field
+                  label="Find a session"
+                  id="schedule-search"
+                  type="search"
+                  name="sessionSearch"
+                  defaultValue={sessionSearch}
+                  placeholder="Search titles, rooms and descriptions"
+                />
+                <input type="hidden" name="sessionsPage" value="1" />
                 <Button type="submit" variant="secondary">
                   Search schedule
                 </Button>
@@ -397,14 +416,14 @@ export default async function ConventionWorkspacePage({
             ) : null}
             {sessions.length === 0 ? (
               <div className="border-b border-slate-100 px-5 py-5 sm:px-7">
-                <p className="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-3 text-sm leading-6 text-slate-600">
+                <p className="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-3 text-sm leading-relaxed text-slate-600">
                   No schedule entries yet. You can publish the convention
                   listing now and add the program as the organizer releases it.
                 </p>
               </div>
             ) : filteredSessions.length === 0 ? (
               <div className="border-b border-slate-100 px-5 py-5 sm:px-7">
-                <p className="text-sm leading-6 text-slate-600">
+                <p className="text-sm leading-relaxed text-slate-600">
                   No sessions match “{sessionSearch}”. Clear the search to see
                   the full schedule.
                 </p>
@@ -423,32 +442,33 @@ export default async function ConventionWorkspacePage({
                     id={`session-${event.id}`}
                     open={event.id === activeSessionId}
                     name={`schedule-${convention.id}`}
-                    className="group scroll-mt-36 px-4 py-3 sm:px-7 sm:py-4"
+                    className="group px-3 py-3 sm:px-7 sm:py-4"
                   >
                     <summary className="flex min-h-12 cursor-pointer list-none flex-wrap items-center justify-between gap-3 rounded-xl py-2 outline-none focus-visible:ring-4 focus-visible:ring-sky-200 [&::-webkit-details-marker]:hidden">
-                      <span className="grid min-w-0 flex-1 gap-1">
-                        <span className="truncate text-sm font-semibold text-[#091533]">
+                      <span className="grid min-w-0 flex-[1_1_14rem] gap-1">
+                        <span className="text-pretty text-sm font-semibold text-[#091533]">
                           {event.title}
                         </span>
-                        <span className="text-xs leading-5 text-slate-600">
-                          {dateTime(event.startsAt)}–{event.endsAt.slice(11)}
+                        <span className="text-xs leading-relaxed text-slate-600">
+                          {sessionRange(event.startsAt, event.endsAt)}
                           <span className="mx-1.5">·</span>
                           {event.room || "Room to be assigned"}
                         </span>
                       </span>
-                      <span className="flex shrink-0 items-center gap-2">
+                      <span className="flex max-w-full flex-wrap items-center gap-2">
                         <StatusPill status={event.status} />
-                        <span className="text-xs font-semibold text-sky-800">
+                        <span className="flex shrink-0 items-center gap-2 text-xs font-semibold text-sky-800">
                           Edit
+                          <Icon
+                            name="chevron"
+                            className="size-4 text-slate-500 transition-transform group-open:rotate-90"
+                          />
                         </span>
-                        <Icon
-                          name="chevron"
-                          className="size-4 text-slate-500 transition-transform group-open:rotate-90"
-                        />
                       </span>
                     </summary>
                     <form
                       action={updateScheduleEvent}
+                      aria-label={`Edit ${event.title}`}
                       className="grid gap-3 pb-2 pt-4 sm:pt-5"
                     >
                       <input
@@ -468,55 +488,18 @@ export default async function ConventionWorkspacePage({
                         value={convention.updatedAt}
                       />
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="text-xs font-bold uppercase tracking-[0.12em] text-slate-500">
-                          {dateTime(event.startsAt)}–{event.endsAt.slice(11)}{" "}
+                        <p className="text-xs font-semibold leading-relaxed text-slate-600">
+                          {sessionRange(event.startsAt, event.endsAt)}{" "}
                           <span className="font-normal normal-case">
                             {convention.timezone}
                           </span>
                         </p>
                         <StatusPill status={event.status} />
                       </div>
-                      <div className="grid gap-3 sm:grid-cols-2">
-                        <Field
-                          name="title"
-                          label="Session title"
-                          error={sessionFieldError("title", event.id)}
-                          defaultValue={event.title}
-                          required
-                          minLength={2}
-                          maxLength={140}
-                        />
-                        <Field
-                          name="room"
-                          label="Room"
-                          error={sessionFieldError("room", event.id)}
-                          defaultValue={event.room}
-                          maxLength={100}
-                        />
-                        <Field
-                          name="startsAt"
-                          label="Starts (local time)"
-                          error={sessionFieldError("startsAt", event.id)}
-                          type="datetime-local"
-                          defaultValue={event.startsAt}
-                          required
-                        />
-                        <Field
-                          name="endsAt"
-                          label="Ends (local time)"
-                          error={sessionFieldError("endsAt", event.id)}
-                          type="datetime-local"
-                          defaultValue={event.endsAt}
-                          required
-                        />
-                      </div>
-                      <TextAreaField
-                        name="description"
-                        label="Description"
-                        error={sessionFieldError("description", event.id)}
-                        defaultValue={event.description}
-                        maxLength={1000}
-                        rows={2}
+                      <SessionFields
+                        event={event}
+                        convention={convention}
+                        fieldError={sessionFieldError}
                       />
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <SelectField
@@ -579,7 +562,8 @@ export default async function ConventionWorkspacePage({
             <form
               action={createScheduleEvent}
               id="add-session"
-              className="scroll-mt-36 grid gap-4 bg-[#f8fafc] p-5 sm:p-7"
+              aria-labelledby="add-session-heading"
+              className="grid gap-4 bg-[#f8fafc] px-3 py-5 sm:p-7"
             >
               <input type="hidden" name="conventionId" value={convention.id} />
               <input
@@ -588,52 +572,19 @@ export default async function ConventionWorkspacePage({
                 value={convention.updatedAt}
               />
               <div>
-                <h3 className="text-sm font-bold text-[#091533]">
+                <h3
+                  id="add-session-heading"
+                  className="text-sm font-bold text-[#091533]"
+                >
                   Add a session
                 </h3>
-                <p className="mt-1 text-xs leading-5 text-slate-500">
-                  Use the published program’s wording and local start/end times.
+                <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                  Use local time in {convention.timezone}.
                 </p>
               </div>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <Field
-                  name="title"
-                  label="Session title"
-                  error={sessionFieldError("title")}
-                  placeholder="Opening ceremony"
-                  required
-                  minLength={2}
-                  maxLength={140}
-                />
-                <Field
-                  name="room"
-                  label="Room"
-                  error={sessionFieldError("room")}
-                  placeholder="Main stage"
-                  maxLength={100}
-                />
-                <Field
-                  name="startsAt"
-                  label="Starts (local time)"
-                  error={sessionFieldError("startsAt")}
-                  type="datetime-local"
-                  required
-                />
-                <Field
-                  name="endsAt"
-                  label="Ends (local time)"
-                  error={sessionFieldError("endsAt")}
-                  type="datetime-local"
-                  required
-                />
-              </div>
-              <TextAreaField
-                name="description"
-                label="Description"
-                error={sessionFieldError("description")}
-                placeholder="What attendees need to know"
-                maxLength={1000}
-                rows={2}
+              <SessionFields
+                convention={convention}
+                fieldError={sessionFieldError}
               />
               <div className="flex justify-end">
                 <Button type="submit" variant="secondary">
@@ -645,27 +596,31 @@ export default async function ConventionWorkspacePage({
         </div>
 
         <aside className="grid gap-5">
-          <Surface id="publish" className="scroll-mt-36 overflow-hidden">
+          <Surface id="publish">
             <div className="border-b border-slate-100 px-5 py-4">
               <h2 className="font-display text-base font-bold text-[#091533]">
                 Publication status
               </h2>
-              <p className="mt-1 text-xs leading-5 text-slate-500">
-                Published snapshots are immutable. A correction creates the next
-                revision.
+              <p className="mt-1 text-xs leading-relaxed text-slate-500">
+                Publishing creates a new version. Earlier versions stay in the
+                revision history.
               </p>
             </div>
             <div className="p-5">
               <div className="flex items-center justify-between gap-3">
                 <span className="text-sm text-slate-600">
-                  Current published revision
+                  {isLive
+                    ? "Live revision"
+                    : currentRevision
+                      ? "Previous revision"
+                      : "Listing status"}
                 </span>
                 {currentRevision ? (
                   <span className="font-mono text-lg font-bold tabular-nums text-[#091533]">
                     v{currentRevision}
                   </span>
                 ) : (
-                  <StatusPill status="draft" />
+                  <StatusPill status={convention.status} />
                 )}
               </div>
               <div className="mt-3 flex items-center justify-between gap-3 text-xs text-slate-500">
@@ -679,20 +634,21 @@ export default async function ConventionWorkspacePage({
                 >
                   {hasUnpublishedChanges
                     ? "Changes to publish"
-                    : "Matches live copy"}
+                    : isLive
+                      ? "Matches live copy"
+                      : "Matches previous revision"}
                 </span>
               </div>
-              <div className="mt-4 rounded-xl bg-slate-50 p-3 text-xs leading-5 text-slate-600">
-                {sessions.filter((event) => event.status === "cancelled")
-                  .length > 0
-                  ? `${sessions.filter((event) => event.status === "cancelled").length} cancelled session(s) will be included in the next revision.`
-                  : "Draft edits do not change published snapshots. Phone downloads and alerts are not connected yet."}
+              <div className="mt-4 rounded-xl bg-slate-50 p-3 text-xs leading-relaxed text-slate-600">
+                {cancelledCount
+                  ? `The next revision will include ${cancelledCount} cancelled ${cancelledCount === 1 ? "session" : "sessions"}.`
+                  : "Attendees see your changes only after you publish."}
               </div>
               <div className="mt-4 rounded-xl border border-slate-200 p-3">
                 <h3 className="text-xs font-bold uppercase tracking-[0.1em] text-slate-500">
                   Changes in this revision
                 </h3>
-                <ul className="mt-2 grid gap-1.5 text-xs leading-5 text-slate-700">
+                <ul className="mt-2 grid gap-1.5 text-xs leading-relaxed text-slate-700">
                   {changes.map((change) => (
                     <li key={change}>{change}</li>
                   ))}
@@ -703,7 +659,7 @@ export default async function ConventionWorkspacePage({
                   <h3 className="text-xs font-bold text-amber-950">
                     Publication checklist
                   </h3>
-                  <ul className="mt-1 grid gap-1 text-xs leading-5 text-amber-900">
+                  <ul className="mt-1 grid gap-1 text-xs leading-relaxed text-amber-900">
                     {publicationIssues.map((issue) => (
                       <li key={issue}>{issue}</li>
                     ))}
@@ -743,7 +699,7 @@ export default async function ConventionWorkspacePage({
             </div>
           </Surface>
 
-          <Surface className="overflow-hidden">
+          <Surface>
             <div className="border-b border-slate-100 px-5 py-4">
               <h2 className="font-display text-base font-bold text-[#091533]">
                 Revision history
@@ -753,7 +709,7 @@ export default async function ConventionWorkspacePage({
               </p>
             </div>
             {revisions.length === 0 ? (
-              <p className="px-5 py-5 text-sm leading-6 text-slate-600">
+              <p className="px-5 py-5 text-sm leading-relaxed text-slate-600">
                 No revision has been published yet. Your first publish creates
                 v1.
               </p>
@@ -765,8 +721,7 @@ export default async function ConventionWorkspacePage({
                       <span className="font-mono text-sm font-bold tabular-nums text-[#091533]">
                         v{revision.revision}
                       </span>
-                      {convention.status === "published" &&
-                      revision.revision === convention.publishedRevision ? (
+                      {isLive && revision.revision === currentRevision ? (
                         <span className="text-[11px] font-bold text-emerald-700">
                           LIVE
                         </span>
@@ -790,7 +745,7 @@ export default async function ConventionWorkspacePage({
                         href={revision.sourceUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="mt-1 block break-all text-xs font-medium text-sky-800 hover:underline"
+                        className="mt-1 inline-flex min-h-11 items-center text-sm font-medium text-sky-800 hover:underline"
                       >
                         Open source used for this revision
                       </a>
@@ -833,12 +788,12 @@ export default async function ConventionWorkspacePage({
                 ? `Maintained by ${organization.name}`
                 : "Maintained by ConPaws staff"}
             </p>
-            <p className="mt-1 text-xs leading-5 text-slate-500">
+            <p className="mt-1 text-xs leading-relaxed text-slate-500">
               {organization
                 ? "Its team can edit, schedule and publish this convention."
                 : "Only ConPaws staff can edit it."}
             </p>
-            <p className="mt-3 rounded-xl bg-slate-50 p-3 text-xs leading-5 text-slate-600">
+            <p className="mt-3 rounded-xl bg-slate-50 p-3 text-xs leading-relaxed text-slate-600">
               {liveLabel === null
                 ? `Public label once published: “${nextLabel}”.`
                 : liveLabel === nextLabel
@@ -849,7 +804,7 @@ export default async function ConventionWorkspacePage({
               <div className="mt-4 grid gap-3">
                 <a
                   href={`/organizations/${organization.id}`}
-                  className="text-sm font-semibold text-sky-800 hover:underline"
+                  className="inline-flex min-h-11 items-center text-sm font-semibold text-sky-800 hover:underline"
                 >
                   Manage {organization.name}
                 </a>
@@ -859,7 +814,7 @@ export default async function ConventionWorkspacePage({
                     name="conventionId"
                     value={convention.id}
                   />
-                  <p className="text-xs leading-5 text-slate-500">
+                  <p className="text-xs leading-relaxed text-slate-500">
                     Taking it back closes it to {organization.name} at once. Its
                     public label changes back to “
                     {providedByLabels.conpaws_staff}” on the next publish.
@@ -885,7 +840,7 @@ export default async function ConventionWorkspacePage({
                       </option>
                     ))}
                   </SelectField>
-                  <p className="text-xs leading-5 text-slate-500">
+                  <p className="text-xs leading-relaxed text-slate-500">
                     Its team can edit and publish it at once. The public label
                     changes from “{providedByLabels.conpaws_staff}” to “
                     {providedByLabels.organizer}” on the next publish.
@@ -895,7 +850,7 @@ export default async function ConventionWorkspacePage({
                   </Button>
                 </form>
               ) : (
-                <p className="mt-4 text-xs leading-5 text-slate-500">
+                <p className="mt-4 text-xs leading-relaxed text-slate-500">
                   To hand it to its convention's team,{" "}
                   <a
                     href="/organizations"
@@ -917,7 +872,7 @@ export default async function ConventionWorkspacePage({
               {convention.officialUrl}
             </p>
             <a
-              className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-sky-800 hover:underline"
+              className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-sky-800 hover:underline"
               href={convention.officialUrl}
               target="_blank"
               rel="noreferrer"

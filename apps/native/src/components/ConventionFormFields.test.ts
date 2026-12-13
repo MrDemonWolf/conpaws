@@ -20,6 +20,8 @@ function between(source: string, start: string, end: string): string {
   return source.slice(from, to);
 }
 
+const form = read("src/components/ConventionForm.tsx");
+
 describe("convention date fields", () => {
   it.each(screens)(
     "%s hands FieldGroup.Section the date rows themselves and opens their dialogs outside the form's Host",
@@ -29,8 +31,12 @@ describe("convention date fields", () => {
       // ListItem: doubled padding, an inner surface in another shade and a
       // square ripple inside the rounded row.
       const source = read(screen);
+      expect(source).toContain("<ConventionForm");
+      expect(source).toContain("startDateField={startDateField}");
+      expect(source).toContain("endDateField={endDateField}");
+      expect(source).toContain("timeZoneField={timeZoneField}");
       const section = between(
-        source,
+        form,
         "<FieldGroup.Section>",
         "</FieldGroup.Section>",
       );
@@ -39,7 +45,7 @@ describe("convention date fields", () => {
       expect(section).toContain("{endDateField.row}");
       expect(section).not.toMatch(/DateField\.dialog\b/);
 
-      const afterHost = source.slice(source.lastIndexOf("</Host>"));
+      const afterHost = form.slice(form.lastIndexOf("</Host>"));
       expect(afterHost).toContain("{startDateField.dialog}");
       expect(afterHost).toContain("{endDateField.dialog}");
     },
@@ -96,26 +102,28 @@ describe("convention form footers", () => {
     "%s gives its section one footer, which carries every note",
     (screen) => {
       const section = between(
-        read(screen),
+        form,
         "<FieldGroup.Section>",
         "</FieldGroup.Section>",
       );
       expect(section.match(/<FieldGroup\.SectionFooter>/g) ?? []).toHaveLength(
         1,
       );
-      const footer = section.slice(
-        section.indexOf("<FieldGroup.SectionFooter>"),
+      expect(
+        between(
+          section,
+          "<FieldGroup.SectionFooter>",
+          "</FieldGroup.SectionFooter>",
+        ),
+      ).toContain("{footer}");
+      expect(read(screen)).toMatch(
+        /footer=\{conventionFormFooter\(\s*validation,\s*t\b/,
       );
-      expect(footer).toMatch(/\bconventionFormFooter\(\s*validation,\s*t\b/);
     },
   );
 
   it("adds the location note on create wherever the location sets the zone", () => {
-    const section = between(
-      read("app/(tabs)/(home)/convention/create.tsx"),
-      "<FieldGroup.Section>",
-      "</FieldGroup.Section>",
-    );
+    const section = read("app/(tabs)/(home)/convention/create.tsx");
     expect(section).toMatch(
       /conventionFormFooter\(\s*validation,\s*t,\s*\{\s*locationSetsTimeZone: canInferTimeZone,?\s*\}\s*\)/,
     );

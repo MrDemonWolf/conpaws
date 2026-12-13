@@ -69,7 +69,7 @@
     "removeFromSchedule": "マイプランから外す",
     "scheduleActionHint": "このパネルのマイプランでの状態を更新します。",
     "scheduleHint": {
-      "body": "パネルをタップしてマイプランに追加。保存したパネルは「プラン」タブに表示されます。",
+      "body": "パネルの横にある星をタップすると保存できます。保存したパネルは「$t(schedule.title)」タブで確認できます。",
       "dismiss": "ヒントを閉じる"
     },
     "scheduleAddedAnnouncement": "{{event}}をプランに追加しました。",
@@ -98,17 +98,17 @@
       "dateLabel": "日付 *",
       "startLabel": "開始 *",
       "endLabel": "終了",
-      "endAccessibility": "終了時刻、任意、24時間表記HH:mm",
+      "endAccessibility": "終了時刻、任意",
       "roomLabel": "部屋",
       "roomPlaceholder": "任意",
       "roomAccessibility": "イベントの部屋、任意",
-      "timeZoneHelp": "日付と時刻には{{timeZone}}が使われます。終了時刻は同じ日付内です。",
+      "timeZoneHelp": "日付と時刻には{{timeZone}}が使われます。翌日に終了する場合は、開始時刻より早い終了時刻を選んでください。",
       "savedAnnouncement": "{{event}}をプランに追加しました。",
       "errors": {
         "title": "タイトルは必須です。",
         "startTimeZone": "その開始時刻はコンベンションのタイムゾーンには存在しません。",
         "endTimeZone": "その終了時刻はコンベンションのタイムゾーンには存在しません。",
-        "order": "終了時刻は同じ日付内で開始時刻より後にしてください。",
+        "order": "終了時刻は開始時刻より後にしてください。",
         "save": "イベントを保存できませんでした。他のイベントは変更されていません。"
       }
     },
@@ -152,7 +152,9 @@
     "browse": {
       "allDays": "全日",
       "allDaysAccessibility": "全日、{{count}}日",
+      "allDaysAccessibility_one": "全日、{{count}}日",
       "dayAccessibility": "{{day}}、{{count}}件のパネル",
+      "dayAccessibility_one": "{{day}}、{{count}}件のパネル",
       "allTimes": "すべての時間",
       "slotAccessibility": "{{start}}から{{end}}のパネル",
       "headingSlot": "{{start}}–{{end}}",
@@ -190,11 +192,11 @@
     "plan": {
       "until": "{{time}}まで",
       "gap": {
-        "free": "{{minutes}}分の空き · 移動の時間",
-        "freeHours": "{{hours}}時間の空き · ひと休みできます",
-        "freeHoursMinutes": "{{hours}}時間{{minutes}}分の空き · ひと休みできます",
-        "backToBack": "連続 · 次の会場を確認",
-        "overlap": "{{minutes}}分重複 · 合う方を選んで"
+        "free": "{{minutes}}分の空き",
+        "freeHours": "{{hours}}時間の空き",
+        "freeHoursMinutes": "{{hours}}時間{{minutes}}分の空き",
+        "backToBack": "連続",
+        "overlap": "{{minutes}}分重複"
       },
       "status": {
         "now": "開催中",
@@ -312,6 +314,7 @@
   },
   "home": {
     "title": "コンベンション",
+    "shortTitle": "ホーム",
     "addConvention": "コンベンションを追加",
     "empty": {
       "title": "コンベンションはまだありません",
@@ -452,11 +455,11 @@
     "couldNotLoad": "スケジュールを読み込めませんでした",
     "importedConvention": "読み込んだコンベンション",
     "preview": "プレビュー",
-    "eventFound": "インポート可能なイベント {{count}} 件",
-    "eventsFound": "インポート可能なイベント {{count}} 件",
+    "eventFound": "読み込めるイベント：{{count}}件",
+    "eventsFound": "読み込めるイベント：{{count}}件",
     "feedSource": {
-      "sched": "Sched feed",
-      "generic": "Calendar feed"
+      "sched": "Sched のフィード",
+      "generic": "カレンダーフィード"
     },
     "cancellation": "コンベンションが中止したイベント {{count}} 件",
     "cancellations": "コンベンションが中止したイベント {{count}} 件",
@@ -518,7 +521,7 @@
       "askTitle": "どちらも見つかりませんか？",
       "ask": "コンベンションのウェブサイトやアプリでスケジュールのリンクを探すか、SNSでどの形式で公開しているか問い合わせてみてください。"
     },
-    "previewFooter": "「インポート」をタップするまで何も保存されません。"
+    "previewFooter": "「読み込む」をタップするまで何も保存されません。"
   },
   "onboarding": {
     "progress": "ステップ{{step}}/{{total}}",
@@ -704,11 +707,12 @@
       "support": "サポート",
       "helpCenter": "ヘルプセンター",
       "email": "メール",
-      "copyright": "ConPaws by MrDemonWolf, Inc."
+      "copyright": "ConPaws の開発元：MrDemonWolf, Inc."
     },
     "licenses": {
       "detailsTitle": "ライセンスの詳細",
       "packageCount": "{{count}}個のパッケージ",
+      "packageCount_one": "{{count}}個のパッケージ",
       "searchPlaceholder": "パッケージやライセンスを検索",
       "noResultsTitle": "ライセンスが見つかりません",
       "noResultsDescription": "別のパッケージ名やライセンス名をお試しください。",
@@ -879,6 +883,7 @@
       "offlineAvailable": "ダウンロード後はオフラインでも利用可能"
     },
     "providedByStaff": "ConPawsスタッフが提供",
+    "listedByConvention": "コンベンション主催者が掲載",
     "officialSite": "公式サイト",
     "claimListing": "このイベントの主催者ですか？掲載情報を申請",
     "officialSiteHint": "イベントの公式サイトを開きます",

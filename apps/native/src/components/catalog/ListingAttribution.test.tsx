@@ -20,11 +20,13 @@ vi.mock("@/components/ui", () => ({
       {children}
     </a>
   ),
+  Badge: ({ label }: { label: string }) => <span>{label}</span>,
   Text: ({ children }: { children: React.ReactNode }) => (
     <span>{children}</span>
   ),
 }));
 
+import { CatalogEditionRow } from "./CatalogEditionRow";
 import {
   ListingAttribution,
   SavedListingAttribution,
@@ -52,15 +54,49 @@ describe("listing attribution", () => {
     expect(markup.match(/catalog\.providedByStaff/g)).toHaveLength(1);
     expect(markup).toContain("catalog.claimListing");
   });
-  it("omits the staff attribution for organizer listings", () => {
-    expect(
-      renderToStaticMarkup(
-        <ListingAttribution
-          edition={{ name: "Sample Con", providedBy: "organizer" }}
-        />,
-      ),
-    ).toBe("");
+  it("credits the organizer online and offline without inviting them to claim their own listing", () => {
+    const edition = { name: "Sample Con", providedBy: "organizer" } as const;
+    for (const element of [
+      <ListingAttribution key="online" edition={edition} />,
+      <SavedListingAttribution
+        key="saved"
+        convention={{
+          ...edition,
+          catalogSlug: "sample-con",
+          officialUrl: null,
+        }}
+      />,
+    ]) {
+      const markup = renderToStaticMarkup(element);
+      expect(markup).toContain("catalog.listedByConvention");
+      expect(markup).not.toContain("catalog.providedByStaff");
+      expect(markup).not.toContain("catalog.claimListing");
+    }
   });
+
+  it.each([
+    ["organizer", "catalog.listedByConvention"],
+    ["conpaws_staff", "catalog.providedByStaff"],
+    [undefined, "catalog.providedByStaff"],
+  ] as const)(
+    "reads the publisher and schedule status in a %s listing",
+    (providedBy, credit) => {
+      const row = renderToStaticMarkup(
+        <CatalogEditionRow
+          edition={{ name: "Sample Con", city: "Example City", providedBy }}
+          dateRange="July 18"
+          scheduleReady={false}
+          scheduleReadyLabel="Ready"
+          scheduleNotYetLabel="Not released"
+          onPress={vi.fn()}
+        />,
+      );
+      expect(row).toContain(
+        `aria-label="Sample Con, July 18, Example City, ${credit}, Not released"`,
+      );
+      expect(row).toContain(`>${credit}<`);
+    },
+  );
   it("shows only https official sites", () => {
     expect(
       renderToStaticMarkup(

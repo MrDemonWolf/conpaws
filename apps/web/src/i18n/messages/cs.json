@@ -2,8 +2,8 @@
   "meta": {
     "title": "ConPaws — tvůj společník na furry conech",
     "titleTemplate": "%s · ConPaws",
-    "description": "Naimportuj program conu, sestav si vlastní, dostávej připomínky — všechno funguje offline. iOS a Android.",
-    "descriptionShort": "Naimportuj program conu, sestav si vlastní, dostávej připomínky — všechno funguje offline.",
+    "description": "Naplánuj si víkend na furry conu s ConPaws. Označ si akce hvězdičkou, nastav připomínky a prohlížej si uložený program i offline. iOS a Android.",
+    "descriptionShort": "Naplánuj si víkend na furry conu s ConPaws. Označ si akce hvězdičkou, nastav připomínky a prohlížej si uložený program i offline.",
     "ogImageAlt": "ConPaws"
   },
   "nav": {
@@ -39,9 +39,8 @@
     ]
   },
   "inside": {
-    "eyebrow": "Nahlédni dovnitř",
-    "title": "Celý víkend, jedním palcem",
-    "blurb": "Ilustrace skutečných obrazovek, věrně překreslené. Program, který si sestavíš, je program, který vidíš — žádný feed, žádný algoritmus, žádné tahání pro obnovení.",
+    "title": "Celý víkend po ruce",
+    "blurb": "Podívej se, co tě čeká, projdi si uložené akce a nastav si připomínky i bez Wi‑Fi.",
     "frameSchedule": "Sestav si víkend",
     "frameEvent": "Nic nezmeškej",
     "frameOffline": "Wi-Fi nepovinná"
@@ -90,8 +89,7 @@
     }
   },
   "lineup": {
-    "eyebrow": "Dnešní program",
-    "title": "Postavené na conové prostředí",
+    "title": "Navrženo pro návštěvníky conů",
     "dayCounter": "Den 1 z ∞",
     "tags": {
       "Core": "Základ",
@@ -100,13 +98,13 @@
     },
     "items": [
       {
-        "title": "Naimportuj jakýkoli program",
-        "body": "Přetáhni soubor .ics nebo vlož odkaz na Sched. Naimportuj znovu později, aniž bys přišel o to, co sis vybral.",
+        "title": "Importuj program",
+        "body": "Vyber soubor .ics nebo vlož odkaz na Sched. Po opětovném importu zůstanou tvé volby zachované.",
         "room": "Hlavní sál"
       },
       {
         "title": "Chytré připomínky",
-        "body": "Šťouchnutí před body programu, které si vybereš. Nic jiného, nikdy.",
+        "body": "Vyber si, které akce chceš připomenout a jak dlouho před začátkem.",
         "room": "Panelová místnost 2"
       },
       {
@@ -116,7 +114,7 @@
       },
       {
         "title": "Funguje offline",
-        "body": "Všechno žije v tvém telefonu. To, že conová Wi-Fi ve špičce padne, je teď problém někoho jiného.",
+        "body": "Program máš uložený v telefonu. Čas i místo konání najdeš i bez Wi‑Fi.",
         "room": "Všude"
       }
     ]
@@ -131,11 +129,10 @@
     ]
   },
   "steps": {
-    "eyebrow": "Jak to funguje",
     "title": "Tři kroky, nulové nastavení",
     "items": [
       {
-        "title": "Stáhni",
+        "title": "Stáhni si aplikaci",
         "body": "Zdarma na iOS i Androidu při spuštění."
       },
       {
@@ -144,29 +141,28 @@
       },
       {
         "title": "Sestav si víkend",
-        "body": "Označ hvězdičkou, co chceš. Šťouchneme tě, než to začne."
+        "body": "Označ si akce hvězdičkou a nastav si připomínky před začátkem."
       }
     ]
   },
   "faq": {
-    "eyebrow": "Pult organizátorů",
     "title": "Otázky a odpovědi",
     "items": [
       {
         "q": "Je to zdarma?",
-        "a": "Ano. Program, importy, připomínky i offline režim jsou zdarma. Později plánujeme vylepšení ConPaws+ s extra funkcemi — nic z toho, co vidíš tady, se za něj nepřesune."
+        "a": "Ano. Program, importy, připomínky i režim offline jsou a zůstanou zdarma. Do budoucna plánujeme další funkce v rámci ConPaws+."
       },
       {
         "q": "Potřebuju účet?",
-        "a": "Ne. ConPaws funguje úplně bez něj. Tvůj program žije v tvém telefonu, ne na našich serverech."
+        "a": "Ne. ConPaws můžeš používat bez účtu. Tvůj osobní program se ukládá do telefonu."
       },
       {
         "q": "Co když conová Wi-Fi padne?",
-        "a": "Nic se nestane. ConPaws je offline především: všechno funguje dál i s nulovým signálem ve sklepním Dealers' Den."
+        "a": "Uložený program, akce označené hvězdičkou i připomínky fungují offline. Ke stažení nebo aktualizaci programu z odkazu potřebuješ připojení k internetu."
       },
       {
         "q": "S jakými cony to funguje?",
-        "a": "S každým, který zveřejňuje kalendář `.ics` nebo stránku [Sched](https://sched.com) — což pokrývá většinu furry conů. Pro ostatní si můžeš program sestavit ručně."
+        "a": "Vyhledej svůj con v katalogu ConPaws. Můžeš také importovat kalendář `.ics`, použít odkaz na [Sched](https://sched.com) nebo si program sestavit ručně."
       },
       {
         "id": "launch-timing",
@@ -180,9 +176,8 @@
     ]
   },
   "cta": {
-    "eyebrow": "Registrační fronta",
     "title": "Tvoje jmenovka čeká na recepci",
-    "body": "Přidej se na čekací listinu a dostaneš přesně jeden e-mail, až se beta otevře — nic jiného, nikdy.",
+    "body": "Přidej se na čekací listinu a potvrď svou e-mailovou adresu. Až beta začne, pošleme ti jeden e-mail s pozvánkou.",
     "button": "Postav se do fronty →"
   },
   "footer": {
@@ -194,21 +189,26 @@
     "designSystem": "Designový systém"
   },
   "waitlist": {
+    "storePreview": "Náhled",
     "badgeOpen": "Čekací listina na betu je otevřená",
     "badgeSoon": "Čekací listina na betu se brzy otevře",
     "title": "Tvůj program conu, vyřešený.",
     "titleAccent": "program conu",
-    "body": "Naimportuj program conu, sestav si vlastní, dostávej připomínky — všechno offline, protože conová Wi-Fi nikdy není.",
+    "body": "Importuj program ze Sched nebo ze souboru .ics a označ si oblíbené akce hvězdičkou. Tvůj plán i připomínky fungují offline.",
     "nameLabel": "Tvé jméno nebo fursona",
     "emailLabel": "E-mail",
     "namePlaceholder": "Luna Starfall",
     "emailPlaceholder": "ty@priklad.cz",
-    "honeypotLabel": "Firma",
     "submit": "Přihlásit se do bety →",
     "submitting": "Přihlašuji…",
     "submitClosed": "Přihlášky se brzy otevřou",
-    "successToast": "Zkontroluj e-mail.",
     "errorGeneric": "Něco se pokazilo.",
+    "errorEmail": "Zadej platnou e-mailovou adresu.",
+    "errorName": "Zkontroluj jméno na jmenovce a zkus to znovu.",
+    "errorLimit": "Příliš mnoho pokusů. Zkus to znovu za hodinu.",
+    "errorVerification": "Registraci se nepodařilo ověřit. Zkus to znovu.",
+    "errorUnavailable": "Registrace je dočasně nedostupná. Zkus to znovu za pár minut.",
+    "errorSize": "Zadané údaje jsou příliš dlouhé. Zkrať je a zkus to znovu.",
     "errorRetry": "Něco se pokazilo. Zkusit znovu?",
     "doneTitle": "Zkontroluj e-mail.",
     "doneBody": "Potvrzovací odkaz přijde, jen když je tahle adresa na listině nová. Když nic nepřijde, už může být přihlášená nebo odhlášená.",
@@ -225,7 +225,7 @@
         "body": "Tvoje místo je držené. Znovu se ozveme, až bude beta opravdu otevřená."
       },
       {
-        "title": "Jeden e-mail, pak pozvánka",
+        "title": "Jeden e-mail s pozvánkou",
         "body": "Až se spustí testování na TestFlightu a Play, dostaneš odkaz — iOS a Android zároveň."
       },
       {
@@ -258,10 +258,11 @@
     ]
   },
   "hero": {
-    "eyebrow": "Tvůj průvodce furry cony",
+    "sample": "Ukázkový program",
+    "hint": "Klepni na hvězdičku",
     "title": "Tvůj program conu.",
     "titleAccent": "Připravený i offline.",
-    "body": "Najdi svůj con nebo naimportuj jeho program. Označ hvězdičkou, co tě zajímá, nech si čas na objevování a měj svůj plán po ruce, i když conová Wi-Fi vypadne.",
+    "body": "Označ si hvězdičkou přednášky a srazy fursuiterů. Další sál najdeš i bez Wi‑Fi.",
     "secondary": "Nahlédni dovnitř",
     "platforms": "Ve vývoji · iOS a Android"
   },
@@ -272,7 +273,7 @@
     "browseDescription": "Prohlédni si celý program conu.",
     "planTitle": "Můj plán",
     "planDescription": "Vybrané body programu najdeš pohromadě v sekci Můj plán.",
-    "remindersTitle": "Připomínky",
-    "remindersDescription": "Zvol výchozí připomínku nebo ji nastav pro každou událost zvlášť."
+    "remindersTitle": "Připomenutí",
+    "remindersDescription": "Vyber výchozí čas připomenutí nebo ho nastav pro každou akci zvlášť."
   }
 }

@@ -96,7 +96,7 @@ export default async function OverviewPage() {
               <h2 className="mt-5 font-display text-2xl font-bold tracking-tight text-[#091533] sm:text-[28px]">
                 Set up your first convention.
               </h2>
-              <p className="mt-3 text-[15px] leading-7 text-slate-600">
+              <p className="mt-3 text-[15px] leading-relaxed text-slate-600">
                 Start with the details you have. Add the schedule when it is
                 ready, then publish a reviewed edition for attendees.
               </p>
@@ -142,7 +142,7 @@ export default async function OverviewPage() {
                       <span className="block text-sm font-bold text-[#091533]">
                         {title}
                       </span>
-                      <span className="mt-1 block text-xs leading-5 text-slate-600">
+                      <span className="mt-1 block text-xs leading-relaxed text-slate-600">
                         {detail}
                       </span>
                     </span>
@@ -154,8 +154,8 @@ export default async function OverviewPage() {
         </Surface>
       ) : (
         <div className="mt-5 grid gap-5 xl:grid-cols-[1.35fr_0.65fr]">
-          <Surface className="overflow-hidden">
-            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 sm:px-6">
+          <Surface>
+            <div className="flex flex-wrap items-center justify-between gap-x-3 border-b border-slate-100 px-5 py-4 sm:px-6">
               <div>
                 <h2 className="font-display text-base font-bold text-[#091533]">
                   {data.upcoming.length === 0 && data.draftItems.length > 0
@@ -170,7 +170,7 @@ export default async function OverviewPage() {
               </div>
               <a
                 href="/conventions"
-                className="shrink-0 whitespace-nowrap text-sm font-semibold text-sky-900 hover:underline"
+                className="inline-flex min-h-11 items-center text-sm font-semibold text-sky-900 hover:underline"
               >
                 View all
               </a>
@@ -185,10 +185,10 @@ export default async function OverviewPage() {
                         className="flex items-center justify-between gap-3 px-5 py-4 transition hover:bg-slate-50 sm:px-6"
                       >
                         <span className="min-w-0">
-                          <span className="block truncate text-sm font-semibold text-[#091533]">
+                          <span className="block text-sm font-semibold text-[#091533]">
                             {convention.name}
                           </span>
-                          <span className="mt-1 block text-xs leading-5 text-slate-500">
+                          <span className="mt-1 block text-xs leading-relaxed text-slate-500">
                             {formatDate(convention.startsOn)}–
                             {formatDate(convention.endsOn)}
                             {convention.city ? ` · ${convention.city}` : ""}
@@ -227,7 +227,7 @@ export default async function OverviewPage() {
                       className="flex flex-col gap-3 px-5 py-4 transition hover:bg-slate-50 sm:flex-row sm:items-center sm:justify-between sm:px-6"
                     >
                       <span className="min-w-0">
-                        <span className="block truncate text-sm font-bold text-[#091533]">
+                        <span className="block text-sm font-bold text-[#091533]">
                           {convention.name}
                         </span>
                         <span className="mt-1 block text-xs text-slate-500">
@@ -252,7 +252,7 @@ export default async function OverviewPage() {
             )}
           </Surface>
 
-          <Surface className="overflow-hidden">
+          <Surface>
             <div className="border-b border-slate-100 px-5 py-4">
               <h2 className="font-display text-base font-bold text-[#091533]">
                 Recent activity

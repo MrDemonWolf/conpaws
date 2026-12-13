@@ -1,3 +1,11 @@
+//
+//  WithdrawnPanelTests.swift
+//  ConPaws
+//
+//  Created by Nathanial Henniges on 2026-11-23.
+//  Copyright © 2026 MrDemonWolf, Inc. All rights reserved.
+//
+
 import Foundation
 import Testing
 @testable import ConPawsShared
@@ -298,14 +306,105 @@ struct WithdrawnPanelTests {
     )
   }
 
+  @Test func agendaGapsUsePublishedTimeOnTheSameConventionDay() {
+    let calendar = Calendar(identifier: .gregorian)
+    let start = calendar.startOfDay(for: now).addingTimeInterval(3600)
+    let t = start.timeIntervalSince1970
+    let rows = WatchTodayRow.merging(saved: [
+      event("first", from: t), event("next", from: t + 3600),
+      event("overlap", from: t + 6300), event("break", from: t + 10800),
+      event("tomorrow", from: t + 86400),
+    ], withdrawn: [])
+    #expect(WatchAgendaGap.beforeRows(rows, in: calendar, truncated: false) ==
+      ["next": .backToBack, "overlap": .overlap(15), "break": .free(15)])
+    #expect(WatchAgendaGap.beforeRows(rows, in: calendar, truncated: true).isEmpty)
+  }
+
+  @Test func aSmallNestedPanelDoesNotFreeTheRoomBeforeTheLongOneEnds() {
+    let calendar = Calendar(identifier: .gregorian)
+    let t = calendar.startOfDay(for: now).timeIntervalSince1970 + 3600
+    let rows = WatchTodayRow.merging(saved: [
+      event("long", from: t), event("short", from: t + 300, length: 300),
+      event("later", from: t + 4500),
+    ], withdrawn: [])
+    #expect(WatchAgendaGap.beforeRows(rows, in: calendar, truncated: false) ==
+      ["short": .overlap(5), "later": .free(15)])
+  }
+
+  @Test func anOverlapNamesItsSourceOnlyWhenTheNeighborDoesNotExplainIt() {
+    let calendar = convention(saved: [], withdrawn: nil).calendar
+    let t = calendar.startOfDay(for: now).timeIntervalSince1970 + 3600
+    let rows = WatchTodayRow.merging(saved: [
+      event("dance", from: t, length: 7200),
+      event("first", from: t + 600, length: 1200),
+      event("second", from: t + 900, length: 900),
+      event("third", from: t + 1800, length: 900),
+    ], withdrawn: [])
+    #expect(WatchAgendaGap.beforeRows(rows, in: calendar, truncated: false) ==
+      ["first": .overlap(20), "second": .overlap(15), "third": .overlap(15, sourceTitle: "dance")])
+  }
+
+  @Test func todayKeepsThePreviousEveningBusyUntilItsRealEnd() {
+    let midnight = convention(saved: [], withdrawn: nil).calendar.startOfDay(for: now).timeIntervalSince1970
+    let plan = convention(saved: [
+      event("overnight", from: midnight - 3600, length: 10_800),
+      event("short", from: midnight + 600, length: 600),
+      event("overlap", from: midnight + 2700, length: 900),
+      event("next", from: midnight + 8100),
+    ], withdrawn: [
+      .init(event: event("cancelled", from: midnight - 1800, length: 14_400), status: .cancelled),
+    ])
+    let schedule = WatchScheduleProjection(snapshot: snapshot(plan), now: now)
+    let rows = schedule.todayRows
+    #expect(rows.map(\.id) == ["short", "overlap", "next"])
+    #expect(WatchAgendaGap.beforeRows(rows, in: plan.calendar, truncated: false,
+      includingEarlierEvents: plan.events) ==
+      ["overlap": .overlap(15, sourceTitle: "overnight"), "next": .free(15)])
+    #expect(WatchAgendaGap.beforeRows(rows, in: plan.calendar, truncated: true,
+      includingEarlierEvents: plan.events).isEmpty)
+    let all = WatchTodayRow.merging(saved: plan.events, withdrawn: plan.withdrawn ?? [])
+    #expect(WatchAgendaGap.beforeRows(all, in: plan.calendar, truncated: false) ==
+      ["overlap": .overlap(15, sourceTitle: "overnight"), "next": .free(15)])
+  }
+
+  @Test func dropInHoursDoNotBlockTheWholeDay() {
+    let calendar = convention(saved: [], withdrawn: nil).calendar
+    let midnight = calendar.startOfDay(for: now).timeIntervalSince1970
+    let saved = [
+      event("gaming", from: midnight - 3600, length: 14_400),
+      event("early", from: midnight + 600, length: 600),
+      event("art", from: midnight + 2700, length: 900),
+      event("hall", from: midnight + 3600, length: 14_400),
+      event("tour", from: midnight + 4500, length: 900),
+      event("photo", from: midnight + 5400, length: 900),
+    ]
+    let rows = WatchTodayRow.merging(saved: saved, withdrawn: [])
+    let expected: [String: WatchAgendaGap] = ["art": .free(25), "photo": .backToBack]
+    #expect(WatchAgendaGap.beforeRows(rows, in: calendar, truncated: false) == expected)
+    #expect(WatchAgendaGap.beforeRows(Array(rows.dropFirst()), in: calendar,
+      truncated: false, includingEarlierEvents: saved) == expected)
+  }
+
+  @Test func noMadeUpBreakForWithdrawnSessionsOrMissingEndTimes() {
+    let calendar = Calendar(identifier: .gregorian)
+    let t = calendar.startOfDay(for: now).timeIntervalSince1970 + 3600
+    let rows = WatchTodayRow.merging(saved: [
+      event("first", from: t), event("unknown", from: t + 7200, length: nil),
+      event("later", from: t + 14400),
+    ], withdrawn: [withdrawn("cancelled", from: t + 4200)])
+    #expect(WatchAgendaGap.beforeRows(rows, in: calendar, truncated: false).isEmpty)
+  }
+
   // MARK: Fixtures
 
-  private func event(_ id: String, from start: TimeInterval) -> ConPawsEventSnapshot {
+  private func event(
+    _ id: String, from start: TimeInterval, length: TimeInterval? = 3600
+  ) -> ConPawsEventSnapshot {
     ConPawsEventSnapshot(
       id: id,
       title: id,
       startAtMs: start * 1_000,
-      endAtMs: (start + 3_600) * 1_000,
+      endAtMs: length.map { (start + $0) * 1_000 },
       location: "Convention Center",
       room: "Hall B",
       reminderMinutes: nil,

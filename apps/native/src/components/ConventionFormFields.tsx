@@ -13,6 +13,7 @@ import {
   Keyboard,
   Modal,
   Pressable,
+  useWindowDimensions,
   View,
 } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -26,6 +27,7 @@ import {
 } from "@/components/ui";
 import { FieldRow as ListItem } from "@/components/ui/FieldRow";
 import { formatMediumDate } from "@/lib/event-time-format";
+import { STACKED_FONT_SCALE } from "@/lib/text-scale";
 import {
   buildTimeZoneOptions,
   searchTimeZones,
@@ -249,6 +251,7 @@ export function TimeZonePickerModal({
   onClose,
 }: TimeZonePickerModalProps) {
   const { t } = useTranslation();
+  const { fontScale } = useWindowDimensions();
   const [query, setQuery] = useState("");
   const results = useMemo(
     () => searchTimeZones(options, query),
@@ -286,15 +289,21 @@ export function TimeZonePickerModal({
           A provider inside the modal measures that window instead of inheriting
           a number taken from a different one. */}
       <SafeAreaProvider>
-        <SafeView edges={["top", "bottom"]}>
-          <View className="flex-row items-center justify-between gap-4 px-4 py-3">
-            <Text variant="h3">{t("convention.timeZoneSearch")}</Text>
+        <SafeView>
+          <View className="flex-row items-center gap-4 px-4 py-3">
+            <Text variant="h3" className="min-w-0 flex-1">
+              {t(
+                fontScale >= STACKED_FONT_SCALE
+                  ? "convention.timeZone"
+                  : "convention.timeZoneSearch",
+              )}
+            </Text>
             <Pressable
               accessibilityRole="button"
               onPress={handleClose}
               className={cn(
                 TAP_TARGET,
-                "min-w-[48px] items-end justify-center",
+                "min-w-[48px] max-w-1/2 items-end justify-center",
                 PRESS_DIM,
               )}
             >
@@ -320,6 +329,7 @@ export function TimeZonePickerModal({
           <FlatList
             data={results}
             keyExtractor={(item) => item.id}
+            automaticallyAdjustKeyboardInsets
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode="on-drag"
             contentInsetAdjustmentBehavior="automatic"
@@ -338,6 +348,7 @@ export function TimeZonePickerModal({
               const isSelected = item.id === selected;
               return (
                 <Row
+                  testID={`time-zone-option-${item.id}`}
                   accessibilityRole="button"
                   accessibilityState={{ selected: isSelected }}
                   onPress={() => {

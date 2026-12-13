@@ -186,36 +186,44 @@ describe("phone widget target migration", () => {
     expect(project.has("UNRELATED")).toBe(true);
   });
 
-  it("bundles the extension privacy manifest and assets in its own resources exactly once", () => {
-    const fixture = projectFixture().toJSON();
-    fixture.objects.OLD.name = "ExpoWidgetsTarget";
-    const project = xcode.project("/tmp/conpaws-widget-test.pbxproj");
-    project.hash = parser.parse(build(fixture));
-    project.hash.project.objects.PBXFileReference = {};
-    project.hash.project.objects.PBXBuildFile = {};
-    const group = project.addPbxGroup(
-      [],
-      "ExpoWidgetsTarget",
-      "ExpoWidgetsTarget",
-    );
-    project.addToPbxGroup(group.uuid, "GROUP");
-    project.addBuildPhase([], "PBXResourcesBuildPhase", "Resources", "WATCH");
-    const files = ["PrivacyInfo.xcprivacy", "WidgetAssets.xcassets"];
-    for (const file of files) addWidgetResource(project, file);
-    const resources = () =>
-      project
-        .pbxResourcesBuildPhaseObj("OLD")
-        .files.map((file) => file.comment)
-        .sort();
-    expect(resources()).toEqual(files.map((file) => `${file} in Resources`));
-    expect(project.pbxResourcesBuildPhaseObj("WATCH").files).toHaveLength(0);
-    const first = resources();
-    for (const file of files) addWidgetResource(project, file);
-    expect(resources()).toEqual(first);
-    expect(project.pbxGroupByName("ExpoWidgetsTarget").children).toHaveLength(
-      2,
-    );
-  });
+  it.each(["clean", "after pod install"])(
+    "bundles extension resources exactly once (%s)",
+    (stage) => {
+      const fixture = projectFixture().toJSON();
+      fixture.objects.OLD.name = "ExpoWidgetsTarget";
+      const project = xcode.project("/tmp/conpaws-widget-test.pbxproj");
+      project.hash = parser.parse(build(fixture));
+      project.hash.project.objects.PBXFileReference = {};
+      project.hash.project.objects.PBXBuildFile = {};
+      // CocoaPods can order its nested support group ahead of the extension.
+      const support =
+        stage === "after pod install"
+          ? project.addPbxGroup([], "ExpoWidgetsTarget")
+          : null;
+      const group = project.addPbxGroup(
+        [],
+        "ExpoWidgetsTarget",
+        "ExpoWidgetsTarget",
+      );
+      project.addToPbxGroup(group.uuid, "GROUP");
+      project.addBuildPhase([], "PBXResourcesBuildPhase", "Resources", "WATCH");
+      const files = ["PrivacyInfo.xcprivacy", "WidgetAssets.xcassets"];
+      for (const file of files) addWidgetResource(project, file);
+      const resources = () =>
+        project
+          .pbxResourcesBuildPhaseObj("OLD")
+          .files.map((file) => file.comment)
+          .sort();
+      expect(resources()).toEqual(files.map((file) => `${file} in Resources`));
+      expect(project.pbxResourcesBuildPhaseObj("WATCH").files).toHaveLength(0);
+      const first = resources();
+      for (const file of files) addWidgetResource(project, file);
+      expect(resources()).toEqual(first);
+      expect(project.getPBXGroupByKey(group.uuid).children).toHaveLength(2);
+      if (support)
+        expect(project.getPBXGroupByKey(support.uuid).children).toHaveLength(0);
+    },
+  );
 
   it("updates existing extension settings when the app variant or build changes", () => {
     const fixture = projectFixture().toJSON();

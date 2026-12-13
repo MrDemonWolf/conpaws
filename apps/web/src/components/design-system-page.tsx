@@ -1,10 +1,9 @@
 import { Badge } from "@conpaws/ui/components/badge";
 import { Button, buttonVariants } from "@conpaws/ui/components/button";
 import { Card, CardContent, CardHeader } from "@conpaws/ui/components/card";
+import { CompassPaw } from "@conpaws/ui/components/compass-paw";
 import { Input } from "@conpaws/ui/components/input";
 import type { CSSProperties, ReactNode } from "react";
-
-import { CompassPaw } from "@/components/compass-paw";
 import { PageShell } from "@/components/page-shell";
 import { getMessages } from "@/i18n";
 import styles from "./design-system-page.module.css";
@@ -92,7 +91,7 @@ export function DesignSystemPage() {
           <a
             key={id}
             href={`#${id}`}
-            className="inline-flex min-h-11 items-center text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-primary hover:underline motion-reduce:transition-none"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-primary hover:underline motion-reduce:transition-none"
           >
             {label}
           </a>
@@ -104,7 +103,7 @@ export function DesignSystemPage() {
         title="Brand assets & basic rules"
         description="Use the official ConPaws artwork already shipped with the app and website. Keep the artwork intact, give it room, and choose a background with clear contrast."
       >
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <Card>
             <CardHeader>
               <h3 className="font-display text-lg font-semibold">
@@ -112,12 +111,12 @@ export function DesignSystemPage() {
               </h3>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="flex min-h-40 items-center justify-center gap-4 rounded-xl border border-border bg-background p-4 sm:gap-5 sm:p-6">
-                <div className="flex size-20 items-center justify-center rounded-2xl bg-[#091533] sm:size-24">
-                  <CompassPaw className="size-16 text-[#0faced]" />
+              <div className="flex min-h-40 flex-wrap items-center justify-center gap-4 rounded-xl border border-border bg-background px-[min(1rem,5vw)] py-4 sm:gap-5 sm:p-6">
+                <div className="flex aspect-square w-20 max-w-full shrink-0 items-center justify-center rounded-2xl bg-[#091533] sm:w-24">
+                  <CompassPaw className="h-auto w-16 max-w-4/5 text-[#0faced]" />
                 </div>
-                <div className="flex size-20 items-center justify-center rounded-2xl bg-[#0faced] sm:size-24">
-                  <CompassPaw className="size-16 text-[#041f2e]" />
+                <div className="flex aspect-square w-20 max-w-full shrink-0 items-center justify-center rounded-2xl bg-[#0faced] sm:w-24">
+                  <CompassPaw className="h-auto w-16 max-w-4/5 text-[#041f2e]" />
                 </div>
               </div>
               <p className="text-sm text-muted-foreground leading-relaxed">
@@ -141,9 +140,9 @@ export function DesignSystemPage() {
               </h3>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="flex min-h-40 flex-col items-center justify-center gap-3 rounded-xl border border-border bg-[#091533] p-6 text-white">
-                <CompassPaw className="size-16 text-[#0faced]" />
-                <span className="font-display text-2xl font-bold tracking-tight">
+              <div className="@container flex min-h-40 flex-col items-center justify-center gap-3 rounded-xl border border-border bg-[#091533] px-[min(1.5rem,5vw)] py-6 text-white">
+                <CompassPaw className="h-auto w-16 max-w-4/5 text-[#0faced]" />
+                <span className="font-display font-bold text-[min(1.5rem,20cqi)] tracking-tight">
                   ConPaws
                 </span>
               </div>
@@ -202,7 +201,7 @@ export function DesignSystemPage() {
               <Card className="h-full overflow-hidden">
                 <div
                   aria-hidden="true"
-                  className="flex min-h-28 items-center justify-between border-b border-border px-5 py-6"
+                  className="flex min-h-28 flex-wrap items-center justify-between border-b border-border px-5 py-6"
                   style={{
                     backgroundColor: `var(--${background})`,
                     color: `var(--${foreground})`,
@@ -294,7 +293,7 @@ export function DesignSystemPage() {
         title="Space creates the hierarchy"
         description="Use the Tailwind spacing scale and the shared radius tokens. A component’s padding and shape should follow its role, not a new one-off value."
       >
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <Card>
             <CardHeader>
               <h3 className="font-display text-lg font-semibold">
@@ -304,7 +303,10 @@ export function DesignSystemPage() {
             <CardContent>
               <ul className="space-y-4">
                 {[1, 2, 3, 4, 6, 8].map((step) => (
-                  <li key={step} className="flex items-center gap-4">
+                  <li
+                    key={step}
+                    className="flex flex-wrap items-center gap-x-4 gap-y-1"
+                  >
                     <code className="w-16 shrink-0 font-tech text-xs text-muted-foreground">
                       space-{step}
                     </code>
@@ -325,7 +327,7 @@ export function DesignSystemPage() {
               </h3>
             </CardHeader>
             <CardContent>
-              <ul className="grid grid-cols-2 gap-4">
+              <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,7rem),1fr))] gap-4 sm:grid-cols-2">
                 {["sm", "md", "lg", "xl"].map((radius) => (
                   <li
                     key={radius}
@@ -525,7 +527,7 @@ export function DesignSystemPage() {
         title="A shared brand, native behavior"
         description="The website palette is not a replacement for the mobile app’s platform contracts. Native controls and semantic colors remain separate from these HTML examples."
       >
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <Card>
             <CardHeader>
               <h3 className="font-display text-lg font-semibold">iOS</h3>

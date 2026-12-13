@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import en from "../locales/en.json";
 import {
   eventEndDayOffset,
+  formatClockParts,
   formatConventionDate,
   formatDayKeyLabel,
   formatEventDayLabel,
@@ -13,6 +14,7 @@ import {
   formatMinutesLeft,
   formatMinutesUntilStart,
   formatNowHeroTimes,
+  formatShortTime,
   scheduleFormatter,
 } from "./event-time-format";
 
@@ -67,6 +69,55 @@ describe("formatEventTime", () => {
     expect(
       formatEventTime("2026-07-04T20:30:00.000Z", "UTC", "en", true),
     ).toMatch(/8:30/);
+  });
+});
+
+describe("formatClockParts", () => {
+  const evening = "2026-09-04T23:30:00Z";
+  const zone = "America/Chicago";
+
+  it.each([
+    ["ja-JP", "午後", "午後6:30"],
+    ["zh-TW", "下午", "下午6:30"],
+    ["ko-KR", "오후", "오후 6:30"],
+  ])(
+    "preserves the day period and spacing in %s",
+    (locale, dayPeriod, label) => {
+      expect(formatClockParts(evening, zone, locale, true)).toEqual({
+        clock: "6:30",
+        dayPeriod,
+        label,
+      });
+    },
+  );
+
+  it("keeps the day period after the clock in English", () => {
+    const parts = formatClockParts(evening, zone, "en-US", true);
+    expect(parts).toMatchObject({ clock: "6:30", dayPeriod: "PM" });
+    expect(parts.label).toMatch(/^6:30\sPM$/);
+  });
+
+  it("omits the day period for a 24-hour clock", () => {
+    expect(formatClockParts(evening, zone, "ja-JP", false)).toEqual({
+      clock: "18:30",
+      label: "18:30",
+    });
+  });
+});
+
+describe("manual event times", () => {
+  const evening = new Date(2026, 6, 4, 19, 5);
+
+  it("follows the selected clock even when it differs from the app locale", () => {
+    expect(formatShortTime(evening, "en-US", undefined, false)).toBe("19:05");
+    expect(formatShortTime(evening, "de-DE", undefined, true)).toMatch(
+      /7:05\s*PM/,
+    );
+  });
+
+  it("keeps the locale's hour cycle when the system clock is unknown", () => {
+    expect(formatShortTime(evening, "en-US-u-hc-h23")).toBe("19:05");
+    expect(formatShortTime(evening, "en-US")).toMatch(/7:05\s*PM/);
   });
 });
 

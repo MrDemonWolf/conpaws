@@ -1,7 +1,14 @@
+//
+//  EventCard.swift
+//  ConPaws
+//
+//  Created by Nathanial Henniges on 2026-11-23.
+//  Copyright © 2026 MrDemonWolf, Inc. All rights reserved.
+//
+
 import SwiftUI
 
 struct EventCard<Detail: View>: View {
-  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   let eyebrow: String
   let event: ConPawsEventSnapshot
   let conventionID: String
@@ -12,28 +19,29 @@ struct EventCard<Detail: View>: View {
 
   var body: some View {
     NavigationLink(value: route ?? WatchRoute.event(conventionID: conventionID, eventID: event.id)) {
-      VStack(alignment: .leading, spacing: 3) {
-        // Callers hand this over in the case it is drawn in. Upper-casing here
-        // instead would also hit the clock times the later-event cards use as
-        // their label, and would do it with the wrong language's casing rules.
-        Text(eyebrow)
-          .font(.caption2.bold())
-          .foregroundStyle(accented ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.secondary))
-        Text(event.title)
-          .font(.headline)
-          .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
-          .privacySensitive()
-        VStack(alignment: .leading, spacing: 1) {
+      HStack(spacing: 6) {
+        VStack(alignment: .leading, spacing: 2) {
+          Text(eyebrow)
+            .font(.caption2.weight(.medium))
+            .foregroundStyle(accented ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.secondary))
+          Text(event.title)
+            .font(.body.weight(.semibold))
+            .privacySensitive()
           detail
+            .font(.caption2)
+            .foregroundStyle(.secondary)
         }
-        .font(.caption2)
-        .foregroundStyle(.secondary)
-        .lineLimit(2)
+        .lineLimit(nil)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        Image(systemName: "chevron.forward")
+          .font(.caption.bold())
+          .foregroundStyle(.secondary)
+          .accessibilityHidden(true)
       }
-      .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-      .padding(.horizontal, WatchMetrics.cardInset)
-      .padding(.vertical, 8)
-      .cardBackground(.quaternary)
+      .padding(.horizontal, 14)
+      .padding(.vertical, 7)
+      .cardBackground(.quaternary, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
       .contentShape(.rect)
     }
     .buttonStyle(.plain)

@@ -44,14 +44,8 @@ export function storedLocaleTarget(
  * anything that does not run scripts, and the hreflang set — not a redirect —
  * remains the canonical signal about which translations exist.
  *
- * It also corrects `<html lang>` from the URL. The root layout is shared by
- * every route and cannot know the locale, so the server renders `lang="en"`
- * everywhere and the page carries the real one on `<main lang>` instead — see
- * the note in `landing.tsx`. That is valid HTML, but screen readers choose a
- * voice from the root element, so a German page was being read aloud in an
- * English one. Fixing it here costs a line. Crawlers and no-script visitors
- * still get `lang="en"` with the correct `<main lang>` under it, exactly as
- * before, so this adds a fix without removing the fallback.
+ * The two root layouts set the server-rendered language. The URL check also
+ * keeps the document language in sync on a cached translated page.
  *
  * The second half of the script is the language menu's behaviour: it records
  * an explicit choice, and closes the menu on outside-click and Escape. A
@@ -82,6 +76,7 @@ if(best&&best!==D)location.replace("/"+best+location.search+location.hash);
 }
 }
 function shut(t){document.querySelectorAll("details[data-lang-menu][open]").forEach(function(d){if(!t||!d.contains(t)){d.open=false}})}
+document.addEventListener("focusin",function(e){shut(e.target)});
 document.addEventListener("click",function(e){
 var t=e.target;
 var a=t&&t.closest?t.closest("[data-locale]"):null;

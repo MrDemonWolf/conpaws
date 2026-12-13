@@ -8,6 +8,11 @@ import { type WaitlistInsert, waitlist } from "../../../db/schema";
 import { readBodyWithLimit } from "../../../lib/body-limit";
 import { CONSENT_COPY } from "../../../lib/consent";
 import { readListmonkConfig } from "../../../lib/listmonk";
+import {
+  BADGE_NAME_MAX_LENGTH,
+  EMAIL_MAX_LENGTH,
+  signupValidation,
+} from "../../../lib/signup-feedback";
 import { MIN_ELAPSED_MS } from "../../../lib/signup-timing";
 import { verifyTurnstile } from "../../../lib/turnstile";
 import {
@@ -41,10 +46,10 @@ const Body = z.object({
   // Normalised before validation: a trailing space or a capitalised domain is a
   // typo, not a malformed address, and lowercasing here is what makes the
   // unique index on `email` actually mean one address per person.
-  email: z.string().trim().toLowerCase().pipe(z.email().max(254)),
+  email: z.string().trim().toLowerCase().pipe(z.email().max(EMAIL_MAX_LENGTH)),
   name: z
     .string()
-    .max(60)
+    .max(BADGE_NAME_MAX_LENGTH)
     .refine((value) => !/\p{Cc}/u.test(value))
     .trim()
     .regex(/^[\p{L}\p{M}\p{N} '’-]*$/u)
@@ -158,9 +163,7 @@ export async function POST(request: Request) {
       error.issues.some((issue) => issue.path[0] === "name");
     return Response.json(
       {
-        error: nameFailed
-          ? "Names can use letters, numbers, spaces, apostrophes and hyphens."
-          : "That email doesn't look right.",
+        error: nameFailed ? signupValidation.name : signupValidation.email,
       },
       { status: 400 },
     );
@@ -219,7 +222,7 @@ export async function POST(request: Request) {
 
   if (!(await verifyTurnstile(turnstileSecret, parsed.turnstileToken, ip))) {
     return Response.json(
-      { error: "We couldn't verify that you're human. Please try again." },
+      { error: signupValidation.verification },
       { status: 400 },
     );
   }

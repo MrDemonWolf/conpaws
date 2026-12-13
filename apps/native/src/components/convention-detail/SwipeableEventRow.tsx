@@ -1,33 +1,15 @@
 import { memo } from "react";
 import { useTranslation } from "react-i18next";
-import { ConventionEventRow } from "@/components/convention-detail/ConventionEventRow";
+import {
+  ConventionEventRow,
+  type ConventionEventRowProps,
+} from "@/components/convention-detail/ConventionEventRow";
 import { SwipeToggleRow } from "@/components/convention-detail/SwipeToggleRow";
 import type { ConventionEvent } from "@/db/schema";
-import type { ClusterPosition } from "@/lib/day-band";
 import { eventSwipeSides } from "@/lib/event-swipe";
 
-interface SwipeableEventRowProps {
-  event: ConventionEvent;
-  timeZone: string;
-  locale: string;
-  hour12?: boolean;
-  showProvenance: boolean;
-  hasConflict: boolean;
-  /** Overlap grouping from `overlapInfo`, forwarded to the row chrome. */
-  overlapPosition?: ClusterPosition;
-  overlapGroupSize?: number;
-  overlapCount?: number;
-  accentColor?: string | null;
-  trailingAction: {
-    label: string;
-    selected: boolean;
-    onPress: () => void;
-    testID?: string;
-  };
-  savedLabel?: string;
-  onSelect: (event: ConventionEvent) => void;
+interface SwipeableEventRowProps extends ConventionEventRowProps {
   onToggleSchedule: (event: ConventionEvent) => void;
-  className?: string;
 }
 
 /**

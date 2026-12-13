@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { router, Stack, useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, ScrollView, View } from "react-native";
@@ -16,11 +16,13 @@ import {
   SafeView,
   Text,
 } from "@/components/ui";
-import * as conventionsRepo from "@/db/repositories/conventions";
-import * as eventsRepo from "@/db/repositories/events";
 import type { ConventionEvent } from "@/db/schema";
 import { useUnsavedChangesGuard } from "@/hooks/useUnsavedChangesGuard";
 import { compareCandidates } from "@/lib/compare-candidates";
+import {
+  conventionEventsQueryOptions,
+  conventionQueryOptions,
+} from "@/lib/convention-queries";
 import { formatInConventionTime, isValidTimeZone } from "@/lib/convention-time";
 import { useHour12 } from "@/lib/device-clock";
 import {
@@ -56,26 +58,17 @@ export default function VisitRoute() {
     id: string;
     eventId: string;
   }>();
-  const convention = useQuery({
-    queryKey: ["convention", id],
-    queryFn: () => conventionsRepo.getById(id ?? ""),
-    enabled: !!id,
-  });
-  const events =
-    useQuery({
-      queryKey: ["events", id],
-      queryFn: () => eventsRepo.getByConventionId(id ?? ""),
-      enabled: !!id,
-    }).data ?? [];
+  const { data: convention } = useQuery(conventionQueryOptions(id));
+  const { data: events = [] } = useQuery(conventionEventsQueryOptions(id));
   const event = events.find((row) => row.id === eventId);
   const { t } = useTranslation();
-  if (!event || !convention.data)
+  if (!event || !convention)
     return (
       <SafeView edges={FORM_SAFE_EDGES}>
         <Button onPress={() => router.back()}>{t("common.cancel")}</Button>
       </SafeView>
     );
-  if (!isValidTimeZone(convention.data.timeZone))
+  if (!isValidTimeZone(convention.timeZone))
     return (
       <SafeView edges={FORM_SAFE_EDGES}>
         <Text>{t("convention.manualEvent.errors.startTimeZone")}</Text>
@@ -87,7 +80,7 @@ export default function VisitRoute() {
       key={event.id}
       event={event}
       events={events}
-      timeZone={convention.data.timeZone}
+      timeZone={convention.timeZone}
     />
   );
 }
@@ -217,33 +210,15 @@ function VisitForm({
     validation.ok && event.feedStatus === null && !saving && !reminderPassed;
   return (
     <SafeView edges={FORM_SAFE_EDGES}>
-      {process.env.EXPO_OS === "ios" ? (
-        <>
-          <Stack.Toolbar placement="left">
-            <Stack.Toolbar.Button onPress={confirmDiscard} disabled={saving}>
-              {t("common.cancel")}
-            </Stack.Toolbar.Button>
-          </Stack.Toolbar>
-          <Stack.Toolbar placement="right">
-            <Stack.Toolbar.Button
-              onPress={() => finish()}
-              disabled={!canSave}
-              variant="done"
-            >
-              {t("common.save")}
-            </Stack.Toolbar.Button>
-          </Stack.Toolbar>
-        </>
-      ) : (
-        <FormModalHeader
-          title={t("convention.visit.title")}
-          cancelLabel={t("common.cancel")}
-          onCancel={confirmDiscard}
-          confirmLabel={t("common.save")}
-          onConfirm={() => finish()}
-          confirmDisabled={!canSave}
-        />
-      )}
+      <FormModalHeader
+        title={t("convention.visit.title")}
+        cancelLabel={t("common.cancel")}
+        onCancel={confirmDiscard}
+        cancelDisabled={saving}
+        confirmLabel={t("common.save")}
+        onConfirm={() => finish()}
+        confirmDisabled={!canSave}
+      />
       <ScrollView
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{ padding: 16 }}

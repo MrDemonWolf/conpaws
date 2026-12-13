@@ -1,3 +1,11 @@
+//
+//  WatchPreviews.swift
+//  ConPaws
+//
+//  Created by Nathanial Henniges on 2026-11-23.
+//  Copyright © 2026 MrDemonWolf, Inc. All rights reserved.
+//
+
 import SwiftUI
 
 #if DEBUG
@@ -74,8 +82,14 @@ private enum WatchPreviewFixtures {
     ])
   }
 
-  /// A panel running now and the next starting in 20 minutes inside its
-  /// 30-minute reminder: the leave window, with a ticking timer.
+  static var next: ConPawsSnapshot {
+    snapshot([
+      event("next", "Fursuit Meetup", from: now.addingTimeInterval(1_200), room: "Hall A"),
+      event("after", "Art Show Tour", from: now.addingTimeInterval(7_200)),
+    ])
+  }
+
+  /// A panel running now and the next inside its 30-minute leave window.
   static var leaveWindow: ConPawsSnapshot {
     snapshot([
       event("running", "Fursuit Parade Staging", from: now.addingTimeInterval(-1_800), room: "Main Ballroom"),
@@ -120,6 +134,31 @@ private enum WatchPreviewFixtures {
     let convention = options.conventions[0]
     return (convention.events[0], convention)
   }
+}
+
+#Preview("Home · Starts in") {
+  NavigationStack {
+    WatchRootView(
+      snapshot: WatchPreviewFixtures.next,
+      now: WatchPreviewFixtures.now,
+      isUsingSavedSchedule: false,
+      snapshotDate: nil
+    )
+  }
+  .environment(\.locale, WatchPreviewFixtures.next.locale)
+}
+
+#Preview("Home · Leave window · AX1") {
+  NavigationStack {
+    WatchRootView(
+      snapshot: WatchPreviewFixtures.leaveWindow,
+      now: WatchPreviewFixtures.now,
+      isUsingSavedSchedule: false,
+      snapshotDate: nil
+    )
+  }
+  .environment(\.locale, WatchPreviewFixtures.leaveWindow.locale)
+  .environment(\.dynamicTypeSize, .accessibility1)
 }
 
 #Preview("Home · Later") {

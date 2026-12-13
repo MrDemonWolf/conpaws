@@ -4,6 +4,10 @@ Private catalog console and its database/migrations. Root [AGENTS.md](../../AGEN
 
 Next/OpenNext pins and production guards are in root guidance. Read [API guidance](../api/AGENTS.md) when changing public catalog data and [infrastructure guidance](../../packages/infra/AGENTS.md) for bindings and migrations.
 
+## Session editor checks
+
+Keep the form limits aligned with `src/lib/catalog.ts` and normalize textarea line endings before server validation. In `scripts/worker-journey.ts`, save and reopen a multiline description at the limit. Verify oversized edits leave the saved session unchanged. Restore the fixture before checking publication through the local API.
+
 ## Catalog ownership
 
 - **Catalog:** `published_slug` has a unique index. The catalog D1 (`conpaws-admin-catalog-db`) is declared in `packages/infra/alchemy.run.ts`, created empty on first deploy with `apps/admin/drizzle/migrations` applied before the Workers that read it, and bound to both the admin console and the API by resource reference, so no database ID is configured anywhere. Public code accesses `CATALOG_DB` only through `apps/api/src/catalog.ts`; a test enforces that boundary.

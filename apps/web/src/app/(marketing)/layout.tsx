@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { Document, rootViewport } from "@/components/document";
 import { SiteModePage } from "@/components/site-mode-page";
-import { LAUNCH } from "@/content/launch";
+import { pausedMode } from "@/content/launch";
 import { getMessages } from "@/i18n";
 import { DEFAULT_LOCALE } from "@/i18n/config";
 import { rootMetadata } from "@/lib/root-metadata";
@@ -20,11 +20,6 @@ import { rootMetadata } from "@/lib/root-metadata";
  * English-only MDX and the confirmation page reads the default catalog, so
  * `DEFAULT_LOCALE` here is a fact about the routes rather than a fallback.
  */
-
-const pausedMode =
-  LAUNCH.mode === "maintenance" || LAUNCH.mode === "coming-soon"
-    ? LAUNCH.mode
-    : null;
 
 export const metadata: Metadata = pausedMode
   ? { ...rootMetadata, robots: { index: false, follow: false } }

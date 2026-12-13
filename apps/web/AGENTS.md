@@ -44,6 +44,10 @@ derived from `messages.faq.items` through the same `parseInline` the accordion
 renders with — never retype the answers, or the markup Google sees stops
 matching the visible text.
 
+## Local waitlist checks
+
+Use the limits in `src/lib/signup-feedback.ts` for the form and route. Reject oversized email addresses without truncating a pasted domain. Show localized feedback after validation and clear it on edit. Keep the preview closed to signups. Run `scripts/overflow.ts` for browser constraints and `scripts/e2e.ts` for route responses against the local Worker.
+
 ## Waitlist and email invariants
 
 - **Waitlist: the path is LIVE and taking real signups.** Flow: renamed honeypot + timing gate → Turnstile siteverify → D1 insert → listmonk double opt-in in `ctx.waitUntil`; PII-free rejection counters are logged. The server-bound `WAITLIST_ACCEPTING_SIGNUPS` kill switch is a repo variable bound by Alchemy; `false` makes POST return `503 {error:"closed"}`, and the client follows the same build value. D1 is the source of truth and the row **is** the consent record; listmonk owns confirmation tokens, so there is deliberately no `confirm_token` column. The hourly reconciler syncs listmonk status through list queries, anonymises unsubscribed rows, purges unconfirmed D1 rows after 30 days, and never replays erased rows. Listmonk subscriber deletion is not performed; the required permission decision is pending. Because signups are live, `/privacy` has to keep describing what is actually collected.

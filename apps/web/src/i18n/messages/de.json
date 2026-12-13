@@ -2,8 +2,8 @@
   "meta": {
     "title": "ConPaws — dein Begleiter für Furry-Conventions",
     "titleTemplate": "%s · ConPaws",
-    "description": "Importiere einen Convention-Zeitplan, stelle deinen eigenen zusammen, erhalte Erinnerungen — alles auch offline. iOS und Android.",
-    "descriptionShort": "Importiere einen Convention-Zeitplan, stelle deinen eigenen zusammen, erhalte Erinnerungen — alles auch offline.",
+    "description": "Plane dein Furry-Con-Wochenende mit ConPaws. Markiere Favoriten, stelle Erinnerungen ein und sieh dir dein gespeichertes Programm offline an. iOS und Android.",
+    "descriptionShort": "Plane dein Furry-Con-Wochenende mit ConPaws. Markiere Favoriten, stelle Erinnerungen ein und sieh dir dein gespeichertes Programm offline an.",
     "ogImageAlt": "ConPaws"
   },
   "nav": {
@@ -39,9 +39,8 @@
     ]
   },
   "inside": {
-    "eyebrow": "Ein Blick hinein",
-    "title": "Dein ganzes Wochenende, ein Daumen",
-    "blurb": "Illustrationen der echten Bildschirme, originalgetreu gezeichnet. Der Zeitplan, den du baust, ist der Zeitplan, den du siehst — kein Feed, kein Algorithmus, kein Ziehen zum Aktualisieren.",
+    "title": "Dein Wochenende auf einen Blick",
+    "blurb": "Sieh nach, was als Nächstes ansteht, und rufe deine gespeicherten Termine auf. Auch Erinnerungen kannst du ohne WLAN einstellen.",
     "frameSchedule": "Bau dir dein Wochenende",
     "frameEvent": "Verpasse nie ein Programm",
     "frameOffline": "WLAN optional"
@@ -90,7 +89,6 @@
     }
   },
   "lineup": {
-    "eyebrow": "Programm für heute",
     "title": "Gemacht für den Con-Alltag",
     "dayCounter": "Tag 1 von ∞",
     "tags": {
@@ -100,13 +98,13 @@
     },
     "items": [
       {
-        "title": "Jeden Zeitplan importieren",
-        "body": "Lege eine .ics-Datei ab oder füge einen Sched-Link ein. Später neu importieren, ohne deine Auswahl zu verlieren.",
+        "title": "Programm importieren",
+        "body": "Wähle eine .ics-Datei aus oder füge einen Sched-Link ein. Beim erneuten Import bleibt deine Auswahl erhalten.",
         "room": "Haupthalle"
       },
       {
         "title": "Clevere Erinnerungen",
-        "body": "Ein Stups vor den Programmpunkten, die du wählst. Sonst nichts, niemals.",
+        "body": "Wähle aus, an welche Termine du erinnert werden möchtest und wie lange vorher.",
         "room": "Panelraum 2"
       },
       {
@@ -116,7 +114,7 @@
       },
       {
         "title": "Funktioniert offline",
-        "body": "Alles liegt auf deinem Handy. Dass das Con-WLAN zur Stoßzeit zusammenbricht, ist jetzt das Problem von jemand anderem.",
+        "body": "Dein Programm ist auf dem Handy gespeichert. So findest du Raum und Uhrzeit auch ohne WLAN.",
         "room": "Überall"
       }
     ]
@@ -131,7 +129,6 @@
     ]
   },
   "steps": {
-    "eyebrow": "So funktioniert's",
     "title": "Drei Schritte, keine Einrichtung",
     "items": [
       {
@@ -144,29 +141,28 @@
       },
       {
         "title": "Wochenende zusammenstellen",
-        "body": "Markiere, was du willst. Wir stupsen dich rechtzeitig an."
+        "body": "Markiere deine Favoriten mit einem Stern und stelle Erinnerungen ein."
       }
     ]
   },
   "faq": {
-    "eyebrow": "Con-Orga-Schalter",
-    "title": "Fragen, beantwortet",
+    "title": "Fragen und Antworten",
     "items": [
       {
         "q": "Ist es kostenlos?",
-        "a": "Ja. Zeitplan, Importe, Erinnerungen und der Offline-Modus sind kostenlos. Ein ConPaws+-Upgrade mit Extras ist später geplant — nichts, was du hier siehst, wandert dahinter."
+        "a": "Ja. Programm, Import, Erinnerungen und Offline-Zugriff bleiben kostenlos. Für später planen wir zusätzliche Funktionen mit ConPaws+."
       },
       {
         "q": "Brauche ich ein Konto?",
-        "a": "Nein. ConPaws funktioniert vollständig ohne. Dein Zeitplan liegt auf deinem Handy, nicht auf unseren Servern."
+        "a": "Nein. Du kannst ConPaws ohne Konto nutzen. Dein persönliches Programm bleibt auf deinem Handy."
       },
       {
         "q": "Was, wenn das Con-WLAN ausfällt?",
-        "a": "Gar nichts. ConPaws ist offline-first: Jede Funktion läuft weiter, auch ohne einen einzigen Balken im Dealers' Den im Keller."
+        "a": "Dein gespeichertes Programm, deine Favoriten und Erinnerungen funktionieren auch offline. Für einen Download oder eine Aktualisierung per Link brauchst du eine Internetverbindung."
       },
       {
         "q": "Mit welchen Conventions funktioniert es?",
-        "a": "Mit allen, die einen `.ics`-Kalender oder eine [Sched](https://sched.com)-Seite veröffentlichen — das deckt die meisten Furry-Cons ab. Für die anderen kannst du einen Zeitplan von Hand anlegen."
+        "a": "Suche deine Con im ConPaws-Katalog. Du kannst auch einen Kalender im Format `.ics` importieren, einen [Sched](https://sched.com)-Link verwenden oder dein Programm selbst erstellen."
       },
       {
         "id": "launch-timing",
@@ -180,9 +176,8 @@
     ]
   },
   "cta": {
-    "eyebrow": "Anmeldeschlange",
     "title": "Dein Badge liegt am Empfang bereit",
-    "body": "Trag dich in die Warteliste ein und du bekommst genau eine E-Mail, wenn die Beta öffnet — sonst nichts, niemals.",
+    "body": "Trag dich in die Warteliste ein und bestätige deine E-Mail-Adresse. Zum Start der Beta bekommst du eine einzige E-Mail mit deiner Einladung.",
     "button": "Anstellen →"
   },
   "footer": {
@@ -194,21 +189,26 @@
     "designSystem": "Designsystem"
   },
   "waitlist": {
+    "storePreview": "Vorschau",
     "badgeOpen": "Beta-Warteliste offen",
     "badgeSoon": "Beta-Warteliste bald verfügbar",
     "title": "Dein Con-Zeitplan, sortiert.",
     "titleAccent": "Con-Zeitplan",
-    "body": "Importiere einen Convention-Zeitplan, stelle deinen eigenen zusammen, erhalte Erinnerungen — alles auch offline, denn das Con-WLAN ist es nie.",
+    "body": "Importiere das Programm aus Sched oder einer .ics-Datei und markiere deine Favoriten. Dein Plan und deine Erinnerungen funktionieren auch offline.",
     "nameLabel": "Dein Name oder deine Fursona",
     "emailLabel": "E-Mail",
     "namePlaceholder": "Luna Starfall",
     "emailPlaceholder": "du@beispiel.de",
-    "honeypotLabel": "Firma",
     "submit": "Für die Beta registrieren →",
     "submitting": "Wird registriert…",
     "submitClosed": "Anmeldung öffnet bald",
-    "successToast": "Schau in dein Postfach.",
     "errorGeneric": "Etwas ist schiefgelaufen.",
+    "errorEmail": "Gib eine gültige E-Mail-Adresse ein.",
+    "errorName": "Prüfe den Namen auf deinem Badge und versuche es erneut.",
+    "errorLimit": "Zu viele Versuche. Versuche es in einer Stunde erneut.",
+    "errorVerification": "Wir konnten deine Anmeldung nicht bestätigen. Versuche es erneut.",
+    "errorUnavailable": "Die Anmeldung ist vorübergehend nicht möglich. Versuche es in ein paar Minuten erneut.",
+    "errorSize": "Deine Eingabe ist zu lang. Kürze sie und versuche es erneut.",
     "errorRetry": "Etwas ist schiefgelaufen. Nochmal versuchen?",
     "doneTitle": "Schau in dein Postfach.",
     "doneBody": "Ein Bestätigungslink kommt an, wenn diese Adresse neu auf der Liste ist. Wenn nichts ankommt, ist sie vielleicht schon angemeldet oder abgemeldet.",
@@ -225,7 +225,7 @@
         "body": "Dein Platz ist reserviert. Wir schreiben dir erst wieder, wenn die Beta wirklich offen ist."
       },
       {
-        "title": "Eine E-Mail, dann eine Einladung",
+        "title": "Eine E-Mail mit deiner Einladung",
         "body": "Wenn TestFlight und der Play-Test starten, bekommst du den Link — iOS und Android gemeinsam."
       },
       {
@@ -258,11 +258,12 @@
     ]
   },
   "hero": {
-    "eyebrow": "Dein Begleiter für Furry-Conventions",
+    "sample": "Beispielprogramm",
+    "hint": "Tippe auf einen Stern",
     "title": "Dein Con-Programm.",
     "titleAccent": "Auch offline bereit.",
-    "body": "Finde deine Convention oder importiere ihr Programm. Markiere deine Favoriten mit einem Stern, lass Zeit zum Entdecken und behalte deinen Plan auch dann, wenn das Con-WLAN ausfällt.",
-    "secondary": "Wirf einen Blick hinein",
+    "body": "Markiere Panels und Fursuit-Treffen mit einem Stern. So findest du den nächsten Raum auch ohne WLAN.",
+    "secondary": "App ansehen",
     "platforms": "In Entwicklung · iOS und Android"
   },
   "showcase": {

@@ -138,19 +138,19 @@ export default async function OrganizationPage({
       {saved ? <Banner tone={saved.tone}>{saved.text}</Banner> : null}
 
       <div className="mb-5 grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
-        <Surface className="overflow-hidden">
+        <Surface>
           <div className="border-b border-slate-100 px-5 py-4 sm:px-7">
             <h2 className="font-display text-base font-bold text-[#091533]">
               Conventions
             </h2>
-            <p className="mt-1 text-xs leading-5 text-slate-500">
+            <p className="mt-1 text-xs leading-relaxed text-slate-500">
               {isPlatformOwner
                 ? `Listed as “${providedByLabels.organizer}” from their next publish. Taking one back closes it to this team at once.`
                 : "This team can edit, schedule and publish these."}
             </p>
           </div>
           {owned.length === 0 ? (
-            <p className="px-5 py-5 text-sm leading-6 text-slate-600 sm:px-7">
+            <p className="px-5 py-5 text-sm leading-relaxed text-slate-600 sm:px-7">
               {isPlatformOwner
                 ? "None yet. Hand this organization its convention to get started."
                 : "None yet. ConPaws staff add your convention here when it's ready."}
@@ -165,7 +165,7 @@ export default async function OrganizationPage({
                   <div className="min-w-0">
                     <a
                       href={`/conventions/${convention.id}`}
-                      className="break-words text-sm font-semibold text-[#091533] hover:text-sky-800 hover:underline"
+                      className="inline-flex min-h-11 items-center break-words text-sm font-semibold text-[#091533] hover:text-sky-800 hover:underline"
                     >
                       {convention.name}
                     </a>
@@ -199,7 +199,7 @@ export default async function OrganizationPage({
               <h2 className="font-display text-base font-bold text-[#091533]">
                 Hand over a convention
               </h2>
-              <p className="mt-2 text-sm leading-6 text-slate-600">
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">
                 This team can edit and publish it at once. Its public label
                 changes from “{providedByLabels.conpaws_staff}” to “
                 {providedByLabels.organizer}” on the next publish; the live

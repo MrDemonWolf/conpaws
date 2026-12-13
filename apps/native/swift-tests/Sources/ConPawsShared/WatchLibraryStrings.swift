@@ -1,0 +1,1 @@
+../../../targets/watch/WatchLibraryStrings.swift

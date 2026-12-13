@@ -69,7 +69,7 @@
     "removeFromSchedule": "移出我的计划",
     "scheduleActionHint": "更新这场活动在计划中的状态。",
     "scheduleHint": {
-      "body": "点按活动即可加入计划。收藏的活动会显示在“计划”标签页。",
+      "body": "点击活动旁的星标即可收藏。已收藏的活动会显示在“$t(schedule.title)”标签页中。",
       "dismiss": "关闭提示"
     },
     "scheduleAddedAnnouncement": "{{event}}已加入你的计划。",
@@ -98,17 +98,17 @@
       "dateLabel": "日期 *",
       "startLabel": "开始 *",
       "endLabel": "结束",
-      "endAccessibility": "结束时间，可选，24 小时制 HH:mm",
+      "endAccessibility": "结束时间，可选",
       "roomLabel": "房间",
       "roomPlaceholder": "可选",
       "roomAccessibility": "活动房间，可选",
-      "timeZoneHelp": "日期和时间使用{{timeZone}}。结束时间在同一天内。",
+      "timeZoneHelp": "日期和时间使用{{timeZone}}。如果活动在第二天结束，请选择比开始时间更早的结束时间。",
       "savedAnnouncement": "{{event}}已加入你的计划。",
       "errors": {
         "title": "标题为必填项。",
         "startTimeZone": "该开始时间在展会时区中不存在。",
         "endTimeZone": "该结束时间在展会时区中不存在。",
-        "order": "结束时间必须晚于同一天的开始时间。",
+        "order": "结束时间必须晚于开始时间。",
         "save": "无法保存该活动。其他活动没有受到影响。"
       }
     },
@@ -152,7 +152,9 @@
     "browse": {
       "allDays": "全部",
       "allDaysAccessibility": "全部日期，共 {{count}} 天",
+      "allDaysAccessibility_one": "全部日期，共 {{count}} 天",
       "dayAccessibility": "{{day}}，{{count}} 场活动",
+      "dayAccessibility_one": "{{day}}，{{count}} 场活动",
       "allTimes": "所有时段",
       "slotAccessibility": "{{start}} 到 {{end}} 之间的活动",
       "headingSlot": "{{start}}–{{end}}",
@@ -190,11 +192,11 @@
     "plan": {
       "until": "至 {{time}}",
       "gap": {
-        "free": "空闲 {{minutes}} 分钟 · 够你赶过去",
-        "freeHours": "空闲 {{hours}} 小时 · 歇一歇",
-        "freeHoursMinutes": "空闲 {{hours}} 小时 {{minutes}} 分钟 · 歇一歇",
-        "backToBack": "紧接着 · 确认下一个场地",
-        "overlap": "重叠 {{minutes}} 分钟 · 选适合你的"
+        "free": "空闲 {{minutes}} 分钟",
+        "freeHours": "空闲 {{hours}} 小时",
+        "freeHoursMinutes": "空闲 {{hours}} 小时 {{minutes}} 分钟",
+        "backToBack": "紧接着",
+        "overlap": "重叠 {{minutes}} 分钟"
       },
       "status": {
         "now": "进行中",
@@ -312,6 +314,7 @@
   },
   "home": {
     "title": "展会",
+    "shortTitle": "首页",
     "addConvention": "添加展会",
     "empty": {
       "title": "还没有展会",
@@ -455,8 +458,8 @@
     "eventFound": "{{count}} 个活动可导入",
     "eventsFound": "{{count}} 个活动可导入",
     "feedSource": {
-      "sched": "Sched feed",
-      "generic": "Calendar feed"
+      "sched": "Sched 日历源",
+      "generic": "日历源"
     },
     "cancellation": "展会已取消 {{count}} 个活动",
     "cancellations": "展会已取消 {{count}} 个活动",
@@ -704,11 +707,12 @@
       "support": "支持",
       "helpCenter": "帮助中心",
       "email": "邮箱",
-      "copyright": "ConPaws by MrDemonWolf, Inc."
+      "copyright": "ConPaws 由 MrDemonWolf, Inc. 开发。"
     },
     "licenses": {
       "detailsTitle": "许可证详情",
       "packageCount": "{{count}} 个软件包",
+      "packageCount_one": "{{count}} 个软件包",
       "searchPlaceholder": "搜索软件包或许可证",
       "noResultsTitle": "没有找到许可证",
       "noResultsDescription": "换一个软件包或许可证名称试试。",
@@ -879,6 +883,7 @@
       "offlineAvailable": "下载后可离线使用"
     },
     "providedByStaff": "由 ConPaws 工作人员提供",
+    "listedByConvention": "由展会主办方发布",
     "officialSite": "官方网站",
     "claimListing": "您是这场漫展的主办方？认领此条目",
     "officialSiteHint": "打开漫展官方网站",

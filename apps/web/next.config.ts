@@ -10,8 +10,7 @@ const nextConfig: NextConfig = {
   typedRoutes: true,
   reactCompiler: true,
   pageExtensions: ["ts", "tsx", "mdx"],
-  // Next 16.2.12 has an image-optimizer SSRF advisory; keep it disabled until
-  // the pinned Next/OpenNext pair can be upgraded safely.
+  // Serve bundled images directly on the Worker.
   images: { unoptimized: true },
 
   // Enables `app/global-not-found.tsx`, which is the only way this site can
@@ -21,7 +20,7 @@ const nextConfig: NextConfig = {
   // shell: no stylesheet, no fonts, no lang. `global-not-found.tsx` renders
   // its own <html> instead, the way global-error.tsx already does.
   //
-  // Experimental in 16.2.12, and load-bearing: removing this flag does not
+  // Removing this experimental flag does not
   // fail the build, it silently reverts the 404 to unstyled markup.
   experimental: {
     globalNotFound: true,

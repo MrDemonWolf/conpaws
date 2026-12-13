@@ -50,6 +50,7 @@ import { requireConsoleAccess, requireOrgOwner } from "../../lib/auth";
 import { actorLabel, ORG_INVITE_LIMITS } from "../../lib/orgs";
 import {
   getActorDirectory,
+  getConventionCounts,
   getConventions,
   getDashboardData,
   getOrgTeam,
@@ -446,6 +447,56 @@ describe("list pages and their queries", () => {
     ]);
   });
 
+  it("counts only matching, in-scope conventions for every status", async () => {
+    as(A_EDITOR);
+    const { scope } = await requireConsoleAccess();
+    const none = { all: 0, draft: 0, published: 0, archived: 0 };
+    expect(await getConventionCounts(scope)).toEqual({
+      ...none,
+      all: 2,
+      draft: 1,
+      published: 1,
+    });
+    expect(await getConventionCounts(scope, " Draft ")).toEqual({
+      ...none,
+      all: 1,
+      draft: 1,
+    });
+    expect(await getConventionCounts(scope, "Beta")).toEqual(none);
+    expect(
+      await getConventionCounts({ kind: "org", orgIds: [], ownedOrgIds: [] }),
+    ).toEqual(none);
+
+    catalog.exec(
+      "UPDATE conventions SET status = 'archived' WHERE id = 'con-a-draft'",
+    );
+    expect(await getConventionCounts(scope, "Sample City")).toEqual({
+      ...none,
+      all: 2,
+      archived: 1,
+      published: 1,
+    });
+  });
+
+  it("sorts scoped results and labels single days and cross-year ranges accurately", async () => {
+    as(A_EDITOR);
+    const { scope } = await requireConsoleAccess();
+    catalog.exec(
+      "UPDATE conventions SET ends_on = starts_on WHERE id = 'con-a-draft'",
+    );
+    catalog.exec(
+      "UPDATE conventions SET starts_on = '2030-12-31', ends_on = '2031-01-02' WHERE id = 'con-a'",
+    );
+    const rows = await getConventions(scope, { newestFirst: true });
+    expect(rows.map(({ id }) => id)).toEqual(["con-a", "con-a-draft"]);
+    const page = await html(
+      ConventionsPage({ searchParams: Promise.resolve({ order: "desc" }) }),
+    );
+    expect(page).toContain("Dec 31, 2030 – Jan 2, 2031");
+    expect(page).not.toContain("1–1");
+    expect(page).not.toContain("31–2");
+  });
+
   it("limits every overview count, draft, upcoming con and activity row to org A", async () => {
     as(A_EDITOR);
     const { scope } = await requireConsoleAccess();
@@ -506,6 +557,12 @@ describe("list pages and their queries", () => {
     const owner = await requireConsoleAccess();
     expect(owner.scope).toEqual({ kind: "platform", role: "owner" });
     expect(await getConventions(owner.scope)).toHaveLength(5);
+    expect(await getConventionCounts(owner.scope)).toEqual({
+      all: 5,
+      draft: 2,
+      published: 3,
+      archived: 0,
+    });
     expect(await getDashboardData(owner.scope)).toMatchObject({
       published: 3,
       drafts: 2,

@@ -11,13 +11,9 @@
  * org id as resource_id, so an org's own activity view can select them.
  */
 
-export type OrgRole = "org_owner" | "org_editor";
+import type { OrgRole } from "./org-roles";
 
-export const ORG_ROLES: readonly OrgRole[] = ["org_owner", "org_editor"];
-
-export function isOrgRole(value: string): value is OrgRole {
-  return value === "org_owner" || value === "org_editor";
-}
+export { isOrgRole, type OrgRole } from "./org-roles";
 
 export const orgRoleLabels: Record<OrgRole, string> = {
   org_owner: "org owner",

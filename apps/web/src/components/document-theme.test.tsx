@@ -7,6 +7,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import GlobalError from "../app/global-error";
+import * as launch from "../content/launch";
 import { buildContentSecurityPolicy } from "../lib/csp";
 import { Document, rootViewport } from "./document";
 
@@ -99,6 +100,7 @@ describe("website theme before hydration", () => {
     expect(offset).toBeLessThan(html.indexOf('id="theme-test-content"'));
     expect(tag).toContain('data-cfasync="false"');
     // The locale redirect stays first; theme resolution does not replace it.
+    expect(html).toContain("conpaws.locale");
     expect(html.indexOf("conpaws.locale")).toBeLessThan(offset);
     expect(buildContentSecurityPolicy("production")).toContain(
       "script-src 'self' 'unsafe-inline'",
@@ -107,6 +109,24 @@ describe("website theme before hydration", () => {
       "unsafe-eval",
     );
   });
+
+  it.each(["maintenance", "coming-soon"] as const)(
+    "skips locale redirects and language overrides during %s",
+    (mode) => {
+      const paused = vi
+        .spyOn(launch, "pausedMode", "get")
+        .mockReturnValue(mode);
+      try {
+        const html = renderToStaticMarkup(
+          <Document locale="en">Paused</Document>,
+        );
+        expect(html).toContain('lang="en"');
+        expect(html).not.toContain("conpaws.locale");
+      } finally {
+        paused.mockRestore();
+      }
+    },
+  );
 
   it.each(themeCases)(
     "resolves stored %s and system-dark %s to %s before content",

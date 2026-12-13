@@ -11,7 +11,9 @@ export const FORM_PRESENTED_AS_SHEET = process.env.EXPO_OS === "ios";
  * header. The iOS form sheet supplies that inset through its native toolbar.
  */
 export const FORM_SAFE_EDGES: Array<"top" | "right" | "bottom" | "left"> =
-  process.env.EXPO_OS === "ios" ? ["bottom"] : ["top", "bottom"];
+  process.env.EXPO_OS === "ios"
+    ? ["left", "right", "bottom"]
+    : ["top", "left", "right", "bottom"];
 
 /**
  * Whether an in-content form header puts its title on its own row below

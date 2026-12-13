@@ -500,8 +500,8 @@ export default function UiSystemScreen() {
                   onPress={() => undefined}
                 />
                 <AgendaGapRow
-                  gap={{ kind: "free", minutes: 45, hint: "short" }}
-                  label="45 min free · Time to get there"
+                  gap={{ kind: "free", minutes: 45 }}
+                  label={t("convention.plan.gap.free", { minutes: 45 })}
                 />
                 <AgendaRow
                   title="Late-night art jam"
@@ -564,7 +564,6 @@ export default function UiSystemScreen() {
                   inPlanLabel="In your plan"
                   selected={false}
                   overlapNote="30 min overlaps your current choice"
-                  accessibilityLabel="Late-night art jam, 4:15 PM to 5:00 PM, Studio B"
                   onSelect={() => undefined}
                 />
               </View>

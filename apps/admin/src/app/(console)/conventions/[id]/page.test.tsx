@@ -2,7 +2,7 @@ import { drizzle } from "drizzle-orm/d1";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { catalogSchema } from "../../../../db/schema";
-import { getCatalogDb } from "../../../../lib/db";
+import { getCatalogDatabase, getCatalogDb } from "../../../../lib/db";
 import {
   createTestCatalog,
   type TestCatalog,
@@ -15,6 +15,7 @@ import ConventionWorkspacePage from "./page";
 // the requested id through, as it does for platform staff.
 vi.mock("../../../../lib/auth", () => ({
   requireConventionAccess: vi.fn(async (conventionId: string) => ({
+    email: "editor",
     role: "editor",
     conventionId,
     orgId: null,
@@ -22,7 +23,11 @@ vi.mock("../../../../lib/auth", () => ({
     orgRole: null,
   })),
 }));
-vi.mock("../../../../lib/db", () => ({ getCatalogDb: vi.fn() }));
+vi.mock("../../../../lib/db", () => ({
+  getCatalogDatabase: vi.fn(),
+  getCatalogDb: vi.fn(),
+}));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/navigation", async () => ({
   redirect: (await import("../../../../test/next-request")).redirectMock,
 }));
@@ -31,6 +36,7 @@ describe("schedule validation feedback", () => {
   let catalog: TestCatalog;
   beforeEach(() => {
     catalog = createTestCatalog();
+    vi.mocked(getCatalogDatabase).mockResolvedValue(catalog.database);
     vi.mocked(getCatalogDb).mockResolvedValue(
       drizzle(catalog.database, { schema: catalogSchema }),
     );
@@ -66,6 +72,103 @@ describe("schedule validation feedback", () => {
     );
   }
 
+  const overnight = {
+    conventionId: "con",
+    updatedAt: "0",
+    title: "Lantern workshop",
+    startsAtDate: "2026-11-01",
+    startsAtTime: "23:30",
+    endsAtDate: "2026-11-02",
+    endsAtTime: "00:15",
+  };
+
+  it("keeps both local dates, minutes and edit values for an overnight session", async () => {
+    const pasted = {
+      ...overnight,
+      title: "Lantern\r\nworkshop",
+      room: "Willow\nHall",
+    };
+    expect(await redirectOf(() => createScheduleEvent(form(pasted)))).toBe(
+      "/conventions/con?saved=session",
+    );
+    const html = await render({ sessionSearch: "Lantern" });
+    expect(html).toContain("Lantern workshop");
+    expect(html).toContain("Willow Hall");
+    expect(html).toContain("Nov 1, 2026 23:30 – Nov 2, 2026 00:15");
+    const edit = html.split('id="add-session"')[0];
+    for (const [name, value] of Object.entries(overnight)) {
+      if (name.endsWith("Date") || name.endsWith("Time")) {
+        expect(edit).toMatch(new RegExp(`name="${name}"[^>]*value="${value}"`));
+      }
+    }
+  });
+
+  it("saves a same-day edit with one date in the summary", async () => {
+    const edit = {
+      ...overnight,
+      eventId: "11",
+      eventUpdatedAt: "0",
+      conventionUpdatedAt: "0",
+      endsAtDate: "2026-11-01",
+      endsAtTime: "23:55",
+    };
+    expect(await redirectOf(() => updateScheduleEvent(form(edit)))).toBe(
+      "/conventions/con?saved=session",
+    );
+    expect(await render({ sessionSearch: "Lantern" })).toContain(
+      "Nov 1, 2026 23:30 – 23:55",
+    );
+  });
+
+  it("never replaces a partial edit with a stale combined timestamp", async () => {
+    const incomplete = {
+      ...overnight,
+      endsAtTime: "",
+      endsAt: "2026-11-02T00:15",
+    };
+    expect(await redirectOf(() => createScheduleEvent(form(incomplete)))).toBe(
+      "/conventions/con?error=invalid-event&field=endsAt#add-session",
+    );
+  });
+
+  it("marks the end date when an edit ends on the previous calendar day", async () => {
+    const edit = {
+      ...overnight,
+      eventId: "11",
+      eventUpdatedAt: "0",
+      conventionUpdatedAt: "0",
+      startsAtDate: "2026-11-02",
+      startsAtTime: "09:00",
+      endsAtDate: "2026-11-01",
+      endsAtTime: "10:00",
+    };
+    const url = await redirectOf(() => updateScheduleEvent(form(edit)));
+    const html = await render(
+      Object.fromEntries(new URL(url, "https://example.test").searchParams),
+    );
+    expect(html.match(/aria-invalid="true"/g)).toHaveLength(1);
+    const target = html.split('id="session-11"')[1]?.split("</details>")[0];
+    expect(target).toMatch(
+      /<input (?=[^>]*name="endsAtDate")[^>]*aria-invalid="true"/,
+    );
+    expect(target).toContain("Choose the start date or a later date.");
+  });
+
+  it("identifies an incomplete start date separately from its clock time", async () => {
+    const url = await redirectOf(() =>
+      createScheduleEvent(form({ ...overnight, startsAtDate: "" })),
+    );
+    const html = await render(
+      Object.fromEntries(new URL(url, "https://example.test").searchParams),
+    );
+    expect(html.match(/aria-invalid="true"/g)).toHaveLength(1);
+    const target = html.split('id="add-session"')[1]?.split("</form>")[0];
+    expect(target).toMatch(
+      /<input (?=[^>]*name="startsAtDate")[^>]*aria-invalid="true"/,
+    );
+    expect(target).toContain("Enter a valid start date.");
+  });
+
   it("marks a revision live only while the convention is published", async () => {
     catalog.exec(
       `INSERT INTO convention_revisions (
@@ -75,11 +178,22 @@ describe("schedule validation feedback", () => {
     catalog.exec(
       "UPDATE conventions SET published_revision = 1, status = 'draft' WHERE id = 'con'",
     );
-    expect(await render({})).not.toContain("LIVE");
+    const draft = await render({ published: "1" });
+    expect(draft).not.toContain("LIVE");
+    expect(draft).not.toContain("Live v1");
+    expect(draft).not.toContain("is the current published revision");
+    expect(draft).toContain("Previous revision");
     catalog.exec(
       "UPDATE conventions SET status = 'published' WHERE id = 'con'",
     );
-    expect(await render({})).toContain("LIVE");
+    const saved = await render({ saved: "session" });
+    expect(saved).toContain("LIVE");
+    expect(saved).toContain("Live v1");
+    expect(saved).toContain("Unpublished edits");
+    expect(saved).toContain("Attendees still see v1.");
+    expect(await render({ published: "1" })).toContain(
+      "is the current published revision",
+    );
   });
 
   it("reopens the edited session on its page, including edits started from search results", async () => {

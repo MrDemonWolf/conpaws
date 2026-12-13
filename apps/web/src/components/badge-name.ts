@@ -1,5 +1,4 @@
-/** Same UTF-16 length ceiling as the native input's maxLength and counter. */
-export const BADGE_NAME_MAX_LENGTH = 32;
+import { BADGE_NAME_MAX_LENGTH } from "../lib/signup-feedback";
 
 const graphemes =
   typeof Intl.Segmenter === "function"

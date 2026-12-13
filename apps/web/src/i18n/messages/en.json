@@ -2,8 +2,8 @@
   "meta": {
     "title": "Furry Convention Schedule App for iOS & Android | ConPaws",
     "titleTemplate": "%s · ConPaws",
-    "description": "Plan your furry convention weekend with ConPaws. Import Sched or .ics schedules, star events, get reminders, and keep everything available offline. Join the beta.",
-    "descriptionShort": "Plan your furry convention weekend. Import schedules, star events, get reminders, and stay ready offline.",
+    "description": "Plan your furry convention weekend with ConPaws. Import Sched or .ics schedules, star events and get reminders offline. Join the beta waitlist.",
+    "descriptionShort": "Plan your furry convention weekend with ConPaws. Star events, set reminders and check your saved schedule offline.",
     "ogImageAlt": "ConPaws"
   },
   "nav": {
@@ -39,9 +39,8 @@
     ]
   },
   "inside": {
-    "eyebrow": "A look inside",
     "title": "Your whole weekend, one thumb",
-    "blurb": "See your saved events, reminders, and what's next — even when the venue WiFi fails. These preview screens illustrate the app experience.",
+    "blurb": "Check what’s next, find your saved events and set reminders, even without Wi‑Fi.",
     "frameSchedule": "Build your weekend",
     "frameEvent": "Never miss a lineup",
     "frameOffline": "WiFi optional"
@@ -90,7 +89,6 @@
     }
   },
   "lineup": {
-    "eyebrow": "Today's lineup",
     "title": "Built for the con floor",
     "dayCounter": "Day 1 of ∞",
     "tags": {
@@ -100,13 +98,13 @@
     },
     "items": [
       {
-        "title": "Import any schedule",
-        "body": "Drop in an .ics file or paste a Sched link. Re-import later without losing what you've picked.",
+        "title": "Import a schedule",
+        "body": "Choose an .ics file or paste a Sched link. Re-import later without losing what you've picked.",
         "room": "Main Hall"
       },
       {
         "title": "Smart reminders",
-        "body": "Nudges before the events you choose. Nothing else, ever.",
+        "body": "Choose which events to get reminders for and how early to get them.",
         "room": "Panel Room 2"
       },
       {
@@ -116,7 +114,7 @@
       },
       {
         "title": "Works offline",
-        "body": "Everything lives on your phone. Con WiFi dying at peak hours is someone else's problem now.",
+        "body": "Your schedule stays on your phone. Check the room and time even when the venue Wi‑Fi drops.",
         "room": "Everywhere"
       }
     ]
@@ -131,7 +129,6 @@
     ]
   },
   "steps": {
-    "eyebrow": "How it works",
     "title": "Three steps, zero setup",
     "items": [
       {
@@ -144,29 +141,28 @@
       },
       {
         "title": "Build your weekend",
-        "body": "Star what you want. Get nudged before it starts."
+        "body": "Star the events you want to attend and set reminders before they start."
       }
     ]
   },
   "faq": {
-    "eyebrow": "Con ops desk",
     "title": "Questions, answered",
     "items": [
       {
         "q": "Is it free?",
-        "a": "Yes. The schedule, imports, reminders, and offline mode are free. A ConPaws+ upgrade with extras is planned later — nothing you see here moves behind it."
+        "a": "Yes. Schedules, imports, reminders and offline access are free and will stay free. We plan to offer extra features through ConPaws+ later."
       },
       {
         "q": "Do I need an account?",
-        "a": "No. ConPaws works entirely without one. Your schedule lives on your phone, not on our servers."
+        "a": "No. You can use ConPaws without an account. Your personal schedule stays on your phone."
       },
       {
         "q": "What if the con WiFi dies?",
-        "a": "Nothing happens. ConPaws is offline-first: every feature keeps working with zero bars in a basement dealers' den."
+        "a": "Your saved schedule, starred events and reminders still work offline. You’ll need a connection to download a new schedule or refresh one from a link."
       },
       {
         "q": "Which conventions does it work with?",
-        "a": "Any that publish an `.ics` calendar or a [Sched](https://sched.com) page — which covers most furry cons. You can also build a schedule by hand for the ones that don't."
+        "a": "Check the ConPaws catalog for your convention. You can also import an `.ics` calendar, use a [Sched](https://sched.com) link or build your own schedule."
       },
       {
         "id": "launch-timing",
@@ -180,9 +176,8 @@
     ]
   },
   "cta": {
-    "eyebrow": "Registration line",
     "title": "Your badge is waiting at the front desk",
-    "body": "Join the waitlist and you'll get exactly one email when the beta opens — nothing else, ever.",
+    "body": "Join the waitlist and confirm your email address. When the beta opens, we’ll send you one invitation email.",
     "button": "Get in line →"
   },
   "footer": {
@@ -194,21 +189,26 @@
     "designSystem": "Design system"
   },
   "waitlist": {
+    "storePreview": "Preview",
     "badgeOpen": "Beta waitlist open",
     "badgeSoon": "Beta waitlist coming soon",
     "title": "Your con schedule, sorted.",
     "titleAccent": "schedule",
-    "body": "The furry convention schedule app for your whole weekend. Import a schedule, star events, and get reminders — even when con WiFi drops.",
+    "body": "Import a schedule from Sched or an .ics file, then star your favorite events. Your plan and reminders work offline.",
     "nameLabel": "Your name or fursona",
     "emailLabel": "Email",
     "namePlaceholder": "Luna Starfall",
     "emailPlaceholder": "you@example.com",
-    "honeypotLabel": "Company",
     "submit": "Register for the beta →",
     "submitting": "Registering…",
     "submitClosed": "Registration opening soon",
-    "successToast": "Check your inbox.",
     "errorGeneric": "Something went wrong.",
+    "errorEmail": "Enter a valid email address.",
+    "errorName": "Check the name on your badge and try again.",
+    "errorLimit": "Too many attempts. Please try again in an hour.",
+    "errorVerification": "We couldn’t verify your signup. Please try again.",
+    "errorUnavailable": "Signup is temporarily unavailable. Please try again in a few minutes.",
+    "errorSize": "Your submission is too long. Shorten it and try again.",
     "errorRetry": "Something went wrong. Try again?",
     "doneTitle": "Check your inbox.",
     "doneBody": "A confirmation link shows up when this address is new to the list. If nothing arrives, it may already be signed up or unsubscribed.",
@@ -225,7 +225,7 @@
         "body": "Your spot is held. We won't email you again until the beta is actually open."
       },
       {
-        "title": "One email, then an invite",
+        "title": "One invitation email",
         "body": "When TestFlight and Play testing go live, you get the link — iOS and Android together."
       },
       {
@@ -258,10 +258,11 @@
     ]
   },
   "hero": {
-    "eyebrow": "Your furry convention companion",
+    "sample": "Sample schedule",
+    "hint": "Tap a star",
     "title": "Your con schedule.",
     "titleAccent": "Ready offline.",
-    "body": "Find your convention or import its schedule. Star the panels you want, leave time to wander, and keep your plan when con Wi-Fi drops.",
+    "body": "Star panels and fursuit meetups. Find your next room when the Wi‑Fi drops.",
     "secondary": "Take a look inside",
     "platforms": "In development · iOS & Android"
   },

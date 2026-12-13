@@ -7,6 +7,7 @@ import { eventReminderLabel } from "@/lib/agenda-labels";
 import type { ClusterPosition } from "@/lib/day-band";
 import { getEventIndicators } from "@/lib/event-indicators";
 import { formatEventEndTime, formatEventTime } from "@/lib/event-time-format";
+import { timedSessionMinutes } from "@/lib/schedule-browse";
 import { hapticLongPress, hapticTap } from "@/services/haptics";
 
 export function getEventIndicatorLabels(
@@ -21,7 +22,7 @@ export function getEventIndicatorLabels(
   };
 }
 
-interface ConventionEventRowProps {
+export interface ConventionEventRowProps {
   event: ConventionEvent;
   timeZone: string;
   locale: string;
@@ -84,6 +85,7 @@ export const ConventionEventRow = memo(function ConventionEventRow({
         locale,
         hour12,
       )}
+      durationMinutes={timedSessionMinutes(event)}
       room={event.room ?? event.location ?? undefined}
       category={event.category ?? undefined}
       description={event.description}

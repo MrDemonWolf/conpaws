@@ -65,6 +65,7 @@
       "offlineAvailable": "Tilgængeligt offline efter download"
     },
     "providedByStaff": "Leveret af ConPaws-medarbejdere",
+    "listedByConvention": "Oprettet af konventets arrangører",
     "officialSite": "Officielt websted",
     "claimListing": "Arrangerer du dette con? Overtag opslaget",
     "officialSiteHint": "Åbner arrangørens websted",
@@ -140,7 +141,7 @@
     "removeFromSchedule": "Fjern fra min plan",
     "scheduleActionHint": "Opdaterer dette panel i din plan.",
     "scheduleHint": {
-      "body": "Tryk på et panel for at føje det til din plan. Gemte paneler vises under fanen Plan.",
+      "body": "Tryk på stjernen ved et panel for at gemme det. Du finder dine gemte paneler under fanen »$t(schedule.title)«.",
       "dismiss": "Luk tip"
     },
     "scheduleAddedAnnouncement": "{{event}} føjet til din plan.",
@@ -169,17 +170,17 @@
       "dateLabel": "Dato *",
       "startLabel": "Start *",
       "endLabel": "Slut",
-      "endAccessibility": "Sluttidspunkt, valgfrit, 24-timers HH:mm",
+      "endAccessibility": "Sluttidspunkt, valgfrit",
       "roomLabel": "Lokale",
       "roomPlaceholder": "Valgfrit",
       "roomAccessibility": "Begivenhedens lokale, valgfrit",
-      "timeZoneHelp": "Dato og tider bruger {{timeZone}}. Sluttidspunktet er på samme dato.",
+      "timeZoneHelp": "Dato og tider bruger {{timeZone}}. Vælg et sluttidspunkt før starttidspunktet, hvis arrangementet skal slutte næste dag.",
       "savedAnnouncement": "{{event}} føjet til din plan.",
       "errors": {
         "title": "Titel er påkrævet.",
         "startTimeZone": "Det starttidspunkt findes ikke i konventets tidszone.",
         "endTimeZone": "Det sluttidspunkt findes ikke i konventets tidszone.",
-        "order": "Sluttidspunktet skal være senere end starttidspunktet på samme dato.",
+        "order": "Sluttidspunktet skal være senere end starttidspunktet.",
         "save": "Begivenheden kunne ikke gemmes. Dine andre begivenheder er uændrede."
       }
     },
@@ -223,7 +224,9 @@
     "browse": {
       "allDays": "Alle",
       "allDaysAccessibility": "Alle dage, {{count}} dage",
+      "allDaysAccessibility_one": "Alle dage, {{count}} dag",
       "dayAccessibility": "{{day}}, {{count}} paneler",
+      "dayAccessibility_one": "{{day}}, {{count}} panel",
       "allTimes": "Alle tidspunkter",
       "slotAccessibility": "Paneler mellem {{start}} og {{end}}",
       "headingSlot": "{{start}}–{{end}}",
@@ -261,11 +264,11 @@
     "plan": {
       "until": "Indtil {{time}}",
       "gap": {
-        "free": "{{minutes}} min fri · Tid til at nå frem",
-        "freeHours": "{{hours}} t fri · Tid til en pause",
-        "freeHoursMinutes": "{{hours}} t {{minutes}} min fri · Tid til en pause",
-        "backToBack": "Lige efter hinanden · Tjek dit næste lokale",
-        "overlap": "{{minutes}} min overlap · Vælg det, der passer"
+        "free": "{{minutes}} min fri",
+        "freeHours": "{{hours}} t fri",
+        "freeHoursMinutes": "{{hours}} t {{minutes}} min fri",
+        "backToBack": "Lige efter hinanden",
+        "overlap": "{{minutes}} min overlap"
       },
       "status": {
         "now": "Nu",
@@ -384,6 +387,7 @@
   "home": {
     "find": "Find mit konvent",
     "title": "Konventer",
+    "shortTitle": "Hjem",
     "addConvention": "Tilføj konvent",
     "empty": {
       "title": "Ingen konventer endnu",
@@ -405,7 +409,7 @@
       "success": "{{name}} er arkiveret.",
       "errorTitle": "Konventet kunne ikke arkiveres",
       "errorMessage": "Intet blev arkiveret. Prøv igen.",
-      "showConventions": "Vis arkiverede conventions"
+      "showConventions": "Vis arkiverede konventer"
     },
     "unarchive": {
       "success": "{{name}} er gendannet fra arkivet.",
@@ -526,8 +530,8 @@
     "eventFound": "{{count}} begivenhed klar til import",
     "eventsFound": "{{count}} begivenheder klar til import",
     "feedSource": {
-      "sched": "Sched feed",
-      "generic": "Calendar feed"
+      "sched": "Kalender fra Sched",
+      "generic": "Kalenderfeed"
     },
     "cancellation": "{{count}} begivenhed blev aflyst af stævnet",
     "cancellations": "{{count}} begivenheder blev aflyst af stævnet",
@@ -603,7 +607,7 @@
     },
     "features": {
       "title": "Vælg de paneler, du vil se.",
-      "subtitle": "Tryk på stjernen for at gemme et arrangement. Åbn derefter Min plan for at se dit valg.",
+      "subtitle": "Tryk på stjernen for at gemme en begivenhed. Åbn derefter Min plan for at se dit valg.",
       "demo": {},
       "import": {},
       "plan": {},
@@ -611,17 +615,17 @@
       "plus": {},
       "next": "Fortsæt",
       "practiceNote": "Prøv det her. Dette eksempel ændrer ikke dine cons.",
-      "viewsNote": "Program viser programmet. Min plan indeholder dine valg. Nu viser aktuelle og kommende arrangementer.",
+      "viewsNote": "I Program kan du se alle begivenheder. Min plan viser dem, du har gemt. I Nu ser du, hvad der sker lige nu og bagefter.",
       "emptyPlan": "Intet planlagt endnu. Gå til Program, og tryk på stjernen."
     },
     "getStarted": {
       "find": "Find mit konvent",
       "title": "Et varsel, når du ønsker det.",
-      "subtitle": "At gemme et arrangement og indstille en påmindelse er to forskellige valg.",
+      "subtitle": "At gemme en begivenhed og indstille en påmindelse er to forskellige valg.",
       "importSchedule": "Importér et program",
       "exploreFirst": "Udforsk først",
-      "localPrivacy": "Ingen konto påkrævet. Dine data bliver lokale.",
-      "example": "Eksempel på et arrangement",
+      "localPrivacy": "Du behøver ingen konto. Dine data bliver på din enhed.",
+      "example": "Eksempel på en begivenhed",
       "sampleOnly": "Kun et eksempel. Der sendes ingen notifikation.",
       "permissionNote": "Telefonen beder om tilladelse til notifikationer, når du indstiller en rigtig påmindelse. Du kan bruge ConPaws uden notifikationer."
     }
@@ -657,7 +661,7 @@
     "overflowMessage": "Denne enhed kan kun holde et begrænset antal ventende påmindelser, så så mange af dine venter: {{count}}. De nærmeste planlægges først.",
     "priming": {
       "title": "Få et praj før panelerne",
-      "message": "ConPaws kan minde dig om, når et panel starter. Din telefon beder om tilladelse til notifikationer som det næste.",
+      "message": "ConPaws kan minde dig om et panel, før det starter. Din telefon beder dig nu om tilladelse til at sende notifikationer.",
       "continue": "Fortsæt",
       "notNow": "Ikke nu"
     }
@@ -775,11 +779,12 @@
       "support": "Support",
       "helpCenter": "Hjælpecenter",
       "email": "E-mail",
-      "copyright": "ConPaws by MrDemonWolf, Inc."
+      "copyright": "ConPaws fra MrDemonWolf, Inc."
     },
     "licenses": {
       "detailsTitle": "Licensdetaljer",
       "packageCount": "{{count}} pakker",
+      "packageCount_one": "{{count}} pakke",
       "searchPlaceholder": "Søg efter pakker eller licenser",
       "noResultsTitle": "Ingen licenser fundet",
       "noResultsDescription": "Prøv et andet pakke- eller licensnavn.",
