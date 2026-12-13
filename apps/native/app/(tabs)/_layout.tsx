@@ -47,6 +47,7 @@ export default function TabsLayout() {
       <NativeTabs.Trigger
         name="schedule"
         accessibilityLabel={t("schedule.title")}
+        testID="main-tab-schedule"
       >
         <NativeTabs.Trigger.Icon
           sf={{ default: "star", selected: "star.fill" }}

@@ -151,17 +151,16 @@ name: Native navigation and convention action smoke
       notVisible: "View convention"
     file: open-saved-event.yaml
     env:
-      EVENT_INDEX: 0
-# A second saved event exercises the other pane on a wide screen. Only
-# one event may remain near the end of the sample convention.
+      SCHEDULE_EVENT_ID: "schedule-event-conpaws-preview-event-.*"
+# On wide screens, check the focus pane separately. Its featured event
+# can also appear in the timeline, so the index cannot identify the pane.
 - runFlow:
     when:
       visible:
-        id: "schedule-event-conpaws-preview-event-.*"
-        index: 1
+        id: schedule-focus
     file: open-saved-event.yaml
     env:
-      EVENT_INDEX: 1
+      SCHEDULE_EVENT_ID: "schedule-focus-event-conpaws-preview-event-.*"
 - runFlow:
     when:
       visible: "View convention"

@@ -267,7 +267,7 @@ export default function ScheduleScreen() {
   );
 
   const renderRow = useCallback(
-    (item: ScheduleRow, first: boolean, last: boolean, day?: string) => {
+    (item: ScheduleRow, first: boolean, last: boolean, focusDay?: string) => {
       if (item.kind === "gap") {
         return (
           <TimelineGap gap={item.gap} label={agendaGapLabel(item.gap, t)} />
@@ -296,7 +296,7 @@ export default function ScheduleScreen() {
                         : "convention.now.upNext",
                     ),
                     timeRange: scheduleTimeRange(entry, locale, hour12, t),
-                    day,
+                    day: focusDay,
                   }
                 : undefined,
           }}
@@ -320,7 +320,11 @@ export default function ScheduleScreen() {
               },
             })
           }
-          testID={`schedule-event-${event.id}`}
+          testID={
+            focusDay
+              ? `schedule-focus-event-${event.id}`
+              : `schedule-event-${event.id}`
+          }
         />
       );
     },

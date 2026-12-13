@@ -1,15 +1,9 @@
 appId: ${APP_ID}
 ---
-- runFlow:
-    when:
-      platform: Android
-    commands:
-      # The stack header can also say Schedule. Match the Material tab label.
-      - tapOn:
-          text: "Schedule"
-          id: ".*navigation_bar_item_(small|large)_label_view"
-- runFlow:
-    when:
-      platform: iOS
-    commands:
-      - tapOn: "Schedule"
+# The native tab can render as an icon, and the screen header shares its title.
+- tapOn:
+    id: main-tab-schedule
+- extendedWaitUntil:
+    visible:
+      id: schedule-timeline
+    timeout: 15000
