@@ -166,3 +166,52 @@ name: Native navigation and convention action smoke
       - assertVisible: ".*ConPaws Preview Con.*"
       - tapOn: "Schedule"
       - assertVisible: "View convention"
+
+# On a wide window the shortcut stays beside the timeline. Scroll the full
+# program between taps so a stale offset cannot hide the filter on return.
+- runFlow:
+    when:
+      visible:
+        id: schedule-focus
+    commands:
+      - assertVisible: "Find a drop-in"
+      - repeat:
+          times: 2
+          commands:
+            - tapOn: "Find a drop-in"
+            - extendedWaitUntil:
+                visible: "Clear filters"
+                timeout: 15000
+            - assertVisible:
+                id: browse-drop-ins
+                text: "Drop-ins · [1-9][0-9]*"
+                selected: true
+            # An ongoing or upcoming drop-in selects its day. Archived
+            # samples fall back to All days and still show the saved program.
+            - runFlow:
+                when:
+                  notVisible:
+                    text: "All days, 4 days"
+                    selected: true
+                commands:
+                  - assertVisible:
+                      text: ".*, Drop-ins · [1-9][0-9]*"
+                      selected: true
+            - assertNotVisible: "All times"
+            - tapOn: "Clear filters"
+            - assertVisible:
+                id: browse-drop-ins
+                selected: false
+            - assertVisible: "All times"
+            - tapOn: "All days, 4 days"
+            - assertVisible:
+                text: "All days, 4 days"
+                selected: true
+            - swipe:
+                start: 50%, 85%
+                end: 50%, 15%
+                duration: 450
+            - assertNotVisible:
+                id: browse-drop-ins
+            - tapOn: "Schedule"
+            - assertVisible: "Find a drop-in"
