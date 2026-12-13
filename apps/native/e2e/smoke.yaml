@@ -10,6 +10,14 @@ name: Native navigation and convention action smoke
     visible: "Conventions"
     timeout: 60000
 - tapOn: "Conventions"
+# A previous run can leave the sample program open in this tab.
+- runFlow:
+    when:
+      platform: Android
+      visible:
+        id: "convention-event-conpaws-preview-event-.*"
+    commands:
+      - tapOn: "Navigate up"
 
 # In a fresh local database the empty-state button is available. Otherwise the
 # Home toolbar can add the same two fixtures without replacing existing rows.
@@ -132,7 +140,7 @@ name: Native navigation and convention action smoke
 - runFlow: navigate-back.yaml
 - assertVisible:
     id: haptics-switch
-- tapOn: "Schedule"
+- runFlow: open-schedule-tab.yaml
 # A tab label alone is visible even when its screen never opened. Sample
 # dates persist across runs, so exercise both the plan and caught-up routes.
 - extendedWaitUntil:
@@ -164,7 +172,7 @@ name: Native navigation and convention action smoke
             id: browse-drop-ins
           timeout: 15000
       - assertVisible: ".*ConPaws Preview Con.*"
-      - tapOn: "Schedule"
+      - runFlow: open-schedule-tab.yaml
       - assertVisible: "View convention"
 
 # On a wide window the shortcut stays beside the timeline. Scroll the full
@@ -213,5 +221,5 @@ name: Native navigation and convention action smoke
                 duration: 450
             - assertNotVisible:
                 id: browse-drop-ins
-            - tapOn: "Schedule"
+            - runFlow: open-schedule-tab.yaml
             - assertVisible: "Find a drop-in"

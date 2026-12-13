@@ -7,7 +7,7 @@ appId: ${APP_ID}
     visible:
       id: "convention-event-conpaws-preview-event-.*"
     timeout: 15000
-- tapOn: "Schedule"
+- runFlow: open-schedule-tab.yaml
 - assertVisible:
     id: "schedule-event-conpaws-preview-event-.*"
     index: ${EVENT_INDEX}
