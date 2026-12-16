@@ -199,7 +199,7 @@ const measureText = (page: Page, rootSelector: string) =>
 const measureHeaderControls = (page: Page) =>
   page.getByRole("banner").evaluate((header) => {
     const language = header.querySelector("details[data-lang-menu] > summary");
-    const theme = header.querySelector("select");
+    const theme = header.querySelector("details[data-theme-menu] > summary");
     const menu = header.querySelector('button[aria-haspopup="dialog"]');
     if (!language || !theme || !menu)
       throw new Error("Missing header controls");
@@ -208,7 +208,7 @@ const measureHeaderControls = (page: Page) =>
       issues.push("drawer duplicates the header preferences");
     if (
       !language.getAttribute("aria-label") ||
-      !theme.labels?.[0]?.textContent?.trim()
+      !theme.getAttribute("aria-label")
     )
       issues.push("header preference is missing its accessible label");
     if (!menu.getAttribute("aria-label") || menu.textContent?.trim())
