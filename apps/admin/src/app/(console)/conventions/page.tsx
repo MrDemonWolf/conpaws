@@ -102,7 +102,7 @@ export default async function ConventionsPage({
               />
               <label
                 htmlFor="convention-search"
-                className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-muted-foreground opacity-0 peer-[:placeholder-shown:not(:focus)]:opacity-100"
+                className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-muted-foreground opacity-0 peer-[:placeholder-shown]:opacity-100"
               >
                 Search<span className="sr-only"> conventions</span>
                 <span className="sr-only @min-[14.5em]:not-sr-only">
@@ -220,9 +220,6 @@ export default async function ConventionsPage({
                   <TableHead scope="col" className="uppercase tracking-[0.1em]">
                     Published revision
                   </TableHead>
-                  <TableHead scope="col" className="w-12 px-4">
-                    <span className="sr-only">Open</span>
-                  </TableHead>
                 </tr>
               </TableHeader>
               <TableBody>
@@ -234,7 +231,7 @@ export default async function ConventionsPage({
                     <TableCell>
                       <a
                         href={`/conventions/${item.id}`}
-                        className="font-semibold text-[#091533] group-hover:text-sky-800"
+                        className="inline-flex min-h-11 items-center font-semibold text-foreground"
                       >
                         {item.name}
                       </a>
@@ -259,15 +256,6 @@ export default async function ConventionsPage({
                       {item.publishedRevision
                         ? `v${item.publishedRevision}`
                         : "—"}
-                    </TableCell>
-                    <TableCell className="px-4">
-                      <a
-                        href={`/conventions/${item.id}`}
-                        aria-label={`Open ${item.name}`}
-                        className="grid size-11 place-items-center rounded-md text-slate-500 hover:bg-white hover:text-sky-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
-                      >
-                        <Icon name="chevron" className="size-4" />
-                      </a>
                     </TableCell>
                   </TableRow>
                 ))}

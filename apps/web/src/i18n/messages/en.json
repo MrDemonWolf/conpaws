@@ -1,10 +1,17 @@
 {
   "meta": {
-    "title": "Furry Convention Schedule App for iOS & Android | ConPaws",
+    "title": "ConPaws | Plan your furry convention",
     "titleTemplate": "%s · ConPaws",
-    "description": "Plan your furry convention weekend with ConPaws. Import Sched or .ics schedules, star events and get reminders offline. Join the beta waitlist.",
-    "descriptionShort": "Plan your furry convention weekend with ConPaws. Star events, set reminders and check your saved schedule offline.",
-    "ogImageAlt": "ConPaws"
+    "description": "ConPaws is an offline furry convention schedule app for iOS and Android. Import a schedule, star events, set reminders and join the beta waitlist.",
+    "descriptionShort": "Plan your furry convention offline with ConPaws. Join the beta waitlist for iOS and Android.",
+    "ogImageAlt": "ConPaws",
+    "keywords": [
+      "furry convention app",
+      "offline convention schedule",
+      "Sched and .ics import"
+    ],
+    "scheduleIndexDescription": "Browse furry convention schedules published in the ConPaws catalog.",
+    "scheduleTitle": "{name} schedule"
   },
   "nav": {
     "languageLabel": "Language",
@@ -19,7 +26,9 @@
     "menu": "Menu",
     "openMenu": "Open navigation",
     "closeMenu": "Close navigation",
-    "updates": "Updates"
+    "updates": "Updates",
+    "how": "How it works",
+    "schedules": "Schedules"
   },
   "appearance": {
     "label": "Appearance",
@@ -214,7 +223,8 @@
     "doneBody": "A confirmation link shows up when this address is new to the list. If nothing arrives, it may already be signed up or unsubscribed.",
     "closedNotice": "We're finishing secure signup and email confirmation. No addresses are being accepted yet.",
     "privacyLink": "Privacy",
-    "consentSummary": "We’ll email you about the ConPaws launch. You can unsubscribe at any time."
+    "consentSummary": "We’ll email you about the ConPaws launch. You can unsubscribe at any time.",
+    "badgeHint": "Your badge fills in as you type"
   },
   "confirmed": {
     "title": "You're on the list",
@@ -260,11 +270,12 @@
   "hero": {
     "sample": "Sample schedule",
     "hint": "Tap a star",
-    "title": "Your con schedule.",
-    "titleAccent": "Ready offline.",
-    "body": "Star panels and fursuit meetups. Find your next room when the Wi‑Fi drops.",
+    "title": "Your con weekend,",
+    "titleAccent": "even when the Wi-Fi drops.",
+    "body": "Star the panels you want. The plan and the reminders stay on your phone, with no account.",
     "secondary": "Take a look inside",
-    "platforms": "In development · iOS & Android"
+    "platforms": "In development · iOS & Android",
+    "now": "Now"
   },
   "showcase": {
     "label": "App preview screens",
@@ -275,5 +286,116 @@
     "planDescription": "Keep the panels you chose together in My plan.",
     "remindersTitle": "Reminders",
     "remindersDescription": "Choose a default reminder or set one per event."
+  },
+  "improving": {
+    "title": "Still being built",
+    "body": "The beta opens from the waitlist. Maps, a Dealers Den, and ConPaws+ are not in the app yet.",
+    "link": "Read updates"
+  },
+  "roles": {
+    "title": "Who does what",
+    "blurb": "Attendees keep a plan on their phone. Organizers, publishers, and catalog staff decide what the public schedule says.",
+    "hubTitle": "How ConPaws works",
+    "hubBody": "Pick the job you have. The phone app does not share a login with the catalog, because an attendee never needs an account.",
+    "back": "All roles",
+    "related": "The other jobs",
+    "waitlistCta": "Join the waitlist",
+    "items": [
+      {
+        "title": "Attendees",
+        "summary": "Plan the weekend on your phone, even with no signal.",
+        "lede": "You do not need an account. Import a schedule, star what you want, and keep the reminders when the Wi-Fi drops.",
+        "steps": [
+          {
+            "title": "Bring in a schedule",
+            "body": "Import a Sched link or an .ics file, or open a convention from the published catalog."
+          },
+          {
+            "title": "Star what you want",
+            "body": "Stars and reminders stay on your phone. Import again later and the stars stay put."
+          },
+          {
+            "title": "Glance and go",
+            "body": "Home Screen, Lock Screen, and Apple Watch read that same saved schedule."
+          }
+        ],
+        "limit": "Home Screen, Lock Screen, and Apple Watch read that same saved schedule. Maps, a Dealers Den, and ConPaws+ are not available yet. You do not need ConPaws to attend. It does not sell tickets, and it does not replace the convention’s own site or conbook."
+      },
+      {
+        "title": "Organizers",
+        "summary": "Your team edits your convention. They are not ConPaws staff.",
+        "lede": "ConPaws staff create an organization, attach your convention, and invite your lead. Your lead invites the rest of the team. Those people only see your organization.",
+        "steps": [
+          {
+            "title": "Get invited",
+            "body": "There is no public signup. Your lead receives an invite, then invites the owners and editors on your team."
+          },
+          {
+            "title": "Edit your convention",
+            "body": "Organization owners and editors update the listing and the schedule for the conventions attached to them."
+          },
+          {
+            "title": "Stay in your organization",
+            "body": "You do not see other organizations, platform roles, or conventions that are not yours."
+          }
+        ],
+        "limit": "Slugs are unique across the catalog, so a convention team cannot change one. ConPaws staff handle that."
+      },
+      {
+        "title": "Publishers",
+        "summary": "Attendees see the last snapshot you published, not the draft on your screen.",
+        "lede": "The app and this website read published snapshots only. A draft stays in the console until someone with access to that convention publishes it.",
+        "steps": [
+          {
+            "title": "Edit in private",
+            "body": "Events, times, rooms, and the listing can change without anyone outside seeing it."
+          },
+          {
+            "title": "Publish a snapshot",
+            "body": "Publishing writes a public copy that does not change afterward."
+          },
+          {
+            "title": "Publish again to update",
+            "body": "The app keeps the previous public snapshot until a newer one exists. A failed publish does not reveal the draft."
+          }
+        ],
+        "limit": "The public line, “Provided by ConPaws staff” or “Listed by the convention,” changes on the next publish, not while a draft is open."
+      },
+      {
+        "title": "Catalog staff",
+        "summary": "Platform owners and editors run the catalog. Outside hosts do not become staff here.",
+        "lede": "Staff create organizations, attach a convention, and invite that convention’s lead. A platform member has no catalog-wide powers.",
+        "steps": [
+          {
+            "title": "Work across the catalog",
+            "body": "Owners and editors can. A member account cannot."
+          },
+          {
+            "title": "Hand a convention to its organizers",
+            "body": "Create the organization, attach the convention, and invite the lead as an organization owner. They invite their own editors."
+          },
+          {
+            "title": "Keep hosts off the staff list",
+            "body": "An outside organizer joins as an organization owner or editor, not as a platform owner or editor."
+          }
+        ],
+        "limit": "This page explains the job. It is not a way in. Invites, codes, and the console address are not published here."
+      }
+    ]
+  },
+  "catalog": {
+    "indexTitle": "Published schedules",
+    "indexBody": "These are the conventions already published. Stars and reminders stay in the app.",
+    "empty": "Nothing is published yet.",
+    "unavailable": "The schedule could not be loaded. Try again in a minute.",
+    "openApp": "Open in the app",
+    "onThisPage": "This page is the schedule. If the app is installed, the button opens the same convention there.",
+    "timesNote": "Times are in the convention's local time.",
+    "cancelled": "Cancelled",
+    "noSessions": "The listing is public. The schedule is not posted yet.",
+    "providedStaff": "Provided by ConPaws staff",
+    "providedOrganizer": "Listed by the convention",
+    "back": "All schedules",
+    "officialSite": "Official site"
   }
 }

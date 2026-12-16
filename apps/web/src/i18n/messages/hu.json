@@ -1,10 +1,17 @@
 {
   "meta": {
-    "title": "ConPaws — társad a furry rendezvényeken",
+    "title": "ConPaws | Tervezd meg a furry conodat",
     "titleTemplate": "%s · ConPaws",
-    "description": "Tervezd meg a furry rendezvény hétvégéjét a ConPaws segítségével. Jelöld meg a kedvenceidet, állíts be emlékeztetőket, és nézd meg a mentett programot offline is. iOS és Android.",
-    "descriptionShort": "Tervezd meg a furry rendezvény hétvégéjét a ConPaws segítségével. Jelöld meg a kedvenceidet, állíts be emlékeztetőket, és nézd meg a mentett programot offline is.",
-    "ogImageAlt": "ConPaws"
+    "description": "A ConPaws egy offline is használható furry con-programalkalmazás iOS-re és Androidra. Importálj egy programot, csillagozd meg az eseményeket, állíts be emlékeztetőket, és iratkozz fel a béta várólistájára.",
+    "descriptionShort": "Tervezd meg a furry conodat offline a ConPawsszal. Iratkozz fel az iOS- és Android-béta várólistájára.",
+    "ogImageAlt": "ConPaws",
+    "keywords": [
+      "furry con alkalmazás",
+      "offline conprogram",
+      "Sched- és .ics-importálás"
+    ],
+    "scheduleIndexDescription": "Nézd meg a ConPaws katalógusában közzétett furry con-programokat.",
+    "scheduleTitle": "{name} – program"
   },
   "nav": {
     "languageLabel": "Nyelv",
@@ -19,7 +26,9 @@
     "menu": "Menü",
     "openMenu": "Navigáció megnyitása",
     "closeMenu": "Navigáció bezárása",
-    "updates": "Frissítések"
+    "updates": "Frissítések",
+    "how": "Hogyan működik",
+    "schedules": "Programok"
   },
   "appearance": {
     "label": "Megjelenés",
@@ -214,7 +223,8 @@
     "doneBody": "Megerősítő link akkor jön, ha ez a cím új a listán. Ha nem jön semmi, lehet, hogy már feliratkozott vagy leiratkozott.",
     "closedNotice": "Éppen befejezzük a biztonságos regisztrációt és az e-mail-megerősítést. Egyelőre nem fogadunk címeket.",
     "privacyLink": "Adatvédelem",
-    "consentSummary": "E-mailben értesítünk a ConPaws indulásáról. Bármikor leiratkozhatsz."
+    "consentSummary": "E-mailben értesítünk a ConPaws indulásáról. Bármikor leiratkozhatsz.",
+    "badgeHint": "A badge kitöltődik, ahogy gépelsz"
   },
   "confirmed": {
     "title": "Rajta vagy a listán",
@@ -264,7 +274,8 @@
     "titleAccent": "Offline is elérhető.",
     "body": "Csillagozd meg a beszélgetéseket és a fursuitos találkozókat. A következő termet wifi nélkül is megtalálod.",
     "secondary": "Nézz bele",
-    "platforms": "Fejlesztés alatt · iOS és Android"
+    "platforms": "Fejlesztés alatt · iOS és Android",
+    "now": "Most"
   },
   "showcase": {
     "label": "Az alkalmazás képernyőinek előnézete",
@@ -275,5 +286,116 @@
     "planDescription": "A kiválasztott programokat egy helyen találod a Tervem nézetben.",
     "remindersTitle": "Emlékeztetők",
     "remindersDescription": "Válassz alapértelmezett emlékeztetőt, vagy állítsd be külön minden programhoz."
+  },
+  "improving": {
+    "title": "Tovább javul",
+    "body": "A béta még készül. Ami tényleg kint van, az a frissítések oldalán jelenik meg. A várólista levele nyitja meg a tesztet.",
+    "link": "Frissítések"
+  },
+  "roles": {
+    "title": "Négy munka, egy program",
+    "blurb": "A látogatók a hétvégét a telefonon viszik. A con csapata, aki publikál, és a ConPaws munkatársai döntik el, mit mond a nyilvános másolat.",
+    "hubTitle": "Hogyan működik a ConPaws",
+    "hubBody": "Válaszd ki a munkát, ami a tiéd. Az app nem oszt bejelentkezést a katalóguskonzollal, mert a látogatónak nincs szüksége fiókra.",
+    "back": "Minden szerep",
+    "related": "A többi munka",
+    "waitlistCta": "Feliratkozás",
+    "items": [
+      {
+        "title": "Látogatók",
+        "summary": "Csillagozd be a hétvégét, és tartsd meg, ha elmegy a wifi.",
+        "lede": "A ConPaws a program a zsebben. Importálj egy cont, vagy nyiss meg egy publikáltat, csillagozd az eseményeket, és állíts emlékeztetőket. Fiók nélkül.",
+        "steps": [
+          {
+            "title": "Belépés a bétába",
+            "body": "Ingyenes iOS-en és Androidon, amikor a teszt megnyílik. Az app még nincs a boltokban. A várólista egy levelet küld, amikor a meghívód kész."
+          },
+          {
+            "title": "Con betöltése",
+            "body": "Importálj egy Sched-linket vagy .ics fájlt, tölts le egy publikált katalóguscont, vagy kezdj saját programot."
+          },
+          {
+            "title": "A terv megtartása",
+            "body": "Csillagozd az eseményeket, és válaszd meg, milyen korán jön az emlékeztető. Egy új import nem törli, amit már becsillagoztál. A mentett terv offline működik. Kapcsolat csak a letöltéshez vagy frissítéshez kell."
+          }
+        ],
+        "limit": "A kezdőképernyő, a zárolt képernyő és az Apple Watch ugyanazt a mentett programot olvassa. Térkép, Dealers Den és ConPaws+ még nincs. A ConPaws nélkül is ott lehetsz. Nem árul jegyeket, és nem helyettesíti a con saját oldalát vagy a conbookot."
+      },
+      {
+        "title": "Con-csapatok",
+        "summary": "A csapatotok a saját cont szerkeszti. Nem vagytok ConPaws-munkatársak.",
+        "lede": "A ConPaws munkatársai szervezetet hoznak létre, hozzákötik a cont, és meghívják a vezetőt. Ő hívja meg a csapat többi tagját. Csak a saját szervezetüket látják.",
+        "steps": [
+          {
+            "title": "Meghívót kapni",
+            "body": "Nincs nyilvános jelentkezés. A vezető kap egy meghívót, aztán meghívja a csapat ownereit és editorait."
+          },
+          {
+            "title": "A con szerkesztése",
+            "body": "A szervezet ownerei és editorai frissítik a leírást és a programot a hozzájuk kötött conoknál."
+          },
+          {
+            "title": "A saját szervezetben maradni",
+            "body": "Nem láttok más szervezeteket, platformszerepeket vagy idegen conokat."
+          }
+        ],
+        "limit": "A slug az egész katalógusban egyedi, ezért egy csapat nem változtathatja meg. Ezt a ConPaws munkatársai intézik."
+      },
+      {
+        "title": "Publikálás",
+        "summary": "A látogatók az utoljára publikált másolatot látják, nem a képernyőn lévő piszkozatot.",
+        "lede": "Az app és ez az oldal csak publikált másolatokat olvas. A piszkozat a konzolon marad, amíg valaki, akinek van hozzáférése ahhoz a conhoz, nem publikálja.",
+        "steps": [
+          {
+            "title": "Szerkesztés privátban",
+            "body": "Események, idők, termek és a leírás úgy változhat, hogy kívülről senki nem látja."
+          },
+          {
+            "title": "Másolat publikálása",
+            "body": "A publikálás olyan nyilvános másolatot ír, ami utána nem változik."
+          },
+          {
+            "title": "Újra publikálni",
+            "body": "Az app az előző nyilvános másolatot tartja, amíg nincs újabb. A sikertelen publikálás nem mutatja meg a piszkozatot."
+          }
+        ],
+        "limit": "A nyilvános sor, „A ConPaws munkatársai adták meg” vagy „A rendezvény szervezői adták hozzá”, a következő publikáláskor változik, nem amíg a piszkozat nyitva van."
+      },
+      {
+        "title": "Katalógusadminok",
+        "summary": "A platform ownerei és editorai viszik a katalógust. A külső házigazdák itt nem lesznek munkatársak.",
+        "lede": "A munkatársak szervezeteket hoznak létre, cont kötnek hozzá, és meghívják annak a vezetőjét. Egy platform membernek nincs joga az egész katalógusra.",
+        "steps": [
+          {
+            "title": "Dolgozni az egész katalóguson",
+            "body": "Az ownerek és editorok tudják. Egy member-fiók nem."
+          },
+          {
+            "title": "Átadni a cont a csapatnak",
+            "body": "Hozd létre a szervezetet, kösd hozzá a cont, és hívd meg a vezetőt a szervezet ownerének. Ő hívja meg a saját editorait."
+          },
+          {
+            "title": "Ne csinálj a házigazdákból munkatársat",
+            "body": "Egy külső orga szervezet ownerként vagy editorként lép be, nem platform ownerként vagy editorként."
+          }
+        ],
+        "limit": "Ez az oldal a munkát magyarázza. Nem bejárat. Meghívók, kódok és a konzol címe itt nem jelenik meg."
+      }
+    ]
+  },
+  "catalog": {
+    "indexTitle": "Közzétett programok",
+    "indexBody": "Ezek a már közzétett conok. A csillagok és az emlékeztetők az appban maradnak.",
+    "empty": "Még nincs közzétéve semmi.",
+    "unavailable": "A programot nem sikerült betölteni. Próbáld újra egy perc múlva.",
+    "openApp": "Megnyitás az appban",
+    "onThisPage": "Ez az oldal a program. Ha az app telepítve van, a gomb ott nyitja meg ugyanazt a cont.",
+    "timesNote": "Az időpontok a con helyi idejében vannak.",
+    "cancelled": "Törölve",
+    "noSessions": "A bejegyzés nyilvános. A program még nincs kint.",
+    "providedStaff": "A ConPaws munkatársai adták meg",
+    "providedOrganizer": "A rendezvény szervezői adták hozzá",
+    "back": "Minden program",
+    "officialSite": "Hivatalos oldal"
   }
 }

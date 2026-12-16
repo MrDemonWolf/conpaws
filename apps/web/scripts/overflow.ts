@@ -199,7 +199,7 @@ const measureText = (page: Page, rootSelector: string) =>
 const measureHeaderControls = (page: Page) =>
   page.getByRole("banner").evaluate((header) => {
     const language = header.querySelector("details[data-lang-menu] > summary");
-    const theme = header.querySelector("select");
+    const theme = header.querySelector("details[data-theme-menu] > summary");
     const menu = header.querySelector('button[aria-haspopup="dialog"]');
     if (!language || !theme || !menu)
       throw new Error("Missing header controls");
@@ -208,7 +208,7 @@ const measureHeaderControls = (page: Page) =>
       issues.push("drawer duplicates the header preferences");
     if (
       !language.getAttribute("aria-label") ||
-      !theme.labels?.[0]?.textContent?.trim()
+      !theme.getAttribute("aria-label")
     )
       issues.push("header preference is missing its accessible label");
     if (!menu.getAttribute("aria-label") || menu.textContent?.trim())
@@ -364,8 +364,10 @@ try {
       };
     });
     assert.equal(glass.filter, glass.supported ? "blur(18px)" : "none");
+    const solid =
+      colorScheme === "dark" ? "rgb(10, 10, 10)" : "rgb(255, 255, 255)";
     if (glass.supported) assert.match(glass.background, /(?:,|\/)\s*0\.95\)$/);
-    else assert.equal(glass.background, "rgb(9, 21, 51)");
+    else assert.equal(glass.background, solid);
     for (const preference of [
       { contrast: "more" },
       { contrast: "no-preference", forcedColors: "active" },
@@ -388,8 +390,8 @@ try {
       );
       assert.equal(
         opaque.background,
-        "forcedColors" in preference ? opaque.canvas : "rgb(9, 21, 51)",
-        "The homepage keeps solid navy or the forced system canvas",
+        "forcedColors" in preference ? opaque.canvas : solid,
+        "The homepage keeps the solid page background or the forced system canvas",
       );
     }
     await appearance.emulateMedia({
@@ -398,22 +400,25 @@ try {
     });
   }
 
-  const picker = appearance.locator("header").getByRole("combobox", {
-    name: "Appearance",
-  });
-  await picker.selectOption("light");
+  const themeMenu = appearance.locator("header details[data-theme-menu]");
+  const themeSummary = themeMenu.locator("summary");
+  await themeSummary.click();
+  await themeMenu.getByRole("option", { name: "Light" }).click();
   await appearance.waitForFunction(() =>
     document.documentElement.classList.contains("light"),
   );
   await appearance.reload({ waitUntil: "load" });
   await appearance.waitForFunction(
     () =>
-      document.querySelector<HTMLSelectElement>("header select")?.value ===
-      "light",
+      document.querySelector(
+        'header [data-theme-menu] [role="option"][aria-selected="true"]',
+      )?.textContent === "Light",
   );
   assert.equal(
-    await picker.inputValue(),
-    "light",
+    await themeMenu
+      .locator('[role="option"][aria-selected="true"]')
+      .textContent(),
+    "Light",
     "The choice survives reload",
   );
   assert(
@@ -422,7 +427,8 @@ try {
     ),
     "An explicit choice overrides the dark system preference",
   );
-  await picker.selectOption("system");
+  await themeSummary.click();
+  await themeMenu.getByRole("option", { name: "System" }).click();
   await appearance.waitForFunction(() =>
     document.documentElement.classList.contains("dark"),
   );
@@ -436,7 +442,9 @@ try {
     "Tab past the last language closes the list without trapping focus",
   );
   assert(
-    await picker.evaluate((element) => document.activeElement === element),
+    await themeSummary.evaluate(
+      (element) => document.activeElement === element,
+    ),
   );
   await languages.locator("summary").click();
   await appearance.locator("header").click({ position: { x: 2, y: 2 } });
@@ -637,9 +645,8 @@ try {
   const dialog = page.getByRole("dialog", { name: "Menu", exact: true });
   const language = page.locator("header details[data-lang-menu]");
   const globe = language.locator("summary");
-  const mobileAppearance = page
-    .locator("header")
-    .getByRole("combobox", { name: "Appearance" });
+  const mobileTheme = page.locator("header details[data-theme-menu]");
+  const mobileAppearance = mobileTheme.locator("summary");
   await globe.press("Enter");
   assert(await language.locator("nav").isVisible(), "Enter opens languages");
   await page.keyboard.press("Escape");
@@ -647,16 +654,15 @@ try {
   await page.keyboard.press("Tab");
   assert(
     await mobileAppearance.evaluate((element) => {
-      const label = element.closest("label");
       return (
-        label &&
         document.activeElement === element &&
-        Number.parseFloat(getComputedStyle(label).outlineWidth) >= 2
+        Number.parseFloat(getComputedStyle(element).outlineWidth) >= 2
       );
     }),
     "Tab from language reaches the theme picker with visible focus",
   );
-  await mobileAppearance.selectOption("dark");
+  await mobileAppearance.click();
+  await mobileTheme.getByRole("option", { name: "Dark" }).click();
   await page.waitForFunction(() =>
     document.documentElement.classList.contains("dark"),
   );
@@ -665,17 +671,20 @@ try {
     "Appearance works without opening navigation",
   );
   assert.equal(
-    await mobileAppearance.inputValue(),
-    "dark",
+    await mobileTheme
+      .locator('[role="option"][aria-selected="true"]')
+      .textContent(),
+    "Dark",
     "The header reflects the selected preference",
   );
   await mobileAppearance.focus();
   await page.keyboard.press("Tab");
   assert(
     await menu.evaluate((element) => document.activeElement === element),
-    "Tab moves from the native appearance picker to navigation",
+    "Tab moves from the theme picker to navigation",
   );
-  await mobileAppearance.selectOption("system");
+  await mobileAppearance.click();
+  await mobileTheme.getByRole("option", { name: "System" }).click();
   await menu.click();
   assert(await dialog.isVisible(), "Mobile navigation must open");
   await dialog.getByRole("link", { name: "ConPaws", exact: true }).focus();
@@ -710,7 +719,7 @@ try {
   );
 
   const hero = page.getByRole("region", {
-    name: "Your con schedule. Ready offline.",
+    name: "Your con weekend, even when the Wi-Fi drops.",
   });
   const sample = hero.getByRole("group", { name: "Sample schedule" });
   const stars = sample.getByRole("checkbox");
@@ -793,14 +802,21 @@ try {
       .evaluateAll((images) =>
         images.map((image) => image.getAttribute("data-capture-theme")),
       ),
-    [theme, theme, theme],
-    "Each gallery screen shows exactly one image matching the active theme",
+    [theme],
+    "The preview shows one image matching the active theme",
   );
-  await gallery.focus();
-  await gallery.press("ArrowRight");
-  await page.waitForFunction(
-    () =>
-      (document.querySelector("section[tabindex='0']")?.scrollLeft ?? 0) > 0,
+  await gallery.getByRole("tab", { name: "My plan" }).click();
+  assert.equal(
+    await gallery
+      .getByRole("heading", { name: "My plan", exact: true })
+      .count(),
+    1,
+    "Switching screens updates the preview copy",
+  );
+  assert.equal(
+    await gallery.locator("img:visible").count(),
+    1,
+    "Switching screens keeps a single themed capture",
   );
 
   await page.setViewportSize({ width: 568, height: 320 });

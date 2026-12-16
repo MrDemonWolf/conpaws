@@ -10,9 +10,12 @@ import styles from "./site-header.module.css";
 export function LanguageSwitcher({
   current,
   label,
+  path = "",
 }: {
   current: Locale;
   label: string;
+  /** Stay on this path when the visitor changes language. Empty means home. */
+  path?: string;
 }) {
   const active =
     LOCALES.find((locale) => locale.code === current) ?? LOCALES[0];
@@ -33,7 +36,7 @@ export function LanguageSwitcher({
           ({ code, nativeName }) => (
             <a
               key={code}
-              href={localeHref(code)}
+              href={localeHref(code, path)}
               hrefLang={code}
               lang={code}
               data-locale={code}

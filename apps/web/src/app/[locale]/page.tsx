@@ -4,12 +4,8 @@ import { Landing } from "@/components/landing";
 import { LAUNCH, launchForPreview } from "@/content/launch";
 import { getMessages } from "@/i18n";
 import { isLocale, type Locale } from "@/i18n/config";
-import {
-  languageAlternates,
-  localeHref,
-  prefixedLocales,
-} from "@/i18n/routing";
-import { rootMetadata } from "@/lib/root-metadata";
+import { prefixedLocales } from "@/i18n/routing";
+import { homePageMetadata } from "@/lib/root-metadata";
 
 /**
  * Landing page for every locale except the default.
@@ -42,28 +38,10 @@ export async function generateMetadata({
   const { locale } = await params;
   if (!isLocale(locale)) return {};
 
-  const messages = getMessages(locale);
   const preview =
     (await searchParams).mode === "live" && LAUNCH.mode !== "live";
   return {
-    // See the note on the English route: the catalog title already carries the
-    // brand, so the root layout's title template must not append it again.
-    title: { absolute: messages.meta.title },
-    description: messages.meta.description,
-    alternates: {
-      canonical: localeHref(locale),
-      languages: languageAlternates(),
-    },
-    // A page's `openGraph` replaces the layout's wholesale rather than merging
-    // into it, so spread the shared card or this route drops its image, type and
-    // site name — `/ja` once shipped with no `og:image` at all.
-    openGraph: {
-      ...rootMetadata.openGraph,
-      title: messages.meta.title,
-      description: messages.meta.description,
-      url: localeHref(locale),
-      locale,
-    },
+    ...homePageMetadata(locale),
     ...(preview ? { robots: { index: false, follow: false } } : {}),
   };
 }

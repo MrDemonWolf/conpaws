@@ -104,12 +104,9 @@ export default async function OverviewPage() {
                 <Button href="/conventions/new">
                   <Icon name="plus" className="size-4" /> Start setup
                 </Button>
-                <a
-                  href="/conventions"
-                  className="inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-slate-700 hover:bg-slate-100"
-                >
+                <Button href="/conventions" variant="quiet">
                   View catalog <Icon name="chevron" className="size-4" />
-                </a>
+                </Button>
               </div>
             </div>
             <div className="rounded-2xl bg-[#f5f8fc] p-5 sm:p-6">

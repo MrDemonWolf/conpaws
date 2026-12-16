@@ -1,10 +1,17 @@
 {
   "meta": {
-    "title": "ConPaws — teman konvensyen furry anda",
+    "title": "ConPaws | Rancang konvensyen furry anda",
     "titleTemplate": "%s · ConPaws",
-    "description": "Rancang hujung minggu di konvensyen furry dengan ConPaws. Tandakan acara pilihan, tetapkan peringatan dan semak jadual yang disimpan di luar talian. iOS dan Android.",
-    "descriptionShort": "Rancang hujung minggu di konvensyen furry dengan ConPaws. Tandakan acara pilihan, tetapkan peringatan dan semak jadual yang disimpan di luar talian.",
-    "ogImageAlt": "ConPaws"
+    "description": "ConPaws ialah aplikasi jadual konvensyen furry untuk iOS dan Android yang berfungsi di luar talian. Import jadual, tandakan acara dengan bintang, tetapkan peringatan dan sertai senarai menunggu beta.",
+    "descriptionShort": "Rancang konvensyen furry anda di luar talian dengan ConPaws. Sertai senarai menunggu beta untuk iOS dan Android.",
+    "ogImageAlt": "ConPaws",
+    "keywords": [
+      "aplikasi konvensyen furry",
+      "jadual konvensyen luar talian",
+      "import Sched dan .ics"
+    ],
+    "scheduleIndexDescription": "Semak jadual konvensyen furry yang diterbitkan dalam katalog ConPaws.",
+    "scheduleTitle": "Jadual {name}"
   },
   "nav": {
     "languageLabel": "Bahasa",
@@ -19,7 +26,9 @@
     "menu": "Menu",
     "openMenu": "Buka navigasi",
     "closeMenu": "Tutup navigasi",
-    "updates": "Kemas kini"
+    "updates": "Kemas kini",
+    "how": "Cara ia berfungsi",
+    "schedules": "Jadual"
   },
   "appearance": {
     "label": "Rupa",
@@ -214,7 +223,8 @@
     "doneBody": "Pautan pengesahan sampai jika alamat ini baharu dalam senarai. Jika tiada apa-apa sampai, ia mungkin sudah mendaftar atau berhenti melanggan.",
     "closedNotice": "Kami sedang menyiapkan pendaftaran selamat dan pengesahan e-mel. Belum ada alamat yang diterima buat masa ini.",
     "privacyLink": "Privasi",
-    "consentSummary": "Kami akan menghantar e-mel tentang pelancaran ConPaws. Anda boleh berhenti melanggan pada bila-bila masa."
+    "consentSummary": "Kami akan menghantar e-mel tentang pelancaran ConPaws. Anda boleh berhenti melanggan pada bila-bila masa.",
+    "badgeHint": "Lencana anda terisi semasa anda menaip"
   },
   "confirmed": {
     "title": "Anda dalam senarai",
@@ -264,7 +274,8 @@
     "titleAccent": "Boleh digunakan di luar talian.",
     "body": "Tandakan sesi panel dan perjumpaan fursuit dengan bintang. Cari bilik untuk sesi seterusnya walaupun tanpa Wi‑Fi.",
     "secondary": "Lihat aplikasi",
-    "platforms": "Dalam pembangunan · iOS dan Android"
+    "platforms": "Dalam pembangunan · iOS dan Android",
+    "now": "Kini"
   },
   "showcase": {
     "label": "Pratonton skrin aplikasi",
@@ -275,5 +286,116 @@
     "planDescription": "Himpunkan acara pilihan anda dalam Pelan saya.",
     "remindersTitle": "Peringatan",
     "remindersDescription": "Pilih peringatan lalai atau tetapkan satu bagi setiap acara."
+  },
+  "improving": {
+    "title": "Ia terus bertambah baik",
+    "body": "Beta masih dibina. Apabila perubahan benar-benar keluar, ia muncul di halaman kemas kini. E-mel senarai tunggu ialah e-mel yang membuka ujian.",
+    "link": "Baca kemas kini"
+  },
+  "roles": {
+    "title": "Empat kerja, satu jadual",
+    "blurb": "Pengunjung membawa hujung minggu di telefon. Pasukan con, orang yang menerbitkan, dan kakitangan ConPaws menentukan apa yang dikatakan petikan awam.",
+    "hubTitle": "Cara ConPaws berfungsi",
+    "hubBody": "Pilih kerja yang anda ada. Aplikasi tidak berkongsi log masuk dengan konsol katalog, kerana pengunjung tidak perlukan akaun.",
+    "back": "Semua peranan",
+    "related": "Kerja yang lain",
+    "waitlistCta": "Sertai senarai tunggu",
+    "items": [
+      {
+        "title": "Pengunjung",
+        "summary": "Bintangkan hujung minggu, dan kekalkan ia apabila Wi-Fi terputus.",
+        "lede": "ConPaws ialah jadual di dalam poket. Import konvensyen atau buka yang sudah diterbitkan, bintangkan acara, dan tetapkan peringatan. Tanpa akaun.",
+        "steps": [
+          {
+            "title": "Sertai beta",
+            "body": "Percuma di iOS dan Android apabila ujian dibuka. Aplikasi belum ada di kedai. Senarai tunggu menghantar satu e-mel apabila jemputan anda siap."
+          },
+          {
+            "title": "Muat konvensyen",
+            "body": "Import pautan Sched atau fail .ics, muat turun konvensyen katalog yang diterbitkan, atau mulakan jadual sendiri."
+          },
+          {
+            "title": "Kekalkan rancangan",
+            "body": "Bintangkan acara dan pilih betapa awal peringatan berbunyi. Import semula tidak memadam apa yang sudah anda bintangkan. Rancangan yang disimpan berfungsi di luar talian. Sambungan hanya diperlukan untuk memuat turun atau menyegar semula jadual."
+          }
+        ],
+        "limit": "Skrin Utama, skrin kunci, dan Apple Watch membaca jadual tersimpan yang sama. Peta, Dealers Den, dan ConPaws+ belum ada. Anda tidak perlukan ConPaws untuk hadir. Ia tidak menjual tiket dan tidak menggantikan tapak konvensyen atau conbook."
+      },
+      {
+        "title": "Pasukan con",
+        "summary": "Pasukan anda menyunting konvensyen anda. Anda bukan kakitangan ConPaws.",
+        "lede": "Kakitangan ConPaws mencipta organisasi, melampirkan konvensyen, dan menjemput ketua anda. Ketua itu menjemput seluruh pasukan. Mereka hanya melihat organisasi anda.",
+        "steps": [
+          {
+            "title": "Dapat jemputan",
+            "body": "Tiada pendaftaran awam. Ketua menerima jemputan, kemudian menjemput owner dan editor pasukan."
+          },
+          {
+            "title": "Sunting konvensyen anda",
+            "body": "Owner dan editor organisasi mengemas kini penyenaraian dan jadual konvensyen yang dilampirkan kepada mereka."
+          },
+          {
+            "title": "Kekal dalam organisasi anda",
+            "body": "Anda tidak melihat organisasi lain, peranan platform, atau konvensyen yang bukan milik anda."
+          }
+        ],
+        "limit": "Slug unik di seluruh katalog, jadi pasukan konvensyen tidak boleh menukarnya. Kakitangan ConPaws yang menguruskannya."
+      },
+      {
+        "title": "Penerbit",
+        "summary": "Pengunjung melihat petikan terakhir yang anda terbitkan, bukan draf di skrin.",
+        "lede": "Aplikasi dan tapak ini hanya membaca petikan yang diterbitkan. Draf kekal di konsol sehingga seseorang yang mempunyai akses kepada konvensyen itu menerbitkannya.",
+        "steps": [
+          {
+            "title": "Sunting secara peribadi",
+            "body": "Acara, masa, bilik, dan penyenaraian boleh berubah tanpa sesiapa di luar melihatnya."
+          },
+          {
+            "title": "Terbitkan petikan",
+            "body": "Penerbitan menulis salinan awam yang tidak berubah selepas itu."
+          },
+          {
+            "title": "Terbitkan semula",
+            "body": "Aplikasi mengekalkan petikan awam sebelumnya sehingga ada yang lebih baharu. Penerbitan yang gagal tidak mendedahkan draf."
+          }
+        ],
+        "limit": "Baris awam, “Disediakan oleh kakitangan ConPaws” atau “Disenaraikan oleh penganjur konvensyen”, berubah pada penerbitan seterusnya, bukan semasa draf masih terbuka."
+      },
+      {
+        "title": "Pentadbir katalog",
+        "summary": "Owner dan editor platform mengurus katalog. Hos luar tidak menjadi kakitangan di sini.",
+        "lede": "Kakitangan mencipta organisasi, melampirkan konvensyen, dan menjemput ketua konvensyen itu. Member platform tidak mempunyai kuasa ke atas seluruh katalog.",
+        "steps": [
+          {
+            "title": "Bekerja merentas katalog",
+            "body": "Owner dan editor boleh. Akaun member tidak boleh."
+          },
+          {
+            "title": "Serahkan konvensyen kepada pasukannya",
+            "body": "Cipta organisasi, lampirkan konvensyen, dan jemput ketua sebagai owner organisasi. Mereka menjemput editor mereka sendiri."
+          },
+          {
+            "title": "Jangan jadikan hos sebagai kakitangan",
+            "body": "Penganjur luar menyertai sebagai owner atau editor organisasi, bukan sebagai owner atau editor platform."
+          }
+        ],
+        "limit": "Halaman ini menerangkan kerja itu. Ia bukan pintu masuk. Jemputan, kod, dan alamat konsol tidak diterbitkan di sini."
+      }
+    ]
+  },
+  "catalog": {
+    "indexTitle": "Jadual yang diterbitkan",
+    "indexBody": "Ini konvensyen yang sudah diterbitkan. Bintang dan peringatan kekal dalam aplikasi.",
+    "empty": "Belum ada yang diterbitkan.",
+    "unavailable": "Jadual tidak dapat dimuatkan. Cuba lagi sebentar lagi.",
+    "openApp": "Buka dalam aplikasi",
+    "onThisPage": "Halaman ini ialah jadual. Jika aplikasi dipasang, butang membuka konvensyen yang sama di sana.",
+    "timesNote": "Masa mengikut waktu tempatan konvensyen.",
+    "cancelled": "Dibatalkan",
+    "noSessions": "Penyenaraian ini awam. Jadual belum disiarkan.",
+    "providedStaff": "Disediakan oleh kakitangan ConPaws",
+    "providedOrganizer": "Disenaraikan oleh penganjur konvensyen",
+    "back": "Semua jadual",
+    "officialSite": "Tapak rasmi"
   }
 }

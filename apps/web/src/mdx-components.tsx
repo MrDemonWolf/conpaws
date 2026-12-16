@@ -23,7 +23,7 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
       </h3>
     ),
     p: ({ children }) => (
-      <p className="mb-4 text-[15px] text-muted-foreground leading-relaxed">
+      <p className="mb-4 text-base text-muted-foreground leading-7">
         {children}
       </p>
     ),
@@ -42,7 +42,10 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
       <strong className="font-semibold text-foreground">{children}</strong>
     ),
     a: ({ href, children }) => (
-      <a href={href} className="text-primary underline underline-offset-2">
+      <a
+        href={href}
+        className="font-medium text-foreground underline decoration-2 underline-offset-2"
+      >
         {children}
       </a>
     ),

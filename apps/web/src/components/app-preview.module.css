@@ -1,13 +1,86 @@
-.screen {
+.stage {
+  display: grid;
+  gap: 1.25rem;
+  padding: clamp(1rem, 2.5vw, 1.75rem);
+  border: 1px solid color-mix(in srgb, var(--primary) 35%, var(--border));
+  border-radius: 24px;
+  background:
+    radial-gradient(
+      70% 55% at 0% 80%,
+      color-mix(in srgb, var(--primary) 22%, transparent),
+      transparent 68%
+    ),
+    var(--card);
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.tabs button {
   position: relative;
-  width: 100%;
+  min-height: 44px;
+  padding: 0.45rem 1rem;
+  border: 2px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.tabLabel {
+  position: relative;
+  z-index: 1;
+}
+
+.tabThumb {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--primary);
+}
+
+.tabs button[aria-selected="true"] {
+  border-color: var(--ring);
+  color: var(--primary-foreground);
+}
+
+.tabs button:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.layout {
+  display: grid;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+@media (min-width: 800px) {
+  .layout {
+    grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
+  }
+}
+
+.figure {
+  margin: 0;
+}
+
+.screen {
+  width: min(100%, 280px);
+  margin-inline: auto;
   aspect-ratio: 440 / 956;
   overflow: hidden;
-  margin: 0 auto;
-  border-radius: 12px;
-  background: var(--card);
-  outline: 1px solid var(--border);
-  box-shadow: 0 20px 64px -32px #0009;
+  border-radius: 28px;
+  background: var(--background);
+  outline: 2px solid color-mix(in srgb, var(--primary) 50%, var(--border));
+  box-shadow: 0 24px 48px -28px
+    color-mix(in srgb, var(--primary) 45%, transparent);
 }
 
 .image {
@@ -16,55 +89,36 @@
   height: auto;
 }
 
-.caption {
-  margin-top: 12px;
+.copy h3 {
+  margin: 0;
+  font-size: clamp(1.75rem, 3vw, 2.4rem);
+  letter-spacing: -0.03em;
+}
+
+.copy p {
+  max-width: 42ch;
+  margin: 0.75rem 0 0;
   color: var(--muted-foreground);
-  font-size: 14px;
+  font-size: 1.05rem;
   line-height: 1.5;
-  text-align: center;
 }
 
-.caption strong {
-  display: block;
-  margin: 0 0 4px;
-  color: var(--foreground);
-  font-size: 16px;
-  font-weight: 600;
+.note {
+  font-size: 0.875rem;
 }
 
-.caption p {
-  margin: 0;
+@media (hover: hover) {
+  .tabs button:hover {
+    border-color: color-mix(in srgb, var(--primary) 50%, var(--border));
+  }
+
+  .tabs button[aria-selected="true"]:hover {
+    filter: brightness(1.06);
+  }
 }
 
-.gallery {
-  display: flex;
-  gap: 20px;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  padding: 4px 2px 16px;
-  scrollbar-width: thin;
-  scrollbar-color: var(--primary) transparent;
-}
-
-.figure {
-  flex: 0 0 240px;
-  min-width: 0;
-  max-width: 100%;
-  margin: 0;
-  scroll-snap-align: start;
-}
-
-.gallery .screen {
-  max-width: 240px;
-}
-
-@media (min-width: 768px) {
-  .gallery {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 28px;
-    overflow: visible;
-    padding-bottom: 0;
+@media (prefers-reduced-motion: reduce) {
+  .tabs button[aria-selected="true"]:hover {
+    filter: none;
   }
 }

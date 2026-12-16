@@ -3,13 +3,16 @@ import { AppPreview, type AppPreviewScreen } from "@/components/app-preview";
 import { FaqSection } from "@/components/faq";
 import { JsonLd } from "@/components/json-ld";
 import { LandingHero } from "@/components/landing-hero";
+import { Reveal } from "@/components/reveal";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { Waitlist } from "@/components/waitlist";
 import { LINEUP, STEPS } from "@/content/landing";
 import { LAUNCH, type LaunchConfig } from "@/content/launch";
+import { ROLE_SLUGS } from "@/content/roles";
 import type { Messages } from "@/i18n";
 import type { Locale } from "@/i18n/config";
+import { localeHref } from "@/i18n/routing";
 import {
   faqPageNode,
   graph,
@@ -88,7 +91,7 @@ export function Landing({
     // footer, which makes the footer not a contentinfo landmark and leaves the
     // page with no banner landmark at all -- so landmark navigation offered
     // exactly one destination, "main", on every page.
-    <>
+    <div className="con-board flex min-h-dvh flex-col">
       <a
         href="#main"
         className="sr-only rounded-lg bg-primary px-4 py-2 font-tech text-primary-foreground text-[12px] uppercase tracking-[0.18em] focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-skip"
@@ -99,10 +102,14 @@ export function Landing({
         locale={locale}
         messages={messages}
         homePage
+        path=""
         showWaitlist={launch.mode === "waitlist"}
       />
-      <div className="landing-page relative z-content isolate overflow-x-clip pb-[max(24px,env(safe-area-inset-bottom))]">
-        <main id="main" className="marketing-shell mx-auto max-w-[1120px]">
+      <div className="landing-page relative z-content isolate flex flex-1 flex-col overflow-x-clip pb-[max(24px,env(safe-area-inset-bottom))]">
+        <main
+          id="main"
+          className="marketing-shell mx-auto w-full max-w-[1120px] flex-1"
+        >
           <LandingHero
             locale={locale}
             messages={messages}
@@ -110,92 +117,141 @@ export function Landing({
             platforms={live ? "iOS · Android" : messages.hero.platforms}
           />
 
-          {/* ---- a look inside ---- */}
-          <section id="inside" className="relative z-content mt-10 sm:mt-14">
-            <SectionHeading
-              title={messages.inside.title}
-              blurb={messages.inside.blurb}
-            />
-            <div className="mt-8 sm:mt-10">
-              <AppPreview
-                screens={screens}
-                label={messages.showcase.label}
-                note={messages.showcase.note}
+          <Reveal>
+            <section id="roles" className="relative z-content mt-16 sm:mt-20">
+              <SectionHeading
+                title={messages.roles.title}
+                blurb={messages.roles.blurb}
               />
-            </div>
-          </section>
+              <ul className="role-board">
+                {ROLE_SLUGS.map((slug, index) => {
+                  const copy = messages.roles.items[index];
+                  if (!copy) return null;
+                  return (
+                    <li key={slug}>
+                      <a href={localeHref(locale, `/how/${slug}`)}>
+                        <h3>{copy.title}</h3>
+                        <p>{copy.summary}</p>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          </Reveal>
+
+          {/* ---- a look inside ---- */}
+          <Reveal>
+            <section id="inside" className="relative z-content mt-10 sm:mt-14">
+              <SectionHeading
+                title={messages.inside.title}
+                blurb={messages.inside.blurb}
+              />
+              <div className="mt-8 sm:mt-10">
+                <AppPreview
+                  screens={screens}
+                  label={messages.showcase.label}
+                  note={messages.showcase.note}
+                />
+              </div>
+            </section>
+          </Reveal>
 
           {/* ---- feature lineup ---- */}
-          <section id="features" className="relative z-content mt-16 sm:mt-20">
-            <div className="flex items-end justify-between gap-6">
-              <SectionHeading title={messages.lineup.title} />
-              <span className="mb-1 hidden font-tech text-[11px] text-muted-foreground uppercase tracking-[0.2em] sm:block">
-                {messages.lineup.dayCounter}
-              </span>
-            </div>
+          <Reveal>
+            <section
+              id="features"
+              className="relative z-content mt-16 sm:mt-20"
+            >
+              <div className="flex items-end justify-between gap-6">
+                <SectionHeading title={messages.lineup.title} />
+                <span className="mb-1 hidden font-tech text-[11px] text-muted-foreground uppercase tracking-[0.2em] sm:block">
+                  {messages.lineup.dayCounter}
+                </span>
+              </div>
 
-            <div className="landing-block mt-8 overflow-hidden rounded-2xl border border-border">
-              {LINEUP.map((item, i) => {
-                const copy = messages.lineup.items[i];
-                if (!copy) return null;
-                return (
-                  <div
-                    key={item.time}
-                    className={`group grid grid-cols-[max-content_minmax(0,1fr)] items-start gap-x-5 px-5 py-5 transition hover:bg-card sm:grid-cols-[max-content_minmax(0,1fr)_auto] sm:px-7 ${
-                      i > 0 ? "border-border border-t" : ""
-                    }`}
-                  >
-                    <span className="pt-0.5 font-tech text-[15px] text-primary tracking-[0.06em]">
-                      {item.time}
-                    </span>
-                    <div>
-                      <h3 className="font-bold text-xl tracking-tight transition group-hover:text-primary">
-                        {copy.title}
-                      </h3>
-                      <p className="mt-1 max-w-[52ch] text-base text-muted-foreground leading-relaxed">
-                        {copy.body}
-                      </p>
-                    </div>
-                    <div className="col-start-2 mt-2 flex flex-wrap gap-2 sm:col-start-3 sm:mt-0 sm:flex-col sm:items-end">
-                      <span className="rounded-[6px] border border-primary/30 bg-primary/10 px-2 py-0.5 font-tech text-[10px] text-primary uppercase tracking-[0.18em]">
-                        {messages.lineup.tags[item.tag]}
+              <div className="landing-block mt-8 overflow-hidden rounded-2xl border border-border">
+                {LINEUP.map((item, i) => {
+                  const copy = messages.lineup.items[i];
+                  if (!copy) return null;
+                  return (
+                    <div
+                      key={item.time}
+                      className={`group grid grid-cols-[max-content_minmax(0,1fr)] items-start gap-x-5 px-5 py-5 transition hover:bg-card sm:grid-cols-[max-content_minmax(0,1fr)_auto] sm:px-7 ${
+                        i > 0 ? "border-border border-t" : ""
+                      }`}
+                    >
+                      <span className="pt-0.5 font-tech text-[15px] text-muted-foreground tracking-[0.06em]">
+                        {item.time}
                       </span>
-                      <span className="pt-0.5 font-tech text-[10px] text-muted-foreground uppercase tracking-[0.18em]">
-                        {copy.room}
-                      </span>
+                      <div>
+                        <h3 className="font-bold text-xl tracking-tight">
+                          {copy.title}
+                        </h3>
+                        <p className="mt-1 max-w-[52ch] text-base text-muted-foreground leading-relaxed">
+                          {copy.body}
+                        </p>
+                      </div>
+                      <div className="col-start-2 mt-2 flex flex-wrap gap-2 sm:col-start-3 sm:mt-0 sm:flex-col sm:items-end">
+                        <span className="rounded-[6px] border border-border bg-muted px-2 py-0.5 font-tech text-[10px] text-foreground uppercase tracking-[0.08em]">
+                          {messages.lineup.tags[item.tag]}
+                        </span>
+                        <span className="pt-0.5 font-tech text-[10px] text-muted-foreground uppercase tracking-[0.18em]">
+                          {copy.room}
+                        </span>
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
+                  );
+                })}
+              </div>
+            </section>
+          </Reveal>
 
           {/* ---- how it works ---- */}
-          <section className="relative z-content mt-16 sm:mt-20">
-            <SectionHeading title={messages.steps.title} />
-            <div className="mt-8 grid gap-4 md:grid-cols-3">
-              {STEPS.map((step, i) => {
-                const copy = messages.steps.items[i];
-                if (!copy) return null;
-                return (
-                  <div
-                    key={step.n}
-                    className="rounded-2xl border border-border bg-card p-5 lg:p-6"
-                  >
-                    <span className="font-tech text-3xl font-semibold leading-none text-primary">
-                      {step.n}
-                    </span>
-                    <h3 className="mt-3 font-bold text-xl tracking-tight">
-                      {copy.title}
-                    </h3>
-                    <p className="mt-1.5 text-base text-muted-foreground leading-relaxed">
-                      {copy.body}
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
+          <Reveal>
+            <section className="relative z-content mt-16 sm:mt-20">
+              <SectionHeading title={messages.steps.title} />
+              <div className="mt-8 border-t border-border">
+                {STEPS.map((step, i) => {
+                  const copy = messages.steps.items[i];
+                  if (!copy) return null;
+                  return (
+                    <div
+                      key={step.n}
+                      className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-4 border-b border-border py-5"
+                    >
+                      <span className="font-tech text-xl font-semibold leading-none text-foreground">
+                        {step.n}
+                      </span>
+                      <div>
+                        <h3 className="font-bold text-xl tracking-tight">
+                          {copy.title}
+                        </h3>
+                        <p className="mt-1.5 max-w-[62ch] text-base text-muted-foreground leading-relaxed">
+                          {copy.body}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          </Reveal>
+
+          <Reveal>
+            <section className="relative z-content mt-16 sm:mt-20">
+              <SectionHeading
+                title={messages.improving.title}
+                blurb={messages.improving.body}
+              />
+              <a
+                href="/updates"
+                className="mt-6 inline-flex min-h-11 items-center font-bold text-foreground underline decoration-2 underline-offset-4"
+              >
+                {messages.improving.link}
+              </a>
+            </section>
+          </Reveal>
 
           {/* Keep the badge inside the section. Leave room for the 4px focus
               outline around full-width controls and the final status. */}
@@ -216,45 +272,49 @@ export function Landing({
           </section>
 
           {/* ---- FAQ ---- */}
-          <section id="faq" className="relative z-content mt-16 sm:mt-20">
-            <SectionHeading title={messages.faq.title} />
-            <FaqSection items={messages.faq.items} />
-            {/* Derived from the same `messages.faq.items` the accordion just
+          <Reveal>
+            <section id="faq" className="relative z-content mt-16 sm:mt-20">
+              <SectionHeading title={messages.faq.title} />
+              <FaqSection items={messages.faq.items} />
+              {/* Derived from the same `messages.faq.items` the accordion just
               rendered, per locale. Structured data has to match the visible
               answers, and a second hardcoded copy is how it stops matching. */}
-            <JsonLd
-              data={graph(
-                softwareApplicationNode(locale, messages, launch),
-                faqPageNode(messages),
-              )}
-            />
-          </section>
+              <JsonLd
+                data={graph(
+                  softwareApplicationNode(locale, messages, launch),
+                  faqPageNode(messages),
+                )}
+              />
+            </section>
+          </Reveal>
 
           {/* ---- closing CTA ---- */}
-          <section className="relative z-content mt-16 sm:mt-20">
-            <div className="relative overflow-hidden rounded-3xl border border-border bg-card px-5 py-10 text-center sm:px-8 sm:py-16">
-              <CompassPaw className="-left-10 -bottom-10 absolute h-[180px] w-[180px] rotate-[-15deg] text-primary opacity-[0.07]" />
-              <CompassPaw className="-right-8 -top-12 absolute h-[160px] w-[160px] rotate-[20deg] text-primary opacity-[0.07]" />
-              <h2 className="mx-auto max-w-[18ch] text-balance font-bold text-[clamp(32px,4.5vw,44px)] leading-[1.15] tracking-[-0.02em]">
-                {messages.cta.title}
-              </h2>
-              <p className="mx-auto mt-4 max-w-[46ch] text-lg text-muted-foreground leading-relaxed">
-                {messages.cta.body}
-              </p>
-              <a
-                href="#waitlist"
-                className="mt-8 inline-block rounded-xl bg-primary px-8 py-4 font-bold text-base text-primary-foreground uppercase tracking-[0.08em] motion-safe:transition hover:brightness-110 hover:shadow-[0_0_36px_rgb(15_172_237/0.35)] motion-safe:active:scale-[0.99]"
-              >
-                {messages.cta.button}
-              </a>
-            </div>
-          </section>
+          <Reveal>
+            <section className="relative z-content mt-16 sm:mt-20">
+              <div className="relative overflow-hidden rounded-3xl border border-border bg-card px-5 py-10 text-center sm:px-8 sm:py-16">
+                <CompassPaw className="-left-10 -bottom-10 absolute h-[180px] w-[180px] rotate-[-15deg] text-primary opacity-[0.07]" />
+                <CompassPaw className="-right-8 -top-12 absolute h-[160px] w-[160px] rotate-[20deg] text-primary opacity-[0.07]" />
+                <h2 className="mx-auto max-w-[18ch] text-balance font-bold text-[clamp(32px,4.5vw,44px)] leading-[1.15] tracking-[-0.02em]">
+                  {messages.cta.title}
+                </h2>
+                <p className="mx-auto mt-4 max-w-[46ch] text-lg text-muted-foreground leading-relaxed">
+                  {messages.cta.body}
+                </p>
+                <a
+                  href="#waitlist"
+                  className="mt-8 inline-block max-w-full rounded-xl border-2 border-ring bg-primary px-8 py-4 font-bold text-base text-primary-foreground uppercase tracking-[0.08em] motion-safe:transition hover:brightness-110 motion-safe:active:scale-[0.99]"
+                >
+                  {messages.cta.button}
+                </a>
+              </div>
+            </section>
+          </Reveal>
         </main>
 
         <div className="marketing-shell mx-auto max-w-[1120px]">
           <SiteFooter messages={messages} locale={locale} />
         </div>
       </div>
-    </>
+    </div>
   );
 }

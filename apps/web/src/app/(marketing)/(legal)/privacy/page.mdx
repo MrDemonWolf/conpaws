@@ -1,17 +1,18 @@
+import { LegalStatus } from "@/components/legal-status";
 import { LEGAL_LAST_UPDATED } from "@/lib/constants";
+import { pageMetadata } from "@/lib/root-metadata";
 
-export const metadata = {
-  // In PUBLIC_ROUTES and the sitemap, so it needs to say which URL is the
-  // real one -- otherwise a preview host or a query string is free to become
-  // a competing copy of the same page.
-  alternates: { canonical: "/privacy" },
+export const metadata = pageMetadata({
+  path: "/privacy",
   title: "Privacy Policy",
-  description: "How ConPaws handles app, website, and diagnostic data.",
-};
+  description: "See what ConPaws stores on your device and how we handle website, beta waitlist, and diagnostic data.",
+});
 
 # Privacy Policy
 
 **Last updated:** {LEGAL_LAST_UPDATED}
+
+<LegalStatus />
 
 ## The Short Version
 

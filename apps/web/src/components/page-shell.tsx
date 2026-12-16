@@ -14,6 +14,8 @@ export function PageShell({
   messages,
   navAside,
   narrow = false,
+  path = "",
+  board = false,
   children,
 }: {
   locale?: Locale;
@@ -24,32 +26,39 @@ export function PageShell({
   navAside?: ReactNode;
   /** Legal pages read as prose and use a 760px measure, not the 1120px grid. */
   narrow?: boolean;
+  /** Current path so the language menu stays on this page. */
+  path?: string;
+  /** Marketing board palette. Legal pages leave this off. */
+  board?: boolean;
   children: ReactNode;
 }) {
   return (
     // See landing.tsx: <main> wrapping the header and footer left the page with
     // no banner landmark and no contentinfo, so landmark navigation offered
     // only "main" -- on the legal pages and the 404 as well.
-    <>
+    <div className={cn("flex min-h-dvh flex-col", board && "con-board")}>
       <a
         href="#main"
         className="sr-only rounded-lg bg-primary px-4 py-2 font-tech text-primary-foreground text-[12px] uppercase tracking-[0.18em] focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-skip"
       >
         {messages.nav.skipToContent}
       </a>
-      <SiteHeader locale={locale} messages={messages} />
+      <SiteHeader locale={locale} messages={messages} path={path} />
       <div
         lang={locale}
-        className="marketing-shell relative z-content isolate mx-auto max-w-[1120px] pb-24"
+        className="marketing-shell relative z-content isolate mx-auto flex w-full max-w-[1120px] flex-1 flex-col pb-[max(1.5rem,env(safe-area-inset-bottom))]"
       >
-        <main id="main" className={cn(narrow && "mx-auto max-w-[760px]")}>
+        <main
+          id="main"
+          className={cn("w-full flex-1", narrow && "mx-auto max-w-[760px]")}
+        >
           {navAside ? <div className="pt-6">{navAside}</div> : null}
           {children}
         </main>
 
         <SiteFooter messages={messages} locale={locale} />
       </div>
-    </>
+    </div>
   );
 }
 

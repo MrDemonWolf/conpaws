@@ -13,6 +13,8 @@ type SiteHeaderProps = {
   messages: Messages;
   homePage?: boolean;
   showWaitlist?: boolean;
+  /** Current path, with a leading slash, so the language menu stays on it. */
+  path?: string;
 };
 
 /** Render outside the page's constrained shell so the header spans it. */
@@ -21,11 +23,14 @@ export function SiteHeader({
   messages,
   homePage = false,
   showWaitlist,
+  path = "",
 }: SiteHeaderProps) {
   const showCta = showWaitlist ?? LAUNCH.mode === "waitlist";
   const home = localeHref(locale);
   const anchor = (id: string) => `${homePage ? "" : home}#${id}`;
   const links = [
+    { href: localeHref(locale, "/how"), label: messages.nav.how },
+    { href: localeHref(locale, "/c"), label: messages.nav.schedules },
     { href: anchor("inside"), label: messages.nav.inside },
     { href: anchor("features"), label: messages.nav.features },
     { href: anchor("faq"), label: messages.nav.faq },
@@ -75,6 +80,7 @@ export function SiteHeader({
               <LanguageSwitcher
                 current={locale}
                 label={messages.nav.languageLabel}
+                path={path}
               />
             )}
             <AppearancePicker
