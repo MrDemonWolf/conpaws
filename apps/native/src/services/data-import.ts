@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import * as DocumentPicker from "expo-document-picker";
 import { File } from "expo-file-system";
 import { db } from "@/db";
+import { nextEventUpdatedAt } from "@/db/repositories/events";
 import {
   type Convention,
   type ConventionEvent,
@@ -307,6 +308,13 @@ export function validateConventionRow(
       icalUrl,
       catalogSlug,
       catalogRevision,
+      providedBy:
+        row.providedBy === "organizer" ? "organizer" : "conpaws_staff",
+      officialUrl:
+        typeof row.officialUrl === "string" &&
+        /^https:\/\//i.test(row.officialUrl)
+          ? row.officialUrl
+          : null,
       createdAt: timestampOrNow(row, "createdAt", now),
       updatedAt: timestampOrNow(row, "updatedAt", now),
     },
@@ -786,7 +794,7 @@ export async function importData(
       // older than the restore no longer overrides it.
       for (const { id, ...patch } of plan.eventUpdates) {
         tx.update(conventionEvents)
-          .set({ ...patch, updatedAt: now })
+          .set({ ...patch, updatedAt: nextEventUpdatedAt(now) })
           .where(eq(conventionEvents.id, id))
           .run();
       }

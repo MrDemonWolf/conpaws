@@ -1,22 +1,28 @@
 import {
   Activity,
   ArrowUpRight,
-  Calendar,
+  Building2,
+  CalendarCheck,
   Check,
   ChevronRight,
-  LayoutDashboard,
+  Download,
+  LayoutGrid,
   type LucideProps,
   Plus,
+  UserRound,
   Users,
 } from "lucide-react";
 
 const icons = {
+  account: UserRound,
   activity: Activity,
   arrow: ArrowUpRight,
-  calendar: Calendar,
+  building: Building2,
+  calendar: CalendarCheck,
   check: Check,
   chevron: ChevronRight,
-  grid: LayoutDashboard,
+  download: Download,
+  grid: LayoutGrid,
   plus: Plus,
   users: Users,
 };

@@ -18,7 +18,7 @@ index efba1c4..c48c360 100644
              ],
              children: node
 diff --git a/src/universal/ListItem/ListItem.ios.tsx b/src/universal/ListItem/ListItem.ios.tsx
-index 1c7695d..0addb90 100644
+index 1c7695de3b1da6cff1d59508de52afb295dbcc17..0addb90ef841f0765ed1651b382e299ea8ee9184 100644
 --- a/src/universal/ListItem/ListItem.ios.tsx
 +++ b/src/universal/ListItem/ListItem.ios.tsx
 @@ -17,7 +17,9 @@ function wrapStrings(node: ReactNode): ReactNode {

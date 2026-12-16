@@ -7,6 +7,7 @@ import { toSourceEvents } from "@/lib/schedule-source";
 import {
   cancelEventReminder,
   scheduleEventReminder,
+  withReminderLock,
 } from "@/services/notifications";
 
 export interface ImportInput {
@@ -139,48 +140,57 @@ export async function runScheduleImport({
 }: ImportInput): Promise<ImportResult> {
   const mapped = toSourceEvents(parsedEvents, conventionId);
 
-  const result = await eventsRepo.upsertBySourceUid(
-    mapped,
-    conventionId,
-    sourceSnapshot,
-  );
+  // The row rewrite and the OS re-file are one step. A reconcile that read
+  // the old times would otherwise cancel the new requests as stale, or
+  // re-file reminders for panels this import just withdrew.
+  const { result, reminders } = await withReminderLock(async () => {
+    const result = await eventsRepo.upsertBySourceUid(
+      mapped,
+      conventionId,
+      sourceSnapshot,
+    );
 
-  let reminders: ReminderRearmResult = {
-    rescheduled: 0,
-    cleared: 0,
-    paused: 0,
-  };
-  try {
-    // Tombstoned events keep `reminderMinutes` — that column records what the
-    // user asked for, and they have not changed their mind. What must not
-    // survive is the OS request, or the phone would announce a panel the
-    // convention is no longer running.
-    await Promise.all(
-      [...result.removedEventIds, ...result.tombstonedEventIds].map((eventId) =>
-        cancelEventReminder(eventId),
-      ),
-    );
-    const importedUids = new Set(mapped.map((event) => event.sourceUid));
-    const allDayUids = new Set(
-      parsedEvents
-        .filter((event) => event.isAllDay)
-        .map((event) => event.sourceUid),
-    );
-    const importedEvents = (
-      await eventsRepo.getByConventionId(conventionId)
-    ).filter((event) => event.sourceUid && importedUids.has(event.sourceUid));
-    const allDayRows = importedEvents.filter(
-      (event) => event.sourceUid && allDayUids.has(event.sourceUid),
-    );
-    await Promise.all(allDayRows.map((event) => cancelEventReminder(event.id)));
-    reminders = await rearmImportedReminders(
-      importedEvents.filter((event) => !allDayRows.includes(event)),
-    );
-  } catch (error) {
-    // SQLite already committed. Every reminder keeps its saved choice, so the
-    // next launch's reconciliation re-files whatever is missing.
-    reportError(error, { scope: "schedule-import.reminders" });
-  }
+    let reminders: ReminderRearmResult = {
+      rescheduled: 0,
+      cleared: 0,
+      paused: 0,
+    };
+    try {
+      // Tombstoned events keep `reminderMinutes` — that column records what the
+      // user asked for, and they have not changed their mind. What must not
+      // survive is the OS request, or the phone would announce a panel the
+      // convention is no longer running.
+      await Promise.all(
+        [...result.removedEventIds, ...result.tombstonedEventIds].map(
+          (eventId) => cancelEventReminder(eventId),
+        ),
+      );
+      const importedUids = new Set(mapped.map((event) => event.sourceUid));
+      const allDayUids = new Set(
+        parsedEvents
+          .filter((event) => event.isAllDay)
+          .map((event) => event.sourceUid),
+      );
+      const importedEvents = (
+        await eventsRepo.getByConventionId(conventionId)
+      ).filter((event) => event.sourceUid && importedUids.has(event.sourceUid));
+      const allDayRows = importedEvents.filter(
+        (event) => event.sourceUid && allDayUids.has(event.sourceUid),
+      );
+      await Promise.all(
+        allDayRows.map((event) => cancelEventReminder(event.id)),
+      );
+      reminders = await rearmImportedReminders(
+        importedEvents.filter((event) => !allDayRows.includes(event)),
+      );
+    } catch (error) {
+      // SQLite already committed. Every reminder keeps its saved choice, so the
+      // next launch's reconciliation re-files whatever is missing.
+      reportError(error, { scope: "schedule-import.reminders" });
+    }
+
+    return { result, reminders };
+  });
 
   // A tracked event the feed dropped or tombstoned stops now, next to the
   // reminder cancel above. The feed cannot say "cancelled" here, so both count

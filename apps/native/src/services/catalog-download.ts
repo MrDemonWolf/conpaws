@@ -53,20 +53,15 @@ export async function downloadCatalogEdition(
   }
 
   try {
-    const schedule: CatalogSchedule =
-      edition.sessions.length > 0
-        ? {
-            version: 1,
-            conventionId: edition.id,
-            slug: edition.slug,
-            revision: edition.revision,
-            timezone: edition.timezone,
-            status: edition.scheduleStatus,
-            sessions: edition.sessions,
-          }
-        : await source.schedule(edition.slug, signal);
+    const schedule: CatalogSchedule = await source.schedule(
+      edition.slug,
+      signal,
+      edition.revision,
+      edition.id,
+    );
     if (signal?.aborted) throw new ScheduleFetchCancelledError();
     if (
+      schedule.conventionId !== edition.id ||
       schedule.slug !== edition.slug ||
       schedule.revision < edition.revision
     ) {
@@ -80,10 +75,16 @@ export async function downloadCatalogEdition(
       revision: schedule.revision,
       scheduleStatus: schedule.status,
       timezone: schedule.timezone,
-      sessions: schedule.sessions,
+      sessionCount: schedule.sessions.length,
+      providedBy: schedule.providedBy ?? edition.providedBy,
+      officialUrl: schedule.officialUrl ?? edition.officialUrl,
     };
-    const scheduleUrl = catalogScheduleUrl(edition.slug);
-    const { parsedEvents, sourceSnapshot } = sessionsToImport(currentEdition, {
+    const scheduleUrl = catalogScheduleUrl(
+      edition.slug,
+      edition.id,
+      schedule.revision,
+    );
+    const { parsedEvents, sourceSnapshot } = sessionsToImport(schedule, {
       scheduleUrl,
     });
     const existing = await deps.getByCatalogSlug(edition.slug);
@@ -100,6 +101,11 @@ export async function downloadCatalogEdition(
           status: draft.status,
           catalogSlug: currentEdition.slug,
           catalogRevision: currentEdition.revision,
+          providedBy:
+            currentEdition.providedBy === "organizer"
+              ? "organizer"
+              : "conpaws_staff",
+          officialUrl: currentEdition.officialUrl ?? null,
           timeZone: currentEdition.timezone,
         },
       },

@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { CATEGORY_ACCENTS } from "./category-color";
 
 const css = readFileSync(
   resolve(dirname(fileURLToPath(import.meta.url)), "../global.css"),
@@ -48,7 +49,18 @@ const dark = themeBlock(
 describe.each([
   ["light", light],
   ["dark", dark],
-])("%s theme contrast", (_, theme) => {
+] as const)("%s theme contrast", (scheme, theme) => {
+  it("keeps category captions legible on the page and on cards", () => {
+    for (const surface of ["background", "card"]) {
+      for (const accent of CATEGORY_ACCENTS[scheme]) {
+        expect(
+          contrast(accent, color(theme, surface)),
+          `${accent} on ${surface}`,
+        ).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
   // Raised from 4.5 to 7 on 2026-08-28: brand text and button fills must
   // clear AAA in both themes, not just AA. Light primary/destructive were
   // darkened (#00729c -> #005575, #dc2626 -> #991b1b) to get there.
@@ -101,6 +113,19 @@ describe.each([
       ).toBeGreaterThanOrEqual(7);
     }
   });
+});
+
+it("keeps tappable agenda rows at full contrast even after an event ends", () => {
+  const row = readFileSync(
+    resolve(
+      dirname(fileURLToPath(import.meta.url)),
+      "../components/schedule/AgendaRow.tsx",
+    ),
+    "utf8",
+  );
+  // Fading the whole row to 60% took the light-theme room and time to 2.53:1.
+  expect(row).not.toMatch(/["'\s]opacity-\d+/);
+  expect(row).toContain('<Badge variant="ended" label={statusLabel}');
 });
 
 describe("Android platform colors", () => {

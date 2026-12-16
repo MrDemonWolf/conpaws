@@ -2,6 +2,7 @@ import { requireOptionalNativeModule } from "expo";
 import { AppState } from "react-native";
 import * as conventionsRepo from "@/db/repositories/conventions";
 import * as eventsRepo from "@/db/repositories/events";
+import type { ConventionEvent } from "@/db/schema";
 import { reportError } from "@/lib/error-reporting";
 import { getDefaultReminderMinutes } from "@/lib/reminder-default-storage";
 import { isDropInEvent } from "@/lib/schedule-browse";
@@ -151,51 +152,112 @@ async function wristReminderMinutes(
   }
 }
 
+/**
+ * True when the phone edited this row after the tap.
+ *
+ * `acceptedPhoneStamp` is the row's stamp when this batch first decided to
+ * write it. `appliedStamp` is the stamp after a command in this same batch
+ * wrote. A later command must not treat that write as the phone winning.
+ */
+function phoneEditedSince(
+  command: WatchCommand,
+  event: { updatedAt: string },
+  acceptedPhoneStamp: number | undefined,
+  appliedStamp: number | undefined,
+): boolean {
+  const updatedAtMs = rowUpdatedAtMs(event.updatedAt);
+  if (!Number.isFinite(updatedAtMs)) return false;
+  if (acceptedPhoneStamp === undefined) return command.sentAtMs < updatedAtMs;
+  if (command.sentAtMs < acceptedPhoneStamp) return true;
+  if (appliedStamp !== undefined && updatedAtMs === appliedStamp) return false;
+  if (updatedAtMs === acceptedPhoneStamp) return false;
+  return command.sentAtMs < updatedAtMs;
+}
+
 async function applyOne(
   command: WatchCommand,
   nowMs: number,
   phoneUpdatedAt: Map<string, number>,
+  appliedUpdatedAt: Map<string, number>,
 ): Promise<WatchCommandOutcome> {
   if (Math.abs(nowMs - command.sentAtMs) > WATCH_COMMAND_MAX_AGE_MS)
     return "expired";
 
+  const loaded = await currentRow(command, phoneUpdatedAt, appliedUpdatedAt);
+  if (typeof loaded === "string") return loaded;
+
+  if (command.action === "save") {
+    if (loaded.isInSchedule) return "unchanged";
+    // A drop-in needs a visit time the Watch cannot choose.
+    if (isDropInEvent(loaded)) return "not-allowed";
+    // Read before the write. A star during this read is newer than the tap.
+    const reminderMinutes = await wristReminderMinutes(loaded.conventionId);
+    const fresh = await currentRow(command, phoneUpdatedAt, appliedUpdatedAt);
+    if (typeof fresh === "string") return fresh;
+    if (fresh.isInSchedule) return "unchanged";
+    if (isDropInEvent(fresh)) return "not-allowed";
+    rememberPhoneStamp(fresh, phoneUpdatedAt);
+    const wrote = await saveEventToPlan(fresh, {
+      reminderMinutes,
+      onlyIfUpdatedAt: fresh.updatedAt,
+    });
+    if (!wrote) return "superseded";
+    appliedUpdatedAt.set(fresh.id, rowUpdatedAtMs(wrote.updatedAt));
+    return "applied";
+  }
+
+  if (!loaded.isInSchedule) return "unchanged";
+  const fresh = await currentRow(command, phoneUpdatedAt, appliedUpdatedAt);
+  if (typeof fresh === "string") return fresh;
+  if (!fresh.isInSchedule) return "unchanged";
+  rememberPhoneStamp(fresh, phoneUpdatedAt);
+  const wrote = await removeEventFromPlan(fresh, {
+    onlyIfUpdatedAt: fresh.updatedAt,
+  });
+  if (!wrote) return "superseded";
+  appliedUpdatedAt.set(fresh.id, rowUpdatedAtMs(wrote.updatedAt));
+  return "applied";
+}
+
+/**
+ * The row this command may still change, or why it may not.
+ *
+ * A withdrawn panel is reported before the phone-wins check: the feed refresh
+ * that withdraws it also stamps the row, and the Watch should blame the
+ * convention. A saved panel that was withdrawn can still be removed.
+ */
+async function currentRow(
+  command: WatchCommand,
+  phoneUpdatedAt: Map<string, number>,
+  appliedUpdatedAt: Map<string, number>,
+): Promise<ConventionEvent | WatchCommandOutcome> {
   const event = await eventsRepo.getById(command.eventId);
   if (!event || event.conventionId !== command.conventionId) return "missing";
-
-  // Ahead of the phone-wins check: the feed refresh that withdraws a panel
-  // also stamps the row, and the Watch should blame the convention for that
-  // rather than a change on the phone. Either way nothing is saved. A saved
-  // panel that was withdrawn can still be removed.
   if (
     command.action === "save" &&
     !event.isInSchedule &&
     event.feedStatus !== null
   )
     return event.feedStatus;
-
-  // The phone's last change, read before this batch wrote to the row: a save
-  // and a remove queued on the Watch must not supersede each other just
-  // because applying the first one touched the row.
-  const updatedAtMs =
-    phoneUpdatedAt.get(event.id) ?? rowUpdatedAtMs(event.updatedAt);
-  if (Number.isFinite(updatedAtMs) && command.sentAtMs < updatedAtMs)
+  if (
+    phoneEditedSince(
+      command,
+      event,
+      phoneUpdatedAt.get(event.id),
+      appliedUpdatedAt.get(event.id),
+    )
+  )
     return "superseded";
+  return event;
+}
 
-  if (command.action === "save") {
-    if (event.isInSchedule) return "unchanged";
-    // A drop-in needs a visit time the Watch cannot choose.
-    if (isDropInEvent(event)) return "not-allowed";
-    phoneUpdatedAt.set(event.id, updatedAtMs);
-    await saveEventToPlan(event, {
-      reminderMinutes: await wristReminderMinutes(event.conventionId),
-    });
-    return "applied";
-  }
-
-  if (!event.isInSchedule) return "unchanged";
-  phoneUpdatedAt.set(event.id, updatedAtMs);
-  await removeEventFromPlan(event);
-  return "applied";
+function rememberPhoneStamp(
+  event: { id: string; updatedAt: string },
+  phoneUpdatedAt: Map<string, number>,
+) {
+  if (phoneUpdatedAt.has(event.id)) return;
+  const stamp = rowUpdatedAtMs(event.updatedAt);
+  if (Number.isFinite(stamp)) phoneUpdatedAt.set(event.id, stamp);
 }
 
 /** The id of a queued entry that did not parse, so it can still be dropped. */
@@ -235,12 +297,18 @@ export async function applyWatchCommands(
     .map(({ command }) => command);
 
   const phoneUpdatedAt = new Map<string, number>();
+  const appliedUpdatedAt = new Map<string, number>();
   const changed = new Set<string>();
   const outcomes: WatchCommandBatchResult["outcomes"] = [];
   for (const command of commands) {
     let outcome: WatchCommandOutcome;
     try {
-      outcome = await applyOne(command, nowMs, phoneUpdatedAt);
+      outcome = await applyOne(
+        command,
+        nowMs,
+        phoneUpdatedAt,
+        appliedUpdatedAt,
+      );
     } catch (error) {
       reportError(error, { scope: "watchCommands.apply" });
       outcome = "failed";

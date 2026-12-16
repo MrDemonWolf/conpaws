@@ -1,10 +1,17 @@
 {
   "meta": {
-    "title": "ConPaws — dein Begleiter für Furry-Conventions",
+    "title": "ConPaws | Plane deine Furry-Convention",
     "titleTemplate": "%s · ConPaws",
-    "description": "Importiere einen Convention-Zeitplan, stelle deinen eigenen zusammen, erhalte Erinnerungen — alles auch offline. iOS und Android.",
-    "descriptionShort": "Importiere einen Convention-Zeitplan, stelle deinen eigenen zusammen, erhalte Erinnerungen — alles auch offline.",
-    "ogImageAlt": "ConPaws"
+    "description": "ConPaws ist eine Offline-App für Furry-Convention-Programme auf iOS und Android. Importiere ein Programm, markiere Events mit Sternen, stelle Erinnerungen ein und trag dich in die Beta-Warteliste ein.",
+    "descriptionShort": "Plane deine Furry-Convention offline mit ConPaws. Trag dich in die Beta-Warteliste für iOS und Android ein.",
+    "ogImageAlt": "ConPaws",
+    "keywords": [
+      "Furry-Convention-App",
+      "Convention-Programm offline",
+      "Import aus Sched und .ics"
+    ],
+    "scheduleIndexDescription": "Sieh dir die im ConPaws-Katalog veröffentlichten Programme von Furry-Conventions an.",
+    "scheduleTitle": "Programm für {name}"
   },
   "nav": {
     "languageLabel": "Sprache",
@@ -19,7 +26,9 @@
     "menu": "Menü",
     "openMenu": "Navigation öffnen",
     "closeMenu": "Navigation schließen",
-    "updates": "Neuigkeiten"
+    "updates": "Neuigkeiten",
+    "how": "So funktioniert’s",
+    "schedules": "Programme"
   },
   "appearance": {
     "label": "Erscheinungsbild",
@@ -39,9 +48,8 @@
     ]
   },
   "inside": {
-    "eyebrow": "Ein Blick hinein",
-    "title": "Dein ganzes Wochenende, ein Daumen",
-    "blurb": "Illustrationen der echten Bildschirme, originalgetreu gezeichnet. Der Zeitplan, den du baust, ist der Zeitplan, den du siehst — kein Feed, kein Algorithmus, kein Ziehen zum Aktualisieren.",
+    "title": "Dein Wochenende auf einen Blick",
+    "blurb": "Sieh nach, was als Nächstes ansteht, und rufe deine gespeicherten Termine auf. Auch Erinnerungen kannst du ohne WLAN einstellen.",
     "frameSchedule": "Bau dir dein Wochenende",
     "frameEvent": "Verpasse nie ein Programm",
     "frameOffline": "WLAN optional"
@@ -90,7 +98,6 @@
     }
   },
   "lineup": {
-    "eyebrow": "Programm für heute",
     "title": "Gemacht für den Con-Alltag",
     "dayCounter": "Tag 1 von ∞",
     "tags": {
@@ -100,13 +107,13 @@
     },
     "items": [
       {
-        "title": "Jeden Zeitplan importieren",
-        "body": "Lege eine .ics-Datei ab oder füge einen Sched-Link ein. Später neu importieren, ohne deine Auswahl zu verlieren.",
+        "title": "Programm importieren",
+        "body": "Wähle eine .ics-Datei aus oder füge einen Sched-Link ein. Beim erneuten Import bleibt deine Auswahl erhalten.",
         "room": "Haupthalle"
       },
       {
         "title": "Clevere Erinnerungen",
-        "body": "Ein Stups vor den Programmpunkten, die du wählst. Sonst nichts, niemals.",
+        "body": "Wähle aus, an welche Termine du erinnert werden möchtest und wie lange vorher.",
         "room": "Panelraum 2"
       },
       {
@@ -116,7 +123,7 @@
       },
       {
         "title": "Funktioniert offline",
-        "body": "Alles liegt auf deinem Handy. Dass das Con-WLAN zur Stoßzeit zusammenbricht, ist jetzt das Problem von jemand anderem.",
+        "body": "Dein Programm ist auf dem Handy gespeichert. So findest du Raum und Uhrzeit auch ohne WLAN.",
         "room": "Überall"
       }
     ]
@@ -131,7 +138,6 @@
     ]
   },
   "steps": {
-    "eyebrow": "So funktioniert's",
     "title": "Drei Schritte, keine Einrichtung",
     "items": [
       {
@@ -144,29 +150,28 @@
       },
       {
         "title": "Wochenende zusammenstellen",
-        "body": "Markiere, was du willst. Wir stupsen dich rechtzeitig an."
+        "body": "Markiere deine Favoriten mit einem Stern und stelle Erinnerungen ein."
       }
     ]
   },
   "faq": {
-    "eyebrow": "Con-Orga-Schalter",
-    "title": "Fragen, beantwortet",
+    "title": "Fragen und Antworten",
     "items": [
       {
         "q": "Ist es kostenlos?",
-        "a": "Ja. Zeitplan, Importe, Erinnerungen und der Offline-Modus sind kostenlos. Ein ConPaws+-Upgrade mit Extras ist später geplant — nichts, was du hier siehst, wandert dahinter."
+        "a": "Ja. Programm, Import, Erinnerungen und Offline-Zugriff bleiben kostenlos. Für später planen wir zusätzliche Funktionen mit ConPaws+."
       },
       {
         "q": "Brauche ich ein Konto?",
-        "a": "Nein. ConPaws funktioniert vollständig ohne. Dein Zeitplan liegt auf deinem Handy, nicht auf unseren Servern."
+        "a": "Nein. Du kannst ConPaws ohne Konto nutzen. Dein persönliches Programm bleibt auf deinem Handy."
       },
       {
         "q": "Was, wenn das Con-WLAN ausfällt?",
-        "a": "Gar nichts. ConPaws ist offline-first: Jede Funktion läuft weiter, auch ohne einen einzigen Balken im Dealers' Den im Keller."
+        "a": "Dein gespeichertes Programm, deine Favoriten und Erinnerungen funktionieren auch offline. Für einen Download oder eine Aktualisierung per Link brauchst du eine Internetverbindung."
       },
       {
         "q": "Mit welchen Conventions funktioniert es?",
-        "a": "Mit allen, die einen `.ics`-Kalender oder eine [Sched](https://sched.com)-Seite veröffentlichen — das deckt die meisten Furry-Cons ab. Für die anderen kannst du einen Zeitplan von Hand anlegen."
+        "a": "Suche deine Con im ConPaws-Katalog. Du kannst auch einen Kalender im Format `.ics` importieren, einen [Sched](https://sched.com)-Link verwenden oder dein Programm selbst erstellen."
       },
       {
         "id": "launch-timing",
@@ -180,9 +185,8 @@
     ]
   },
   "cta": {
-    "eyebrow": "Anmeldeschlange",
     "title": "Dein Badge liegt am Empfang bereit",
-    "body": "Trag dich in die Warteliste ein und du bekommst genau eine E-Mail, wenn die Beta öffnet — sonst nichts, niemals.",
+    "body": "Trag dich in die Warteliste ein und bestätige deine E-Mail-Adresse. Zum Start der Beta bekommst du eine einzige E-Mail mit deiner Einladung.",
     "button": "Anstellen →"
   },
   "footer": {
@@ -194,27 +198,33 @@
     "designSystem": "Designsystem"
   },
   "waitlist": {
+    "storePreview": "Vorschau",
     "badgeOpen": "Beta-Warteliste offen",
     "badgeSoon": "Beta-Warteliste bald verfügbar",
     "title": "Dein Con-Zeitplan, sortiert.",
     "titleAccent": "Con-Zeitplan",
-    "body": "Importiere einen Convention-Zeitplan, stelle deinen eigenen zusammen, erhalte Erinnerungen — alles auch offline, denn das Con-WLAN ist es nie.",
+    "body": "Importiere das Programm aus Sched oder einer .ics-Datei und markiere deine Favoriten. Dein Plan und deine Erinnerungen funktionieren auch offline.",
     "nameLabel": "Dein Name oder deine Fursona",
     "emailLabel": "E-Mail",
     "namePlaceholder": "Luna Starfall",
     "emailPlaceholder": "du@beispiel.de",
-    "honeypotLabel": "Firma",
     "submit": "Für die Beta registrieren →",
     "submitting": "Wird registriert…",
     "submitClosed": "Anmeldung öffnet bald",
-    "successToast": "Schau in dein Postfach, um deinen Platz zu bestätigen.",
     "errorGeneric": "Etwas ist schiefgelaufen.",
+    "errorEmail": "Gib eine gültige E-Mail-Adresse ein.",
+    "errorName": "Prüfe den Namen auf deinem Badge und versuche es erneut.",
+    "errorLimit": "Zu viele Versuche. Versuche es in einer Stunde erneut.",
+    "errorVerification": "Wir konnten deine Anmeldung nicht bestätigen. Versuche es erneut.",
+    "errorUnavailable": "Die Anmeldung ist vorübergehend nicht möglich. Versuche es in ein paar Minuten erneut.",
+    "errorSize": "Deine Eingabe ist zu lang. Kürze sie und versuche es erneut.",
     "errorRetry": "Etwas ist schiefgelaufen. Nochmal versuchen?",
-    "doneTitle": "Du stehst auf der Liste.",
-    "doneBody": "Wir haben dir einen Bestätigungslink geschickt. Klick ihn an und dein Platz ist sicher — wir schreiben dir erst wieder, wenn es etwas zu öffnen gibt.",
+    "doneTitle": "Schau in dein Postfach.",
+    "doneBody": "Ein Bestätigungslink kommt an, wenn diese Adresse neu auf der Liste ist. Wenn nichts ankommt, ist sie vielleicht schon angemeldet oder abgemeldet.",
     "closedNotice": "Wir stellen gerade die sichere Anmeldung und die E-Mail-Bestätigung fertig. Es werden noch keine Adressen angenommen.",
     "privacyLink": "Datenschutz",
-    "consentSummary": "Wir informieren dich per E-Mail über den Start von ConPaws. Du kannst dich jederzeit abmelden."
+    "consentSummary": "Wir informieren dich per E-Mail über den Start von ConPaws. Du kannst dich jederzeit abmelden.",
+    "badgeHint": "Dein Badge füllt sich beim Tippen"
   },
   "confirmed": {
     "title": "Du stehst auf der Liste",
@@ -225,7 +235,7 @@
         "body": "Dein Platz ist reserviert. Wir schreiben dir erst wieder, wenn die Beta wirklich offen ist."
       },
       {
-        "title": "Eine E-Mail, dann eine Einladung",
+        "title": "Eine E-Mail mit deiner Einladung",
         "body": "Wenn TestFlight und der Play-Test starten, bekommst du den Link — iOS und Android gemeinsam."
       },
       {
@@ -258,12 +268,14 @@
     ]
   },
   "hero": {
-    "eyebrow": "Dein Begleiter für Furry-Conventions",
+    "sample": "Beispielprogramm",
+    "hint": "Tippe auf einen Stern",
     "title": "Dein Con-Programm.",
     "titleAccent": "Auch offline bereit.",
-    "body": "Finde deine Convention oder importiere ihr Programm. Markiere deine Favoriten mit einem Stern, lass Zeit zum Entdecken und behalte deinen Plan auch dann, wenn das Con-WLAN ausfällt.",
-    "secondary": "Wirf einen Blick hinein",
-    "platforms": "In Entwicklung · iOS und Android"
+    "body": "Markiere Panels und Fursuit-Treffen mit einem Stern. So findest du den nächsten Raum auch ohne WLAN.",
+    "secondary": "App ansehen",
+    "platforms": "In Entwicklung · iOS und Android",
+    "now": "Jetzt"
   },
   "showcase": {
     "label": "App-Vorschau",
@@ -274,5 +286,116 @@
     "planDescription": "Behalte deine ausgewählten Programmpunkte unter Mein Plan im Blick.",
     "remindersTitle": "Erinnerungen",
     "remindersDescription": "Wähle eine Standarderinnerung oder lege sie für jede Veranstaltung einzeln fest."
+  },
+  "improving": {
+    "title": "Es wird weiter besser",
+    "body": "Die Beta wird noch gebaut. Was wirklich draußen ist, steht auf der Seite mit den Neuigkeiten. Die Wartelisten-Mail ist die Mail, die den Test öffnet.",
+    "link": "Neuigkeiten lesen"
+  },
+  "roles": {
+    "title": "Vier Aufgaben, ein Programm",
+    "blurb": "Besucher tragen das Wochenende auf dem Handy. Con-Teams, Veröffentlichung und ConPaws-Staff legen fest, was der öffentliche Stand sagt.",
+    "hubTitle": "Wie ConPaws funktioniert",
+    "hubBody": "Wähl die Aufgabe, die du hast. Die App teilt sich keinen Login mit der Katalog-Konsole, weil ein Besucher kein Konto braucht.",
+    "back": "Alle Rollen",
+    "related": "Die anderen Aufgaben",
+    "waitlistCta": "Auf die Warteliste",
+    "items": [
+      {
+        "title": "Besucher",
+        "summary": "Markiere das Wochenende, und behalte es, wenn das WLAN ausfällt.",
+        "lede": "ConPaws ist das Programm in der Tasche. Importiere eine Convention oder öffne eine veröffentlichte, markiere Events und stell Erinnerungen ein. Ohne Konto.",
+        "steps": [
+          {
+            "title": "Zur Beta",
+            "body": "Kostenlos auf iOS und Android, sobald der Test öffnet. Die App ist noch nicht in den Stores. Die Warteliste schickt eine Mail, wenn deine Einladung fertig ist."
+          },
+          {
+            "title": "Convention laden",
+            "body": "Importiere einen Sched-Link oder eine .ics-Datei, lade eine veröffentlichte Katalog-Convention oder leg selbst ein Programm an."
+          },
+          {
+            "title": "Den Plan behalten",
+            "body": "Markiere Events und wähl, wie früh die Erinnerung kommt. Ein neuer Import löscht deine Markierungen nicht. Der gespeicherte Plan geht offline. Eine Verbindung brauchst du nur zum Laden oder Aktualisieren."
+          }
+        ],
+        "limit": "Home-Bildschirm, Sperrbildschirm und Apple Watch lesen denselben gespeicherten Plan. Karten, ein Dealers Den und ConPaws+ gibt es noch nicht. Du brauchst ConPaws nicht, um dabei zu sein. Es verkauft keine Tickets und ersetzt weder die eigene Seite der Convention noch das Conbook."
+      },
+      {
+        "title": "Con-Teams",
+        "summary": "Euer Team pflegt eure Convention. Ihr seid kein ConPaws-Staff.",
+        "lede": "ConPaws-Staff legen eine Organisation an, hängen eure Convention an und laden eure Leitung ein. Die Leitung lädt den Rest des Teams ein. Diese Leute sehen nur eure Organisation.",
+        "steps": [
+          {
+            "title": "Eingeladen werden",
+            "body": "Es gibt keine öffentliche Anmeldung. Eure Leitung bekommt eine Einladung und lädt dann die Owner und Editoren im Team ein."
+          },
+          {
+            "title": "Eure Convention bearbeiten",
+            "body": "Organisations-Owner und -Editoren ändern den Eintrag und das Programm der Conventions, die bei ihnen hängen."
+          },
+          {
+            "title": "In der eigenen Organisation bleiben",
+            "body": "Ihr seht keine anderen Organisationen, keine Plattform-Rollen und keine fremden Conventions."
+          }
+        ],
+        "limit": "Slugs sind im ganzen Katalog eindeutig, darum kann ein Con-Team einen Slug nicht ändern. Das macht ConPaws-Staff."
+      },
+      {
+        "title": "Veröffentlichung",
+        "summary": "Besucher sehen den letzten veröffentlichten Stand, nicht den Entwurf auf dem Bildschirm.",
+        "lede": "App und Website lesen nur veröffentlichte Stände. Ein Entwurf bleibt in der Konsole, bis jemand mit Zugang zu dieser Convention veröffentlicht.",
+        "steps": [
+          {
+            "title": "Privat bearbeiten",
+            "body": "Events, Zeiten, Räume und der Eintrag können sich ändern, ohne dass jemand außen das sieht."
+          },
+          {
+            "title": "Einen Stand veröffentlichen",
+            "body": "Veröffentlichen schreibt eine öffentliche Kopie, die sich danach nicht mehr ändert."
+          },
+          {
+            "title": "Erneut veröffentlichen",
+            "body": "Die App behält den vorigen öffentlichen Stand, bis ein neuerer da ist. Eine fehlgeschlagene Veröffentlichung zeigt den Entwurf nicht."
+          }
+        ],
+        "limit": "Die öffentliche Zeile, „Von ConPaws-Mitarbeitenden bereitgestellt“ oder „Vom Veranstalter der Con eingetragen“, wechselt bei der nächsten Veröffentlichung, nicht solange ein Entwurf offen ist."
+      },
+      {
+        "title": "Katalog-Admins",
+        "summary": "Plattform-Owner und -Editoren führen den Katalog. Außenstehende Hosts werden hier kein Staff.",
+        "lede": "Staff legen Organisationen an, hängen eine Convention an und laden deren Leitung ein. Ein Plattform-Member hat keine Rechte über den ganzen Katalog.",
+        "steps": [
+          {
+            "title": "Über den Katalog arbeiten",
+            "body": "Owner und Editoren können das. Ein Member-Konto nicht."
+          },
+          {
+            "title": "Eine Convention übergeben",
+            "body": "Leg die Organisation an, häng die Convention an und lad die Leitung als Organisations-Owner ein. Sie laden ihre eigenen Editoren ein."
+          },
+          {
+            "title": "Hosts nicht zu Staff machen",
+            "body": "Ein externes Orga-Team tritt als Organisations-Owner oder -Editor bei, nicht als Plattform-Owner oder -Editor."
+          }
+        ],
+        "limit": "Diese Seite erklärt die Aufgabe. Sie ist kein Zugang. Einladungen, Codes und die Konsolen-Adresse stehen hier nicht."
+      }
+    ]
+  },
+  "catalog": {
+    "indexTitle": "Veröffentlichte Programme",
+    "indexBody": "Das sind die schon veröffentlichten Conventions. Sterne und Erinnerungen bleiben in der App.",
+    "empty": "Noch ist nichts veröffentlicht.",
+    "unavailable": "Das Programm konnte nicht geladen werden. Versuch es in einer Minute noch einmal.",
+    "openApp": "In der App öffnen",
+    "onThisPage": "Diese Seite ist das Programm. Wenn die App installiert ist, öffnet der Knopf dieselbe Convention dort.",
+    "timesNote": "Die Zeiten sind in der Ortszeit der Convention.",
+    "cancelled": "Abgesagt",
+    "noSessions": "Der Eintrag ist öffentlich. Das Programm ist noch nicht da.",
+    "providedStaff": "Von ConPaws-Mitarbeitenden bereitgestellt",
+    "providedOrganizer": "Vom Veranstalter der Con eingetragen",
+    "back": "Alle Programme",
+    "officialSite": "Offizielle Seite"
   }
 }

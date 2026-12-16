@@ -1,3 +1,10 @@
+Scope: this MIT notice covers only the code in this module that is copied or
+adapted from Expo, such as the copy of expo-widgets' Live Activity attributes
+type in ios/ConPawsTrackedEventStop.swift. Everything else in this directory is
+part of ConPaws and is licensed under the Business Source License 1.1 in the
+repository root LICENSE. The Material Symbols drawables keep their own licence
+in android/MATERIAL_SYMBOLS_LICENSE.
+
 The MIT License (MIT)
 
 Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)

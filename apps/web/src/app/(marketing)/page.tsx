@@ -4,7 +4,7 @@ import { Landing } from "@/components/landing";
 import { LAUNCH, launchForPreview } from "@/content/launch";
 import { getMessages } from "@/i18n";
 import { DEFAULT_LOCALE } from "@/i18n/config";
-import { languageAlternates } from "@/i18n/routing";
+import { homePageMetadata } from "@/lib/root-metadata";
 
 /**
  * The English landing page, served at `/`.
@@ -17,19 +17,7 @@ import { languageAlternates } from "@/i18n/routing";
  * Both routes render the same `<Landing>`; only the catalog differs.
  */
 
-const messages = getMessages(DEFAULT_LOCALE);
-
-const homeMetadata: Metadata = {
-  // `absolute` because the catalog title already ends in the brand. The root
-  // layout's `%s · ConPaws` template would otherwise render
-  // "ConPaws — your furry convention companion · ConPaws".
-  title: { absolute: messages.meta.title },
-  description: messages.meta.description,
-  alternates: {
-    canonical: "/",
-    languages: languageAlternates(),
-  },
-};
+const homeMetadata = homePageMetadata(DEFAULT_LOCALE);
 
 export async function generateMetadata({
   searchParams,

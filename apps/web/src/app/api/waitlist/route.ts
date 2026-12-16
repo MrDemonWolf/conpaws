@@ -8,6 +8,12 @@ import { type WaitlistInsert, waitlist } from "../../../db/schema";
 import { readBodyWithLimit } from "../../../lib/body-limit";
 import { CONSENT_COPY } from "../../../lib/consent";
 import { readListmonkConfig } from "../../../lib/listmonk";
+import {
+  BADGE_NAME_MAX_LENGTH,
+  EMAIL_MAX_LENGTH,
+  signupValidation,
+} from "../../../lib/signup-feedback";
+import { MIN_ELAPSED_MS } from "../../../lib/signup-timing";
 import { verifyTurnstile } from "../../../lib/turnstile";
 import {
   claimRow,
@@ -16,6 +22,7 @@ import {
   MAX_SYNC_ATTEMPTS,
   resendAllowed,
   SIGNUP_WINDOW_MS,
+  signupAllowedFromIp,
   syncRow,
 } from "../../../lib/waitlist";
 
@@ -39,10 +46,10 @@ const Body = z.object({
   // Normalised before validation: a trailing space or a capitalised domain is a
   // typo, not a malformed address, and lowercasing here is what makes the
   // unique index on `email` actually mean one address per person.
-  email: z.string().trim().toLowerCase().pipe(z.email().max(254)),
+  email: z.string().trim().toLowerCase().pipe(z.email().max(EMAIL_MAX_LENGTH)),
   name: z
     .string()
-    .max(60)
+    .max(BADGE_NAME_MAX_LENGTH)
     .refine((value) => !/\p{Cc}/u.test(value))
     .trim()
     .regex(/^[\p{L}\p{M}\p{N} '’-]*$/u)
@@ -51,13 +58,18 @@ const Body = z.object({
   favoriteSeason: z.string().max(200).optional().default(""),
   elapsedMs: z.number().int().nonnegative().optional().default(0),
   turnstileToken: z.string().max(2048).optional().default(""),
-  utmSource: z.string().max(120).optional(),
-  utmMedium: z.string().max(120).optional(),
-  utmCampaign: z.string().max(120).optional(),
+  utmSource: cappedText(120),
+  utmMedium: cappedText(120),
+  utmCampaign: cappedText(120),
 });
 
-/** Humans take longer than this to read two fields and type an email. */
-const MIN_ELAPSED_MS = 2000;
+/** Campaign tags are analytics. A long one must not fail the signup. */
+function cappedText(max: number) {
+  return z.preprocess(
+    (value) => (typeof value === "string" ? value.slice(0, max) : value),
+    z.string().max(max).optional(),
+  );
+}
 
 async function admitWaitlistRow(
   d1: CloudflareEnv["DB"],
@@ -72,7 +84,6 @@ async function admitWaitlistRow(
       )
       SELECT ?, ?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
       WHERE EXISTS (SELECT 1 FROM waitlist WHERE email = ?)
-         OR ? IS NULL
          OR (SELECT COUNT(*) FROM waitlist WHERE ip_bucket = ? AND created_at >= ?) < ?
       ON CONFLICT(email) DO UPDATE SET email = excluded.email
       RETURNING id`,
@@ -94,7 +105,6 @@ async function admitWaitlistRow(
       row.syncAttempts,
       row.syncAttemptedAt?.getTime() ?? null,
       row.email,
-      row.ipBucket,
       row.ipBucket,
       Date.now() - SIGNUP_WINDOW_MS,
       MAX_SIGNUPS_PER_IP,
@@ -153,9 +163,7 @@ export async function POST(request: Request) {
       error.issues.some((issue) => issue.path[0] === "name");
     return Response.json(
       {
-        error: nameFailed
-          ? "Names can use letters, numbers, spaces, apostrophes and hyphens."
-          : "That email doesn't look right.",
+        error: nameFailed ? signupValidation.name : signupValidation.email,
       },
       { status: 400 },
     );
@@ -214,8 +222,25 @@ export async function POST(request: Request) {
 
   if (!(await verifyTurnstile(turnstileSecret, parsed.turnstileToken, ip))) {
     return Response.json(
-      { error: "We couldn't verify that you're human. Please try again." },
+      { error: signupValidation.verification },
       { status: 400 },
+    );
+  }
+
+  // Count this connection before looking up the address. A full bucket must
+  // answer 429 for a known email and a new one alike, or the status itself
+  // says whether that address is already on the list.
+  const bucket = ipBucket(ip);
+  const recent = await env.DB.prepare(
+    `SELECT COUNT(*) AS count FROM waitlist
+     WHERE ip_bucket = ?1 AND created_at >= ?2`,
+  )
+    .bind(bucket, Date.now() - SIGNUP_WINDOW_MS)
+    .all<{ count: number }>();
+  if (!signupAllowedFromIp(Number(recent.results[0]?.count ?? 0))) {
+    return Response.json(
+      { error: "Too many signups from this connection. Try again later." },
+      { status: 429, headers: { "Retry-After": "3600" } },
     );
   }
 
@@ -232,6 +257,7 @@ export async function POST(request: Request) {
       syncedAt: waitlist.syncedAt,
       syncAttempts: waitlist.syncAttempts,
       syncAttemptedAt: waitlist.syncAttemptedAt,
+      syncError: waitlist.syncError,
     })
     .from(waitlist)
     .where(eq(waitlist.email, email))

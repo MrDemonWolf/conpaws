@@ -9,6 +9,7 @@ const { repo, notifications } = vi.hoisted(() => ({
   notifications: {
     scheduleEventReminder: vi.fn(),
     cancelEventReminder: vi.fn(),
+    withReminderLock: (work: () => Promise<unknown>) => work(),
   },
 }));
 

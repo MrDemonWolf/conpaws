@@ -44,6 +44,10 @@ derived from `messages.faq.items` through the same `parseInline` the accordion
 renders with — never retype the answers, or the markup Google sees stops
 matching the visible text.
 
+## Local waitlist checks
+
+Use the limits in `src/lib/signup-feedback.ts` for the form and route. Reject oversized email addresses without truncating a pasted domain. Show localized feedback after validation and clear it on edit. Keep the preview closed to signups. Run `scripts/overflow.ts` for browser constraints and `scripts/e2e.ts` for route responses against the local Worker.
+
 ## Waitlist and email invariants
 
 - **Waitlist: the path is LIVE and taking real signups.** Flow: renamed honeypot + timing gate → Turnstile siteverify → D1 insert → listmonk double opt-in in `ctx.waitUntil`; PII-free rejection counters are logged. The server-bound `WAITLIST_ACCEPTING_SIGNUPS` kill switch is a repo variable bound by Alchemy; `false` makes POST return `503 {error:"closed"}`, and the client follows the same build value. D1 is the source of truth and the row **is** the consent record; listmonk owns confirmation tokens, so there is deliberately no `confirm_token` column. The hourly reconciler syncs listmonk status through list queries, anonymises unsubscribed rows, purges unconfirmed D1 rows after 30 days, and never replays erased rows. Listmonk subscriber deletion is not performed; the required permission decision is pending. Because signups are live, `/privacy` has to keep describing what is actually collected.
@@ -54,3 +58,13 @@ matching the visible text.
 - **Badge count:** the landing-page badge number is the real confirmed signup count, served by `GET /api/waitlist/count` (public, edge-cached 5 min) and read client-side by `badge-card.tsx`. **listmonk supplies the count.** The hourly reconciler copies confirmation status to D1. The badge queries listmonk directly so it can reflect confirmations between reconciliation runs. The route answers `{ count: null }`, never `{ count: 0 }`, whenever the number cannot be established; the badge falls back to `0001` on null. Zero is a claim ("nobody signed up") and an outage must not make it. Read `subscriber_statuses.confirmed` from `/api/lists/{id}`, never `subscriber_count` — the latter sums every status, so it counts unconfirmed and deleted rows too (observed at 12 for a list of 6).
 
   **The badge depends on a listmonk setting, and silently freezes without it.** Both of those fields come from the `mat_list_subscriber_stats` **materialized view** — listmonk's `query-lists` reads it unconditionally, with no live-vs-cached branch. The only thing that ever refreshes it is the cron in `cmd/init.go`, which is registered *only* when **`app.cache_slow_queries` is true**. The setting's name is backwards from what it does: turning "Cache slow database queries" **off** does not make the count live, it stops the refresher and freezes the view forever. It is **on**, with `app.cache_slow_queries_interval` set to `*/5 * * * *` (Settings → Performance). If the badge ever stops moving while the admin UI shows more confirmed subscribers, that toggle is the first thing to check — the admin subscriber list reads live tables, which is why the two disagree. Diagnosed 2026-08-28 after a confirmed signup left the count stuck at 6.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

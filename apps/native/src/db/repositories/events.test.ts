@@ -13,17 +13,18 @@ import {
   type SourceOccurrenceIdentity,
   type SourceSnapshot,
   setScheduleMembership,
+  update,
   upsertBySourceUid,
 } from "./events";
 
 const { mockDb } = vi.hoisted(() => ({
-  mockDb: { transaction: vi.fn(), select: vi.fn() },
+  mockDb: { transaction: vi.fn(), select: vi.fn(), update: vi.fn() },
 }));
 
 vi.mock("../index", () => ({ db: mockDb }));
 
 /**
- * A migrated in-memory store behind a read-only Drizzle proxy, for reads whose
+ * A migrated in-memory store behind a Drizzle proxy, for reads whose
  * filter is the thing under test: the real query runs against the real schema.
  */
 function migratedStore() {
@@ -998,7 +999,7 @@ describe("upsertBySourceUid transaction", () => {
     expect(recorder.updates[0]).toMatchObject({
       title: "Back again",
       feedStatus: null,
-      updatedAt: expect.any(String),
+      updatedAt: expect.anything(),
     });
   });
 
@@ -1119,6 +1120,55 @@ describe("upsertBySourceUid transaction", () => {
     expect(result.removedEventIds).toEqual(["gone"]);
     expect(recorder.deletes()).toBe(1);
   });
+});
+
+it("returns the written timestamp and leaves a newer phone edit intact", async () => {
+  const { database, store } = migratedStore();
+  try {
+    database.exec(`
+      INSERT INTO conventions (id, name, start_date, end_date)
+      VALUES ('con', 'Sample', '2026-12-01', '2026-12-03');
+      INSERT INTO convention_events (id, convention_id, title, start_time, updated_at)
+      VALUES ('panel', 'con', 'Panel', '2026-12-01T15:00:00Z', '2026-01-01');
+    `);
+    mockDb.update.mockImplementation(store.update.bind(store));
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-01T14:00:00.000Z"));
+    const phone = await update("panel", { reminderMinutes: 5 }, "2026-01-01");
+    expect(phone?.updatedAt).toBeTruthy();
+    expect(
+      await update("panel", { reminderMinutes: null }, "2026-01-01"),
+    ).toBeNull();
+    expect(
+      database
+        .prepare(
+          "SELECT updated_at, reminder_minutes FROM convention_events WHERE id = 'panel'",
+        )
+        .get(),
+    ).toEqual({
+      updated_at: phone?.updatedAt,
+      reminder_minutes: 5,
+    });
+    const sameMillisecond = await update(
+      "panel",
+      { reminderMinutes: 15 },
+      phone?.updatedAt,
+    );
+    expect(sameMillisecond?.updatedAt).toBe("2026-12-01T14:00:00.001Z");
+    vi.setSystemTime(new Date("2026-11-30T14:00:00Z"));
+    const afterClockRollback = await update("panel", { reminderMinutes: 30 });
+    expect(afterClockRollback?.updatedAt).toBe("2026-12-01T14:00:00.002Z");
+    expect(
+      await update(
+        "panel",
+        { reminderMinutes: null },
+        sameMillisecond?.updatedAt,
+      ),
+    ).toBeNull();
+  } finally {
+    vi.useRealTimers();
+    database.close();
+  }
 });
 
 describe("getAllInSchedule", () => {

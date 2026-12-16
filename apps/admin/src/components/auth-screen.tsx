@@ -24,7 +24,7 @@ export function AuthScreen({
           {title}
         </h1>
         {description ? (
-          <p className="mt-3 text-center text-sm leading-6 text-slate-600">
+          <p className="mt-3 text-center text-sm leading-relaxed text-slate-600">
             {description}
           </p>
         ) : null}

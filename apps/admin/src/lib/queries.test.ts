@@ -11,6 +11,9 @@ import { getDashboardData, getRecentActivity } from "./queries";
 
 vi.mock("./db", () => ({ getCatalogDb: vi.fn() }));
 
+const OWNER = { kind: "platform", role: "owner" } as const;
+const EDITOR = { kind: "platform", role: "editor" } as const;
+
 describe("activity visibility", () => {
   let catalog: TestCatalog;
   beforeEach(() => {
@@ -41,8 +44,8 @@ describe("activity visibility", () => {
   afterEach(() => catalog.sqlite.close());
 
   it("returns only catalog edits to editors on both screens and preserves the actor", async () => {
-    const activity = await getRecentActivity("editor");
-    const { recent } = await getDashboardData("editor");
+    const activity = await getRecentActivity(EDITOR);
+    const { recent } = await getDashboardData(EDITOR);
     for (const entries of [activity, recent]) {
       expect(entries.map((row) => row.action)).toEqual([
         "schedule_event.created",
@@ -56,8 +59,8 @@ describe("activity visibility", () => {
   });
 
   it("keeps all activity for owners and omits only sign-ins from their overview", async () => {
-    const activity = await getRecentActivity("owner");
-    const { recent } = await getDashboardData("owner");
+    const activity = await getRecentActivity(OWNER);
+    const { recent } = await getDashboardData(OWNER);
     expect(activity.map((row) => row.action)).toEqual([
       "other.change",
       "admin.role-updated",
@@ -136,7 +139,7 @@ it("lists five ongoing or future published conventions using each local end date
         ),
       ]);
     const { upcoming, published } = await getDashboardData(
-      "editor",
+      EDITOR,
       new Date("2026-11-29T05:00:00Z"),
     );
     expect(published).toBe(13);

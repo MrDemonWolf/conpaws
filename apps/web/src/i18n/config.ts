@@ -12,13 +12,9 @@
  *   - `nb` is Bokmål specifically. The macrolanguage `no` is ambiguous between
  *     Bokmål and Nynorsk and search engines treat it inconsistently.
  *
- * There is no i18n library here on purpose. The site is a landing page with a
- * flat string catalog, no plurals, no date or number formatting, and no
- * runtime locale negotiation. `next-intl` would add a middleware layer, and
- * middleware is the part most likely to behave differently under the OpenNext
- * Cloudflare adapter with Next pinned at 16.2.12. If this site ever grows
- * plurals or formatted dates, revisit — that is when a library starts paying
- * for itself.
+ * Routes select a static message catalog. LocaleDetect uses saved or browser
+ * preferences on the home page, and the landing hero formats sample times
+ * with Intl.DateTimeFormat on the server.
  */
 
 export const DEFAULT_LOCALE = "en" as const;

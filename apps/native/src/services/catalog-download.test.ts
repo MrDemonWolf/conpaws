@@ -32,7 +32,7 @@ vi.mock("@/lib/sched-extractor", () => ({
 }));
 vi.mock("@/lib/error-reporting", () => ({ reportError: vi.fn() }));
 
-const edition: CatalogEdition = {
+const edition: CatalogEdition & { sessions: CatalogSchedule["sessions"] } = {
   id: "edition-1",
   slug: "sample-con",
   name: "Sample Con",
@@ -47,6 +47,7 @@ const edition: CatalogEdition = {
   availability: "unknown",
   scheduleStatus: "complete",
   revision: 2,
+  sessionCount: 1,
   sessions: [
     {
       id: "panel-1",
@@ -123,12 +124,35 @@ beforeEach(() => {
 });
 
 describe("downloadCatalogEdition", () => {
+  it("stores the schedule provider and official URL for offline display", async () => {
+    const { deps, calls } = harness();
+    const source = {
+      kind: "fixture" as const,
+      list: async () => [edition],
+      schedule: async () => ({
+        ...schedule,
+        providedBy: "organizer" as const,
+        officialUrl: "https://organizer.example/",
+      }),
+    };
+    await downloadCatalogEdition({ edition, source }, deps);
+    expect(calls.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        providedBy: "organizer",
+        officialUrl: "https://organizer.example/",
+      }),
+    );
+  });
+
   it("keeps catalog dates when a newer partial schedule only covers one day", async () => {
     const { deps, calls, conventions } = harness();
     const source = {
       kind: "fixture" as const,
       list: async () => [edition],
-      schedule: vi.fn(async () => schedule),
+      schedule: vi
+        .fn()
+        .mockResolvedValueOnce(schedule)
+        .mockResolvedValueOnce({ ...schedule, revision: 3, status: "partial" }),
     };
 
     const first = await downloadCatalogEdition({ edition, source }, deps);
@@ -164,12 +188,35 @@ describe("downloadCatalogEdition", () => {
       expect.objectContaining({
         catalogSlug: edition.slug,
         catalogRevision: 3,
+        providedBy: "conpaws_staff",
+        officialUrl: null,
         startDate: edition.startsOn,
         endDate: edition.endsOn,
       }),
     );
     expect(setScheduleAllCategories).toHaveBeenCalledWith("local-1", true);
-    expect(source.schedule).not.toHaveBeenCalled();
+    expect(source.schedule).toHaveBeenCalledTimes(2);
+    expect(source.schedule).toHaveBeenNthCalledWith(
+      1,
+      edition.slug,
+      undefined,
+      edition.revision,
+      edition.id,
+    );
+  });
+
+  it("rejects a schedule from a different convention", async () => {
+    const { deps, calls } = harness();
+    const source = {
+      kind: "http" as const,
+      list: async () => [edition],
+      schedule: async () => ({ ...schedule, conventionId: "different" }),
+    };
+    expect(await downloadCatalogEdition({ edition, source }, deps)).toEqual({
+      ok: false,
+      reason: "unavailable",
+    });
+    expect(calls.importEvents).not.toHaveBeenCalled();
   });
 
   it("publishes the widget snapshot after a first download", async () => {
@@ -213,7 +260,7 @@ describe("downloadCatalogEdition", () => {
       },
     };
     const result = await downloadCatalogEdition(
-      { edition: { ...edition, sessions: [] }, source },
+      { edition: { ...edition, sessionCount: 0 }, source },
       deps,
     );
     expect(result).toEqual({ ok: false, reason });
@@ -223,7 +270,11 @@ describe("downloadCatalogEdition", () => {
     const { deps, calls } = harness();
     const notReleased = await downloadCatalogEdition(
       {
-        edition: { ...edition, scheduleStatus: "not-released", sessions: [] },
+        edition: {
+          ...edition,
+          scheduleStatus: "not-released",
+          sessionCount: 0,
+        },
         source: {
           kind: "fixture",
           list: async () => [],

@@ -8,9 +8,8 @@
  * always also written out, and the cluster edge that marks an overlap stays
  * the primary colour, so nothing is said by hue alone.
  *
- * Every accent clears 3:1 against both the page and card backgrounds of its
- * scheme (asserted by category-color.test.ts), which is WCAG's floor for a
- * non-text mark.
+ * Detail and comparison sheets also use the accents for small captions.
+ * theme-contrast.test.ts checks 4.5:1 against the page and the card.
  */
 
 export type ColorScheme = "light" | "dark";
@@ -19,11 +18,11 @@ export const CATEGORY_ACCENTS: Record<ColorScheme, readonly string[]> = {
   light: [
     "#7b55c0",
     "#2b7a75",
-    "#a3642a",
+    "#9b5f28",
     "#4766ad",
-    "#b0566a",
+    "#a75265",
     "#8f5a85",
-    "#5c7a27",
+    "#597626",
     "#b2512c",
   ],
   dark: [

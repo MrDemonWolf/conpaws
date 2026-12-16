@@ -5,20 +5,23 @@ import { redirect } from "next/navigation";
 import { inviteEmail, sendAdminEmail } from "../../lib/admin-email";
 import { adminEmailAddress } from "../../lib/admin-email-address";
 import { auditStatement } from "../../lib/audit";
-import { requireAdmin } from "../../lib/auth";
+import { requireAdmin, requireConventionAccess } from "../../lib/auth";
 import {
   conventionInputSchema,
   formString,
   getPublicationIssues,
+  isUniqueConstraintError,
   memberInputSchema,
   publicConventionSchema,
+  samePublishedRevision,
   scheduleEventInputSchema,
   todayInTimezone,
 } from "../../lib/catalog";
 import { getAdminBindings, getCatalogDatabase } from "../../lib/db";
 import { adminPublicUrl } from "../../lib/public-url";
 import { buildPublicSnapshot, getConventionWorkspace } from "../../lib/queries";
-import { SIGN_IN_POLICY } from "../../lib/sign-in";
+import { invalidSessionEnd } from "../../lib/session-order";
+import { ADMIN_ROLE_SQL, isAdminRole, SIGN_IN_POLICY } from "../../lib/sign-in";
 
 function conventionValues(formData: FormData) {
   return conventionInputSchema.safeParse({
@@ -39,15 +42,48 @@ function conventionValues(formData: FormData) {
   });
 }
 
+function sessionMinute(formData: FormData, name: "startsAt" | "endsAt") {
+  const date = `${name}Date`;
+  const time = `${name}Time`;
+  // A form opened before the split still posts one local timestamp.
+  if (!formData.has(date) && !formData.has(time))
+    return formString(formData, name);
+  return `${formString(formData, date)}T${formString(formData, time)}`;
+}
+
+// The growing fields wrap long text. Keep pasted line breaks out of list labels.
+function sessionLabel(formData: FormData, name: "title" | "room") {
+  return formString(formData, name).replace(/[\r\n]+/g, " ");
+}
+
 function eventValues(formData: FormData) {
   return scheduleEventInputSchema.safeParse({
-    title: formString(formData, "title"),
-    description: formString(formData, "description"),
-    room: formString(formData, "room"),
-    startsAt: formString(formData, "startsAt"),
-    endsAt: formString(formData, "endsAt"),
+    title: sessionLabel(formData, "title"),
+    // Form submission expands textarea line endings before encoding them.
+    description: formString(formData, "description").replace(/\r\n/g, "\n"),
+    room: sessionLabel(formData, "room"),
+    startsAt: sessionMinute(formData, "startsAt"),
+    endsAt: sessionMinute(formData, "endsAt"),
     status: formString(formData, "status") || "scheduled",
   });
+}
+
+function invalidSessionField(
+  formData: FormData,
+  parsed: ReturnType<typeof eventValues>,
+) {
+  if (parsed.success) return undefined;
+  const field = parsed.error.issues[0]?.path[0];
+  if (field !== "startsAt" && field !== "endsAt") return field;
+  // The stored value combines two controls. Point at the one that needs changing.
+  const local = sessionMinute(formData, field);
+  const date = conventionInputSchema.shape.startsOn.safeParse(
+    local.split("T", 1)[0],
+  );
+  if (!date.success) return `${field}Date`;
+  return field === "endsAt"
+    ? (invalidSessionEnd(sessionMinute(formData, "startsAt"), local) ?? field)
+    : field;
 }
 
 function validationQuery(
@@ -74,6 +110,58 @@ function nextTimestamp(expected: number) {
   return Math.max(Date.now(), expected + 1);
 }
 
+/**
+ * The convention that still owns this public URL goes back to draft.
+ * Leaving it `published` with a null slug kept its old snapshot in the
+ * public list beside the convention that took the URL.
+ *
+ * Org staff (`withinOrg` set) may only take a URL from a con of that same
+ * org. Another org's con or a staff con keeps its URL, so the publish fails
+ * on the unique published slug instead of unpublishing a con they cannot see.
+ */
+function releasePublicSlug(
+  database: D1Database,
+  input: {
+    slug: string;
+    conventionId: string;
+    revisionId: string;
+    actorEmail: string;
+    now: number;
+    withinOrg: string | null;
+  },
+) {
+  const auditId = crypto.randomUUID();
+  return [
+    database
+      .prepare(
+        `INSERT INTO audit_log (id, actor_email, action, resource_type, resource_id, summary)
+         SELECT ?, ?, 'convention.unpublished', 'convention', id,
+           'Returned to draft because another convention took its public URL'
+         FROM conventions
+         WHERE published_slug = ? AND id <> ?
+           AND (? IS NULL OR org_id = ?)
+           AND EXISTS (SELECT 1 FROM convention_revisions WHERE id = ?)`,
+      )
+      .bind(
+        auditId,
+        input.actorEmail,
+        input.slug,
+        input.conventionId,
+        input.withinOrg,
+        input.withinOrg,
+        input.revisionId,
+      ),
+    database
+      .prepare(
+        `UPDATE conventions
+         SET status = 'draft', published_slug = NULL, updated_by = ?, updated_at = MAX(updated_at + 1, ?)
+         WHERE id = (SELECT resource_id FROM audit_log WHERE id = ?)`,
+      )
+      .bind(input.actorEmail, input.now, auditId),
+  ] as const;
+}
+
+/** Platform staff only: a new con has no org until the owner attaches one. */
 export async function createConvention(formData: FormData) {
   const actor = await requireAdmin();
   const parsed = conventionValues(formData);
@@ -141,9 +229,19 @@ export async function createConvention(formData: FormData) {
   redirect(`/conventions/${id}`);
 }
 
+/**
+ * Saves the draft details. The form's fields never reach org_id or
+ * listing_source: only the org hand-over changes those.
+ *
+ * Org staff cannot change the slug: a submitted one is ignored and never
+ * checked. Slugs are unique across the whole catalog, so a save that could
+ * fail on one would tell them whether any con (a staff draft, another org's)
+ * uses it.
+ */
 export async function updateConvention(formData: FormData) {
-  const actor = await requireAdmin();
-  const id = formString(formData, "id");
+  const actor = await requireConventionAccess(formString(formData, "id"));
+  const id = actor.conventionId;
+  const keepSlug = actor.via === "org";
   const expectedUpdatedAt = Number(formString(formData, "updatedAt"));
   const parsed = conventionValues(formData);
   if (!parsed.success || !Number.isFinite(expectedUpdatedAt)) {
@@ -166,49 +264,59 @@ export async function updateConvention(formData: FormData) {
     .bind(id, values.startsOn, values.endsOn)
     .first();
   if (outOfRangeEvent) redirect(`/conventions/${id}?error=date-range`);
-  const duplicate = await database
-    .prepare("SELECT id FROM conventions WHERE slug = ? AND id != ?")
-    .bind(values.slug, id)
-    .first();
-  if (duplicate) redirect(`/conventions/${id}?error=slug`);
+  if (!keepSlug) {
+    const duplicate = await database
+      .prepare("SELECT id FROM conventions WHERE slug = ? AND id != ?")
+      .bind(values.slug, id)
+      .first();
+    if (duplicate) redirect(`/conventions/${id}?error=slug`);
+  }
 
-  const result = await database.batch([
-    database
-      .prepare(
-        `UPDATE conventions SET
-            slug = ?, name = ?, acronym = ?, city = ?, region = ?, country = ?,
+  let result: Awaited<ReturnType<D1Database["batch"]>>;
+  try {
+    result = await database.batch([
+      database
+        .prepare(
+          `UPDATE conventions SET
+            slug = COALESCE(?, slug), name = ?, acronym = ?, city = ?, region = ?, country = ?,
             starts_on = ?, ends_on = ?, timezone = ?, venue = ?, official_url = ?,
             availability = ?, schedule_status = ?, source_verified_at = ?,
             updated_by = ?, updated_at = ?
            WHERE id = ? AND updated_at = ?`,
-      )
-      .bind(
-        values.slug,
-        values.name,
-        values.acronym,
-        values.city,
-        values.region,
-        values.country,
-        values.startsOn,
-        values.endsOn,
-        values.timezone,
-        values.venue,
-        values.officialUrl,
-        values.availability,
-        values.scheduleStatus,
-        values.sourceVerifiedAt,
-        actor.email,
-        nextTimestamp(expectedUpdatedAt),
-        id,
-        expectedUpdatedAt,
-      ),
-    database
-      .prepare(
-        `INSERT INTO audit_log (id, actor_email, action, resource_type, resource_id, summary)
+        )
+        .bind(
+          keepSlug ? null : values.slug,
+          values.name,
+          values.acronym,
+          values.city,
+          values.region,
+          values.country,
+          values.startsOn,
+          values.endsOn,
+          values.timezone,
+          values.venue,
+          values.officialUrl,
+          values.availability,
+          values.scheduleStatus,
+          values.sourceVerifiedAt,
+          actor.email,
+          nextTimestamp(expectedUpdatedAt),
+          id,
+          expectedUpdatedAt,
+        ),
+      database
+        .prepare(
+          `INSERT INTO audit_log (id, actor_email, action, resource_type, resource_id, summary)
            SELECT ?, ?, 'convention.updated', 'convention', ?, ? WHERE changes() = 1`,
-      )
-      .bind(crypto.randomUUID(), actor.email, id, `Updated ${values.name}`),
-  ]);
+        )
+        .bind(crypto.randomUUID(), actor.email, id, `Updated ${values.name}`),
+    ]);
+  } catch (error) {
+    if (isUniqueConstraintError(error)) {
+      redirect(`/conventions/${id}?error=slug`);
+    }
+    throw error;
+  }
   if (result[0]?.meta.changes !== 1)
     redirect(`/conventions/${id}?error=conflict`);
   revalidatePath("/overview");
@@ -218,14 +326,16 @@ export async function updateConvention(formData: FormData) {
 }
 
 export async function createScheduleEvent(formData: FormData) {
-  const actor = await requireAdmin();
-  const conventionId = formString(formData, "conventionId");
+  const actor = await requireConventionAccess(
+    formString(formData, "conventionId"),
+  );
+  const { conventionId } = actor;
   const expectedUpdatedAt = Number(formString(formData, "updatedAt"));
   const parsed = eventValues(formData);
   if (!parsed.success || !Number.isFinite(expectedUpdatedAt)) {
     const query = validationQuery(
       "invalid-event",
-      parsed.success ? undefined : parsed.error.issues[0]?.path[0],
+      invalidSessionField(formData, parsed),
     );
     redirect(`/conventions/${conventionId}?${query}#add-session`);
   }
@@ -295,9 +405,12 @@ export async function createScheduleEvent(formData: FormData) {
   redirect(`/conventions/${conventionId}?saved=session`);
 }
 
+/** The event must belong to the con the gate checked, here and in SQL. */
 export async function updateScheduleEvent(formData: FormData) {
-  const actor = await requireAdmin();
-  const conventionId = formString(formData, "conventionId");
+  const actor = await requireConventionAccess(
+    formString(formData, "conventionId"),
+  );
+  const { conventionId } = actor;
   const eventId = formString(formData, "eventId");
   const expectedEventUpdatedAt = Number(formString(formData, "eventUpdatedAt"));
   const expectedConventionUpdatedAt = Number(
@@ -316,7 +429,7 @@ export async function updateScheduleEvent(formData: FormData) {
   ) {
     const query = validationQuery(
       "invalid-event",
-      parsed.success ? undefined : parsed.error.issues[0]?.path[0],
+      invalidSessionField(formData, parsed),
       session.id,
     );
     redirect(`/conventions/${conventionId}?${query}${anchor}`);
@@ -398,9 +511,14 @@ export async function updateScheduleEvent(formData: FormData) {
   redirect(`/conventions/${conventionId}?saved=session`);
 }
 
+function publicIndex(snapshot: { sessions: unknown[] }) {
+  const { sessions, ...metadata } = snapshot;
+  return { ...metadata, sessionCount: sessions.length };
+}
+
 export async function publishConvention(formData: FormData) {
-  const actor = await requireAdmin();
-  const id = formString(formData, "id");
+  const actor = await requireConventionAccess(formString(formData, "id"));
+  const id = actor.conventionId;
   const expectedUpdatedAt = Number(formString(formData, "updatedAt"));
   const expectedRevision = Number(formString(formData, "publishedRevision"));
   const summary = formString(formData, "summary");
@@ -461,14 +579,20 @@ export async function publishConvention(formData: FormData) {
   );
   if (
     previousRevision &&
-    previousRevision.snapshotJson ===
-      JSON.stringify(
+    samePublishedRevision({
+      snapshotJson: previousRevision.snapshotJson,
+      sourceUrl: previousRevision.sourceUrl,
+      sourceVerifiedAt: previousRevision.sourceVerifiedAt,
+      nextSnapshotJson: JSON.stringify(
         buildPublicSnapshot({
           convention: workspace.convention,
           sessions: workspace.sessions,
           revision: expectedRevision,
         }),
-      )
+      ),
+      nextSourceUrl: workspace.convention.officialUrl,
+      nextSourceVerifiedAt: workspace.convention.sourceVerifiedAt,
+    })
   ) {
     redirect(`/conventions/${id}?error=no-changes`);
   }
@@ -481,13 +605,23 @@ export async function publishConvention(formData: FormData) {
   const database = await getCatalogDatabase();
   const revisionId = crypto.randomUUID();
   const now = nextTimestamp(expectedUpdatedAt);
-  const results = await database.batch([
-    database
-      .prepare(
-        `INSERT INTO convention_revisions (
-          id, convention_id, revision, snapshot_json, source_url,
+  const releaseSlug = releasePublicSlug(database, {
+    slug: snapshot.slug,
+    conventionId: id,
+    revisionId,
+    actorEmail: actor.email,
+    now,
+    withinOrg: actor.via === "org" ? actor.orgId : null,
+  });
+  let results: Awaited<ReturnType<D1Database["batch"]>>;
+  try {
+    results = await database.batch([
+      database
+        .prepare(
+          `INSERT INTO convention_revisions (
+          id, convention_id, revision, snapshot_json, index_json, source_url,
           source_verified_at, summary, actor_email, created_at
-        ) SELECT ?, c.id, ?, ?, c.official_url, c.source_verified_at, ?, ?, ?
+        ) SELECT ?, c.id, ?, ?, ?, c.official_url, c.source_verified_at, ?, ?, ?
           FROM conventions c
          WHERE c.id = ? AND c.updated_at = ?
            AND COALESCE(c.published_revision, 0) = ?
@@ -495,73 +629,65 @@ export async function publishConvention(formData: FormData) {
              (SELECT MAX(revision) FROM convention_revisions WHERE convention_id = c.id),
              0
            )`,
-      )
-      .bind(
-        revisionId,
-        nextRevision,
-        JSON.stringify(snapshot),
-        summary,
-        actor.email,
-        now,
-        id,
-        expectedUpdatedAt,
-        expectedRevision,
-        expectedRevision,
-      ),
-    database
-      .prepare(
-        `UPDATE conventions SET published_slug = NULL
-         WHERE published_slug = ? AND id <> ?
-           AND EXISTS (SELECT 1 FROM conventions
-             WHERE id = ? AND updated_at = ? AND COALESCE(published_revision, 0) = ?
-               AND EXISTS (SELECT 1 FROM convention_revisions WHERE id = ?))`,
-      )
-      .bind(
-        snapshot.slug,
-        id,
-        id,
-        expectedUpdatedAt,
-        expectedRevision,
-        revisionId,
-      ),
-    database
-      .prepare(
-        `UPDATE conventions
+        )
+        .bind(
+          revisionId,
+          nextRevision,
+          JSON.stringify(snapshot),
+          JSON.stringify(publicIndex(snapshot)),
+          summary,
+          actor.email,
+          now,
+          id,
+          expectedUpdatedAt,
+          expectedRevision,
+          expectedRevision,
+        ),
+      ...releaseSlug,
+      database
+        .prepare(
+          `UPDATE conventions
          SET status = 'published', published_revision = ?, published_slug = ?, updated_by = ?, updated_at = ?
          WHERE id = ? AND updated_at = ? AND COALESCE(published_revision, 0) = ?
            AND EXISTS (SELECT 1 FROM convention_revisions WHERE id = ?)`,
-      )
-      .bind(
-        nextRevision,
-        snapshot.slug,
-        actor.email,
-        now,
-        id,
-        expectedUpdatedAt,
-        expectedRevision,
-        revisionId,
-      ),
-    database
-      .prepare(
-        `INSERT INTO audit_log (id, actor_email, action, resource_type, resource_id, summary)
+        )
+        .bind(
+          nextRevision,
+          snapshot.slug,
+          actor.email,
+          now,
+          id,
+          expectedUpdatedAt,
+          expectedRevision,
+          revisionId,
+        ),
+      database
+        .prepare(
+          `INSERT INTO audit_log (id, actor_email, action, resource_type, resource_id, summary)
          SELECT ?, ?, 'convention.published', 'convention', ?, ?
          WHERE EXISTS (
            SELECT 1 FROM conventions
            WHERE id = ? AND published_revision = ? AND updated_at = ?
          )`,
-      )
-      .bind(
-        crypto.randomUUID(),
-        actor.email,
-        id,
-        `Published ${workspace.convention.name} revision ${nextRevision}`,
-        id,
-        nextRevision,
-        now,
-      ),
-  ]);
+        )
+        .bind(
+          crypto.randomUUID(),
+          actor.email,
+          id,
+          `Published ${workspace.convention.name} revision ${nextRevision}`,
+          id,
+          nextRevision,
+          now,
+        ),
+    ]);
+  } catch (error) {
+    if (isUniqueConstraintError(error)) {
+      redirect(`/conventions/${id}?error=slug`);
+    }
+    throw error;
+  }
 
-  if (results[2]?.meta.changes !== 1) {
+  if (results[3]?.meta.changes !== 1) {
     redirect(`/conventions/${id}?error=conflict`);
   }
   revalidatePath("/overview");
@@ -570,9 +696,14 @@ export async function publishConvention(formData: FormData) {
   redirect(`/conventions/${id}?published=${nextRevision}`);
 }
 
+/**
+ * The revision is looked up by this con's id and number, never alone. When
+ * org staff restore, the con keeps its current slug (see updateConvention):
+ * the restored revision is published under it.
+ */
 export async function restoreRevision(formData: FormData) {
-  const actor = await requireAdmin();
-  const id = formString(formData, "id");
+  const actor = await requireConventionAccess(formString(formData, "id"));
+  const id = actor.conventionId;
   const targetRevision = Number(formString(formData, "revision"));
   const expectedUpdatedAt = Number(formString(formData, "updatedAt"));
   const expectedRevision = Number(formString(formData, "publishedRevision"));
@@ -647,18 +778,46 @@ export async function restoreRevision(formData: FormData) {
   if (issues.length) redirect(`/conventions/${id}?error=restore-invalid`);
   if (!convention.success) redirect(`/conventions/${id}?error=restore-invalid`);
 
-  const values = convention.data;
+  const current = await database
+    .prepare("SELECT slug, listing_source FROM conventions WHERE id = ?")
+    .bind(id)
+    .first<{ slug: string; listing_source: "conpaws_staff" | "organizer" }>();
+  if (!current) redirect(`/conventions/${id}?error=restore-invalid`);
+  const values =
+    actor.via === "org"
+      ? { ...convention.data, slug: current.slug }
+      : convention.data;
+  const slugTaken = await database
+    .prepare("SELECT id FROM conventions WHERE slug = ? AND id <> ?")
+    .bind(values.slug, id)
+    .first();
+  if (slugTaken) redirect(`/conventions/${id}?error=slug`);
+
   const nextRevision = expectedRevision + 1;
   const revisionId = crypto.randomUUID();
   const now = nextTimestamp(expectedUpdatedAt);
-  const restoredSnapshot = { ...snapshot, revision: nextRevision };
+  const restoredSnapshot = {
+    ...snapshot,
+    slug: values.slug,
+    revision: nextRevision,
+    providedBy: current.listing_source,
+    officialUrl: prior.source_url,
+  };
+  const releaseSlug = releasePublicSlug(database, {
+    slug: values.slug,
+    conventionId: id,
+    revisionId,
+    actorEmail: actor.email,
+    now,
+    withinOrg: actor.via === "org" ? actor.orgId : null,
+  });
   const statements = [
     database
       .prepare(
         `INSERT INTO convention_revisions (
-           id, convention_id, revision, snapshot_json, source_url,
+           id, convention_id, revision, snapshot_json, index_json, source_url,
            source_verified_at, summary, actor_email, created_at
-         ) SELECT ?, c.id, ?, ?, ?, ?, ?, ?, ?
+         ) SELECT ?, c.id, ?, ?, ?, ?, ?, ?, ?, ?
            FROM conventions c
           WHERE c.id = ? AND c.updated_at = ?
             AND COALESCE(c.published_revision, 0) = ?
@@ -675,6 +834,7 @@ export async function restoreRevision(formData: FormData) {
         revisionId,
         nextRevision,
         JSON.stringify(restoredSnapshot),
+        JSON.stringify(publicIndex(restoredSnapshot)),
         prior.source_url,
         prior.source_verified_at,
         `Restored revision v${targetRevision}`,
@@ -686,22 +846,7 @@ export async function restoreRevision(formData: FormData) {
         expectedRevision,
         targetRevision,
       ),
-    database
-      .prepare(
-        `UPDATE conventions SET published_slug = NULL
-         WHERE published_slug = ? AND id <> ?
-           AND EXISTS (SELECT 1 FROM conventions
-             WHERE id = ? AND updated_at = ? AND COALESCE(published_revision, 0) = ?
-               AND EXISTS (SELECT 1 FROM convention_revisions WHERE id = ?))`,
-      )
-      .bind(
-        values.slug,
-        id,
-        id,
-        expectedUpdatedAt,
-        expectedRevision,
-        revisionId,
-      ),
+    ...releaseSlug,
     database
       .prepare(
         `UPDATE conventions SET
@@ -785,8 +930,16 @@ export async function restoreRevision(formData: FormData) {
         now,
       ),
   ];
-  const results = await database.batch(statements);
-  if (results[2]?.meta.changes !== 1) {
+  let results: Awaited<ReturnType<D1Database["batch"]>>;
+  try {
+    results = await database.batch(statements);
+  } catch (error) {
+    if (isUniqueConstraintError(error)) {
+      redirect(`/conventions/${id}?error=slug`);
+    }
+    throw error;
+  }
+  if (results[3]?.meta.changes !== 1) {
     redirect(`/conventions/${id}?error=restore-conflict`);
   }
   revalidatePath("/overview");
@@ -877,7 +1030,11 @@ export async function inviteAdmin(formData: FormData) {
   redirect(sent ? "/team?saved=invite" : "/team?saved=invite-unsent");
 }
 
-/** Renews an invite for another seven days and emails it again. */
+/**
+ * Renews an invite for another seven days and emails it again. Like
+ * inviteAdmin, it refuses an address that is already a member: such an
+ * invite could only be dropped at their next sign-in, not change their role.
+ */
 export async function resendAdminInvite(formData: FormData) {
   const actor = await requireAdmin("owner", { confirmAt: "/team" });
   const parsed = adminEmailAddress.safeParse(formString(formData, "email"));
@@ -892,11 +1049,18 @@ export async function resendAdminInvite(formData: FormData) {
       `UPDATE admin_invites
        SET invited_by = ?2, created_at = ?3, expires_at = ?4
        WHERE email = ?1
+         AND NOT EXISTS (SELECT 1 FROM admin_members WHERE email = ?1)
        RETURNING role`,
     )
     .bind(email, actor.email, now, expiresAt)
     .first<{ role: "owner" | "editor" }>();
-  if (!invite) redirect("/team?error=invite-missing");
+  if (!invite) {
+    const member = await database
+      .prepare("SELECT 1 AS member FROM admin_members WHERE email = ?1")
+      .bind(email)
+      .first();
+    redirect(member ? "/team?error=member" : "/team?error=invite-missing");
+  }
   await auditStatement(database, {
     actor: actor.email,
     action: "admin.invite-resent",
@@ -948,6 +1112,17 @@ export async function revokeAdminInvite(formData: FormData) {
   redirect("/team?saved=revoked");
 }
 
+/**
+ * Sets a platform role and access. `member` (outside org staff) is allowed
+ * so the owner can disable org staff or take platform rights away; their
+ * org roles are managed per org.
+ *
+ * Platform staff never hold org roles, so a `member` who is still on an org
+ * team cannot be made owner or editor: their team would keep listing them
+ * while their activity turned into "ConPaws staff", and an org's only org
+ * owner would leave it with nobody to run the team. They are removed from
+ * their orgs first.
+ */
 export async function updateAdminRole(formData: FormData) {
   const actor = await requireAdmin("owner", { confirmAt: "/team" });
   const email = formString(formData, "email").toLowerCase();
@@ -955,7 +1130,7 @@ export async function updateAdminRole(formData: FormData) {
   const status = formString(formData, "status");
   if (
     !email ||
-    (role !== "owner" && role !== "editor") ||
+    (role !== "owner" && role !== "editor" && role !== "member") ||
     (status !== "active" && status !== "disabled")
   ) {
     redirect("/team?error=invalid");
@@ -969,16 +1144,21 @@ export async function updateAdminRole(formData: FormData) {
     database
       .prepare(
         `UPDATE admin_members
-         SET role = ?, status = ?
-         WHERE email = ?
+         SET role = ?1, status = ?2
+         WHERE email = ?3
+           AND ${ADMIN_ROLE_SQL}
            AND (
              role != 'owner'
              OR status != 'active'
-             OR (? = 'owner' AND ? = 'active')
+             OR (?1 = 'owner' AND ?2 = 'active')
              OR (SELECT COUNT(*) FROM admin_members WHERE role = 'owner' AND status = 'active') > 1
+           )
+           AND NOT (
+             role = 'member' AND ?1 != 'member'
+             AND EXISTS (SELECT 1 FROM org_members WHERE member_email = ?3)
            )`,
       )
-      .bind(role, status, email, role, status),
+      .bind(role, status, email),
     database
       .prepare(
         `INSERT INTO audit_log (id, actor_email, action, resource_type, resource_id, summary)
@@ -1007,7 +1187,24 @@ export async function updateAdminRole(formData: FormData) {
       )
       .bind(email, Date.now()),
   ]);
-  if (result[0]?.meta.changes !== 1) redirect("/team?error=last-owner");
+  if (result[0]?.meta.changes !== 1) {
+    const row = await database
+      .prepare("SELECT role FROM admin_members WHERE email = ?")
+      .bind(email)
+      .first<{ role: string }>();
+    if (row && !isAdminRole(row.role)) redirect("/team?error=unknown-role");
+    const onOrgTeam =
+      role !== "member" &&
+      (await database
+        .prepare(
+          `SELECT 1 AS found FROM admin_members
+           WHERE email = ?1 AND role = 'member'
+             AND EXISTS (SELECT 1 FROM org_members WHERE member_email = ?1)`,
+        )
+        .bind(email)
+        .first());
+    redirect(onOrgTeam ? "/team?error=org-member" : "/team?error=last-owner");
+  }
   revalidatePath("/team");
   redirect("/team?saved=role");
 }

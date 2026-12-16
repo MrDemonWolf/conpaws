@@ -51,10 +51,16 @@ describe("interpolation placeholders match English", () => {
     it(`${locale} uses the same placeholders as en`, () => {
       const wrong: string[] = [];
 
-      for (const [key, englishText] of english) {
-        const translated = entries.get(key);
-        // A missing key is locales.test.ts's job, not this one's.
-        if (typeof translated !== "string") continue;
+      for (const [key, translated] of entries) {
+        // A locale-specific plural such as _few must interpolate the same
+        // values even though English has no corresponding plural category.
+        const base = key.replace(/_(zero|one|two|few|many|other)$/, "");
+        const englishText =
+          english.get(key) ?? english.get(base) ?? english.get(`${base}_other`);
+        if (englishText === undefined || !translated.trim()) {
+          wrong.push(`${key}: empty translation or unknown key`);
+          continue;
+        }
 
         const want = placeholders(englishText);
         const got = placeholders(translated);

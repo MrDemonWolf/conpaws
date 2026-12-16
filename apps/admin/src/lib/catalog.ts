@@ -1,5 +1,7 @@
+import { createCatalogClock } from "@conpaws/catalog/clock";
 import { z } from "zod";
 import { adminEmailAddress } from "./admin-email-address";
+import { ORG_ROLES } from "./org-roles";
 
 const isoDate = z.iso.date({
   error: "Enter a real date in YYYY-MM-DD format.",
@@ -26,14 +28,10 @@ const slug = z
 const timezone = z
   .string()
   .min(1)
-  .refine((value) => {
-    try {
-      new Intl.DateTimeFormat("en", { timeZone: value });
-      return true;
-    } catch {
-      return false;
-    }
-  }, "Choose a valid IANA time zone.");
+  .refine(
+    (value) => createCatalogClock(value) !== null,
+    "Choose a valid IANA time zone.",
+  );
 
 const httpsUrl = z.url({
   protocol: /^https$/,
@@ -111,27 +109,36 @@ export const memberInputSchema = z.object({
   role: z.enum(["owner", "editor"]),
 });
 
+/** An org team invite. Only org roles: platform roles are never granted here. */
+export const orgMemberInputSchema = z.object({
+  email: adminEmailAddress,
+  orgRole: z.enum(ORG_ROLES),
+});
+
+/** Shown to partners and in emails, so one plain line of text. */
+export const organizationNameSchema = z
+  .string()
+  .trim()
+  .normalize("NFC")
+  .min(2)
+  .max(80)
+  .regex(/^[^\p{Cc}\p{Zl}\p{Zp}\p{Bidi_Control}]*$/u);
+
+export function isUniqueConstraintError(error: unknown) {
+  return (
+    error instanceof Error && /UNIQUE constraint failed/i.test(error.message)
+  );
+}
+
 export type ConventionInput = z.infer<typeof conventionInputSchema>;
 export type ScheduleEventInput = z.infer<typeof scheduleEventInputSchema>;
-export type MemberInput = z.infer<typeof memberInputSchema>;
 
 export function todayInTimezone(timezone: string, date = new Date()) {
-  let effectiveTimezone = timezone;
-  try {
-    new Intl.DateTimeFormat("en", { timeZone: effectiveTimezone });
-  } catch {
-    effectiveTimezone = "UTC";
-  }
-  const parts = new Intl.DateTimeFormat("en", {
-    timeZone: effectiveTimezone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(date);
-  const values = Object.fromEntries(
-    parts.map((part) => [part.type, part.value]),
+  const clock = createCatalogClock(timezone);
+  return (clock?.localMinute(date.getTime()) ?? date.toISOString()).slice(
+    0,
+    10,
   );
-  return `${values.year}-${values.month}-${values.day}`;
 }
 
 export interface PublicScheduleEvent {
@@ -156,6 +163,8 @@ export interface PublicConvention {
   endsOn: string;
   timezone: string;
   venue: string;
+  officialUrl?: string;
+  providedBy?: "conpaws_staff" | "organizer";
   availability: (typeof availabilityOptions)[number];
   scheduleStatus: (typeof scheduleStatusOptions)[number];
   revision: number;
@@ -174,6 +183,8 @@ export const publicConventionSchema = z.object({
   endsOn: isoDate,
   timezone,
   venue: z.string().max(160),
+  officialUrl: z.string().url().optional().default(""),
+  providedBy: z.enum(["conpaws_staff", "organizer"]).default("conpaws_staff"),
   availability: z.enum(availabilityOptions),
   scheduleStatus: z.enum(scheduleStatusOptions),
   revision: z.number().int().positive(),
@@ -203,6 +214,8 @@ export function toPublicConvention(input: {
     endsOn: string;
     timezone: string;
     venue: string;
+    officialUrl?: string;
+    listingSource?: "conpaws_staff" | "organizer";
     availability: (typeof availabilityOptions)[number];
     scheduleStatus: (typeof scheduleStatusOptions)[number];
   };
@@ -229,6 +242,8 @@ export function toPublicConvention(input: {
     endsOn: input.convention.endsOn,
     timezone: input.convention.timezone,
     venue: input.convention.venue,
+    officialUrl: input.convention.officialUrl ?? "",
+    providedBy: input.convention.listingSource ?? "conpaws_staff",
     availability: input.convention.availability,
     scheduleStatus: input.convention.scheduleStatus,
     revision: input.revision,
@@ -267,19 +282,17 @@ export function getPublicationIssues(input: {
   ) {
     issues.push("Add at least one session or mark the schedule not released.");
   }
-  const clock = new Intl.DateTimeFormat("en-CA", {
-    timeZone: input.convention.timezone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  });
+  const clock = createCatalogClock(input.convention.timezone);
+  if (!clock) {
+    issues.push("Choose a valid IANA time zone.");
+    return issues;
+  }
   for (const session of input.sessions) {
     if (
-      !isValidZonedDateTime(session.startsAt, clock) ||
-      !isValidZonedDateTime(session.endsAt, clock)
+      !localMinute.safeParse(session.startsAt).success ||
+      !localMinute.safeParse(session.endsAt).success ||
+      !clock.hasMinute(session.startsAt) ||
+      !clock.hasMinute(session.endsAt)
     ) {
       issues.push(
         `“${session.title}” has a time that does not exist in ${input.convention.timezone}. Check the start and end times.`,
@@ -298,9 +311,63 @@ export function getPublicationIssues(input: {
   return issues;
 }
 
+/** Public snapshot plus the organizer source stored beside it. */
+export function samePublishedRevision(input: {
+  snapshotJson: string;
+  sourceUrl: string;
+  sourceVerifiedAt: string;
+  nextSnapshotJson: string;
+  nextSourceUrl: string;
+  nextSourceVerifiedAt: string | null;
+}) {
+  let sameSnapshot = input.snapshotJson === input.nextSnapshotJson;
+  if (!sameSnapshot) {
+    try {
+      const previous = JSON.parse(input.snapshotJson) as Record<
+        string,
+        unknown
+      >;
+      const next = JSON.parse(input.nextSnapshotJson) as Record<
+        string,
+        unknown
+      >;
+      if (
+        previous.providedBy === undefined &&
+        next.providedBy === "conpaws_staff"
+      )
+        delete next.providedBy;
+      if (
+        previous.officialUrl === undefined &&
+        next.officialUrl === input.sourceUrl
+      )
+        delete next.officialUrl;
+      sameSnapshot = input.snapshotJson === JSON.stringify(next);
+    } catch {
+      return false;
+    }
+  }
+  return (
+    sameSnapshot &&
+    input.sourceUrl === input.nextSourceUrl &&
+    input.sourceVerifiedAt === (input.nextSourceVerifiedAt ?? "")
+  );
+}
+
+/** The public label for each listing source, as attendees see it. */
+export const providedByLabels = {
+  conpaws_staff: "Provided by ConPaws staff",
+  organizer: "Listed by the convention",
+} as const;
+
 export function getSnapshotChanges(
   previous: PublicConvention | null,
   next: PublicConvention,
+  provenance?: {
+    previousSourceUrl: string;
+    previousSourceVerifiedAt: string;
+    sourceUrl: string;
+    sourceVerifiedAt: string | null;
+  },
 ) {
   if (!previous) {
     return [
@@ -331,6 +398,15 @@ export function getSnapshotChanges(
     if (before !== after) {
       changes.push(`${label}: ${before || "—"} → ${after || "—"}`);
     }
+  }
+  // Set by the org hand-over (#160). A published revision keeps its label;
+  // attendees see the new one from the next publish.
+  const providedBefore = previous.providedBy ?? "conpaws_staff";
+  const providedAfter = next.providedBy ?? "conpaws_staff";
+  if (providedBefore !== providedAfter) {
+    changes.push(
+      `Public label: ${providedByLabels[providedBefore]} → ${providedByLabels[providedAfter]}`,
+    );
   }
 
   const beforeSessions = new Map(
@@ -364,27 +440,21 @@ export function getSnapshotChanges(
   for (const [id, item] of beforeSessions) {
     if (!afterSessions.has(id)) changes.push(`Removed session: ${item.title}.`);
   }
+  if (provenance && provenance.previousSourceUrl !== provenance.sourceUrl) {
+    changes.push(
+      `Organizer source: ${provenance.previousSourceUrl || "—"} → ${provenance.sourceUrl || "—"}`,
+    );
+  }
+  const nextVerified = provenance?.sourceVerifiedAt ?? "";
+  if (provenance && provenance.previousSourceVerifiedAt !== nextVerified) {
+    changes.push(
+      `Source check: ${provenance.previousSourceVerifiedAt || "—"} → ${nextVerified || "—"}`,
+    );
+  }
   return changes.length ? changes : ["No attendee-visible changes."];
 }
 
 export function formString(formData: FormData, key: string) {
   const value = formData.get(key);
   return typeof value === "string" ? value.trim() : "";
-}
-
-function isValidZonedDateTime(value: string, clock: Intl.DateTimeFormat) {
-  if (!localMinute.safeParse(value).success) return false;
-  const wallTime = Date.parse(`${value}:00.000Z`);
-  const wallClockAt = (instant: number) => {
-    const parts = Object.fromEntries(
-      clock.formatToParts(instant).map((part) => [part.type, part.value]),
-    );
-    return `${parts.year?.padStart(4, "0")}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
-  };
-  // Try offsets on both sides of a clock change; repeated times are valid, skipped times are not.
-  return [-86_400_000, 0, 86_400_000].some((dayOffset) => {
-    const sample = wallTime + dayOffset;
-    const zoneOffset = Date.parse(`${wallClockAt(sample)}:00.000Z`) - sample;
-    return wallClockAt(wallTime - zoneOffset) === value;
-  });
 }

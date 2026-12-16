@@ -1,3 +1,11 @@
+//
+//  ComplicationSummaryTests.swift
+//  ConPaws
+//
+//  Created by Nathanial Henniges on 2026-11-23.
+//  Copyright © 2026 MrDemonWolf, Inc. All rights reserved.
+//
+
 import Foundation
 import Testing
 @testable import ConPawsShared
@@ -99,8 +107,11 @@ struct ComplicationSummaryTests {
   }
 
   @Test func statusSpeaksItsTitleAndDetail() {
-    let card = FaceFixture.projection([], at: FaceFixture.local(21, 12))
-    #expect(summary(card) == "Add panels on iPhone, No panels picked")
+    let now = FaceFixture.local(21, 12)
+    let card = FaceFixture.projection([], at: now)
+    #expect(summary(card) == "No panels picked, Open ConPaws")
+    let empty = ConPawsComplicationProjection(snapshot: .empty(localeIdentifier: "en"), now: now)
+    #expect(summary(empty) == "No plan yet, Open ConPaws")
   }
 
   // MARK: Stale
@@ -124,7 +135,7 @@ struct ComplicationSummaryTests {
     let card = FaceFixture.projection([], at: FaceFixture.local(21, 12))
     #expect(
       summary(card, stale: "This plan may be out of date.")
-        == "Add panels on iPhone, No panels picked. This plan may be out of date."
+        == "No panels picked, Open ConPaws. This plan may be out of date."
     )
   }
 

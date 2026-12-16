@@ -203,16 +203,51 @@ export async function refreshConventionSchedule(
 
   try {
     if (convention.catalogSlug) {
-      const schedule = await resolveCatalogSource(__DEV__).schedule(
-        convention.catalogSlug,
-        signal,
+      const source = resolveCatalogSource(__DEV__);
+      const edition = (await source.list(signal)).find(
+        (item) => item.slug === convention.catalogSlug,
       );
-      if (schedule.revision <= (convention.catalogRevision ?? 0)) {
+      if (!edition) {
+        await setScheduleCheckedAt(convention.id, now);
+        return { status: "failed" };
+      }
+      if (
+        convention.providedBy !==
+          (edition.providedBy === "organizer"
+            ? "organizer"
+            : "conpaws_staff") ||
+        (edition.officialUrl && convention.officialUrl !== edition.officialUrl)
+      ) {
+        await conventionsRepo.update(convention.id, {
+          providedBy:
+            edition.providedBy === "organizer" ? "organizer" : "conpaws_staff",
+          officialUrl: edition.officialUrl ?? convention.officialUrl,
+        });
+        await deps.refreshCaches(convention.id);
+      }
+      if (edition.revision <= (convention.catalogRevision ?? 0)) {
         await setScheduleCheckedAt(convention.id, now);
         return { status: "unchanged", checkedAt: now };
       }
+      const schedule = await source.schedule(
+        convention.catalogSlug,
+        signal,
+        edition.revision,
+        edition.id,
+      );
+      if (
+        schedule.conventionId !== edition.id ||
+        schedule.revision !== edition.revision ||
+        schedule.slug !== convention.catalogSlug
+      ) {
+        throw new Error("Catalog schedule did not match index revision");
+      }
       const { parsedEvents, sourceSnapshot } = sessionsToImport(schedule, {
-        scheduleUrl: catalogScheduleUrl(convention.catalogSlug),
+        scheduleUrl: catalogScheduleUrl(
+          convention.catalogSlug,
+          edition.id,
+          edition.revision,
+        ),
       });
       const stored = await eventsRepo.getByConventionId(convention.id);
       const outcome = summarizeScheduleChanges(
@@ -243,6 +278,12 @@ export async function refreshConventionSchedule(
       });
       await conventionsRepo.update(convention.id, {
         catalogRevision: schedule.revision,
+        providedBy:
+          (schedule.providedBy ?? edition.providedBy) === "organizer"
+            ? "organizer"
+            : "conpaws_staff",
+        officialUrl:
+          schedule.officialUrl ?? edition.officialUrl ?? convention.officialUrl,
         timeZone: schedule.timezone,
       });
       await setScheduleCheckedAt(convention.id, now);

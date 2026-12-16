@@ -1,0 +1,193 @@
+import { PageShell } from "@/components/page-shell";
+import type { Messages } from "@/i18n";
+import type { Locale } from "@/i18n/config";
+import { localeHref } from "@/i18n/routing";
+import type { PublicCatalogConvention } from "@/lib/public-catalog";
+import { appFindLink } from "@/lib/public-catalog";
+
+function place(convention: PublicCatalogConvention): string {
+  return [convention.venue, convention.city, convention.region]
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .join(" · ");
+}
+
+function clock(locale: Locale, wall: string): string {
+  const hour = Number(wall.slice(11, 13));
+  const minute = Number(wall.slice(14, 16));
+  const day = wall.slice(0, 10);
+  const [year, month, date] = day.split("-").map(Number);
+  if (!year || !month || !date || Number.isNaN(hour) || Number.isNaN(minute)) {
+    return wall.slice(11, 16);
+  }
+  return new Intl.DateTimeFormat(locale, {
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "UTC",
+  }).format(Date.UTC(year, month - 1, date, hour, minute));
+}
+
+function dayLabel(locale: Locale, day: string): string {
+  const [year, month, date] = day.split("-").map(Number);
+  if (!year || !month || !date) return day;
+  return new Intl.DateTimeFormat(locale, {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    timeZone: "UTC",
+  }).format(Date.UTC(year, month - 1, date));
+}
+
+export function ScheduleIndex({
+  locale,
+  messages,
+  conventions,
+  unavailable = false,
+}: {
+  locale: Locale;
+  messages: Messages;
+  conventions: PublicCatalogConvention[];
+  unavailable?: boolean;
+}) {
+  return (
+    <PageShell locale={locale} messages={messages} path="/c" board>
+      <section className="py-12">
+        <h1 className="max-w-[16ch] text-balance font-bold text-[clamp(2.4rem,6vw,4.25rem)] leading-[0.98] tracking-[-0.03em]">
+          {messages.catalog.indexTitle}
+        </h1>
+        <p className="mt-5 max-w-[62ch] text-lg text-muted-foreground leading-relaxed">
+          {messages.catalog.indexBody}
+        </p>
+        {unavailable ? (
+          <p className="mt-8 text-lg" role="status">
+            {messages.catalog.unavailable}
+          </p>
+        ) : conventions.length === 0 ? (
+          <p className="mt-8 text-lg">{messages.catalog.empty}</p>
+        ) : (
+          <ul className="role-board">
+            {conventions.map((convention) => (
+              <li key={convention.slug}>
+                <a href={localeHref(locale, `/c/${convention.slug}`)}>
+                  <h2>{convention.name}</h2>
+                  <p>
+                    {convention.startsOn} – {convention.endsOn}
+                    {place(convention) ? ` · ${place(convention)}` : ""}
+                  </p>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </PageShell>
+  );
+}
+
+export function ScheduleDetail({
+  locale,
+  messages,
+  convention,
+}: {
+  locale: Locale;
+  messages: Messages;
+  convention: PublicCatalogConvention;
+}) {
+  const open = appFindLink(convention.slug);
+  const credit =
+    convention.providedBy === "organizer"
+      ? messages.catalog.providedOrganizer
+      : messages.catalog.providedStaff;
+  const days = new Map<string, PublicCatalogConvention["sessions"]>();
+  for (const session of [...convention.sessions].sort((a, b) =>
+    a.startsAt.localeCompare(b.startsAt),
+  )) {
+    const day = session.startsAt.slice(0, 10);
+    const group = days.get(day) ?? [];
+    group.push(session);
+    days.set(day, group);
+  }
+
+  return (
+    <PageShell
+      locale={locale}
+      messages={messages}
+      path={`/c/${convention.slug}`}
+      board
+    >
+      <article className="py-12">
+        <a
+          href={localeHref(locale, "/c")}
+          className="inline-flex min-h-11 items-center font-bold text-foreground underline decoration-2 underline-offset-4"
+        >
+          {messages.catalog.back}
+        </a>
+        <h1 className="mt-6 max-w-[18ch] text-balance font-bold text-[clamp(2.4rem,6vw,4.25rem)] leading-[0.98] tracking-[-0.03em]">
+          {convention.name}
+        </h1>
+        <p className="mt-4 max-w-[65ch] text-lg leading-relaxed">
+          {convention.startsOn} – {convention.endsOn}
+          {place(convention) ? ` · ${place(convention)}` : ""}
+        </p>
+        <p className="mt-2 text-muted-foreground">{credit}</p>
+        <p className="mt-4 max-w-[65ch] text-muted-foreground leading-relaxed">
+          {messages.catalog.timesNote} {convention.timezone}.{" "}
+          {messages.catalog.onThisPage}
+        </p>
+        {open ? (
+          <a
+            href={open}
+            className="mt-6 inline-flex min-h-12 items-center rounded-xl border-2 border-ring bg-primary px-6 font-bold text-primary-foreground"
+          >
+            {messages.catalog.openApp}
+          </a>
+        ) : null}
+        {convention.officialUrl ? (
+          <p className="mt-4">
+            <a
+              href={convention.officialUrl}
+              className="inline-flex min-h-11 items-center font-bold text-foreground underline decoration-2 underline-offset-4"
+              rel="noopener noreferrer"
+            >
+              {messages.catalog.officialSite}
+            </a>
+          </p>
+        ) : null}
+        {days.size === 0 ? (
+          <p className="mt-10 text-lg">{messages.catalog.noSessions}</p>
+        ) : (
+          [...days.entries()].map(([day, sessions]) => (
+            <section key={day} className="mt-10">
+              <h2 className="font-bold text-2xl tracking-tight">
+                {dayLabel(locale, day)}
+              </h2>
+              <ul className="mt-4 border-t border-border">
+                {sessions.map((session) => (
+                  <li
+                    key={session.id}
+                    className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-4 border-b border-border py-4"
+                  >
+                    <span className="font-tech text-sm font-semibold">
+                      {clock(locale, session.startsAt)}
+                    </span>
+                    <div>
+                      <h3 className="font-bold text-xl tracking-tight">
+                        {session.title}
+                      </h3>
+                      <p className="mt-1 text-muted-foreground">
+                        {session.room}
+                        {session.status === "cancelled"
+                          ? ` · ${messages.catalog.cancelled}`
+                          : ""}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))
+        )}
+      </article>
+    </PageShell>
+  );
+}

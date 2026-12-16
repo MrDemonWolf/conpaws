@@ -1,4 +1,4 @@
-import { and, eq, isNotNull, isNull } from "drizzle-orm";
+import { and, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import { adoptPreviousSourceUids } from "@/lib/schedule-source";
 import { db } from "../index";
 import {
@@ -7,6 +7,12 @@ import {
   conventions,
   type NewConventionEvent,
 } from "../schema";
+
+/** A phone edit must get a distinct version even within the same millisecond
+ * or after a clock rollback. SQLite evaluates this against the row it writes. */
+export function nextEventUpdatedAt(now: string) {
+  return sql<string>`max(${now}, coalesce(strftime('%Y-%m-%dT%H:%M:%fZ', ${conventionEvents.updatedAt}, '+0.001 seconds'), ${now}))`;
+}
 
 function generateId(): string {
   return `evt_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
@@ -51,8 +57,8 @@ export async function getById(
 
 export async function batchInsert(
   events: Omit<NewConventionEvent, "id" | "createdAt" | "updatedAt">[],
-): Promise<void> {
-  if (events.length === 0) return;
+): Promise<string[]> {
+  if (events.length === 0) return [];
   const now = new Date().toISOString();
   const rows = events.map((e) => ({
     ...e,
@@ -61,6 +67,7 @@ export async function batchInsert(
     updatedAt: now,
   }));
   await db.insert(conventionEvents).values(rows);
+  return rows.map((row) => row.id);
 }
 
 export interface UpsertResult {
@@ -541,7 +548,7 @@ export async function upsertBySourceUid(
       )
         continue;
       tx.update(conventionEvents)
-        .set({ ...fields, updatedAt: now })
+        .set({ ...fields, updatedAt: nextEventUpdatedAt(now) })
         .where(eq(conventionEvents.id, existingId))
         .run();
     }
@@ -550,7 +557,7 @@ export async function upsertBySourceUid(
         .set({
           sourceUid: identityUpdate.sourceUid,
           feedStatus: null,
-          updatedAt: now,
+          updatedAt: nextEventUpdatedAt(now),
         })
         .where(eq(conventionEvents.id, identityUpdate.existingId))
         .run();
@@ -561,7 +568,10 @@ export async function upsertBySourceUid(
       // The OS notification is cancelled by the caller, outside this
       // transaction, so the row keeps the intent while nothing fires.
       tx.update(conventionEvents)
-        .set({ feedStatus: tombstone.status, updatedAt: now })
+        .set({
+          feedStatus: tombstone.status,
+          updatedAt: nextEventUpdatedAt(now),
+        })
         .where(eq(conventionEvents.id, tombstone.existingId))
         .run();
     }
@@ -610,11 +620,21 @@ export async function getAllWithReminders(): Promise<ConventionEvent[]> {
 export async function update(
   id: string,
   data: Partial<Omit<NewConventionEvent, "id" | "createdAt">>,
-): Promise<void> {
-  await db
+  onlyIfUpdatedAt?: string,
+) {
+  const [written] = await db
     .update(conventionEvents)
-    .set({ ...data, updatedAt: new Date().toISOString() })
-    .where(eq(conventionEvents.id, id));
+    .set({ ...data, updatedAt: nextEventUpdatedAt(new Date().toISOString()) })
+    .where(
+      and(
+        eq(conventionEvents.id, id),
+        onlyIfUpdatedAt === undefined
+          ? undefined
+          : eq(conventionEvents.updatedAt, onlyIfUpdatedAt),
+      ),
+    )
+    .returning({ updatedAt: conventionEvents.updatedAt });
+  return written ?? null;
 }
 
 /**
@@ -640,7 +660,7 @@ export async function setScheduleMembership(
   changes: readonly { id: string; isInSchedule: boolean }[],
 ): Promise<void> {
   if (changes.length === 0) return;
-  const updatedAt = new Date().toISOString();
+  const updatedAt = nextEventUpdatedAt(new Date().toISOString());
   await db.transaction((tx) => {
     for (const change of changes) {
       tx.update(conventionEvents)

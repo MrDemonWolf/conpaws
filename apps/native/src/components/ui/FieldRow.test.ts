@@ -29,8 +29,8 @@ describe("FieldRow", () => {
   it("draws a string subtitle in the secondary colour on iOS", () => {
     // @expo/ui 58.0.29 styled it with "secondaryLabel", a colour Expo's
     // converter does not know, so the style was dropped and every subtitle
-    // drew in the primary colour. patches/@expo%2Fui@58.0.30.patch swaps in
-    // the hierarchical secondary style, in the source and the built file.
+    // drew in the primary colour. The workspace patch restores the
+    // hierarchical secondary style in both the source and the built file.
     const uiRoot = path.dirname(require.resolve("@expo/ui/package.json"));
     for (const file of [
       "src/universal/ListItem/ListItem.ios.tsx",

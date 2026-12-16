@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from "react";
-import { useWindowDimensions, type ViewStyle } from "react-native";
+import { I18nManager, useWindowDimensions, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { type ContentWidth, capWidth, contentWidth } from "@/lib/content-width";
 
@@ -17,6 +17,7 @@ import { type ContentWidth, capWidth, contentWidth } from "@/lib/content-width";
 export function useContentWidth(): ContentWidth {
   const { width, height, fontScale } = useWindowDimensions();
   const { left, right } = useSafeAreaInsets();
+  const { isRTL } = I18nManager.getConstants();
   return useMemo(
     () =>
       contentWidth({
@@ -25,8 +26,9 @@ export function useContentWidth(): ContentWidth {
         fontScale,
         safeLeft: left,
         safeRight: right,
+        rtl: isRTL,
       }),
-    [width, height, fontScale, left, right],
+    [width, height, fontScale, left, right, isRTL],
   );
 }
 

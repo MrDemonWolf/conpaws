@@ -1,5 +1,5 @@
+import { CompassPaw } from "@conpaws/ui/components/compass-paw";
 import { limitBadgeName } from "./badge-name";
-import { CompassPaw } from "./compass-paw";
 
 /**
  * The badge card face. Pure presentation, no handlers.

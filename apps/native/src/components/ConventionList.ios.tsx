@@ -17,9 +17,11 @@ import {
   buttonStyle,
   contentShape,
   disabled,
+  fixedSize,
   font,
   foregroundStyle,
   frame,
+  lineLimit,
   listRowInsets,
   listStyle,
   padding,
@@ -108,7 +110,7 @@ export function ConventionList<T extends { id: string }>({
             modifiers={[
               buttonStyle("plain"),
               accessibilityLabel(
-                `${row.name}, ${row.dateRange}, ${row.statusLabel}`,
+                `${row.name}, ${row.dateRange}, ${row.statusLabel}${row.staffLabel ? `, ${row.staffLabel}` : ""}`,
               ),
             ]}
           >
@@ -120,12 +122,32 @@ export function ConventionList<T extends { id: string }>({
                 contentShape(shapes.rectangle()),
               ]}
             >
-              <VStack alignment="leading" spacing={3}>
+              <VStack
+                alignment="leading"
+                spacing={3}
+                modifiers={[
+                  lineLimit(),
+                  fixedSize({ horizontal: false, vertical: true }),
+                ]}
+              >
                 <Text
                   modifiers={[font({ textStyle: "body", weight: "semibold" })]}
                 >
                   {row.name}
                 </Text>
+                {row.staffLabel ? (
+                  <Text
+                    modifiers={[
+                      font({ textStyle: "caption" }),
+                      foregroundStyle({
+                        type: "hierarchical",
+                        style: "secondary",
+                      }),
+                    ]}
+                  >
+                    {row.staffLabel}
+                  </Text>
+                ) : null}
                 <VStack alignment="leading" spacing={2}>
                   <Text
                     modifiers={[

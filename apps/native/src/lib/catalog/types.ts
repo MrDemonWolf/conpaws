@@ -1,9 +1,5 @@
-import {
-  conventionDayKey,
-  formatInConventionTime,
-  fromConventionTime,
-  isValidTimeZone,
-} from "@/lib/convention-time";
+import { tzOffset } from "@date-fns/tz";
+import { isValidTimeZone } from "@/lib/convention-time";
 
 export const CATALOG_AVAILABILITIES = [
   "unknown",
@@ -42,15 +38,12 @@ export interface CatalogEdition {
   endsOn: string;
   timezone: string;
   venue: string;
+  officialUrl?: string;
+  providedBy?: "conpaws_staff" | "organizer";
   availability: (typeof CATALOG_AVAILABILITIES)[number];
   scheduleStatus: (typeof CATALOG_SCHEDULE_STATUSES)[number];
   revision: number;
-  sessions: CatalogSession[];
-}
-
-export interface CatalogListResponse {
-  version: 1;
-  conventions: CatalogEdition[];
+  sessionCount: number;
 }
 
 export interface CatalogScheduleResponse {
@@ -61,6 +54,8 @@ export interface CatalogScheduleResponse {
   timezone: string;
   status: (typeof CATALOG_SCHEDULE_STATUSES)[number];
   sessions: CatalogSession[];
+  officialUrl?: string;
+  providedBy?: "conpaws_staff" | "organizer";
 }
 
 export type CatalogSchedule = CatalogScheduleResponse;
@@ -103,15 +98,15 @@ function isScheduleStatus(
   );
 }
 
-function isSession(value: unknown): value is CatalogSession {
+function isSession(value: unknown, timezone: string): value is CatalogSession {
   return (
     isRecord(value) &&
     isNonEmptyString(value.id) &&
     isNonEmptyString(value.title) &&
     typeof value.description === "string" &&
     typeof value.room === "string" &&
-    isWallClock(value.startsAt) &&
-    isWallClock(value.endsAt) &&
+    catalogSessionInstant(value.startsAt, timezone) !== null &&
+    catalogSessionInstant(value.endsAt, timezone) !== null &&
     (value.status === "scheduled" || value.status === "cancelled")
   );
 }
@@ -122,12 +117,7 @@ function isSessionList(
 ): value is CatalogSession[] {
   return (
     Array.isArray(value) &&
-    value.every(
-      (session) =>
-        isSession(session) &&
-        isValidCatalogSessionTime(session.startsAt, timezone) &&
-        isValidCatalogSessionTime(session.endsAt, timezone),
-    )
+    value.every((session) => isSession(session, timezone))
   );
 }
 
@@ -146,24 +136,27 @@ export function isCatalogEdition(value: unknown): value is CatalogEdition {
     value.startsOn <= value.endsOn &&
     isValidTimeZone(value.timezone) &&
     typeof value.venue === "string" &&
+    (value.officialUrl === undefined ||
+      typeof value.officialUrl === "string") &&
+    (value.providedBy === undefined || typeof value.providedBy === "string") &&
     CATALOG_AVAILABILITIES.includes(
       value.availability as CatalogEdition["availability"],
     ) &&
     isScheduleStatus(value.scheduleStatus) &&
     Number.isInteger(value.revision) &&
     (value.revision as number) > 0 &&
-    isSessionList(value.sessions, value.timezone)
+    (value.sessionCount === undefined
+      ? isSessionList(value.sessions, value.timezone)
+      : Number.isInteger(value.sessionCount) &&
+        (value.sessionCount as number) >= 0)
   );
 }
 
 export function isCatalogListResponse(
   value: unknown,
-): value is CatalogListResponse {
+): value is { version: 1; conventions: unknown[] } {
   return (
-    isRecord(value) &&
-    value.version === 1 &&
-    Array.isArray(value.conventions) &&
-    value.conventions.every(isCatalogEdition)
+    isRecord(value) && value.version === 1 && Array.isArray(value.conventions)
   );
 }
 
@@ -179,25 +172,30 @@ export function isCatalogScheduleResponse(
     (value.revision as number) > 0 &&
     isValidTimeZone(value.timezone) &&
     isScheduleStatus(value.status) &&
+    (value.providedBy === undefined || typeof value.providedBy === "string") &&
     isSessionList(value.sessions, value.timezone)
   );
 }
 
-/** A wall-clock value is meaningful only if it round-trips through its zone. */
-export function isValidCatalogSessionTime(
-  value: string,
+/**
+ * Catalog v1 omits the UTC offset. Like the Watch, choose the first occurrence
+ * of a repeated minute, regardless of the device zone. Callers validate the
+ * convention zone once per schedule.
+ */
+export function catalogSessionInstant(
+  value: unknown,
   timezone: string,
-): boolean {
-  if (!isWallClock(value) || !isValidTimeZone(timezone)) return false;
-  const [year, month, day] = value.slice(0, 10).split("-").map(Number);
-  const [hour, minute] = value.slice(11).split(":").map(Number);
-  const instant = fromConventionTime(
-    { year, month, day, hour, minute },
-    timezone,
-  );
-  return (
-    Number.isFinite(instant.getTime()) &&
-    formatInConventionTime(instant, timezone, "yyyy-MM-dd'T'HH:mm") === value &&
-    conventionDayKey(instant, timezone) === value.slice(0, 10)
-  );
+): Date | null {
+  if (!isWallClock(value)) return null;
+  const wall = Date.parse(`${value}:00Z`);
+  const priorOffset = tzOffset(timezone, new Date(wall - 86_400_000));
+  if (!Number.isFinite(priorOffset)) return null;
+  const first = new Date(wall - priorOffset * 60_000);
+  const offset = tzOffset(timezone, first);
+  if (offset === priorOffset) return first;
+
+  // The offset changed. Retry with the new offset and reject a skipped
+  // minute if neither candidate round-trips to the requested wall clock.
+  const corrected = new Date(wall - offset * 60_000);
+  return tzOffset(timezone, corrected) === offset ? corrected : null;
 }

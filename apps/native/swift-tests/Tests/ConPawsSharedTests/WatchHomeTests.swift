@@ -1,3 +1,11 @@
+//
+//  WatchHomeTests.swift
+//  ConPaws
+//
+//  Created by Nathanial Henniges on 2026-11-23.
+//  Copyright © 2026 MrDemonWolf, Inc. All rights reserved.
+//
+
 import Foundation
 import Testing
 @testable import ConPawsShared
@@ -57,6 +65,90 @@ struct WatchHomeTests {
   }
 
   // MARK: Home
+
+  @Test(arguments: ConPawsLanguage.allCases)
+  func countdownUsesTheWidgetsLocalizedUnits(language: ConPawsLanguage) throws {
+    let strings = ConPawsStrings.resolve(language.rawValue)
+    let now = at(1_795_293_000)
+    for (seconds, expected) in [
+      (1_200.0, strings.compactMinutes(20)),
+      (7_200.0, strings.compactHours(2)),
+      (86_400.0, strings.compactDays(1)),
+    ] {
+      let countdown = try #require(WatchEventCountdown(
+        from: now, to: now.addingTimeInterval(seconds), timeZone: convention([]).timeZone, strings: strings
+      ))
+      #expect(countdown.count.value + countdown.inlineUnit == expected)
+    }
+  }
+
+  @Test(arguments: [
+    (1.0, "1 min", nil, "1 minute"),
+    (61.0, "2 min", nil, "2 minutes"),
+    (1_200.0, "20 min", nil, "20 minutes"),
+    (3_600.0, "60 min", nil, "60 minutes"),
+    (3_601.0, "1h", "1 min", "1 hour, 1 minute"),
+    (7_200.0, "2h", nil, "2 hours"),
+    (86_400.0, "1d", nil, "1 day"),
+  ] as [(Double, String, String?, String)])
+  func countdownUsesTheSameWaitForSightAndSpeech(
+    seconds: Double, count: String, extra: String?, spoken: String
+  ) throws {
+    let now = at(1_795_293_000)
+    let countdown = try #require(WatchEventCountdown(
+      from: now, to: now.addingTimeInterval(seconds), timeZone: convention([]).timeZone, strings: .english
+    ))
+    #expect(countdown.count.text == count)
+    #expect(countdown.remainder == extra)
+    #expect(countdown.spoken == spoken)
+    #expect(abs(countdown.progress - max(0, 1 - seconds / 3_600)) < 0.0001)
+  }
+
+  @Test(arguments: [
+    // Sat 23:30 to Mon 00:30 spans two midnights but only one full day.
+    (1_795_332_600.0, 25.0, "1d", "1h", "1 day, 1 hour"),
+    // Sun 00:15 PDT to 23:15 PST on the fall-back day is still Sunday.
+    (1_793_517_300.0, 24.0, "24h", nil, "24 hours"),
+  ] as [(Double, Double, String, String?, String)])
+  func countdownUsesElapsedConventionDays(
+    start: Double, hours: Double, count: String, extra: String?, spoken: String
+  ) throws {
+    let now = at(start)
+    let countdown = try #require(WatchEventCountdown(
+      from: now, to: now.addingTimeInterval(hours * 3_600), timeZone: convention([]).timeZone, strings: .english
+    ))
+    #expect(countdown.count.text == count)
+    #expect(countdown.remainder == extra)
+    #expect(countdown.spoken == spoken)
+  }
+
+  @Test func countdownCrossesLocalMidnightAndHandsOffAtTheStart() throws {
+    let next = event("midnight", from: 1_795_336_200) // Sun 00:30
+    let con = convention([
+      event("late", from: 1_795_332_600), // Sat 23:30
+      next,
+      event("later", from: 1_795_339_800),
+    ])
+    let now = next.startDate.addingTimeInterval(-45 * 60)
+    let plan = WatchScheduleProjection(snapshot: snapshot(con), now: now)
+    let countdown = try #require(WatchEventCountdown(
+      from: now, to: next.startDate, timeZone: con.timeZone, strings: .resolve("ja")
+    ))
+    #expect(countdown.count.text == "45分")
+    #expect(countdown.progress == 0.25)
+    #expect(plan.activeEvent?.id == "late")
+    #expect(plan.nextEvent?.id == "midnight")
+    #expect(plan.laterEvents.map(\.id) == ["later"])
+    #expect(ConPawsFormat.dayLabel(
+      next.startDate, relativeTo: now, in: con, locale: Locale(identifier: "en"), strings: .english
+    ) == "Tomorrow")
+    let started = WatchScheduleProjection(snapshot: snapshot(con), now: next.startDate)
+    #expect(started.activeEvent?.id == "midnight")
+    #expect(started.nextEvent?.id == "later")
+    #expect(WatchEventCountdown(
+      from: started.now, to: next.startDate, timeZone: con.timeZone, strings: .english
+    ) == nil)
+  }
 
   /// Up Next has its own card, so Later starts after it and holds two.
   @Test func laterSkipsUpNextAndStopsAtTwo() {

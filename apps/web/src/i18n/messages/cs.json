@@ -1,10 +1,17 @@
 {
   "meta": {
-    "title": "ConPaws — tvůj společník na furry conech",
+    "title": "ConPaws | Naplánujte si furry con",
     "titleTemplate": "%s · ConPaws",
-    "description": "Naimportuj program conu, sestav si vlastní, dostávej připomínky — všechno funguje offline. iOS a Android.",
-    "descriptionShort": "Naimportuj program conu, sestav si vlastní, dostávej připomínky — všechno funguje offline.",
-    "ogImageAlt": "ConPaws"
+    "description": "ConPaws je aplikace s programem furry conů pro iOS a Android, která funguje offline. Importujte program, označte akce hvězdičkou, nastavte si upozornění a zapište se na čekací listinu betaverze.",
+    "descriptionShort": "Naplánujte si furry con offline s ConPaws. Zapište se na čekací listinu betaverze pro iOS a Android.",
+    "ogImageAlt": "ConPaws",
+    "keywords": [
+      "aplikace pro furry cony",
+      "offline program conu",
+      "import ze Sched a .ics"
+    ],
+    "scheduleIndexDescription": "Prohlédněte si programy furry conů zveřejněné v katalogu ConPaws.",
+    "scheduleTitle": "Program akce {name}"
   },
   "nav": {
     "languageLabel": "Jazyk",
@@ -19,7 +26,9 @@
     "menu": "Menu",
     "openMenu": "Otevřít navigaci",
     "closeMenu": "Zavřít navigaci",
-    "updates": "Novinky"
+    "updates": "Novinky",
+    "how": "Jak to funguje",
+    "schedules": "Programy"
   },
   "appearance": {
     "label": "Vzhled",
@@ -39,9 +48,8 @@
     ]
   },
   "inside": {
-    "eyebrow": "Nahlédni dovnitř",
-    "title": "Celý víkend, jedním palcem",
-    "blurb": "Ilustrace skutečných obrazovek, věrně překreslené. Program, který si sestavíš, je program, který vidíš — žádný feed, žádný algoritmus, žádné tahání pro obnovení.",
+    "title": "Celý víkend po ruce",
+    "blurb": "Podívej se, co tě čeká, projdi si uložené akce a nastav si připomínky i bez Wi‑Fi.",
     "frameSchedule": "Sestav si víkend",
     "frameEvent": "Nic nezmeškej",
     "frameOffline": "Wi-Fi nepovinná"
@@ -90,8 +98,7 @@
     }
   },
   "lineup": {
-    "eyebrow": "Dnešní program",
-    "title": "Postavené na conové prostředí",
+    "title": "Navrženo pro návštěvníky conů",
     "dayCounter": "Den 1 z ∞",
     "tags": {
       "Core": "Základ",
@@ -100,13 +107,13 @@
     },
     "items": [
       {
-        "title": "Naimportuj jakýkoli program",
-        "body": "Přetáhni soubor .ics nebo vlož odkaz na Sched. Naimportuj znovu později, aniž bys přišel o to, co sis vybral.",
+        "title": "Importuj program",
+        "body": "Vyber soubor .ics nebo vlož odkaz na Sched. Po opětovném importu zůstanou tvé volby zachované.",
         "room": "Hlavní sál"
       },
       {
         "title": "Chytré připomínky",
-        "body": "Šťouchnutí před body programu, které si vybereš. Nic jiného, nikdy.",
+        "body": "Vyber si, které akce chceš připomenout a jak dlouho před začátkem.",
         "room": "Panelová místnost 2"
       },
       {
@@ -116,7 +123,7 @@
       },
       {
         "title": "Funguje offline",
-        "body": "Všechno žije v tvém telefonu. To, že conová Wi-Fi ve špičce padne, je teď problém někoho jiného.",
+        "body": "Program máš uložený v telefonu. Čas i místo konání najdeš i bez Wi‑Fi.",
         "room": "Všude"
       }
     ]
@@ -131,11 +138,10 @@
     ]
   },
   "steps": {
-    "eyebrow": "Jak to funguje",
     "title": "Tři kroky, nulové nastavení",
     "items": [
       {
-        "title": "Stáhni",
+        "title": "Stáhni si aplikaci",
         "body": "Zdarma na iOS i Androidu při spuštění."
       },
       {
@@ -144,29 +150,28 @@
       },
       {
         "title": "Sestav si víkend",
-        "body": "Označ hvězdičkou, co chceš. Šťouchneme tě, než to začne."
+        "body": "Označ si akce hvězdičkou a nastav si připomínky před začátkem."
       }
     ]
   },
   "faq": {
-    "eyebrow": "Pult organizátorů",
     "title": "Otázky a odpovědi",
     "items": [
       {
         "q": "Je to zdarma?",
-        "a": "Ano. Program, importy, připomínky i offline režim jsou zdarma. Později plánujeme vylepšení ConPaws+ s extra funkcemi — nic z toho, co vidíš tady, se za něj nepřesune."
+        "a": "Ano. Program, importy, připomínky i režim offline jsou a zůstanou zdarma. Do budoucna plánujeme další funkce v rámci ConPaws+."
       },
       {
         "q": "Potřebuju účet?",
-        "a": "Ne. ConPaws funguje úplně bez něj. Tvůj program žije v tvém telefonu, ne na našich serverech."
+        "a": "Ne. ConPaws můžeš používat bez účtu. Tvůj osobní program se ukládá do telefonu."
       },
       {
         "q": "Co když conová Wi-Fi padne?",
-        "a": "Nic se nestane. ConPaws je offline především: všechno funguje dál i s nulovým signálem ve sklepním Dealers' Den."
+        "a": "Uložený program, akce označené hvězdičkou i připomínky fungují offline. Ke stažení nebo aktualizaci programu z odkazu potřebuješ připojení k internetu."
       },
       {
         "q": "S jakými cony to funguje?",
-        "a": "S každým, který zveřejňuje kalendář `.ics` nebo stránku [Sched](https://sched.com) — což pokrývá většinu furry conů. Pro ostatní si můžeš program sestavit ručně."
+        "a": "Vyhledej svůj con v katalogu ConPaws. Můžeš také importovat kalendář `.ics`, použít odkaz na [Sched](https://sched.com) nebo si program sestavit ručně."
       },
       {
         "id": "launch-timing",
@@ -180,9 +185,8 @@
     ]
   },
   "cta": {
-    "eyebrow": "Registrační fronta",
     "title": "Tvoje jmenovka čeká na recepci",
-    "body": "Přidej se na čekací listinu a dostaneš přesně jeden e-mail, až se beta otevře — nic jiného, nikdy.",
+    "body": "Přidej se na čekací listinu a potvrď svou e-mailovou adresu. Až beta začne, pošleme ti jeden e-mail s pozvánkou.",
     "button": "Postav se do fronty →"
   },
   "footer": {
@@ -194,27 +198,33 @@
     "designSystem": "Designový systém"
   },
   "waitlist": {
+    "storePreview": "Náhled",
     "badgeOpen": "Čekací listina na betu je otevřená",
     "badgeSoon": "Čekací listina na betu se brzy otevře",
     "title": "Tvůj program conu, vyřešený.",
     "titleAccent": "program conu",
-    "body": "Naimportuj program conu, sestav si vlastní, dostávej připomínky — všechno offline, protože conová Wi-Fi nikdy není.",
+    "body": "Importuj program ze Sched nebo ze souboru .ics a označ si oblíbené akce hvězdičkou. Tvůj plán i připomínky fungují offline.",
     "nameLabel": "Tvé jméno nebo fursona",
     "emailLabel": "E-mail",
     "namePlaceholder": "Luna Starfall",
     "emailPlaceholder": "ty@priklad.cz",
-    "honeypotLabel": "Firma",
     "submit": "Přihlásit se do bety →",
     "submitting": "Přihlašuji…",
     "submitClosed": "Přihlášky se brzy otevřou",
-    "successToast": "Zkontroluj e-mail a potvrď své místo.",
     "errorGeneric": "Něco se pokazilo.",
+    "errorEmail": "Zadej platnou e-mailovou adresu.",
+    "errorName": "Zkontroluj jméno na jmenovce a zkus to znovu.",
+    "errorLimit": "Příliš mnoho pokusů. Zkus to znovu za hodinu.",
+    "errorVerification": "Registraci se nepodařilo ověřit. Zkus to znovu.",
+    "errorUnavailable": "Registrace je dočasně nedostupná. Zkus to znovu za pár minut.",
+    "errorSize": "Zadané údaje jsou příliš dlouhé. Zkrať je a zkus to znovu.",
     "errorRetry": "Něco se pokazilo. Zkusit znovu?",
-    "doneTitle": "Jsi na listině.",
-    "doneBody": "Poslali jsme ti na e-mail potvrzovací odkaz. Klikni na něj a místo je tvoje — znovu se ozveme, až bude co otevírat.",
+    "doneTitle": "Zkontroluj e-mail.",
+    "doneBody": "Potvrzovací odkaz přijde, jen když je tahle adresa na listině nová. Když nic nepřijde, už může být přihlášená nebo odhlášená.",
     "closedNotice": "Dokončujeme bezpečnou registraci a potvrzování e-mailu. Zatím nepřijímáme adresy.",
     "privacyLink": "Soukromí",
-    "consentSummary": "Pošleme vám e-mail o spuštění ConPaws. Z odběru se můžete kdykoli odhlásit."
+    "consentSummary": "Pošleme vám e-mail o spuštění ConPaws. Z odběru se můžete kdykoli odhlásit.",
+    "badgeHint": "Odznak se doplňuje, jak píšeš"
   },
   "confirmed": {
     "title": "Jsi na listině",
@@ -225,7 +235,7 @@
         "body": "Tvoje místo je držené. Znovu se ozveme, až bude beta opravdu otevřená."
       },
       {
-        "title": "Jeden e-mail, pak pozvánka",
+        "title": "Jeden e-mail s pozvánkou",
         "body": "Až se spustí testování na TestFlightu a Play, dostaneš odkaz — iOS a Android zároveň."
       },
       {
@@ -258,12 +268,14 @@
     ]
   },
   "hero": {
-    "eyebrow": "Tvůj průvodce furry cony",
+    "sample": "Ukázkový program",
+    "hint": "Klepni na hvězdičku",
     "title": "Tvůj program conu.",
     "titleAccent": "Připravený i offline.",
-    "body": "Najdi svůj con nebo naimportuj jeho program. Označ hvězdičkou, co tě zajímá, nech si čas na objevování a měj svůj plán po ruce, i když conová Wi-Fi vypadne.",
+    "body": "Označ si hvězdičkou přednášky a srazy fursuiterů. Další sál najdeš i bez Wi‑Fi.",
     "secondary": "Nahlédni dovnitř",
-    "platforms": "Ve vývoji · iOS a Android"
+    "platforms": "Ve vývoji · iOS a Android",
+    "now": "Teď"
   },
   "showcase": {
     "label": "Ukázky obrazovek aplikace",
@@ -272,7 +284,118 @@
     "browseDescription": "Prohlédni si celý program conu.",
     "planTitle": "Můj plán",
     "planDescription": "Vybrané body programu najdeš pohromadě v sekci Můj plán.",
-    "remindersTitle": "Připomínky",
-    "remindersDescription": "Zvol výchozí připomínku nebo ji nastav pro každou událost zvlášť."
+    "remindersTitle": "Připomenutí",
+    "remindersDescription": "Vyber výchozí čas připomenutí nebo ho nastav pro každou akci zvlášť."
+  },
+  "improving": {
+    "title": "Pořád se zlepšuje",
+    "body": "Beta se ještě staví. Když změna opravdu vyjde, objeví se na stránce novinek. E-mail z čekací listiny je ten, který otevírá test.",
+    "link": "Číst novinky"
+  },
+  "roles": {
+    "title": "Čtyři práce, jeden program",
+    "blurb": "Návštěvníci mají víkend v telefonu. Týmy conu, kdo publikuje, a lidé z ConPaws rozhodují, co říká veřejná kopie.",
+    "hubTitle": "Jak ConPaws funguje",
+    "hubBody": "Vyber práci, kterou máš. Aplikace nesdílí přihlášení s konzolí katalogu, protože návštěvník účet nepotřebuje.",
+    "back": "Všechny role",
+    "related": "Ostatní práce",
+    "waitlistCta": "Přidat se na seznam",
+    "items": [
+      {
+        "title": "Návštěvníci",
+        "summary": "Označ víkend hvězdičkou a nech si ho, když spadne Wi-Fi.",
+        "lede": "ConPaws je program v kapse. Importuj con, nebo otevři publikovaný, označ události a nastav připomenutí. Bez účtu.",
+        "steps": [
+          {
+            "title": "Vstoupit do bety",
+            "body": "Zdarma na iOS a Androidu, až se test otevře. Aplikace ještě není v obchodech. Čekací listina pošle jeden e-mail, když je pozvánka připravená."
+          },
+          {
+            "title": "Načíst con",
+            "body": "Importuj odkaz Sched nebo soubor .ics, stáhni publikovaný con z katalogu, nebo začni program sám."
+          },
+          {
+            "title": "Nechat si plán",
+            "body": "Označ události a vyber, jak brzy přijde připomenutí. Nový import nesmaže to, co už jsi označil. Uložený plán funguje offline. Připojení je potřeba jen ke stažení nebo obnovení programu."
+          }
+        ],
+        "limit": "Plocha, zamykací obrazovka a Apple Watch čtou stejný uložený program. Mapy, Dealers Den a ConPaws+ ještě nejsou. ConPaws nepotřebuješ, abys na con jel. Neprodává vstupenky a nenahrazuje vlastní web conu ani conbook."
+      },
+      {
+        "title": "Týmy conu",
+        "summary": "Váš tým upravuje váš con. Nejste lidé z ConPaws.",
+        "lede": "Lidé z ConPaws založí organizaci, připojí con a pozvou vedoucího. Ten pozve zbytek týmu. Vidí jen vaši organizaci.",
+        "steps": [
+          {
+            "title": "Dostat pozvánku",
+            "body": "Veřejná registrace není. Vedoucí dostane pozvánku a pak pozve ownery a editory týmu."
+          },
+          {
+            "title": "Upravit svůj con",
+            "body": "Owneři a editoři organizace aktualizují popis a program conů, které k nim patří."
+          },
+          {
+            "title": "Zůstat ve své organizaci",
+            "body": "Nevidíte jiné organizace, role platformy ani cony, které nejsou vaše."
+          }
+        ],
+        "limit": "Slug je v celém katalogu jedinečný, takže tým ho nemůže změnit. Udělají to lidé z ConPaws."
+      },
+      {
+        "title": "Publikace",
+        "summary": "Návštěvníci vidí poslední publikovanou kopii, ne koncept na obrazovce.",
+        "lede": "Aplikace a tento web čtou jen publikované kopie. Koncept zůstane v konzoli, dokud ho někdo s přístupem k tomu conu nepublikuje.",
+        "steps": [
+          {
+            "title": "Upravovat soukromě",
+            "body": "Události, časy, sály a popis se mohou měnit tak, že to nikdo venku nevidí."
+          },
+          {
+            "title": "Publikovat kopii",
+            "body": "Publikace zapíše veřejnou kopii, která se potom nemění."
+          },
+          {
+            "title": "Publikovat znovu",
+            "body": "Aplikace drží předchozí veřejnou kopii, dokud není novější. Neúspěšná publikace koncept neukáže."
+          }
+        ],
+        "limit": "Veřejný řádek „Poskytli pracovníci ConPaws“ nebo „Přidali pořadatelé conu“ se změní při příští publikaci, ne dokud je koncept otevřený."
+      },
+      {
+        "title": "Správci katalogu",
+        "summary": "Owneři a editoři platformy vedou katalog. Vnější pořadatelé se tady nestávají lidmi z ConPaws.",
+        "lede": "Lidé z ConPaws zakládají organizace, připojují con a zvou jeho vedoucího. Member platformy nemá pravomoc nad celým katalogem.",
+        "steps": [
+          {
+            "title": "Pracovat v celém katalogu",
+            "body": "Owneři a editoři můžou. Účet member ne."
+          },
+          {
+            "title": "Předat con týmu",
+            "body": "Založ organizaci, připoj con a pozvi vedoucího jako ownera organizace. Ten pozve vlastní editory."
+          },
+          {
+            "title": "Nedělat z pořadatelů lidi z ConPaws",
+            "body": "Vnější orga vstupuje jako owner nebo editor organizace, ne jako owner nebo editor platformy."
+          }
+        ],
+        "limit": "Tahle stránka práci vysvětluje. Není to vstup. Pozvánky, kódy a adresa konzole se tady nezveřejňují."
+      }
+    ]
+  },
+  "catalog": {
+    "indexTitle": "Zveřejněné programy",
+    "indexBody": "Tohle jsou cony, které už jsou zveřejněné. Hvězdičky a připomenutí zůstávají v aplikaci.",
+    "empty": "Zatím nic není zveřejněné.",
+    "unavailable": "Program se nepodařilo načíst. Zkus to za minutu znovu.",
+    "openApp": "Otevřít v aplikaci",
+    "onThisPage": "Tahle stránka je program. Když je aplikace nainstalovaná, tlačítko otevře stejný con v ní.",
+    "timesNote": "Časy jsou v místním čase conu.",
+    "cancelled": "Zrušeno",
+    "noSessions": "Záznam je veřejný. Program ještě není.",
+    "providedStaff": "Poskytli pracovníci ConPaws",
+    "providedOrganizer": "Přidali pořadatelé conu",
+    "back": "Všechny programy",
+    "officialSite": "Oficiální web"
   }
 }

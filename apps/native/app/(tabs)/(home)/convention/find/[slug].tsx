@@ -9,6 +9,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AccessibilityInfo, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { ListingAttribution } from "@/components/catalog/ListingAttribution";
 import {
   Banner,
   Button,
@@ -221,23 +222,23 @@ export default function FindConventionDetailScreen() {
   };
   const scheduleLabel = isReady
     ? t("catalog.confirm.scheduleReady", {
-        count: edition?.sessions.length ?? 0,
+        count: edition?.sessionCount ?? 0,
       })
     : t("catalog.confirm.scheduleNotYet");
-  const downloadLabel = canOpenSavedSchedule
+  const actionLabel = canOpenSavedSchedule
     ? t("catalog.confirm.open")
-    : downloaded
-      ? t("catalog.confirm.update")
-      : isReady
-        ? t("catalog.confirm.download")
-        : t("catalog.confirm.scheduleNotYet");
+    : !isReady
+      ? t("catalog.notListed.import")
+      : downloaded
+        ? t("catalog.confirm.update")
+        : t("catalog.confirm.download");
 
   return (
     <View className="flex-1 bg-background">
       <Stack.Screen
         options={{
-          title: edition?.name ?? t("catalog.title"),
-          headerLargeTitleEnabled: process.env.EXPO_OS === "ios",
+          title: t("catalog.title"),
+          headerLargeTitleEnabled: false,
         }}
       />
       {catalogQuery.isLoading || conventionQuery.isLoading ? (
@@ -265,6 +266,9 @@ export default function FindConventionDetailScreen() {
           ) : null}
           {edition ? (
             <>
+              <Text variant="h2" className="px-4 pb-4">
+                {edition.name}
+              </Text>
               <Card className="mx-4 gap-3">
                 <View>
                   <Text variant="caption" className="text-muted-foreground">
@@ -309,6 +313,7 @@ export default function FindConventionDetailScreen() {
                   revision: edition.revision,
                 })}
               </Text>
+              <ListingAttribution edition={edition} />
               {downloaded ? (
                 <Text
                   variant="caption"
@@ -339,33 +344,29 @@ export default function FindConventionDetailScreen() {
               action width. */}
           <ReadableColumn max={ACTIONS_MAX} gutter={false} className="gap-2">
             <Button
-              onPress={canOpenSavedSchedule ? openSchedule : handleDownload}
-              disabled={!isReady && !downloaded}
+              onPress={
+                canOpenSavedSchedule
+                  ? openSchedule
+                  : isReady
+                    ? handleDownload
+                    : openImport
+              }
               loading={downloading}
               accessibilityLabel={
-                downloading ? t("catalog.confirm.downloading") : downloadLabel
+                downloading ? t("catalog.confirm.downloading") : actionLabel
               }
             >
-              {downloading ? t("catalog.confirm.downloading") : downloadLabel}
+              {actionLabel}
             </Button>
-            <Text
-              variant="caption"
-              className="text-center text-muted-foreground"
-            >
-              {t("catalog.confirm.offlineAvailable")}
-            </Text>
-            {downloading ? (
+            {isReady && !canOpenSavedSchedule ? (
               <Text
                 variant="caption"
                 className="text-center text-muted-foreground"
               >
-                {t("catalog.confirm.keepOpen")}
+                {downloading
+                  ? t("catalog.confirm.keepOpen")
+                  : t("catalog.confirm.offlineAvailable")}
               </Text>
-            ) : null}
-            {!isReady && !downloaded ? (
-              <Button onPress={openImport} variant="outline">
-                {t("catalog.notListed.import")}
-              </Button>
             ) : null}
           </ReadableColumn>
         </View>

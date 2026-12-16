@@ -10,7 +10,7 @@ Read the guidance for every area a task touches, including callers and shared co
 
 | Area | Instructions |
 | --- | --- |
-| Native app, iOS/Android phone widgets, Swift Watch | [apps/native/AGENTS.md](apps/native/AGENTS.md) |
+| Native app, shared simulators and emulators, phone widgets, Swift Watch | [apps/native/AGENTS.md](apps/native/AGENTS.md) |
 | Website, waitlist and email | [apps/web/AGENTS.md](apps/web/AGENTS.md) |
 | Private catalog console | [apps/admin/AGENTS.md](apps/admin/AGENTS.md) |
 | Public API and catalog boundary | [apps/api/AGENTS.md](apps/api/AGENTS.md) |
@@ -21,6 +21,12 @@ Read the guidance for every area a task touches, including callers and shared co
 
 Keep durable, cross-agent instructions in `AGENTS.md` files. Keep project plans, audit findings and release notes in Notion. Do not recreate a parallel `CLAUDE.md` instruction tree.
 
+## Coordinating work
+
+- Check `git status -sb` and the current branch first. Preserve unrelated edits and local notes. Stage only reviewed paths.
+- Use multiple agents when work splits cleanly. Assign distinct files and checks. One agent coordinates shared devices, local ports, integration tests, commits and pushes.
+- Keep commits focused and signed with the personal key. Omit co-author and generator trailers. Include before/after screenshots or a private comparison link for UI changes, using fictional data.
+
 ## Design system
 
 Use the [Notion design system](https://app.notion.com/p/408d61481c7b8117bbc9c6a114755eb3) for token sources, platform differences, component states, and accessibility checks. Reuse paired foreground/background tokens; preserve native semantic colors and Dynamic Type. Shared web color changes must keep `apps/web/src/lib/theme-contrast.test.ts` passing. Keep test evidence, grades and project notes on the [ConPaws Notion page](https://app.notion.com/p/3c8d61481c7b819d9d25c742524b4dc1), not as new report files in Git.
@@ -29,11 +35,13 @@ Use the [Notion design system](https://app.notion.com/p/408d61481c7b8117bbc9c6a1
 
 Use the agent's built-in browser for localhost viewers and browser-based test surfaces, including serve-sim. Do not open Safari, Chrome, or another external browser unless the user explicitly requests it. Reuse existing local servers and ports instead of starting duplicates.
 
+Check changed web flows at 320px and desktop widths, with keyboard navigation, visible focus, long translations and enlarged text. For field limits, verify the exact boundary and one over in the browser and on the server. Bypass browser constraints only against disposable local data.
+
 ## Project Overview
 
 ConPaws is a furry convention companion app — an Expo/React Native mobile app plus a Next.js website, in a bun/Turborepo monorepo. The app is **local-first** (all core features work offline). Premium features ("ConPaws+") will be powered by RevenueCat. The cloud backend target is **Cloudflare Workers + D1 + R2 with Hono, tRPC, and Better-Auth** — no Supabase, no VPS, no Docker.
 
-**Repo reality check:** the native MVP is in active development. It has Expo Router screens, a SQLite/Drizzle schema and repositories, ICS/Sched import, convention-timezone handling, local reminders, backup import/export, a catalog download from the public API, and Vitest coverage. `apps/api` exists as the public API Worker (Hono, api.conpaws.com) and serves the read-only catalog today; the premium/cloud backend (tRPC, Better-Auth, sync) and RevenueCat integration grow out of it and remain planned. Do not reference planned backend files as if they exist.
+**Repo reality check:** the native MVP is in active development. It has Expo Router screens, a SQLite/Drizzle schema and repositories, ICS/Sched import, convention-timezone handling, local reminders, backup import/export, a catalog download from the public API, and Vitest coverage. `apps/api` exists as the public API Worker (Hono, api.conpaws.com) and serves the read-only catalog today; the account/social backend (tRPC, Better-Auth) and RevenueCat integration grow out of it and remain planned; free device cloud sync will use the user's own iCloud or Google Drive, not this backend. Do not reference planned backend files as if they exist.
 
 ## Development Commands
 
@@ -104,6 +112,7 @@ conpaws/
 │   ├── web/                 # Next.js site (Cloudflare Workers via OpenNext)
 │   └── admin/               # Private convention catalog console
 ├── packages/
+│   ├── catalog/             # Convention clock shared by admin publication and public API reads
 │   ├── config/              # Shared tsconfig base
 │   ├── env/                 # Zod env schemas (src/web.ts for the site build, src/deploy.ts for alchemy.run.ts)
 │   ├── infra/               # alchemy.run.ts — D1, Worker bindings/secrets, cron

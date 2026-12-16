@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { toSourceEvents } from "@/lib/schedule-source";
 import { editionToDraft, sessionsToImport } from "./adapter";
 import type { CatalogEdition } from "./types";
 
-const baseEdition: CatalogEdition = {
+const baseEdition: CatalogEdition & { sessions: never[] } = {
   id: "edition-1",
   slug: "sample-con",
   name: "Sample Con",
@@ -17,6 +18,7 @@ const baseEdition: CatalogEdition = {
   availability: "unknown",
   scheduleStatus: "complete",
   revision: 4,
+  sessionCount: 0,
   sessions: [],
 };
 
@@ -96,6 +98,43 @@ describe("catalog schedule adapter", () => {
     expect(result.parsedEvents).toEqual([]);
     expect(result.sourceSnapshot.activeOccurrences).toEqual([]);
   });
+
+  it.each([
+    {
+      timezone: "America/New_York",
+      startsAt: "2026-11-01T01:30",
+      endsAt: "2026-11-01T01:45",
+      startTime: "2026-11-01T05:30:00.000Z",
+      endTime: "2026-11-01T05:45:00.000Z",
+    },
+    {
+      // A half-hour rollback. Only the start falls in the repeated interval.
+      timezone: "Australia/Lord_Howe",
+      startsAt: "2026-04-05T01:45",
+      endsAt: "2026-04-05T02:15",
+      startTime: "2026-04-04T14:45:00.000Z",
+      endTime: "2026-04-04T15:45:00.000Z",
+    },
+  ])(
+    "stores the first occurrence of a repeated minute in $timezone like the Watch",
+    ({ timezone, startsAt, endsAt, startTime, endTime }) => {
+      const panel = { ...session, startsAt, endsAt };
+      const { parsedEvents, sourceSnapshot } = sessionsToImport(
+        {
+          timezone,
+          sessions: [panel, { ...panel, id: "other", status: "cancelled" }],
+        },
+        { scheduleUrl: "https://catalog.test/schedule" },
+      );
+      expect(toSourceEvents(parsedEvents, "local-edition")).toMatchObject([
+        { startTime, endTime },
+      ]);
+      expect(sourceSnapshot.activeOccurrences).toMatchObject([{ startTime }]);
+      expect(sourceSnapshot.cancelledOccurrences).toMatchObject([
+        { startTime },
+      ]);
+    },
+  );
 
   it("maps the edition metadata to the existing convention draft shape", () => {
     expect(editionToDraft(baseEdition)).toMatchObject({

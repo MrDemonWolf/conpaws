@@ -131,6 +131,7 @@ function savedSnapshot(rows: readonly ConventionEvent[]): WidgetSnapshot {
 
 function parse(json: string): {
   presentation?: unknown;
+  savedPlanTruncated?: true;
   conventions: WatchConventionSnapshot[];
 } {
   return JSON.parse(json);
@@ -725,9 +726,144 @@ describe("withWatchExtras", () => {
       );
     });
 
+    it("bounds saved rows alone without starving other conventions or dropping the active plan", () => {
+      const panels = Array.from({ length: 400 }, (_, index) =>
+        row(`pick-${index}`, (index - 40) * 20, {
+          title: `講演会 🐾 ${index}`,
+          description: `Details ${index}`,
+          isInSchedule: true,
+        }),
+      );
+      const snapshot = savedSnapshot(panels);
+      const [main] = snapshot.conventions;
+      if (!main) throw new Error("Missing test convention");
+      const later = row("future-pick", 7 * 24 * 60, {
+        conventionId: "future",
+        isInSchedule: true,
+      });
+      snapshot.conventions.push(
+        { ...main, id: "empty", events: [] },
+        {
+          ...main,
+          id: "future",
+          startAtMs: NOW + 6 * DAY,
+          endAtMs: NOW + 9 * DAY,
+          events: savedSnapshot([later]).conventions[0]?.events ?? [],
+        },
+      );
+      const before = JSON.stringify(snapshot);
+      const source = new Map([
+        [main.id, panels],
+        [later.conventionId, [later]],
+      ]);
+      const android = withWatchExtras(snapshot, source, {
+        os: "android",
+        nowMs: NOW,
+        toOption,
+      });
+      expect(Buffer.byteLength(android)).toBeGreaterThan(
+        WATCH_PAYLOAD_MAX_BYTES,
+      );
+      expect(parse(android)).not.toHaveProperty("savedPlanTruncated");
+      const sent = withWatchExtras(snapshot, source, {
+        os: "ios",
+        nowMs: NOW,
+        toOption,
+        handledCommandIds: ["save"],
+        commandOutcomes: { save: "applied" },
+      });
+      expect(Buffer.byteLength(sent)).toBeLessThanOrEqual(
+        WATCH_PAYLOAD_MAX_BYTES,
+      );
+      expect(JSON.parse(sent)).toMatchObject({
+        schemaVersion: 2,
+        savedPlanTruncated: true,
+        handledCommandIds: ["save"],
+        commandOutcomes: { save: "applied" },
+      });
+      const [active, empty, upcoming] = parse(sent).conventions;
+      expect(empty).toMatchObject({ id: "empty", events: [] });
+      expect(upcoming).toMatchObject({
+        id: "future",
+        events: [{ id: "future-pick" }],
+      });
+      expect(active?.events).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            id: "pick-40",
+            room: "Hall A",
+            reminderMinutes: 15,
+            summary: "Details 40",
+          }),
+          expect.objectContaining({ id: "pick-41", summary: "Details 41" }),
+        ]),
+      );
+      const times = active?.events.map((event) => event.startAtMs) ?? [];
+      expect(times).toEqual([...new Set(times)].sort((a, b) => a - b));
+      expect(active?.events[0]?.id).toBe("pick-38");
+      expect(JSON.stringify(snapshot)).toBe(before);
+    });
+
+    it("uses spare bytes for recent history after every upcoming pick", () => {
+      const history = Array.from({ length: 350 }, (_, i) =>
+        row(`done-${i}`, i - 500, { isInSchedule: true }),
+      );
+      const next = row("next", 20, { isInSchedule: true });
+      const sent = withWatchExtras(
+        savedSnapshot([...history, next]),
+        new Map(),
+        {
+          os: "ios",
+          nowMs: NOW,
+          toOption,
+        },
+      );
+      expect(Buffer.byteLength(sent)).toBeLessThanOrEqual(
+        WATCH_PAYLOAD_MAX_BYTES,
+      );
+      const events = parse(sent).conventions[0]?.events;
+      expect(events?.slice(-2).map((event) => event.id)).toEqual([
+        "done-349",
+        "next",
+      ]);
+      expect(events?.[0]?.id).not.toBe("done-0");
+    });
+
+    it("keeps the active pick if even the convention names exceed the cap", () => {
+      const snapshot = savedSnapshot([
+        row("active", 0, { isInSchedule: true }),
+      ]);
+      const [main] = snapshot.conventions;
+      if (!main) throw new Error("Missing test convention");
+      snapshot.conventions.unshift(
+        ...Array.from({ length: 300 }, (_, index) => ({
+          ...main,
+          id: `empty-${index}`,
+          name: `Another event ${index}`,
+          events: [],
+        })),
+      );
+      const sent = withWatchExtras(snapshot, new Map(), {
+        os: "ios",
+        nowMs: NOW,
+        toOption,
+      });
+      expect(Buffer.byteLength(sent)).toBeLessThanOrEqual(
+        WATCH_PAYLOAD_MAX_BYTES,
+      );
+      const { conventions, savedPlanTruncated } = parse(sent);
+      expect(savedPlanTruncated).toBe(true);
+      expect(conventions.length).toBeGreaterThan(1);
+      expect(conventions.find((item) => item.id === main.id)?.events).toEqual(
+        main.events,
+      );
+    });
+
     it("gives up option summaries before anything else", () => {
       const withoutOptionSummaries = utf8ByteLength(unbounded) - 4_000;
-      const [convention] = parse(build(withoutOptionSummaries)).conventions;
+      const sent = parse(build(withoutOptionSummaries));
+      expect(sent).not.toHaveProperty("savedPlanTruncated");
+      const [convention] = sent.conventions;
       expect(convention?.options).toHaveLength(WATCH_OPTIONS_LIMIT);
       expect(convention?.options?.some((event) => event.summary)).toBe(false);
       expect(convention?.events.every((event) => event.summary)).toBe(true);
@@ -1076,10 +1212,13 @@ describe("withWatchExtras withdrawn panels", () => {
     });
 
     it("gives up the ones that are over after ended panels' summaries", () => {
-      const kept = parse(build(afterEndedSummaries)).conventions[0];
-      expect(kept?.withdrawn).toHaveLength(20);
+      const kept = parse(build(afterEndedSummaries));
+      expect(kept).not.toHaveProperty("savedPlanTruncated");
+      expect(kept.conventions[0]?.withdrawn).toHaveLength(20);
 
-      const trimmed = parse(build(afterEndedSummaries - 1)).conventions[0];
+      const sent = parse(build(afterEndedSummaries - 1));
+      expect(sent.savedPlanTruncated).toBe(true);
+      const [trimmed] = sent.conventions;
       expect(trimmed?.withdrawn?.map((event) => event.id)).toEqual(upcomingIds);
       // Before any option.
       expect(trimmed?.options).toHaveLength(WATCH_OPTIONS_LIMIT);
@@ -1107,7 +1246,9 @@ describe("withWatchExtras withdrawn panels", () => {
           (event) => !ended(event),
         );
       }
-      const lastStep = utf8ByteLength(JSON.stringify(bare));
+      const lastStep = utf8ByteLength(
+        JSON.stringify({ ...bare, savedPlanTruncated: true }),
+      );
       expect(
         parse(build(lastStep)).conventions[0]?.withdrawn?.map(
           (event) => event.id,
@@ -1118,14 +1259,27 @@ describe("withWatchExtras withdrawn panels", () => {
       );
     });
 
-    it("falls back to the plain snapshot when nothing else fits", () => {
-      expect(build(1_000)).toBe(
-        withWatchExtras(snapshot, new Map([["con-1", large]]), {
-          os: "android",
-          nowMs: NOW,
-          toOption,
-        }),
+    it("marks the plain plan if the budget omits any saved withdrawals", () => {
+      const plain = withWatchExtras(snapshot, new Map([["con-1", large]]), {
+        os: "android",
+        nowMs: NOW,
+        toOption,
+      });
+      expect(parse(build(1_000))).toEqual({
+        ...parse(plain),
+        savedPlanTruncated: true,
+      });
+      const upcoming = row("withdrawn", 15, {
+        isInSchedule: true,
+        feedStatus: "removed",
+      });
+      const sent = withWatchExtras(
+        savedSnapshot([]),
+        new Map([["con-1", [upcoming]]]),
+        { os: "ios", nowMs: NOW, toOption, maxBytes: 1 },
       );
+      expect(parse(sent).savedPlanTruncated).toBe(true);
+      expect(parse(sent).conventions[0]).not.toHaveProperty("withdrawn");
     });
   });
 });

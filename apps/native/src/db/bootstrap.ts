@@ -164,7 +164,7 @@ interface MigrationDatabase {
 }
 
 /** The highest `user_version` the migration ladder below knows how to reach. */
-export const LATEST_SCHEMA_VERSION = 8;
+export const LATEST_SCHEMA_VERSION = 9;
 
 export function initializeDatabase(database: MigrationDatabase): void {
   database.execSync(CONNECTION_SQL);
@@ -199,6 +199,10 @@ export function initializeDatabase(database: MigrationDatabase): void {
       applyColumnMigration(database, column);
     }
   }
+  if (version < 9 || !hasColumn(database, "provided_by"))
+    applyColumnMigration(database, "provided_by");
+  if (version < 9 || !hasColumn(database, "official_url"))
+    applyColumnMigration(database, "official_url");
 }
 
 function hasColumn(
@@ -214,6 +218,18 @@ function hasColumn(
 }
 
 const COLUMN_MIGRATIONS = {
+  provided_by: {
+    table: "conventions",
+    migrate: () =>
+      "BEGIN IMMEDIATE; ALTER TABLE conventions ADD COLUMN provided_by TEXT NOT NULL DEFAULT 'conpaws_staff'; PRAGMA user_version = 9; COMMIT;",
+    complete: () => "BEGIN IMMEDIATE; PRAGMA user_version = 9; COMMIT;",
+  },
+  official_url: {
+    table: "conventions",
+    migrate: () =>
+      "BEGIN IMMEDIATE; ALTER TABLE conventions ADD COLUMN official_url TEXT; PRAGMA user_version = 9; COMMIT;",
+    complete: () => "BEGIN IMMEDIATE; PRAGMA user_version = 9; COMMIT;",
+  },
   visit_start_time: {
     table: "convention_events",
     migrate: () =>

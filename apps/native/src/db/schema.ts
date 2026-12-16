@@ -12,6 +12,10 @@ export const conventions = sqliteTable("conventions", {
   icalUrl: text("ical_url"),
   catalogSlug: text("catalog_slug"),
   catalogRevision: integer("catalog_revision"),
+  providedBy: text("provided_by", { enum: ["conpaws_staff", "organizer"] })
+    .notNull()
+    .default("conpaws_staff"),
+  officialUrl: text("official_url"),
   status: text("status", { enum: ["upcoming", "active", "ended"] })
     .notNull()
     .default("upcoming"),

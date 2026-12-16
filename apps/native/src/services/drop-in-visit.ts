@@ -35,63 +35,80 @@ export async function saveDropInVisit(
     !confirmPermissionPrompt ||
     (await getNotificationPermissionStatus()) !== "undetermined" ||
     (await confirmPermissionPrompt());
-  try {
-    if (reminderMinutes !== null) {
-      const request = await scheduleEventReminder(
-        {
-          id: event.id,
-          title: event.title,
-          room: event.room ?? event.location,
-          conventionId: event.conventionId,
-          startTime: result.startTime,
-        },
+  // After the prompt. A reconcile that listed this row before the visit
+  // existed treats the new OS request as stale and cancels it, and the
+  // visit then starts with a reminder the OS is no longer holding.
+  await withReminderLock(async () => {
+    try {
+      if (reminderMinutes !== null) {
+        const request = await scheduleEventReminder(
+          {
+            id: event.id,
+            title: event.title,
+            room: event.room ?? event.location,
+            conventionId: event.conventionId,
+            startTime: result.startTime,
+          },
+          reminderMinutes,
+          { requestPermission },
+        );
+        // No request means the reminder can no longer fire or permission is
+        // missing. Only the first blocks the visit: reminderMinutes records the
+        // intent, which reconcileEventReminders arms once permission returns.
+        if (!request && (await getNotificationPermissionStatus()) === "granted")
+          throw new Error("reminder-unavailable");
+      } else if (!(await cancelEventReminder(event.id))) {
+        throw new Error("cancel-failed");
+      }
+      const current = await eventsRepo.getById(event.id);
+      const currentVisit =
+        current && validateDropInVisit(current, draft, timeZone);
+      if (
+        !current ||
+        current.feedStatus !== null ||
+        !currentVisit?.ok ||
+        currentVisit.startTime !== result.startTime
+      )
+        throw new Error("invalid-visit");
+      await eventsRepo.update(event.id, {
+        visitStartTime: result.startTime,
+        visitEndTime: result.endTime,
+        isInSchedule: true,
         reminderMinutes,
-        { requestPermission },
-      );
-      // No request means the reminder can no longer fire or permission is
-      // missing. Only the first blocks the visit: reminderMinutes records the
-      // intent, which reconcileEventReminders arms once permission returns.
-      if (!request && (await getNotificationPermissionStatus()) === "granted")
-        throw new Error("reminder-unavailable");
-    } else if (!(await cancelEventReminder(event.id))) {
-      throw new Error("cancel-failed");
+      });
+    } catch (error) {
+      await cancelEventReminder(event.id);
+      await restoreStoredReminder(event.id);
+      throw error;
     }
-    const current = await eventsRepo.getById(event.id);
-    const currentVisit =
-      current && validateDropInVisit(current, draft, timeZone);
-    if (
-      !current ||
-      current.feedStatus !== null ||
-      !currentVisit?.ok ||
-      currentVisit.startTime !== result.startTime
-    )
-      throw new Error("invalid-visit");
-    await eventsRepo.update(event.id, {
-      visitStartTime: result.startTime,
-      visitEndTime: result.endTime,
-      isInSchedule: true,
-      reminderMinutes,
-    });
-  } catch (error) {
-    await cancelEventReminder(event.id);
-    await restoreStoredReminder(event.id);
-    throw error;
-  }
+  });
 }
 
-export function removeDropInVisit(event: ConventionEvent): Promise<void> {
+export function removeDropInVisit(
+  event: ConventionEvent,
+  options?: { onlyIfUpdatedAt?: string },
+) {
   // One step against the reminder reconcile, which would otherwise re-file the
   // reminder from a read taken before this cleared it.
   return withReminderLock(async () => {
+    const onlyIfUpdatedAt = options?.onlyIfUpdatedAt;
+    if (onlyIfUpdatedAt !== undefined) {
+      const current = await eventsRepo.getById(event.id);
+      if (!current || current.updatedAt !== onlyIfUpdatedAt) return null;
+    }
     if (!(await cancelEventReminder(event.id)))
       throw new Error("cancel-failed");
     try {
-      await eventsRepo.update(event.id, {
-        visitStartTime: null,
-        visitEndTime: null,
-        isInSchedule: false,
-        reminderMinutes: null,
-      });
+      return await eventsRepo.update(
+        event.id,
+        {
+          visitStartTime: null,
+          visitEndTime: null,
+          isInSchedule: false,
+          reminderMinutes: null,
+        },
+        onlyIfUpdatedAt,
+      );
     } catch (error) {
       await restoreStoredReminder(event.id);
       throw error;

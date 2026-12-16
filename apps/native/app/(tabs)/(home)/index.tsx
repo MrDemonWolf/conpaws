@@ -28,8 +28,8 @@ import {
   Text,
 } from "@/components/ui";
 import * as conventionsRepo from "@/db/repositories/conventions";
-import * as eventsRepo from "@/db/repositories/events";
 import type { Convention } from "@/db/schema";
+import { useContentWidth } from "@/hooks/useContentWidth";
 import { useDelayedLoading } from "@/hooks/useDelayedLoading";
 import { ACTIONS_MAX } from "@/lib/content-width";
 import {
@@ -54,8 +54,11 @@ import {
 } from "@/lib/presentation-lock";
 import { addPreviewConventions } from "@/lib/preview-convention";
 import { clearScheduleRefreshState } from "@/lib/schedule-refresh-storage";
-import { unarchiveConvention } from "@/services/convention-archive";
-import { cancelConventionReminders } from "@/services/notifications";
+import {
+  archiveConvention,
+  removeConvention,
+  unarchiveConvention,
+} from "@/services/convention-archive";
 import { stopTrackingIfAffected } from "@/services/tracked-event";
 
 const EMPTY_ICON = Icon.select({
@@ -82,11 +85,11 @@ function localeCollator(locale: string): Intl.Collator {
 interface ConventionEmptyStateProps {
   title: string;
   subtitle: string;
-  createLabel: string;
+  actionLabel: string;
   importLabel: string;
   findLabel: string;
   onFind: () => void;
-  onCreate: () => void;
+  onAction: () => void;
   onImport: () => void;
   onAddSamples?: () => void;
   addingSamples: boolean;
@@ -97,11 +100,11 @@ interface ConventionEmptyStateProps {
 function ConventionEmptyState({
   title,
   subtitle,
-  createLabel,
+  actionLabel,
   importLabel,
   findLabel,
   onFind,
-  onCreate,
+  onAction,
   onImport,
   onAddSamples,
   addingSamples,
@@ -130,8 +133,8 @@ function ConventionEmptyState({
       {/* Sized to its label: a ghost button has no visible edge, so a
           full-width one left an invisible tap target across the screen. The
           inherited 48pt minimum height keeps the touch target. */}
-      <Button variant="ghost" onPress={onCreate} className="self-center">
-        {createLabel}
+      <Button variant="ghost" onPress={onAction} className="self-center">
+        {actionLabel}
       </Button>
       {onAddSamples ? (
         <View className="w-full gap-1 px-6">
@@ -155,6 +158,7 @@ function ConventionEmptyState({
 export default function HomeScreen() {
   const { t } = useTranslation();
   const { fontScale } = useWindowDimensions();
+  const { listPadding } = useContentWidth();
   const queryClient = useQueryClient();
   const [sort, setSort] = useState<ConventionSort>("upcoming");
   const [archiveExpanded, setArchiveExpanded] = useState(false);
@@ -202,17 +206,13 @@ export default function HomeScreen() {
     }, [conventions, sort, nameCollator, now]);
 
   const deleteMutation = useMutation({
-    mutationFn: async ({ id }: Pick<Convention, "id" | "name">) => {
-      const events = await eventsRepo.getByConventionId(id);
-      await conventionsRepo.remove(id);
-      return events.map((event) => event.id);
-    },
-    onSuccess: async (eventIds, { id, name }) => {
+    mutationFn: ({ id }: Pick<Convention, "id" | "name">) =>
+      removeConvention(id),
+    onSuccess: async (_, { id, name }) => {
       queryClient.removeQueries({ queryKey: ["events", id] });
       await queryClient
         .invalidateQueries({ queryKey: ["conventions"] })
         .catch(() => undefined);
-      await cancelConventionReminders(eventIds);
       // The convention is already gone, so a failure here must not skip the
       // bookkeeping below; the next reconcile finds no row and stops it.
       await stopTrackingIfAffected({ conventionId: id }, "deleted").catch(
@@ -233,9 +233,7 @@ export default function HomeScreen() {
 
   const archiveMutation = useMutation({
     mutationFn: async (id: string) => {
-      const eventIds = await eventsRepo.getIdsByConventionId(id);
-      await conventionsRepo.archive(id);
-      await cancelConventionReminders(eventIds);
+      await archiveConvention(id);
       // Archived already succeeded; reporting rather than throwing keeps the
       // "could not archive" alert honest. The next reconcile sees archivedAt.
       await stopTrackingIfAffected({ conventionId: id }, "archived").catch(
@@ -405,6 +403,10 @@ export default function HomeScreen() {
 
       return {
         name: item.name,
+        staffLabel:
+          item.catalogSlug && item.providedBy !== "organizer"
+            ? t("catalog.providedByStaff")
+            : undefined,
         dateRange: t("home.dateRange", { start, end }),
         status,
         statusLabel:
@@ -440,6 +442,8 @@ export default function HomeScreen() {
 
   const showLoading = useDelayedLoading(isLoading || (isError && isFetching));
 
+  const archiveOnly =
+    currentConventions.length === 0 && archivedConventions.length > 0;
   const content =
     isLoading || (isError && isFetching) ? (
       showLoading ? (
@@ -450,7 +454,7 @@ export default function HomeScreen() {
         <View className="flex-1 bg-background" />
       )
     ) : isError ? (
-      <View className="flex-1 bg-background">
+      <View className="flex-1 bg-background" style={listPadding}>
         <EmptyState
           icon={ERROR_ICON}
           title={t("common.error")}
@@ -461,15 +465,15 @@ export default function HomeScreen() {
           }}
         />
       </View>
-    ) : conventions.length === 0 ? (
+    ) : conventions.length === 0 || (archiveOnly && !archiveExpanded) ? (
       <ScrollView
         className="flex-1 bg-background"
         contentInsetAdjustmentBehavior="automatic"
         alwaysBounceVertical={false}
         bounces={fontScale > 1.2}
-        scrollEnabled={showSamples || fontScale > 1.2}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
+          ...listPadding,
           flexGrow: 1,
           justifyContent: "center",
           paddingTop: 48,
@@ -477,15 +481,23 @@ export default function HomeScreen() {
         }}
       >
         <ConventionEmptyState
-          title={t("home.empty.title")}
+          title={t(archiveOnly ? "home.archive.noCurrent" : "home.empty.title")}
           subtitle={t("home.empty.subtitle")}
-          createLabel={t("home.empty.cta")}
+          actionLabel={t(
+            archiveOnly ? "home.archive.showConventions" : "home.empty.cta",
+          )}
           findLabel={t("home.find")}
           onFind={handleFindConvention}
-          onCreate={handleCreateConvention}
+          onAction={
+            archiveOnly
+              ? () => setArchiveExpanded(true)
+              : handleCreateConvention
+          }
           importLabel={t("convention.importSchedule")}
           onImport={handleImportConvention}
-          onAddSamples={showSamples ? handleAddSamples : undefined}
+          onAddSamples={
+            showSamples && !archiveOnly ? handleAddSamples : undefined
+          }
           addingSamples={sampleMutation.isPending}
           sampleLabel={t("settings.preview.add")}
           sampleDescription={t("settings.preview.description")}

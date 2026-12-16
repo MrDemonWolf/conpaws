@@ -932,7 +932,7 @@ describe("insert batching", () => {
         ]),
       ).toEqual([["a-dropped", "C", feedStatus]]);
       expect(updates).toEqual([
-        { isInSchedule: true, updatedAt: expect.any(String) },
+        { isInSchedule: true, updatedAt: expect.anything() },
       ]);
       expect(setScheduleAllCategories).toHaveBeenCalledWith("C", true);
     },

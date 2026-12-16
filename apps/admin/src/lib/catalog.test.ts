@@ -3,9 +3,39 @@ import {
   conventionInputSchema,
   getPublicationIssues,
   getSnapshotChanges,
+  orgMemberInputSchema,
+  samePublishedRevision,
   scheduleEventInputSchema,
+  todayInTimezone,
   toPublicConvention,
 } from "./catalog";
+import { isOrgRole } from "./org-roles";
+
+it("uses the convention day for publication and UTC for an unknown zone", () => {
+  const date = new Date("2027-01-01T01:45:00Z");
+  expect(todayInTimezone("America/Chicago", date)).toBe("2026-12-31");
+  expect(todayInTimezone("Asia/Kathmandu", date)).toBe("2027-01-01");
+  expect(todayInTimezone("Not/AZone", date)).toBe("2027-01-01");
+});
+
+it.each([
+  ["org_owner", true],
+  ["org_editor", true],
+  ["owner", false],
+  ["editor", false],
+  ["member", false],
+  ["org_admin", false],
+  ["ORG_OWNER", false],
+  ["org_editor ", false],
+  ["", false],
+] as const)("org invites and role changes agree on %j", (orgRole, allowed) => {
+  const invite = orgMemberInputSchema.safeParse({
+    email: "partner@example.test",
+    orgRole,
+  });
+  expect(invite.success).toBe(allowed);
+  expect(isOrgRole(orgRole)).toBe(allowed);
+});
 
 const validConvention = {
   name: "Furry Convention",
@@ -24,6 +54,20 @@ const validConvention = {
 };
 
 describe("convention catalog validation", () => {
+  it("blocks publication if a stored convention has an unknown time zone", () => {
+    const convention = conventionInputSchema.parse({
+      ...validConvention,
+      sourceVerifiedAt: "2026-11-01",
+    });
+    expect(
+      getPublicationIssues({
+        convention: { ...convention, timezone: "Not/AZone" },
+        sessions: [],
+        today: "2026-11-02",
+      }),
+    ).toContain("Choose a valid IANA time zone.");
+  });
+
   it("accepts valid convention details and rejects impossible dates or insecure links", () => {
     expect(conventionInputSchema.safeParse(validConvention).success).toBe(true);
     expect(
@@ -104,7 +148,11 @@ describe("convention catalog validation", () => {
       sessions: [],
     });
 
-    expect(snapshot).not.toHaveProperty("officialUrl");
+    expect(snapshot).toHaveProperty(
+      "officialUrl",
+      "https://organizer.example.org/private",
+    );
+    expect(snapshot).toHaveProperty("providedBy", "conpaws_staff");
     expect(snapshot).not.toHaveProperty("createdBy");
     expect(JSON.stringify(snapshot)).not.toContain("private@example.org");
   });
@@ -169,6 +217,70 @@ describe("convention catalog validation", () => {
     expect(getSnapshotChanges(previous, next)).toEqual([
       "Registration: unknown → open",
       "Added session: Opening ceremony (2027-02-26T10:00–2027-02-26T11:00 · Main hall).",
+    ]);
+  });
+
+  it("treats missing legacy attribution fields as the same published revision", () => {
+    const previous = JSON.stringify({ id: "a", revision: 1 });
+    const next = JSON.stringify({
+      id: "a",
+      revision: 1,
+      officialUrl: "https://example.test/",
+      providedBy: "conpaws_staff",
+    });
+    expect(
+      samePublishedRevision({
+        snapshotJson: previous,
+        nextSnapshotJson: next,
+        sourceUrl: "https://example.test/",
+        nextSourceUrl: "https://example.test/",
+        sourceVerifiedAt: "",
+        nextSourceVerifiedAt: null,
+      }),
+    ).toBe(true);
+  });
+
+  it("treats an organizer source correction as a publishable change", () => {
+    const snapshot = toPublicConvention({
+      convention: {
+        id: "a",
+        slug: "pawcon",
+        name: "Paw Con",
+        acronym: "",
+        city: "Austin",
+        region: "",
+        country: "US",
+        startsOn: "2030-10-12",
+        endsOn: "2030-10-14",
+        timezone: "America/Chicago",
+        venue: "",
+        availability: "unknown",
+        scheduleStatus: "not-released",
+      },
+      revision: 1,
+      sessions: [],
+    });
+    const snapshotJson = JSON.stringify(snapshot);
+    expect(
+      samePublishedRevision({
+        snapshotJson,
+        sourceUrl: "https://example.com",
+        sourceVerifiedAt: "2020-01-01",
+        nextSnapshotJson: snapshotJson,
+        nextSourceUrl: "https://organizer.example",
+        nextSourceVerifiedAt: "2020-01-01",
+      }),
+    ).toBe(false);
+    expect(
+      getSnapshotChanges(snapshot, snapshot, {
+        previousSourceUrl: "https://example.com",
+        previousSourceVerifiedAt: "2020-01-01",
+        sourceUrl: "https://organizer.example",
+        sourceVerifiedAt: "2026-12-01",
+      }),
+    ).toEqual([
+      "Organizer source: https://example.com → https://organizer.example",
+      "Source check: 2020-01-01 → 2026-12-01",
     ]);
   });
 

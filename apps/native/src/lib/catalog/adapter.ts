@@ -2,13 +2,12 @@ import type { SourceSnapshot } from "@/db/repositories/events";
 import {
   conventionDayKey,
   conventionStatusForDay,
-  fromConventionTime,
   isValidTimeZone,
 } from "@/lib/convention-time";
 import type { ParsedEvent } from "@/lib/ical-parser";
 import type { ConventionDraft } from "@/services/convention-commit";
 import type { CatalogEdition, CatalogSchedule, CatalogSession } from "./types";
-import { isValidCatalogSessionTime } from "./types";
+import { catalogSessionInstant } from "./types";
 
 export function editionToDraft(edition: CatalogEdition): ConventionDraft {
   const today = conventionDayKey(new Date(), edition.timezone);
@@ -22,14 +21,10 @@ export function editionToDraft(edition: CatalogEdition): ConventionDraft {
     status: conventionStatusForDay(edition.startsOn, edition.endsOn, today),
     catalogSlug: edition.slug,
     catalogRevision: edition.revision,
+    providedBy:
+      edition.providedBy === "organizer" ? "organizer" : "conpaws_staff",
+    officialUrl: edition.officialUrl ?? null,
   };
-}
-
-function sessionInstant(value: string, timezone: string): Date | null {
-  if (!isValidCatalogSessionTime(value, timezone)) return null;
-  const [year, month, day] = value.slice(0, 10).split("-").map(Number);
-  const [hour, minute] = value.slice(11).split(":").map(Number);
-  return fromConventionTime({ year, month, day, hour, minute }, timezone);
 }
 
 function sourceOccurrence(
@@ -48,7 +43,7 @@ function sourceOccurrence(
 }
 
 export function sessionsToImport(
-  edition: CatalogEdition | CatalogSchedule,
+  edition: Pick<CatalogSchedule, "timezone" | "sessions">,
   options: { scheduleUrl: string },
 ): { parsedEvents: ParsedEvent[]; sourceSnapshot: SourceSnapshot } {
   const parsedEvents: ParsedEvent[] = [];
@@ -67,9 +62,9 @@ export function sessionsToImport(
   }
 
   for (const session of edition.sessions) {
-    const startTime = sessionInstant(session.startsAt, timezone);
+    const startTime = catalogSessionInstant(session.startsAt, timezone);
     if (!startTime) continue;
-    const parsedEnd = sessionInstant(session.endsAt, timezone);
+    const parsedEnd = catalogSessionInstant(session.endsAt, timezone);
     const endTime = parsedEnd && parsedEnd >= startTime ? parsedEnd : null;
     const occurrence = sourceOccurrence(
       session,
@@ -121,6 +116,6 @@ export function catalogEditionSummary(
   return {
     isPast: edition.endsOn < conventionDayKey(now, edition.timezone),
     scheduleReady: edition.scheduleStatus !== "not-released",
-    sessionCount: edition.sessions.length,
+    sessionCount: edition.sessionCount,
   };
 }

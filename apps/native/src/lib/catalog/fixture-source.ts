@@ -38,7 +38,7 @@ function buildEdition(
   events: ReturnType<typeof buildConPawsPreviewFixture>["events"],
   sourceStart: string,
   cancelledFirst = false,
-): CatalogEdition {
+): CatalogEdition & { sessions: CatalogSession[] } {
   const sessions: CatalogSession[] =
     scheduleStatus === "not-released"
       ? []
@@ -72,11 +72,14 @@ function buildEdition(
     availability: "unknown",
     scheduleStatus,
     revision: 1,
+    sessionCount: sessions.length,
     sessions,
   };
 }
 
-export function buildFixtureCatalog(now = new Date()): CatalogEdition[] {
+export function buildFixtureCatalog(
+  now = new Date(),
+): Array<CatalogEdition & { sessions: CatalogSession[] }> {
   const fixture = buildConPawsPreviewFixture(now);
   const today = addDays(fixture.convention.startDate, 1);
   return [
@@ -125,7 +128,8 @@ export const fixtureCatalogSource: CatalogSource = {
       revision: edition.revision,
       timezone: edition.timezone,
       status: edition.scheduleStatus,
-      sessions: edition.sessions,
+      sessions: (edition as CatalogEdition & { sessions: CatalogSession[] })
+        .sessions,
     };
   },
 };

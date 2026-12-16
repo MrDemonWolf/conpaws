@@ -4,13 +4,13 @@ import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 import "@conpaws/env/web";
 import type { NextConfig } from "next";
 import { securityHeaders } from "./src/lib/csp";
+import { releaseSha } from "./src/lib/release-sha";
 
 const nextConfig: NextConfig = {
   typedRoutes: true,
   reactCompiler: true,
   pageExtensions: ["ts", "tsx", "mdx"],
-  // Next 16.2.12 has an image-optimizer SSRF advisory; keep it disabled until
-  // the pinned Next/OpenNext pair can be upgraded safely.
+  // Serve bundled images directly on the Worker.
   images: { unoptimized: true },
 
   // Enables `app/global-not-found.tsx`, which is the only way this site can
@@ -20,13 +20,16 @@ const nextConfig: NextConfig = {
   // shell: no stylesheet, no fonts, no lang. `global-not-found.tsx` renders
   // its own <html> instead, the way global-error.tsx already does.
   //
-  // Experimental in 16.2.12, and load-bearing: removing this flag does not
+  // Removing this experimental flag does not
   // fail the build, it silently reverts the 404 to unstyled markup.
   experimental: {
     globalNotFound: true,
   },
   env: {
-    CONPAWS_RELEASE_SHA: process.env.GITHUB_SHA ?? "local",
+    // Baked at build time. CI leaves this unset and the stamp is GITHUB_SHA,
+    // which matches that checkout. A rollback sets CONPAWS_RELEASE_SHA from
+    // the checked-out ancestor before this file runs.
+    CONPAWS_RELEASE_SHA: releaseSha(process.env),
   },
 
   async headers() {
