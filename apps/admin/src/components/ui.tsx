@@ -418,7 +418,7 @@ export function EmptyState({
       <span className="mb-4 grid size-11 place-items-center rounded-xl bg-sky-50 text-sky-800">
         <CalendarDays className="size-5" aria-hidden="true" />
       </span>
-      <p className="text-base font-semibold text-foreground">{title}</p>
+      <h2 className="text-base font-semibold text-foreground">{title}</h2>
       <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
         {description}
       </p>
