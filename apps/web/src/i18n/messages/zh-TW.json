@@ -1,10 +1,13 @@
 {
   "meta": {
-    "title": "ConPaws — 你的獸聚隨身助手",
+    "title": "ConPaws｜規劃你的獸展行程",
     "titleTemplate": "%s · ConPaws",
-    "description": "用 ConPaws 安排你的獸展週末。收藏感興趣的活動、設定提醒，離線也能查看已儲存的行程。支援 iOS 與 Android。",
-    "descriptionShort": "用 ConPaws 安排你的獸展週末。收藏感興趣的活動、設定提醒，離線也能查看已儲存的行程。",
-    "ogImageAlt": "ConPaws"
+    "description": "ConPaws 是一款支援離線使用的獸展行程 App，適用於 iOS 和 Android。你可以匯入行程、為活動加星並設定提醒。歡迎加入測試版候補名單。",
+    "descriptionShort": "用 ConPaws 離線規劃獸展行程。加入 iOS 和 Android 測試版候補名單。",
+    "ogImageAlt": "ConPaws",
+    "keywords": ["獸展行程 App", "離線展會行程", "匯入 Sched 和 .ics"],
+    "scheduleIndexDescription": "瀏覽 ConPaws 目錄中已發布的獸展行程。",
+    "scheduleTitle": "{name}行程"
   },
   "nav": {
     "languageLabel": "語言",
@@ -19,7 +22,9 @@
     "menu": "選單",
     "openMenu": "開啟導覽",
     "closeMenu": "關閉導覽",
-    "updates": "更新資訊"
+    "updates": "更新資訊",
+    "how": "使用方式",
+    "schedules": "日程"
   },
   "appearance": {
     "label": "外觀",
@@ -207,7 +212,8 @@
     "doneBody": "如果這個地址是第一次加入名單，確認連結會寄到信箱。如果沒有收到，可能已經註冊過，或已經取消訂閱。",
     "closedNotice": "我們正在完成安全註冊與信件確認功能。目前尚未開放登記電子郵件。",
     "privacyLink": "隱私",
-    "consentSummary": "ConPaws 發佈時，我們會透過電子郵件通知您。您可以隨時取消訂閱。"
+    "consentSummary": "ConPaws 發佈時，我們會透過電子郵件通知您。您可以隨時取消訂閱。",
+    "badgeHint": "你打字時，識別證會填上名字"
   },
   "confirmed": {
     "title": "你已在名單中",
@@ -257,7 +263,8 @@
     "titleAccent": "離線也能用。",
     "body": "為喜歡的座談會和獸裝聚會加上星號。沒有 Wi‑Fi 也能查看下一場活動的地點。",
     "secondary": "查看應用程式預覽",
-    "platforms": "開發中 · iOS 與 Android"
+    "platforms": "開發中 · iOS 與 Android",
+    "now": "現在"
   },
   "showcase": {
     "label": "應用程式畫面預覽",
@@ -268,5 +275,116 @@
     "planDescription": "在「我的計畫」中集中查看你選好的節目。",
     "remindersTitle": "提醒",
     "remindersDescription": "選擇預設提醒時間，也可以為每個活動個別設定。"
+  },
+  "improving": {
+    "title": "還會繼續變好",
+    "body": "測試版還在做。真正發布的改動會出現在更新頁面。開啟測試的那封信，來自等候名單。",
+    "link": "查看更新"
+  },
+  "roles": {
+    "title": "四種工作，一份日程",
+    "blurb": "參加者把週末放在手機裡。獸展團隊、發布的人，以及 ConPaws 工作人員，決定公開快照寫什麼。",
+    "hubTitle": "ConPaws 怎麼用",
+    "hubBody": "選你實際的工作。手機 App 和目錄主控台不共用登入，因為參加者不需要帳號。",
+    "back": "全部角色",
+    "related": "其他工作",
+    "waitlistCta": "加入等候名單",
+    "items": [
+      {
+        "title": "參加者",
+        "summary": "把週末標成星號，Wi-Fi 斷了也還在。",
+        "lede": "ConPaws 是口袋裡的日程。匯入一場獸展，或開啟已發布的一場，給想去的活動加星，並設定提醒。不需要帳號。",
+        "steps": [
+          {
+            "title": "加入測試",
+            "body": "測試開放後，iOS 和 Android 都免費。App 還沒上架。邀請準備好時，等候名單會寄一封信。"
+          },
+          {
+            "title": "載入獸展",
+            "body": "匯入 Sched 連結或 .ics 檔，從目錄下載已發布的獸展，或自己建一份日程。"
+          },
+          {
+            "title": "留下計畫",
+            "body": "給活動加星，並選擇提前多久提醒。再次匯入不會丟掉已經加過的星。儲存的計畫可以離線使用。只有下載或重新整理日程時才需要網路。"
+          }
+        ],
+        "limit": "主畫面、鎖定畫面和 Apple Watch 讀取的是同一份已儲存日程。地圖、攤商區和 ConPaws+ 都還沒有。 參加獸展不需要 ConPaws。它不賣票，也不代替獸展自己的網站或會刊。"
+      },
+      {
+        "title": "獸展營運",
+        "summary": "你們的團隊編輯自己的獸展。你們不是 ConPaws 工作人員。",
+        "lede": "ConPaws 工作人員建立組織、掛上你們的獸展，並邀請負責人。負責人再邀請團隊裡的其他人。他們只能看到自己的組織。",
+        "steps": [
+          {
+            "title": "收到邀請",
+            "body": "沒有公開註冊。負責人先收到邀請，再邀請團隊裡的 owner 和 editor。"
+          },
+          {
+            "title": "編輯自己的獸展",
+            "body": "組織的 owner 和 editor 更新掛在他們名下的獸展項目和日程。"
+          },
+          {
+            "title": "留在自己的組織裡",
+            "body": "看不到其他組織、平台角色，以及不屬於你們的獸展。"
+          }
+        ],
+        "limit": "slug 在整個目錄裡唯一，所以獸展團隊不能改。這件事由 ConPaws 工作人員處理。"
+      },
+      {
+        "title": "發布者",
+        "summary": "參加者看到的是你最後發布的快照，不是畫面上的草稿。",
+        "lede": "App 和這個網站只讀取已發布的快照。草稿留在主控台裡，直到有權存取這場獸展的人發布它。",
+        "steps": [
+          {
+            "title": "私下編輯",
+            "body": "活動、時間、房間和項目都可以改，外面的人看不到。"
+          },
+          {
+            "title": "發布快照",
+            "body": "發布會寫出一份之後不再改變的公開複本。"
+          },
+          {
+            "title": "再次發布才更新",
+            "body": "在更新的快照出現之前，App 一直用上一份公開快照。發布失敗不會把草稿露出來。"
+          }
+        ],
+        "limit": "公開說明「由 ConPaws 工作人員提供」或「由展會主辦單位刊登」，會在下一次發布時改變，不會在草稿還開著的時候改變。"
+      },
+      {
+        "title": "目錄管理員",
+        "summary": "平台 owner 和 editor 管理目錄。外部主辦方不會在這裡變成工作人員。",
+        "lede": "工作人員建立組織、掛上獸展，並邀請該獸展的負責人。平台 member 沒有整個目錄的權限。",
+        "steps": [
+          {
+            "title": "在整個目錄上工作",
+            "body": "owner 和 editor 可以。member 帳號不行。"
+          },
+          {
+            "title": "把獸展交給營運",
+            "body": "建立組織，掛上獸展，並把負責人邀請為組織 owner。負責人再邀請自己的 editor。"
+          },
+          {
+            "title": "不要把主辦方變成工作人員",
+            "body": "外部營運以組織 owner 或 editor 加入，而不是平台 owner 或 editor。"
+          }
+        ],
+        "limit": "這一頁只說明工作。它不是入口。邀請、驗證碼和主控台位址不會公布在這裡。"
+      }
+    ]
+  },
+  "catalog": {
+    "indexTitle": "已發布的日程",
+    "indexBody": "這些是已經發布的獸展。星號和提醒留在 App 裡。",
+    "empty": "還沒有發布任何日程。",
+    "unavailable": "日程載入失敗。請過一分鐘再試。",
+    "openApp": "在 App 中打開",
+    "onThisPage": "這個頁面就是日程。如果安裝了 App，按鈕會在那裡打開同一場獸展。",
+    "timesNote": "時間是獸展當地時間。",
+    "cancelled": "已取消",
+    "noSessions": "項目已公開。日程還沒發布。",
+    "providedStaff": "由 ConPaws 工作人員提供",
+    "providedOrganizer": "由展會主辦單位刊登",
+    "back": "全部日程",
+    "officialSite": "官方網站"
   }
 }

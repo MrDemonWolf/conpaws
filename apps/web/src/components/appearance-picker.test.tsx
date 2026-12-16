@@ -31,12 +31,11 @@ describe("appearance picker", () => {
     );
     expect(html).toContain('title="Appearance: System"');
     expect(html).toContain('<span class="sr-only">Appearance</span>');
-    expect(html).toContain("<select");
-    expect(html).toContain('disabled=""');
-    expect(html).toContain(
-      '<option value="system" selected="">System</option>',
-    );
-    expect(html).toContain('<option value="light">Light</option>');
-    expect(html).toContain('<option value="dark">Dark</option>');
+    expect(html).toContain("data-theme-menu");
+    expect(html).not.toContain("<select");
+    expect(html).toContain('aria-selected="true"');
+    expect(html).toContain(">System</button>");
+    expect(html).toContain(">Light</button>");
+    expect(html).toContain(">Dark</button>");
   });
 });

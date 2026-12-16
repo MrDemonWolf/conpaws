@@ -260,7 +260,9 @@ export default async function ConventionWorkspacePage({
               ) : null}
             </div>
           ) : (
-            <StatusPill status={convention.status} />
+            <div className="flex flex-wrap gap-2">
+              <StatusPill status={convention.status} />
+            </div>
           )
         }
       />
@@ -341,9 +343,9 @@ export default async function ConventionWorkspacePage({
             >
               <summary className="flex min-h-16 cursor-pointer list-none flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-slate-100 px-[20px] py-4 outline-none focus-visible:ring-4 focus-visible:ring-sky-200 sm:px-7 [&::-webkit-details-marker]:hidden">
                 <span className="min-w-0 flex-[1_1_10.5em]">
-                  <span className="block text-balance font-display text-base font-bold text-[#091533]">
+                  <h2 className="block text-balance font-display text-base font-bold text-foreground">
                     Convention details
-                  </span>
+                  </h2>
                   <span className="mt-1 block text-pretty text-xs leading-relaxed text-slate-500">
                     Edits stay private until you publish.
                   </span>
@@ -442,7 +444,7 @@ export default async function ConventionWorkspacePage({
                     id={`session-${event.id}`}
                     open={event.id === activeSessionId}
                     name={`schedule-${convention.id}`}
-                    className="group px-3 py-3 sm:px-7 sm:py-4"
+                    className="group px-5 py-3 sm:px-7 sm:py-4"
                   >
                     <summary className="flex min-h-12 cursor-pointer list-none flex-wrap items-center justify-between gap-3 rounded-xl py-2 outline-none focus-visible:ring-4 focus-visible:ring-sky-200 [&::-webkit-details-marker]:hidden">
                       <span className="grid min-w-0 flex-[1_1_14rem] gap-1">
@@ -487,15 +489,6 @@ export default async function ConventionWorkspacePage({
                         name="conventionUpdatedAt"
                         value={convention.updatedAt}
                       />
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="text-xs font-semibold leading-relaxed text-slate-600">
-                          {sessionRange(event.startsAt, event.endsAt)}{" "}
-                          <span className="font-normal normal-case">
-                            {convention.timezone}
-                          </span>
-                        </p>
-                        <StatusPill status={event.status} />
-                      </div>
                       <SessionFields
                         event={event}
                         convention={convention}
@@ -563,7 +556,7 @@ export default async function ConventionWorkspacePage({
               action={createScheduleEvent}
               id="add-session"
               aria-labelledby="add-session-heading"
-              className="grid gap-4 bg-[#f8fafc] px-3 py-5 sm:p-7"
+              className="grid gap-4 bg-[#f8fafc] px-5 py-5 sm:p-7"
             >
               <input type="hidden" name="conventionId" value={convention.id} />
               <input
@@ -865,9 +858,9 @@ export default async function ConventionWorkspacePage({
           </Surface>
 
           <Surface className="p-5">
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-500">
+            <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-slate-500">
               Organizer source
-            </p>
+            </h2>
             <p className="mt-2 break-all text-sm font-semibold text-slate-800">
               {convention.officialUrl}
             </p>

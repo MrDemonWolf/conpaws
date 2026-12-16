@@ -165,9 +165,7 @@ export default async function OrganizationsPage({
         </Surface>
 
         <Surface className="p-5 sm:p-6">
-          <span className="inline-flex rounded-full bg-violet-50 px-2.5 py-1 text-xs font-bold text-violet-800">
-            Owner action
-          </span>
+          <StatusPill status="owner" label="Owner action" />
           <h2 className="mt-3 font-display text-lg font-bold text-[#091533]">
             Create an organization
           </h2>

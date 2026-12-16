@@ -32,7 +32,7 @@ function campaignValue(value: string | null) {
 }
 
 const INPUT_CLASS =
-  "w-full min-h-12 rounded-xl border border-input bg-card/70 px-4 py-3 text-base outline-none transition focus:border-primary focus:ring-[3px] focus:ring-primary/20";
+  "w-full min-h-12 rounded-xl border border-input bg-card/70 px-4 py-3 text-base transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 export function Waitlist({
   messages,
@@ -140,10 +140,10 @@ export function Waitlist({
     // appears before the decorative badge. Desktop keeps the badge beside it.
     <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-[minmax(0,1fr)_minmax(304px,36%)] lg:gap-x-16">
       <div className="relative z-content pt-10 md:col-start-1 md:row-start-1 md:pt-14">
-        <span className="motion-safe:animate-rise inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-2 font-tech text-[11px] text-primary uppercase tracking-[0.16em] sm:px-4 sm:text-[12px] sm:tracking-[0.24em]">
-          <span className="relative flex h-[7px] w-[7px]">
-            <span className="absolute inline-flex h-full w-full rounded-full bg-primary opacity-60" />
-            <span className="relative inline-flex h-[7px] w-[7px] rounded-full bg-primary" />
+        <span className="motion-safe:animate-rise inline-flex max-w-full items-center gap-2 whitespace-normal rounded-full border border-border bg-muted px-3 py-2 font-tech text-[11px] text-foreground uppercase tracking-[0.08em] sm:px-4 sm:text-[12px]">
+          <span className="relative flex h-[7px] w-[7px] shrink-0">
+            <span className="absolute inline-flex h-full w-full rounded-full bg-foreground opacity-40" />
+            <span className="relative inline-flex h-[7px] w-[7px] rounded-full bg-foreground" />
           </span>
           {launch.mode === "live"
             ? "iOS · Android"
@@ -168,7 +168,7 @@ export function Waitlist({
             return (
               <>
                 {messages.title.slice(0, at)}
-                <span className="text-primary">{messages.titleAccent}</span>
+                <span>{messages.titleAccent}</span>
                 {messages.title.slice(at + messages.titleAccent.length)}
               </>
             );
@@ -191,7 +191,7 @@ export function Waitlist({
                 <a
                   key={label}
                   href={href}
-                  className="inline-flex min-h-14 items-center justify-center rounded-xl bg-primary px-6 py-4 font-bold text-primary-foreground transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+                  className="inline-flex min-h-14 items-center justify-center rounded-xl border-2 border-ring bg-primary px-6 py-4 font-bold text-primary-foreground transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
                 >
                   {label}
                 </a>
@@ -359,7 +359,7 @@ export function Waitlist({
               disabled={
                 !acceptingSignups || !canSubmit || status === "submitting"
               }
-              className="mt-5 w-full rounded-xl bg-primary px-5 py-4 font-bold text-base text-primary-foreground uppercase tracking-[0.08em] motion-safe:transition hover:shadow-[0_0_36px_rgb(15_172_237/0.35)] hover:brightness-110 motion-safe:active:scale-[0.99] disabled:opacity-60"
+              className="mt-5 w-full rounded-xl border-2 border-ring bg-primary px-5 py-4 font-bold text-base text-primary-foreground uppercase tracking-[0.08em] motion-safe:transition hover:brightness-110 motion-safe:active:scale-[0.99] disabled:opacity-60"
             >
               {!acceptingSignups
                 ? messages.submitClosed
@@ -404,7 +404,7 @@ export function Waitlist({
               ) : null}
               <a
                 href="/privacy"
-                className="text-primary underline underline-offset-2"
+                className="text-foreground underline underline-offset-2"
               >
                 {messages.privacyLink}
               </a>
@@ -422,7 +422,7 @@ export function Waitlist({
             <p className="mt-4 text-muted-foreground">iOS · Android</p>
           </div>
         ) : (
-          <Badge name={name} />
+          <Badge name={name} hint={messages.badgeHint} />
         )}
       </div>
     </div>

@@ -1,17 +1,18 @@
+import { LegalStatus } from "@/components/legal-status";
 import { LEGAL_LAST_UPDATED } from "@/lib/constants";
+import { pageMetadata } from "@/lib/root-metadata";
 
-export const metadata = {
-  // In PUBLIC_ROUTES and the sitemap, so it needs to say which URL is the
-  // real one -- otherwise a preview host or a query string is free to become
-  // a competing copy of the same page.
-  alternates: { canonical: "/terms" },
+export const metadata = pageMetadata({
+  path: "/terms",
   title: "Terms of Service",
-  description: "Terms for using the ConPaws app and website.",
-};
+  description: "Read the terms for using the ConPaws app and website, including the beta.",
+});
 
 # Terms of Service
 
 **Last updated:** {LEGAL_LAST_UPDATED}
+
+<LegalStatus />
 
 ## The Short Version
 

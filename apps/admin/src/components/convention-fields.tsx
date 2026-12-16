@@ -22,7 +22,7 @@ export function ConventionFields({
   return (
     <div className="@container/fields grid gap-7 px-3 py-5 sm:p-7">
       <fieldset className="grid gap-x-5 gap-y-4 @min-[30em]/fields:grid-cols-2">
-        <legend className="mb-1 w-full border-b border-slate-100 pb-3 font-display text-sm font-semibold text-[#091533]">
+        <legend className="col-span-full mb-1 w-full border-b border-slate-100 pb-3 font-display text-sm font-semibold text-foreground">
           Convention
         </legend>
         <Field
@@ -67,7 +67,7 @@ export function ConventionFields({
       </fieldset>
 
       <fieldset className="grid gap-x-5 gap-y-4 @min-[30em]/fields:grid-cols-2">
-        <legend className="mb-1 w-full border-b border-slate-100 pb-3 font-display text-sm font-semibold text-[#091533]">
+        <legend className="col-span-full mb-1 w-full border-b border-slate-100 pb-3 font-display text-sm font-semibold text-foreground">
           Dates and location
         </legend>
         <Field
@@ -142,7 +142,7 @@ export function ConventionFields({
         id="organizer-source"
         className="grid gap-x-5 gap-y-4 @min-[30em]/fields:grid-cols-2"
       >
-        <legend className="mb-1 w-full border-b border-slate-100 pb-3 font-display text-sm font-semibold text-[#091533]">
+        <legend className="col-span-full mb-1 w-full border-b border-slate-100 pb-3 font-display text-sm font-semibold text-foreground">
           Organizer and program
         </legend>
         <Field

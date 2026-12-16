@@ -1,15 +1,21 @@
-export const metadata = {
-  // In PUBLIC_ROUTES and the sitemap, so it needs to say which URL is the
-  // real one -- otherwise a preview host or a query string is free to become
-  // a competing copy of the same page.
-  alternates: { canonical: "/support" },
+import { LegalStatus } from "@/components/legal-status";
+import { pageMetadata } from "@/lib/root-metadata";
+
+export const metadata = pageMetadata({
+  path: "/support",
   title: "Support",
-  description: "Get help with ConPaws and report beta issues.",
-};
+  description: "Contact ConPaws for help, questions about the beta, or to report a problem.",
+});
 
 # ConPaws Support
 
 Need help with ConPaws or found a problem in a beta build? Email [support@conpaws.com](mailto:support@conpaws.com).
+
+<LegalStatus />
+
+## Purchases
+
+There is nothing to bill today. Email support about the app, the waitlist, or a privacy request. Do not send payment card numbers. ConPaws+ is not offered yet. When it is, the price and the subscription rules will be in the Terms and on the store screen before anyone pays.
 
 ## What to Include
 

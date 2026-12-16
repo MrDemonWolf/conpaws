@@ -106,7 +106,7 @@ export function ConsoleShell({
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-56 flex-col overflow-y-auto border-r border-slate-200 bg-white px-4 py-5 lg:flex">
         <Link
           href="/conventions"
-          className="mb-8 flex items-center gap-3 rounded-lg px-2 font-display font-bold text-[#091533]"
+          className="mb-8 flex items-center gap-3 rounded-lg px-2 font-display font-bold text-foreground"
         >
           <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#091533] text-[#0faced]">
             <CompassPaw className="size-6" />
@@ -162,7 +162,7 @@ export function ConsoleShell({
               </span>
             </summary>
             <div className="admin-header-panel right-0 w-64 rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
-              <p className="break-all px-3 pt-2 text-sm font-semibold text-[#091533]">
+              <p className="break-all px-3 pt-2 text-sm font-semibold text-foreground">
                 {accountName}
               </p>
               <p className="px-3 pb-2 text-xs text-slate-500">

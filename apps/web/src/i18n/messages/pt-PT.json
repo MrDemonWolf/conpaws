@@ -1,10 +1,17 @@
 {
   "meta": {
-    "title": "ConPaws — o teu companheiro de convenções furry",
+    "title": "ConPaws | Planeia a tua convenção furry",
     "titleTemplate": "%s · ConPaws",
-    "description": "Planeia o teu fim de semana na convenção furry com o ConPaws. Marca favoritos, define lembretes e consulta o programa guardado sem internet. iOS e Android.",
-    "descriptionShort": "Planeia o teu fim de semana na convenção furry com o ConPaws. Marca favoritos, define lembretes e consulta o programa guardado sem internet.",
-    "ogImageAlt": "ConPaws"
+    "description": "ConPaws é uma app de programas de convenções furry para iOS e Android que funciona offline. Importa um programa, marca eventos como favoritos, define lembretes e inscreve-te na lista de espera da versão beta.",
+    "descriptionShort": "Planeia a tua convenção furry offline com a ConPaws. Inscreve-te na lista de espera da versão beta para iOS e Android.",
+    "ogImageAlt": "ConPaws",
+    "keywords": [
+      "app de convenções furry",
+      "programa offline",
+      "importação do Sched e de .ics"
+    ],
+    "scheduleIndexDescription": "Consulta os programas de convenções furry publicados no catálogo da ConPaws.",
+    "scheduleTitle": "Programa de {name}"
   },
   "nav": {
     "languageLabel": "Idioma",
@@ -19,7 +26,9 @@
     "menu": "Menu",
     "openMenu": "Abrir navegação",
     "closeMenu": "Fechar navegação",
-    "updates": "Novidades"
+    "updates": "Novidades",
+    "how": "Como funciona",
+    "schedules": "Programas"
   },
   "appearance": {
     "label": "Aspeto",
@@ -214,7 +223,8 @@
     "doneBody": "O link de confirmação chega se este endereço for novo na lista. Se não chegar nada, pode já estar inscrito ou ter cancelado a subscrição.",
     "closedNotice": "Estamos a terminar o registo seguro e a confirmação por e-mail. Ainda não estamos a aceitar endereços.",
     "privacyLink": "Privacidade",
-    "consentSummary": "Enviaremos um e-mail sobre o lançamento do ConPaws. Pode cancelar a subscrição a qualquer momento."
+    "consentSummary": "Enviaremos um e-mail sobre o lançamento do ConPaws. Pode cancelar a subscrição a qualquer momento.",
+    "badgeHint": "O teu crachá preenche-se enquanto escreves"
   },
   "confirmed": {
     "title": "Estás na lista",
@@ -264,7 +274,8 @@
     "titleAccent": "Pronto mesmo sem ligação.",
     "body": "Marca os teus painéis e encontros de fursuiters com uma estrela. Encontra a próxima sala mesmo sem Wi‑Fi.",
     "secondary": "Dá uma vista de olhos",
-    "platforms": "Em desenvolvimento · iOS e Android"
+    "platforms": "Em desenvolvimento · iOS e Android",
+    "now": "Agora"
   },
   "showcase": {
     "label": "Pré-visualização dos ecrãs da app",
@@ -275,5 +286,116 @@
     "planDescription": "Vê todos os eventos que escolheste num só lugar.",
     "remindersTitle": "Lembretes",
     "remindersDescription": "Escolhe um lembrete predefinido ou configura um para cada atividade."
+  },
+  "improving": {
+    "title": "Continua a melhorar",
+    "body": "A beta ainda está a ser feita. Quando uma mudança sai mesmo, aparece na página de novidades. O e-mail da lista de espera é o que abre o teste.",
+    "link": "Ler novidades"
+  },
+  "roles": {
+    "title": "Quatro trabalhos, um programa",
+    "blurb": "Quem vai ao con leva o fim de semana no telemóvel. Equipas, quem publica e o staff da ConPaws decidem o que o snapshot público diz.",
+    "hubTitle": "Como a ConPaws funciona",
+    "hubBody": "Escolhe o trabalho que tens. A app não partilha um acesso com a consola do catálogo, porque quem participa não precisa de conta.",
+    "back": "Todos os papéis",
+    "related": "Os outros trabalhos",
+    "waitlistCta": "Entrar na lista",
+    "items": [
+      {
+        "title": "Quem participa",
+        "summary": "Marca o fim de semana e fica com ele quando o Wi-Fi cai.",
+        "lede": "A ConPaws é o programa no bolso. Importa uma convenção ou abre uma publicada, marca eventos e define lembretes. Sem conta.",
+        "steps": [
+          {
+            "title": "Entrar na beta",
+            "body": "Grátis em iOS e Android quando o teste abrir. A app ainda não está nas lojas. A lista envia um e-mail quando o teu convite estiver pronto."
+          },
+          {
+            "title": "Carregar uma convenção",
+            "body": "Importa uma ligação do Sched ou um ficheiro .ics, transfere uma convenção publicada do catálogo ou começa um programa tu."
+          },
+          {
+            "title": "Ficar com o plano",
+            "body": "Marca eventos e escolhe com quanta antecedência o lembrete toca. Importar outra vez não apaga o que já marcaste. O plano guardado funciona offline. A ligação só serve para transferir ou atualizar um programa."
+          }
+        ],
+        "limit": "O ecrã principal, o ecrã bloqueado e o Apple Watch leem esse mesmo programa. Mapas, um Dealers Den e o ConPaws+ ainda não existem. Não precisas da ConPaws para participar. Não vende bilhetes e não substitui o site da convenção nem o conbook."
+      },
+      {
+        "title": "Equipas do con",
+        "summary": "A vossa equipa edita a vossa convenção. Não são staff da ConPaws.",
+        "lede": "O staff da ConPaws cria uma organização, anexa a convenção e convida quem a lidera. Essa pessoa convida o resto da equipa. Só veem a vossa organização.",
+        "steps": [
+          {
+            "title": "Ser convidado",
+            "body": "Não há um registo público. Quem lidera recebe um convite e depois convida os owners e editores da equipa."
+          },
+          {
+            "title": "Editar a convenção",
+            "body": "Owners e editores da organização atualizam a ficha e o programa das convenções que lhes estão anexadas."
+          },
+          {
+            "title": "Ficar na própria organização",
+            "body": "Não veem outras organizações, papéis de plataforma nem convenções que não são vossas."
+          }
+        ],
+        "limit": "Os slugs são únicos em todo o catálogo, por isso uma equipa não pode mudar o seu. O staff da ConPaws trata disso."
+      },
+      {
+        "title": "Quem publica",
+        "summary": "Quem participa vê o último snapshot publicado, não o rascunho no ecrã.",
+        "lede": "A app e este site só leem snapshots publicados. Um rascunho fica na consola até alguém com acesso a essa convenção o publicar.",
+        "steps": [
+          {
+            "title": "Editar em privado",
+            "body": "Eventos, horas, salas e a ficha podem mudar sem que ninguém de fora veja."
+          },
+          {
+            "title": "Publicar um snapshot",
+            "body": "Publicar grava uma cópia pública que depois não muda."
+          },
+          {
+            "title": "Publicar outra vez",
+            "body": "A app fica com o snapshot público anterior até existir um mais recente. Uma publicação falhada não revela o rascunho."
+          }
+        ],
+        "limit": "A linha pública, “Fornecido pela equipa da ConPaws” ou “Registo criado pela organização da convenção”, muda na publicação seguinte, não enquanto o rascunho está aberto."
+      },
+      {
+        "title": "Admins do catálogo",
+        "summary": "Owners e editores da plataforma tratam do catálogo. Quem organiza de fora não se torna staff aqui.",
+        "lede": "O staff cria organizações, anexa uma convenção e convida quem a lidera. Um member da plataforma não tem poderes sobre o catálogo inteiro.",
+        "steps": [
+          {
+            "title": "Trabalhar no catálogo todo",
+            "body": "Owners e editores podem. Uma conta member, não."
+          },
+          {
+            "title": "Entregar uma convenção à equipa",
+            "body": "Cria a organização, anexa a convenção e convida quem lidera como owner da organização. Essa pessoa convida os próprios editores."
+          },
+          {
+            "title": "Não transformar hosts em staff",
+            "body": "Uma orga de fora entra como owner ou editor da organização, não como owner ou editor da plataforma."
+          }
+        ],
+        "limit": "Esta página explica o trabalho. Não é uma entrada. Convites, códigos e o endereço da consola não são publicados aqui."
+      }
+    ]
+  },
+  "catalog": {
+    "indexTitle": "Programas publicados",
+    "indexBody": "Estas são as convenções já publicadas. Estrelas e lembretes ficam na app.",
+    "empty": "Ainda não há nada publicado.",
+    "unavailable": "O programa não pôde ser carregado. Tenta outra vez dentro de um minuto.",
+    "openApp": "Abrir na app",
+    "onThisPage": "Esta página é o programa. Se a app estiver instalada, o botão abre a mesma convenção lá.",
+    "timesNote": "As horas estão na hora local da convenção.",
+    "cancelled": "Cancelado",
+    "noSessions": "A ficha é pública. O programa ainda não foi publicado.",
+    "providedStaff": "Fornecido pela equipa da ConPaws",
+    "providedOrganizer": "Registo criado pela organização da convenção",
+    "back": "Todos os programas",
+    "officialSite": "Site oficial"
   }
 }

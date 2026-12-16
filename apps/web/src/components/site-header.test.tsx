@@ -16,7 +16,8 @@ describe("site header", () => {
       );
       expect(html).toContain("program-sky");
       expect(html.match(/data-lang-menu/g)).toHaveLength(1);
-      expect(html.match(/<select/g)).toHaveLength(1);
+      expect(html.match(/data-theme-menu/g)).toHaveLength(1);
+      expect(html).not.toContain("<select");
       expect(html.match(/data-locale=/g)).toHaveLength(
         publishedLocales().length,
       );
@@ -46,7 +47,7 @@ describe("site header", () => {
           showWaitlist={false}
         />,
       );
-      expect(html).toContain("<select");
+      expect(html).toContain("data-theme-menu");
       expect(html).not.toMatch(/<dialog|data-lang-menu|program-sky|#waitlist/);
     } finally {
       paused.mockRestore();
