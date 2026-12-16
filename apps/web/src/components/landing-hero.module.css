@@ -31,7 +31,7 @@
 
 .intro {
   container-type: inline-size;
-  max-width: 40rem;
+  max-width: 100%;
 }
 
 .unbreak {
@@ -48,9 +48,7 @@
   font-weight: 800;
   letter-spacing: -0.03em;
   text-wrap: balance;
-  max-width: min(16ch, 100%);
-  /* Whole words only. The layout check doubles this size at 320px. */
-  overflow-wrap: normal;
+  max-width: 100%;
 }
 
 .intro p {
