@@ -49,6 +49,8 @@
   letter-spacing: -0.03em;
   text-wrap: balance;
   max-width: min(16ch, 100%);
+  /* Whole words only. The layout check doubles this size at 320px. */
+  overflow-wrap: normal;
 }
 
 .intro p {
@@ -366,7 +368,7 @@
   }
 }
 
-@media (min-width: 60rem) {
+@media (min-width: 84rem) {
   .hero {
     grid-template-columns: minmax(0, 1fr) minmax(17rem, 28rem);
     align-items: center;
@@ -391,7 +393,7 @@
 
 @media (max-width: 22rem) {
   .intro h1 {
-    font-size: clamp(2rem, 11vw, 2.6rem);
+    font-size: clamp(1.65rem, 9vw, 1.9rem);
   }
 
   .switcher button {
