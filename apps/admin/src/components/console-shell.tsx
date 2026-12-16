@@ -64,7 +64,7 @@ function NavItem({ href, label, short, icon, also }: NavLink) {
     <Link
       href={href as Route}
       aria-current={active ? "page" : undefined}
-      className="flex min-h-[58px] min-w-11 shrink-0 flex-auto flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-center text-[0.6875rem] font-semibold leading-tight text-muted-foreground transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-sky-100 aria-[current=page]:text-ring md:min-h-11 md:flex-row md:gap-2 md:px-3 md:text-xs lg:justify-start lg:text-left lg:text-sm"
+      className="flex min-h-[58px] min-w-11 flex-auto flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-center text-[0.6875rem] font-semibold leading-tight text-muted-foreground transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-sky-100 aria-[current=page]:text-ring md:min-h-11 md:flex-row md:gap-2 md:px-3 md:text-xs lg:justify-start lg:text-left lg:text-sm"
     >
       <Icon name={icon} className="size-5 shrink-0 md:size-[17px]" />
       {short ? (
@@ -222,7 +222,7 @@ export function ConsoleShell({
 
       <nav
         aria-label="Main navigation"
-        className="admin-mobile-nav fixed inset-x-0 bottom-0 z-20 flex flex-nowrap gap-1 overflow-x-auto border-t px-2 pt-2 shadow-[0_-4px_18px_rgba(9,21,51,0.05)] lg:hidden"
+        className="admin-mobile-nav fixed inset-x-0 bottom-0 z-20 flex flex-wrap gap-1 border-t px-2 pt-2 shadow-[0_-4px_18px_rgba(9,21,51,0.05)] lg:hidden"
       >
         {links.map((item) => (
           <NavItem key={item.href} {...item} />
