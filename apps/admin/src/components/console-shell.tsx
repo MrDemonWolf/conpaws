@@ -64,7 +64,7 @@ function NavItem({ href, label, short, icon, also }: NavLink) {
     <Link
       href={href as Route}
       aria-current={active ? "page" : undefined}
-      className="flex min-h-[58px] min-w-11 flex-auto flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-center text-[0.6875rem] font-semibold leading-tight text-muted-foreground transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-sky-100 aria-[current=page]:text-ring md:min-h-11 md:flex-row md:gap-2 md:px-3 md:text-xs lg:justify-start lg:text-left lg:text-sm"
+      className="flex min-h-[58px] min-w-11 shrink-0 flex-auto flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-center text-[0.6875rem] font-semibold leading-tight text-muted-foreground transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-sky-100 aria-[current=page]:text-ring md:min-h-11 md:flex-row md:gap-2 md:px-3 md:text-xs lg:justify-start lg:text-left lg:text-sm"
     >
       <Icon name={icon} className="size-5 shrink-0 md:size-[17px]" />
       {short ? (
@@ -106,7 +106,7 @@ export function ConsoleShell({
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-56 flex-col overflow-y-auto border-r border-slate-200 bg-white px-4 py-5 lg:flex">
         <Link
           href="/conventions"
-          className="mb-8 flex items-center gap-3 rounded-lg px-2 font-display font-bold text-[#091533]"
+          className="mb-8 flex items-center gap-3 rounded-lg px-2 font-display font-bold text-foreground"
         >
           <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#091533] text-[#0faced]">
             <CompassPaw className="size-6" />
@@ -162,7 +162,7 @@ export function ConsoleShell({
               </span>
             </summary>
             <div className="admin-header-panel right-0 w-64 rounded-xl border border-slate-200 bg-white p-2 shadow-lg">
-              <p className="break-all px-3 pt-2 text-sm font-semibold text-[#091533]">
+              <p className="break-all px-3 pt-2 text-sm font-semibold text-foreground">
                 {accountName}
               </p>
               <p className="px-3 pb-2 text-xs text-slate-500">
@@ -222,7 +222,7 @@ export function ConsoleShell({
 
       <nav
         aria-label="Main navigation"
-        className="admin-mobile-nav fixed inset-x-0 bottom-0 z-20 flex flex-wrap gap-1 border-t px-2 pt-2 shadow-[0_-4px_18px_rgba(9,21,51,0.05)] lg:hidden"
+        className="admin-mobile-nav fixed inset-x-0 bottom-0 z-20 flex flex-nowrap gap-1 overflow-x-auto border-t px-2 pt-2 shadow-[0_-4px_18px_rgba(9,21,51,0.05)] lg:hidden"
       >
         {links.map((item) => (
           <NavItem key={item.href} {...item} />

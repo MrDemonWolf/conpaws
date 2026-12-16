@@ -144,7 +144,7 @@ export function InstallAppButton() {
           className="admin-header-panel right-4 top-full w-76 rounded-2xl border border-slate-200 bg-white p-4 text-sm leading-normal text-slate-700 shadow-xl sm:right-0"
         >
           <div className="flex items-start justify-between gap-3">
-            <p className="font-semibold text-[#091533]">
+            <p className="font-semibold text-foreground">
               Install ConPaws Admin
             </p>
             <button

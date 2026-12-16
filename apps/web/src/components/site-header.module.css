@@ -70,7 +70,7 @@
   width: 32px;
   height: 32px;
   flex-shrink: 0;
-  color: var(--primary);
+  color: var(--foreground);
 }
 
 /* Preserve the full touch targets when text is enlarged on a narrow phone.
@@ -94,17 +94,34 @@
 }
 
 .preferences {
+  gap: 0;
+  padding: 4px;
   border: 1px solid var(--border);
   border-radius: 999px;
+  background: var(--background);
+}
+
+.preferences > details {
+  display: flex;
+  align-items: center;
+}
+
+.preferences > details + details {
+  margin-inline-start: 2px;
+  padding-inline-start: 2px;
+  border-inline-start: 1px solid var(--border);
 }
 
 .preference {
   position: relative;
   display: grid;
+  box-sizing: border-box;
   width: 44px;
   height: 44px;
+  margin: 0;
+  padding: 0;
   place-items: center;
-  border-radius: 50%;
+  border-radius: 999px;
   color: var(--foreground);
   cursor: pointer;
   list-style: none;
@@ -114,39 +131,70 @@
   display: none;
 }
 
-.preferences details + .preference::before {
-  content: "";
-  position: absolute;
-  inset-inline-start: 0;
-  width: 1px;
-  height: 18px;
-  background: var(--border);
-}
-
 .preference svg {
-  width: 21px;
-  height: 21px;
+  width: 22px;
+  height: 22px;
   stroke: currentColor;
-  stroke-width: 1.7;
+  stroke-width: 1.9;
   stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
-/* The OS picker covers the whole icon and retains its native interaction.
- * Paint its focus ring on the visible label. */
-.themeSelect {
+/* The theme list hangs from the moon, growing away from Join waitlist. */
+.themeDetails {
+  position: relative;
+}
+
+.themeMenu {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  min-width: 0;
-  height: 100%;
-  font-size: max(1rem, 16px);
-  cursor: pointer;
-  opacity: 0;
+  z-index: var(--z-index-menu, 50);
+  inset-block-start: calc(100% + 8px);
+  inset-inline-end: 0;
+  width: max-content;
+  min-width: 11.5rem;
+  max-width: calc(100vw - 2 * var(--site-gutter));
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: 0 16px 40px -20px rgb(0 0 0 / 55%);
 }
 
-.preference:has(:focus-visible) {
+.themeMenu button {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.themeMenu button[aria-selected="true"] {
+  background: color-mix(in srgb, var(--primary) 16%, var(--card));
+}
+
+.themeMenu button[aria-selected="true"]::after {
+  content: "";
+  flex-shrink: 0;
+  width: 7px;
+  height: 13px;
+  transform: rotate(45deg);
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+}
+
+.preference:has(:focus-visible),
+.preference:focus-visible {
   outline: 2px solid var(--ring);
-  outline-offset: -4px;
+  outline-offset: 2px;
 }
 
 /* Anchor to the inner header on phones, so the hamburger and the theme
@@ -316,7 +364,7 @@
   min-width: 44px;
   min-height: 44px;
   padding: 0.75rem 1rem;
-  border: 1px solid var(--primary);
+  border: 2px solid var(--ring);
   border-radius: 0.5rem;
   background: var(--primary);
   color: var(--primary-foreground);
@@ -332,7 +380,6 @@
 .menuButton,
 .desktopNav a {
   transition:
-    transform 180ms ease,
     color 180ms ease,
     box-shadow 180ms ease;
 }
@@ -343,18 +390,23 @@
 }
 
 .preference:hover,
-.preferences details[open] .preference,
 .languages a:hover,
+.themeMenu button:hover {
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+.preferences details[open] > .preference,
 .languages a[aria-current] {
-  background: var(--accent);
-  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 16%, var(--card));
+  color: var(--foreground);
 }
 
 .mobileNav a:hover,
 .desktopNav a:hover,
 .menuButton:hover,
 .closeButton:hover {
-  color: var(--primary);
+  color: var(--foreground);
 }
 
 .waitlist:hover {
@@ -398,7 +450,9 @@
 
   .languages {
     inset-inline-end: 0;
-    width: 320px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: min(34rem, calc(100vw - 2 * var(--site-gutter)));
   }
 
   .desktopNav {
@@ -446,6 +500,7 @@
 @media (scripting: none) {
   .mobile,
   .preferences label,
+  .preferences [data-theme-menu],
   .preferences:not(:has(details)) {
     display: none;
   }
@@ -468,11 +523,6 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .waitlist:hover {
-    transform: translateY(-2px);
     box-shadow: 0 4px 20px -8px var(--primary);
-  }
-  .menuButton:hover,
-  .desktopNav a:hover {
-    transform: translateY(-1px);
   }
 }

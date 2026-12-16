@@ -19,14 +19,14 @@ export function SiteFooter({
   const year = new Date().getFullYear();
 
   return (
-    <footer className="relative z-content mt-24 border-border border-t pt-8">
+    <footer className="relative z-content mt-auto border-border border-t pt-10">
       <div className="flex flex-wrap items-center justify-between gap-4 text-sm text-muted-foreground">
         <p>
           {messages.footer.copyright.replace("{year}", String(year))}{" "}
           <a
             href="https://www.mrdemonwolf.com"
             rel="noopener"
-            className="text-primary underline underline-offset-2 hover:decoration-2"
+            className="text-foreground underline underline-offset-2 hover:decoration-2"
           >
             {messages.footer.company}
           </a>

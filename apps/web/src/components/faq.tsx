@@ -31,7 +31,7 @@ function Answer({ text }: { text: string }) {
               key={i}
               href={part.href}
               rel="noopener"
-              className="text-primary underline underline-offset-2 hover:decoration-2"
+              className="text-foreground underline underline-offset-2 hover:decoration-2"
             >
               {part.value}
             </a>
@@ -54,12 +54,12 @@ function Answer({ text }: { text: string }) {
 
 function FaqItem({ q, children }: { q: string; children?: ReactNode }) {
   return (
-    <details className="group not-first:border-border not-first:border-t open:bg-card">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-5 font-bold text-lg tracking-tight transition hover:text-primary [&::-webkit-details-marker]:hidden">
+    <details className="faq-item group not-first:border-border not-first:border-t open:bg-card">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-5 font-bold text-lg tracking-tight [&::-webkit-details-marker]:hidden">
         {q}
         <span
           aria-hidden="true"
-          className="text-[18px] text-primary motion-safe:transition group-open:rotate-45"
+          className="shrink-0 text-[18px] text-foreground motion-safe:transition group-open:rotate-45"
         >
           +
         </span>

@@ -66,15 +66,15 @@ export function DesignSystemPage() {
     <PageShell messages={getMessages("en")}>
       <header className="grid gap-8 pt-10 pb-8 sm:grid-cols-[1fr_auto] sm:items-center sm:pt-16">
         <div>
-          <p className="font-tech text-xs text-primary uppercase tracking-[0.16em]">
+          <p className="font-tech text-xs text-foreground uppercase tracking-[0.16em]">
             Website reference · English
           </p>
           <h1 className="mt-4 text-balance font-display text-4xl font-bold tracking-tight sm:text-5xl">
             ConPaws design system
           </h1>
           <p className="mt-5 max-w-[60ch] text-base text-muted-foreground leading-relaxed sm:text-lg">
-            Quiet surfaces. Clear actions. One familiar brand, with room for
-            each platform to feel at home.
+            White paper, near-black ink, and cyan only where someone can act: a
+            button, the current event, or the phone you are looking at.
           </p>
         </div>
         <CompassPaw
@@ -193,7 +193,7 @@ export function DesignSystemPage() {
       <ReferenceSection
         id="colors"
         title="Color has a job"
-        description="Black and gray surfaces keep the website calm. Cyan marks actions and focus. Each sample below uses the live CSS variables, including its paired text color."
+        description="Page surfaces stay white or near-black. Cyan is the action color: filled buttons, the current schedule row, and a light wash behind product shots. Body text stays neutral. Each sample below uses the live CSS variables, including its paired text color."
       >
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {colorRoles.map(([label, background, foreground]) => (
@@ -232,9 +232,10 @@ export function DesignSystemPage() {
           Borders use <code className="font-tech">--border</code>; inputs use{" "}
           <code className="font-tech">--input</code>; focus uses{" "}
           <code className="font-tech">--ring</code>. Keep these roles separate.
-          Filled actions use their paired primary foreground: light appearance
-          pairs darker cyan with white text; dark appearance pairs bright cyan
-          with dark text.
+          Filled actions use #041f2e on #0faced. On the light theme the focus
+          ring is #005575, because cyan text on white does not clear WCAG.
+          Marketing pages set these pairs on .con-board. The badge keeps its own
+          dark stage.
         </p>
         <p className="mt-3 max-w-[70ch] text-sm text-muted-foreground leading-relaxed">
           The sticky website header uses a tinted backdrop blur. It stays solid

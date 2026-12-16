@@ -3,6 +3,19 @@ import type { Locale } from "@/i18n/config";
 import styles from "./landing-hero.module.css";
 import { ScheduleDemo } from "./schedule-demo";
 
+function keepTogether(text: string) {
+  const parts = text.split(/(Wi-Fi)/g);
+  return parts.map((part) =>
+    part === "Wi-Fi" ? (
+      <span key={part} className={styles.unbreak}>
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
+}
+
 export function LandingHero({
   locale,
   messages,
@@ -30,28 +43,14 @@ export function LandingHero({
 
   return (
     <section className={styles.hero} aria-labelledby="hero-title">
-      <div className={`program-sky ${styles.map}`} aria-hidden="true" />
-      <div className={`program-sky ${styles.intro}`}>
+      <div className={styles.intro}>
         <h1 id="hero-title">
-          <span className={styles.title}>
-            <span>{hero.title}</span>
-          </span>{" "}
-          <span className="text-primary">{hero.titleAccent}</span>
+          {keepTogether(hero.title)}{" "}
+          <span>{keepTogether(hero.titleAccent)}</span>
         </h1>
         <p>{hero.body}</p>
       </div>
-      <ScheduleDemo
-        sample={hero.sample}
-        day={mock.daySaturdayFull}
-        hint={hero.hint}
-        plan={showcase.planTitle}
-        sessions={[
-          session(10, mock.events.fursuitParade, mock.rooms.mainHall),
-          session(14, mock.events.drawingForBeginners, mock.rooms.hallB),
-          session(20, mock.events.djNight, mock.rooms.ballroom),
-        ]}
-      />
-      <div className={`min-[56rem]:program-sky ${styles.actions}`}>
+      <div className={styles.actions}>
         <a href="#waitlist" className="waitlist-motion rounded-xl font-bold">
           {action}
         </a>
@@ -74,6 +73,19 @@ export function LandingHero({
           </svg>
         </a>
       </div>
+      <ScheduleDemo
+        sample={hero.sample}
+        day={mock.daySaturdayFull}
+        hint={hero.hint}
+        now={hero.now}
+        browse={showcase.browseTitle}
+        plan={showcase.planTitle}
+        sessions={[
+          session(10, mock.events.fursuitParade, mock.rooms.mainHall),
+          session(14, mock.events.drawingForBeginners, mock.rooms.hallB),
+          session(20, mock.events.djNight, mock.rooms.ballroom),
+        ]}
+      />
     </section>
   );
 }

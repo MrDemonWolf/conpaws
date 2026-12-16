@@ -1,14 +1,17 @@
-import type { Metadata } from "next";
 import { PageShell } from "@/components/page-shell";
 import { CHANGELOG } from "@/content/changelog";
 import { LAUNCH } from "@/content/launch";
 import { getMessages } from "@/i18n";
+import { pageMetadata } from "@/lib/root-metadata";
 
-export const metadata: Metadata = {
-  title: "Updates",
-  description: "Release notes and improvements to ConPaws.",
-  alternates: { canonical: "/updates" },
-};
+export const metadata = pageMetadata({
+  title: "App updates",
+  description:
+    CHANGELOG.length > 0
+      ? "Read ConPaws release notes for new app features, fixes, and improvements."
+      : "Check here for ConPaws release notes once they’re published. Join the beta waitlist for news about access.",
+  path: "/updates",
+});
 
 export default function Updates() {
   return (

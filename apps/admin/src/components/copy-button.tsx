@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@conpaws/ui/components/button";
 import { useState } from "react";
 
 /** Copies a value, such as an invite's sign-in link, to the clipboard. */
@@ -14,8 +15,10 @@ export function CopyButton({
 }) {
   const [copied, setCopied] = useState(false);
   return (
-    <button
+    <Button
       type="button"
+      variant="outline"
+      size="sm"
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(value);
@@ -25,9 +28,8 @@ export function CopyButton({
           window.prompt("Copy this link", value);
         }
       }}
-      className="inline-flex min-h-11 items-center justify-center rounded-md border border-input bg-background px-3 text-sm font-medium text-slate-800 shadow-xs transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/25"
     >
       <span aria-live="polite">{copied ? copiedLabel : label}</span>
-    </button>
+    </Button>
   );
 }

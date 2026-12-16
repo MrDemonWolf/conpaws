@@ -247,9 +247,7 @@ export function OrgTeam({
 
         {canManage ? (
           <Surface className="p-5 sm:p-6">
-            <span className="inline-flex rounded-full bg-violet-50 px-2.5 py-1 text-xs font-bold text-violet-800">
-              Org owner action
-            </span>
+            <StatusPill status="org_owner" label="Org owner action" />
             <h3 className="mt-3 font-display text-lg font-bold text-[#091533]">
               Invite someone to {org.name}
             </h3>

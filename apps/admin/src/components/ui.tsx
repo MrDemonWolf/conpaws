@@ -1,5 +1,8 @@
 import { Badge } from "@conpaws/ui/components/badge";
-import { buttonVariants } from "@conpaws/ui/components/button";
+import {
+  buttonVariants,
+  Button as UiButton,
+} from "@conpaws/ui/components/button";
 import { Card, CardContent, cardClassName } from "@conpaws/ui/components/card";
 import { Input } from "@conpaws/ui/components/input";
 import { Textarea } from "@conpaws/ui/components/textarea";
@@ -35,15 +38,15 @@ export function PageHeading({
     <div className="mb-7 flex flex-col gap-4 @min-[38em]/page:flex-row @min-[38em]/page:items-end @min-[38em]/page:justify-between">
       <div className="min-w-0">
         {eyebrow ? (
-          <p className="mb-2 text-[0.6875rem] font-bold uppercase tracking-[0.16em] text-sky-800">
+          <p className="mb-2 text-[0.6875rem] font-bold uppercase tracking-[0.16em] text-foreground">
             {eyebrow}
           </p>
         ) : null}
-        <h1 className="font-display text-xl font-bold leading-tight tracking-tight text-balance text-[#091533] @min-[10em]/page:text-[1.375rem] @min-[20em]/page:text-3xl @min-[38em]/page:text-[2.125rem]">
+        <h1 className="font-display text-xl font-bold leading-tight tracking-tight text-balance text-foreground @min-[10em]/page:text-[1.375rem] @min-[20em]/page:text-3xl @min-[38em]/page:text-[2.125rem]">
           {title}
         </h1>
         {description ? (
-          <p className="mt-2 max-w-2xl text-[0.9375rem] leading-relaxed text-slate-600">
+          <p className="mt-2 max-w-2xl text-[0.9375rem] leading-relaxed text-muted-foreground">
             {description}
           </p>
         ) : null}
@@ -78,13 +81,14 @@ export function Button({
       : variant === "secondary"
         ? "outline"
         : "ghost";
-  const classes = buttonVariants({ variant: style, className });
-
   if (href) {
     return (
       <a
         href={href}
-        className={cn(classes, disabled && "pointer-events-none opacity-50")}
+        className={cn(
+          buttonVariants({ variant: style, className }),
+          disabled && "pointer-events-none opacity-50",
+        )}
         aria-disabled={disabled || undefined}
       >
         {children}
@@ -93,9 +97,14 @@ export function Button({
   }
 
   return (
-    <button className={classes} type={type ?? "submit"} disabled={disabled}>
+    <UiButton
+      variant={style}
+      type={type ?? "submit"}
+      disabled={disabled}
+      className={className}
+    >
       {children}
-    </button>
+    </UiButton>
   );
 }
 
@@ -153,7 +162,7 @@ function LabeledControl({
     <div className={cn("block min-w-0", className)}>
       <label
         htmlFor={controlId}
-        className="mb-1.5 block text-sm font-semibold text-slate-800"
+        className="mb-1.5 block text-sm font-semibold text-foreground"
       >
         {label}
       </label>
@@ -174,7 +183,7 @@ function LabeledControl({
       {hint ? (
         <span
           id={hintId}
-          className="mt-1.5 block text-xs leading-relaxed text-slate-500"
+          className="mt-1.5 block text-xs leading-relaxed text-muted-foreground"
         >
           {hint}
         </span>
@@ -204,11 +213,12 @@ export function Field({
           {...props}
           {...attributes}
           // Flex layout pushes the native picker offscreen at large text sizes.
-          className={
+          className={cn(
             props.type === "date" || props.type === "time"
               ? "block px-2"
-              : undefined
-          }
+              : undefined,
+            "read-only:cursor-default read-only:bg-muted",
+          )}
         />
       )}
     </LabeledControl>
@@ -246,7 +256,7 @@ export function SelectField({
           </select>
           <ChevronDown
             aria-hidden="true"
-            className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-slate-600 forced-colors:hidden"
+            className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground forced-colors:hidden"
           />
         </div>
       )}
@@ -370,7 +380,7 @@ export function StatCard({
     <Card className="shadow-none">
       <CardContent className="min-h-[132px] p-3 sm:min-h-[124px] sm:p-4">
         <div className="flex flex-wrap-reverse items-center justify-between gap-2">
-          <p className="text-xs font-semibold text-slate-600 sm:text-sm">
+          <p className="text-xs font-semibold text-muted-foreground sm:text-sm">
             {label}
           </p>
           <span
@@ -382,7 +392,7 @@ export function StatCard({
           </span>
         </div>
         <div className="mt-2">
-          <p className="font-display text-2xl font-bold tabular-nums leading-none text-[#091533]">
+          <p className="font-display text-2xl font-bold tabular-nums leading-none text-foreground">
             {value}
           </p>
           <p className="mt-1.5 text-xs leading-snug text-muted-foreground">
@@ -408,8 +418,8 @@ export function EmptyState({
       <span className="mb-4 grid size-11 place-items-center rounded-xl bg-sky-50 text-sky-800">
         <CalendarDays className="size-5" aria-hidden="true" />
       </span>
-      <h3 className="text-base font-semibold text-[#091533]">{title}</h3>
-      <p className="mt-2 max-w-md text-sm leading-relaxed text-slate-600">
+      <p className="text-base font-semibold text-foreground">{title}</p>
+      <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
         {description}
       </p>
       {action ? <div className="mt-5">{action}</div> : null}

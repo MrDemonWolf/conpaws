@@ -19,10 +19,12 @@ export interface PublicRoute {
   title: string;
   /** One line, written for a reader who has not seen the page. */
   summary: string;
-  changeFrequency: "weekly" | "monthly" | "yearly";
+  changeFrequency: "daily" | "weekly" | "monthly" | "yearly";
   priority: number;
   /** Omitted where we do not have an honest date — better absent than invented. */
   lastModified?: string;
+  /** Published in every locale, with reciprocal hreflang. */
+  translated?: boolean;
 }
 
 /**
@@ -42,14 +44,69 @@ export const PUBLIC_ROUTES: readonly PublicRoute[] = [
     summary:
       LAUNCH.mode === "live"
         ? "What ConPaws is, who it is for, and links to download the app."
-        : "What ConPaws is, who it is for, and the beta waitlist.",
+        : "Plan a furry convention offline with ConPaws for iOS and Android, and join the beta waitlist.",
     changeFrequency: "weekly",
     priority: 1,
+    translated: true,
+  },
+  {
+    path: "/c",
+    title: "Published schedules",
+    summary:
+      "Browse furry convention schedules published in the ConPaws catalog.",
+    changeFrequency: "daily",
+    priority: 0.8,
+    translated: true,
+  },
+  {
+    path: "/how",
+    title: "How ConPaws works",
+    summary:
+      "See how attendees plan their weekend and how organizers, publishers, and catalog staff maintain public schedules.",
+    changeFrequency: "monthly",
+    priority: 0.8,
+    translated: true,
+  },
+  {
+    path: "/how/goers",
+    title: "Attendees",
+    summary:
+      "Import a schedule, star events, set reminders, and keep the plan offline without an account.",
+    changeFrequency: "monthly",
+    priority: 0.7,
+    translated: true,
+  },
+  {
+    path: "/how/runners",
+    title: "Organizers",
+    summary:
+      "Learn how convention teams edit their listing and schedule in the catalog.",
+    changeFrequency: "monthly",
+    priority: 0.6,
+    translated: true,
+  },
+  {
+    path: "/how/publishers",
+    title: "Publishers",
+    summary:
+      "Attendees see the last published snapshot. Draft edits stay private until the next publish.",
+    changeFrequency: "monthly",
+    priority: 0.6,
+    translated: true,
+  },
+  {
+    path: "/how/admins",
+    title: "Catalog staff",
+    summary:
+      "Learn how catalog staff set up organizations, assign conventions, and invite convention leads.",
+    changeFrequency: "monthly",
+    priority: 0.6,
+    translated: true,
   },
   {
     path: "/updates",
     title: "Updates",
-    summary: "Published ConPaws release notes and improvements.",
+    summary: "Where ConPaws release notes will appear as they’re published.",
     changeFrequency: "monthly",
     priority: 0.5,
   },
