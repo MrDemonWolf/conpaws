@@ -10,11 +10,7 @@ interface SafeViewProps {
   className?: string;
 }
 
-export function SafeView({
-  children,
-  edges = ["top", "bottom"],
-  className,
-}: SafeViewProps) {
+export function SafeView({ children, edges, className }: SafeViewProps) {
   return (
     <StyledSafeAreaView
       edges={edges}

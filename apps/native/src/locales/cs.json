@@ -67,6 +67,7 @@
       "offlineAvailable": "Po stažení dostupné offline"
     },
     "providedByStaff": "Poskytli pracovníci ConPaws",
+    "listedByConvention": "Přidali pořadatelé conu",
     "officialSite": "Oficiální web",
     "claimListing": "Pořádáte tuto akci? Požádejte o převzetí",
     "officialSiteHint": "Otevře web pořadatele",
@@ -142,7 +143,7 @@
     "removeFromSchedule": "Odebrat z mého plánu",
     "scheduleActionHint": "Aktualizuje tento panel ve tvém plánu.",
     "scheduleHint": {
-      "body": "Klepni na panel a přidej ho do svého plánu. Uložené panely se zobrazí na kartě Plán.",
+      "body": "Klepni na hvězdičku u panelu. Uložené panely najdeš na kartě „$t(schedule.title)“.",
       "dismiss": "Zavřít nápovědu"
     },
     "scheduleAddedAnnouncement": "{{event}} přidán do tvého plánu.",
@@ -171,17 +172,17 @@
       "dateLabel": "Datum *",
       "startLabel": "Začátek *",
       "endLabel": "Konec",
-      "endAccessibility": "Čas konce, volitelný, 24hodinový formát HH:mm",
+      "endAccessibility": "Čas konce, volitelný",
       "roomLabel": "Místnost",
       "roomPlaceholder": "Volitelné",
       "roomAccessibility": "Místnost události, volitelné",
-      "timeZoneHelp": "Datum a časy používají pásmo {{timeZone}}. Čas konce je ve stejný den.",
+      "timeZoneHelp": "Datum a časy používají pásmo {{timeZone}}. Chceš-li skončit následující den, zvol čas konce dřívější než čas začátku.",
       "savedAnnouncement": "{{event}} přidán do tvého plánu.",
       "errors": {
         "title": "Název je povinný.",
         "startTimeZone": "Takový čas začátku v časovém pásmu conu neexistuje.",
         "endTimeZone": "Takový čas konce v časovém pásmu conu neexistuje.",
-        "order": "Čas konce musí být ve stejný den později než čas začátku.",
+        "order": "Čas konce musí být pozdější než čas začátku.",
         "save": "Událost se nepodařilo uložit. Ostatní události zůstaly beze změny."
       }
     },
@@ -229,7 +230,11 @@
     "browse": {
       "allDays": "Vše",
       "allDaysAccessibility": "Všechny dny, {{count}} dní",
+      "allDaysAccessibility_one": "Všechny dny, {{count}} den",
+      "allDaysAccessibility_few": "Všechny dny, {{count}} dny",
       "dayAccessibility": "{{day}}, {{count}} panelů",
+      "dayAccessibility_one": "{{day}}, {{count}} panel",
+      "dayAccessibility_few": "{{day}}, {{count}} panely",
       "allTimes": "Všechny časy",
       "slotAccessibility": "Panely mezi {{start}} a {{end}}",
       "headingSlot": "{{start}}–{{end}}",
@@ -269,11 +274,11 @@
     "plan": {
       "until": "Do {{time}}",
       "gap": {
-        "free": "{{minutes}} min volno · Čas na přesun",
-        "freeHours": "{{hours}} h volno · Čas si vydechnout",
-        "freeHoursMinutes": "{{hours}} h {{minutes}} min volno · Čas si vydechnout",
-        "backToBack": "Hned po sobě · Zkontroluj svou další místnost",
-        "overlap": "Překryv {{minutes}} min · Vyber, co ti vyhovuje"
+        "free": "{{minutes}} min volno",
+        "freeHours": "{{hours}} h volno",
+        "freeHoursMinutes": "{{hours}} h {{minutes}} min volno",
+        "backToBack": "Hned po sobě",
+        "overlap": "Překryv {{minutes}} min"
       },
       "status": {
         "now": "Teď",
@@ -397,6 +402,7 @@
   "home": {
     "find": "Najít můj con",
     "title": "Cony",
+    "shortTitle": "Domů",
     "addConvention": "Přidat con",
     "empty": {
       "title": "Zatím žádné cony",
@@ -536,18 +542,18 @@
     "couldNotLoad": "Program se nepodařilo načíst",
     "importedConvention": "Importovaný con",
     "preview": "Náhled",
-    "eventFound": "{{count}} akce připravena k importu",
-    "eventsFound": "Akcí připravených k importu: {{count}}",
+    "eventFound": "{{count}} událost připravena k importu",
+    "eventsFound": "Událostí připravených k importu: {{count}}",
     "feedSource": {
-      "sched": "Sched feed",
-      "generic": "Calendar feed"
+      "sched": "Kalendář ze služby Sched",
+      "generic": "Kalendářový kanál"
     },
-    "cancellation": "{{count}} akci zrušil pořadatel",
-    "cancellations": "Pořadatel zrušil akcí: {{count}}",
+    "cancellation": "Pořadatel zrušil {{count}} událost",
+    "cancellations": "Počet událostí zrušených pořadatelem: {{count}}",
     "emptyUpdateTitle": "Žádné aktivní události",
     "emptyUpdateMessage": "Než se cokoli změní, uvidíte přesný počet odebraných událostí.",
     "categories": "Kategorie",
-    "categoryEvent": "{{name}} · {{count}} akce",
+    "categoryEvent": "{{name}} · {{count}} událost",
     "categoryEvents": "{{name}} · {{count}}",
     "importEvent": "Importovat {{count}} událost",
     "importEvents": "Importovat události: {{count}}",
@@ -607,11 +613,11 @@
   "onboarding": {
     "progress": "Krok {{step}} z {{total}}",
     "welcome": {
-      "tagline": "Tvoje con akce, připravená i offline.",
-      "subtitle": "Najdi svou con akci nebo importuj soubor .ics či odkaz na Sched.",
+      "tagline": "Tvůj con i bez internetu.",
+      "subtitle": "Najdi svůj con nebo načti program ze souboru .ics či odkazu na Sched.",
       "continue": "Pokračovat",
       "skip": "Přeskočit",
-      "exampleTitle": "Ukázková con akce",
+      "exampleTitle": "Ukázkový con",
       "connectionNote": "K vyhledání a stažení programů potřebuješ připojení. Stažený program zůstane dostupný i offline."
     },
     "features": {
@@ -623,8 +629,8 @@
       "offline": {},
       "plus": {},
       "next": "Pokračovat",
-      "practiceNote": "Vyzkoušej si to tady. Tato ukázka tvoje con akce nezmění.",
-      "viewsNote": "Program zobrazuje program. Můj plán obsahuje tvoje volby. Teď ukazuje aktuální a následující události.",
+      "practiceNote": "Vyzkoušej si to tady. Ukázka nijak nezmění tvoje cony.",
+      "viewsNote": "V části „Program“ najdeš všechny události, v části „Můj plán“ ty uložené. V části „Teď“ uvidíš, co právě probíhá a co bude následovat.",
       "emptyPlan": "Zatím nic neplánuješ. Otevři Program a klepni na hvězdičku."
     },
     "getStarted": {
@@ -633,7 +639,7 @@
       "subtitle": "Uložení události a nastavení připomenutí jsou dvě samostatné volby.",
       "importSchedule": "Importovat program",
       "exploreFirst": "Nejdřív prozkoumat",
-      "localPrivacy": "Účet není potřeba. Vaše data zůstávají v zařízení.",
+      "localPrivacy": "Účet není potřeba. Tvoje data zůstávají v zařízení.",
       "example": "Ukázková událost",
       "sampleOnly": "Pouze ukázka. Žádné oznámení se neodešle.",
       "permissionNote": "Telefon požádá o povolení oznámení, až nastavíš skutečné připomenutí. ConPaws můžeš používat i bez oznámení."
@@ -792,11 +798,13 @@
       "support": "Podpora",
       "helpCenter": "Centrum nápovědy",
       "email": "E-mail",
-      "copyright": "ConPaws by MrDemonWolf, Inc."
+      "copyright": "ConPaws od společnosti MrDemonWolf, Inc."
     },
     "licenses": {
       "detailsTitle": "Podrobnosti licence",
-      "packageCount": "Balíčky: {{count}}",
+      "packageCount": "{{count}} balíčků",
+      "packageCount_one": "{{count}} balíček",
+      "packageCount_few": "{{count}} balíčky",
       "searchPlaceholder": "Hledat balíčky nebo licence",
       "noResultsTitle": "Žádné licence nenalezeny",
       "noResultsDescription": "Zkuste jiný název balíčku nebo licence.",

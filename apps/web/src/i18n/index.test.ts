@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { LAUNCH } from "../content/launch";
+import { LOCALE_CODES } from "./config";
 import { getMessages, parseInline, translatedLocales } from "./index";
 import en from "./messages/en.json";
 
@@ -100,6 +101,9 @@ describe("catalog parity", () => {
         flatten(v, prefix ? `${prefix}.${k}` : k),
       );
     }
+    if (typeof value !== "string" || !value.trim()) {
+      throw new Error(`Missing text for ${prefix}`);
+    }
     return [prefix];
   };
 
@@ -112,18 +116,15 @@ describe("catalog parity", () => {
     .filter((f) => f.endsWith(".json") && f !== "en.json")
     .map((f) => f.replace(/\.json$/, ""));
 
-  it("has more than one catalog to compare", () => {
-    expect(locales.length).toBeGreaterThan(0);
+  it("publishes a catalog for every configured language", () => {
+    const configured = [...LOCALE_CODES].sort();
+    expect(["en", ...locales].sort()).toEqual(configured);
+    expect(translatedLocales().sort()).toEqual(configured);
   });
 
-  it("has removed the unused nav.established key from every catalog", () => {
-    expect(flatten(en)).not.toContain("nav.established");
-    for (const locale of locales) {
-      const catalog = JSON.parse(
-        readFileSync(path.join(dir, `${locale}.json`), "utf8"),
-      );
-      expect(flatten(catalog)).not.toContain("nav.established");
-    }
+  it("keeps retired copy out of the catalog schema", () => {
+    expect(expected).not.toContain("nav.established");
+    expect(expected).not.toContain("waitlist.honeypotLabel");
   });
 
   it("uses word-order-neutral copyright copy in CJK catalogs", () => {
@@ -135,12 +136,23 @@ describe("catalog parity", () => {
     }
   });
 
-  it.each(locales)("%s has the same keys and array lengths as en", (locale) => {
-    const catalog = JSON.parse(
-      readFileSync(path.join(dir, `${locale}.json`), "utf8"),
-    );
-    expect(flatten(catalog)).toEqual(expected);
-  });
+  it.each(locales)(
+    "%s preserves all messages, placeholders and FAQ links",
+    (locale) => {
+      const catalog = JSON.parse(
+        readFileSync(path.join(dir, `${locale}.json`), "utf8"),
+      );
+      expect(flatten(catalog)).toEqual(expected);
+      const tokens = (messages: typeof en) => ({
+        title: messages.meta.titleTemplate.match(/%s/g),
+        footer: messages.footer.copyright.match(/\{year\}/g),
+        faq: messages.faq.items.map(({ a }) =>
+          parseInline(a).filter((part) => part.kind !== "text"),
+        ),
+      });
+      expect(tokens(catalog)).toEqual(tokens(en));
+    },
+  );
 
   it("falls back to English for an unknown locale", () => {
     expect(getMessages("en").meta.title).toBe(en.meta.title);

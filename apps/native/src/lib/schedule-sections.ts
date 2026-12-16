@@ -23,7 +23,7 @@ import {
   type BrowseSelection,
   HOUR_MS,
   hourSlotStartMs,
-  isDropInEvent,
+  isTimedSession,
   matchesHourSlot,
 } from "./schedule-browse";
 import { getNowAndNextEvents } from "./schedule-view";
@@ -54,8 +54,7 @@ function overlapsFor<T extends BrowseEvent>(
 ): ReadonlyMap<string, OverlapInfo> {
   const info = overlapInfoAmong(
     events,
-    (event) =>
-      event.isInSchedule && event.feedStatus === null && !isDropInEvent(event),
+    (event) => event.isInSchedule && isTimedSession(event),
   );
   const byId = new Map<string, OverlapInfo>();
   events.forEach((event, index) => {
@@ -81,7 +80,7 @@ function groupByDay<T extends BrowseEvent>(
 
 export function buildBrowseSections<T extends BrowseEvent>(
   selection: BrowseSelection<T>,
-  filters: Pick<BrowseFilters, "dayKey"> & { dropInsOnly?: boolean },
+  filters: Pick<BrowseFilters, "dayKey" | "dropInsOnly">,
   timeZone: string,
 ): ScheduleSection<T>[] {
   const sections: ScheduleSection<T>[] = [];
@@ -111,7 +110,8 @@ export function buildBrowseSections<T extends BrowseEvent>(
   if (selection.dropIns.length > 0) {
     sections.push({
       key: "drop-ins",
-      heading: { kind: "dropIns" },
+      // A filtered list already names the active filter above the rows.
+      heading: { kind: filters.dropInsOnly ? "none" : "dropIns" },
       overlapsById: new Map(),
       data: selection.dropIns.map((event) => ({
         kind: "dropIn",
@@ -143,26 +143,20 @@ export function buildAgendaSections<T extends BrowseEvent>(
   const valid = saved.filter((event) =>
     Number.isFinite(Date.parse(event.startTime)),
   );
-  const onDay =
-    dayKey === null
-      ? valid
-      : valid.filter(
-          (event) =>
-            conventionDayKey(event.startTime, options.timeZone) === dayKey,
-        );
-
+  const days = [...groupByDay(valid, options.timeZone)];
   const sections: ScheduleSection<T>[] = [];
-  for (const [key, events] of groupByDay(onDay, options.timeZone)) {
+  for (const [index, [key, events]] of days.entries()) {
+    if (dayKey !== null && key !== dayKey) continue;
     const ordered = [...events].sort(
       (left, right) =>
         Date.parse(left.startTime) - Date.parse(right.startTime) ||
         left.id.localeCompare(right.id),
     );
-    const measurable = (event: T) =>
-      event.feedStatus === null && !isDropInEvent(event);
     const rows = buildAgendaRows(ordered, {
       ...options,
-      sameGroup: (previous, next) => measurable(previous) && measurable(next),
+      previousDay: days[index - 1]?.[1],
+      titleOf: (event) => event.title,
+      measurable: isTimedSession,
     }).map<ScheduleRow<T>>((row) =>
       row.kind === "gap"
         ? { kind: "gap", id: row.id, gap: row.gap }
@@ -216,14 +210,10 @@ export function buildNowSections<T extends BrowseEvent>(
   nowMs: number,
   timeZone: string,
 ): NowSelection<T> {
-  const live = (event: T) =>
-    event.feedStatus === null &&
-    !isDropInEvent(event) &&
-    Number.isFinite(Date.parse(event.startTime));
   const byStart = (left: T, right: T) =>
     Date.parse(left.startTime) - Date.parse(right.startTime) ||
     left.id.localeCompare(right.id);
-  const savedLive = saved.filter(live);
+  const savedLive = saved.filter(isTimedSession);
   const { current } = getNowAndNextEvents(savedLive, new Date(nowMs));
 
   const todayKey = conventionDayKey(new Date(nowMs), timeZone);
@@ -274,7 +264,7 @@ export function buildNowSections<T extends BrowseEvent>(
     .filter(
       (event) =>
         !event.isInSchedule &&
-        live(event) &&
+        isTimedSession(event) &&
         matchesHourSlot(event, slot) &&
         (event.endTime
           ? Date.parse(event.endTime) > nowMs

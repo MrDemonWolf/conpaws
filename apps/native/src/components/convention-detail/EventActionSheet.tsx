@@ -29,7 +29,7 @@ import {
   getCachedDefaultReminderMinutes,
   REMINDER_DEFAULT_OPTIONS,
 } from "@/lib/reminder-default-storage";
-import { isDropInEvent } from "@/lib/schedule-browse";
+import { isPublishedDropIn } from "@/lib/schedule-browse";
 import { themeTokens } from "@/lib/theme-tokens";
 
 /**
@@ -106,10 +106,11 @@ export function EventSheetContent({
   const ageBadge = ageBadgeFor(event.ageRating);
   const accent = categoryAccentColor(event.category, scheme);
   const duration = eventDurationMinutes(event.startTime, event.endTime);
-  const dropIn = isDropInEvent(event);
+  const dropIn = isPublishedDropIn(event);
+  const canSetReminder = !dropIn && event.feedStatus === null;
   const feedStatusLabel = describeFeedStatus(event.feedStatus, t);
 
-  if (mode === "reminder") {
+  if (mode === "reminder" && canSetReminder) {
     return (
       <ReminderPickerContent
         event={event}
@@ -234,7 +235,7 @@ export function EventSheetContent({
               </View>
             </View>
           ) : null}
-          {!dropIn ? (
+          {canSetReminder ? (
             <Pressable
               onPress={() => setMode("reminder")}
               accessibilityRole="button"
@@ -297,7 +298,9 @@ export function EventSheetContent({
       <View className="gap-2 px-4 pt-4">
         <Button
           variant={event.isInSchedule ? "outline" : "default"}
-          disabled={visitBusy}
+          disabled={
+            visitBusy || (!event.isInSchedule && event.feedStatus !== null)
+          }
           onPress={() => {
             if (dropIn) {
               onPlanVisit();
@@ -442,9 +445,11 @@ function ReminderPickerContent({
             accessibilityState={{
               checked: checkedMinutes === minutes,
             }}
-            className="flex-row items-center justify-between px-4 py-3.5 active:opacity-70"
+            className={`${TAP_TARGET} flex-row items-center gap-2 px-4 py-3.5 ${PRESS_DIM}`}
           >
-            <Text variant="body">{label}</Text>
+            <Text variant="body" className="flex-1">
+              {label}
+            </Text>
             {checkedMinutes === minutes && (
               <Text className="text-primary">✓</Text>
             )}
@@ -456,7 +461,7 @@ function ReminderPickerContent({
         onPress={onBack}
         accessibilityRole="button"
         accessibilityLabel={t("common.cancel")}
-        className="mt-2 border-border border-t px-4 py-3.5 active:opacity-70"
+        className={`${TAP_TARGET} mt-2 justify-center border-border border-t px-4 py-3.5 ${PRESS_DIM}`}
       >
         <Text variant="body" className="text-center text-muted-foreground">
           {t("common.cancel")}

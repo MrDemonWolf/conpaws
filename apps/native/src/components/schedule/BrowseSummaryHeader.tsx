@@ -25,9 +25,11 @@ export function BrowseSummaryHeader({
         <Text variant="h3" className="shrink">
           {heading}
         </Text>
-        <Text variant="caption" className="tabular-nums">
-          {totalLabel ? `${countLabel} · ${totalLabel}` : countLabel}
-        </Text>
+        {countLabel ? (
+          <Text variant="caption" className="tabular-nums">
+            {totalLabel ? `${countLabel} · ${totalLabel}` : countLabel}
+          </Text>
+        ) : null}
       </View>
       <View className="flex-row flex-wrap items-center gap-x-2">
         <Text variant="caption">{hint.text}</Text>

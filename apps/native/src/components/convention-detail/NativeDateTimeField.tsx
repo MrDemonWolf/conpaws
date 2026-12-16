@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Pressable, useWindowDimensions, View } from "react-native";
 import { Text } from "@/components/ui";
 import { useResolvedColorScheme } from "@/hooks/useResolvedColorScheme";
+import { useHour12 } from "@/lib/device-clock";
 import { formatMediumDate, formatShortTime } from "@/lib/event-time-format";
 import { cn } from "@/lib/utils";
 
@@ -30,16 +31,11 @@ export function NativeDateTimeField({
   onChange,
 }: NativeDateTimeFieldProps) {
   const colorScheme = useResolvedColorScheme();
+  const hour12 = useHour12();
   const { fontScale } = useWindowDimensions();
   const [dialogVisible, setDialogVisible] = useState(false);
-  // Through event-time-format's cache: toLocale*String builds a fresh
-  // formatter on every render, which the formatjs polyfill makes expensive.
-  const formattedValue =
-    mode === "date"
-      ? formatMediumDate(value, locale)
-      : formatShortTime(value, locale);
   const fieldClassName = cn(
-    "min-h-14 flex-row items-center justify-between gap-4 px-4 py-2",
+    "min-h-14 flex-row flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2",
     showDivider && "border-b border-border",
   );
   // The compact UIDatePicker stretches to fill the row and then overflows past
@@ -55,11 +51,11 @@ export function NativeDateTimeField({
   if (process.env.EXPO_OS === "ios") {
     return (
       <View className={fieldClassName}>
-        <Text variant="body" className="shrink" numberOfLines={1}>
+        <Text variant="body" className="max-w-full">
           {label}
         </Text>
         <DateTimePicker
-          style={{ width: pickerWidth }}
+          style={{ width: pickerWidth, maxWidth: "100%", marginStart: "auto" }}
           value={value}
           mode={mode}
           display="compact"
@@ -74,6 +70,11 @@ export function NativeDateTimeField({
     );
   }
 
+  const formattedValue =
+    mode === "date"
+      ? formatMediumDate(value, locale)
+      : formatShortTime(value, locale, undefined, hour12);
+
   return (
     <>
       <Pressable
@@ -86,8 +87,14 @@ export function NativeDateTimeField({
         testID={testID}
         onPress={() => setDialogVisible(true)}
       >
-        <Text variant="body">{label}</Text>
-        <Text variant="body" className="text-primary" selectable>
+        <Text variant="body" className="max-w-full" accessible={false}>
+          {label}
+        </Text>
+        <Text
+          variant="body"
+          className="ms-auto max-w-full text-right text-primary"
+          accessible={false}
+        >
           {formattedValue}
         </Text>
       </Pressable>
@@ -98,6 +105,9 @@ export function NativeDateTimeField({
           minimumDate={minimumDate}
           maximumDate={maximumDate}
           presentation="dialog"
+          is24Hour={
+            mode === "time" && hour12 !== undefined ? !hour12 : undefined
+          }
           onValueChange={(_, nextValue) => {
             onChange(nextValue);
             setDialogVisible(false);

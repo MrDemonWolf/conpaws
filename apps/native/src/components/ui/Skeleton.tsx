@@ -188,9 +188,7 @@ function placeholderKeys(prefix: string, count: number): string[] {
  */
 function useSkeletonColumn(readable: boolean) {
   const { listPadding } = useContentWidth();
-  return readable && listPadding.paddingHorizontal > 0
-    ? listPadding
-    : undefined;
+  return readable ? listPadding : undefined;
 }
 
 /** Mirrors `ConventionCard`: title line, then a date line with a status chip. */

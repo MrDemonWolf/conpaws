@@ -74,18 +74,16 @@ test("rejects malformed or unsupported audit output", () => {
   );
 });
 
-test("rejects duplicate audit findings", () => {
+test("rejects identical duplicate audit findings and merges distinct ranges", () => {
   assert.throws(
     () => parseAuditOutput(auditJson([finding, finding])),
     /duplicate finding/,
   );
-  assert.throws(
-    () =>
-      parseAuditOutput(
-        auditJson([finding, { ...finding, vulnerableVersions: "<3.0.0" }]),
-      ),
-    /duplicate finding/,
+  const merged = parseAuditOutput(
+    auditJson([finding, { ...finding, vulnerableVersions: "<3.0.0" }]),
   );
+  assert.equal(merged.length, 1);
+  assert.equal(merged[0].vulnerableVersions, "<2.0.0 || <3.0.0");
 });
 
 test("rejects new high or critical findings", () => {

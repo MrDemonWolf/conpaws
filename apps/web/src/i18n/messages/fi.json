@@ -1,10 +1,17 @@
 {
   "meta": {
-    "title": "ConPaws — kumppanisi furry-coneissa",
+    "title": "ConPaws | Suunnittele furry-conisi",
     "titleTemplate": "%s · ConPaws",
-    "description": "Tuo tapahtuman ohjelma, kokoa omasi, saa muistutukset — kaikki toimii offline-tilassa. iOS ja Android.",
-    "descriptionShort": "Tuo tapahtuman ohjelma, kokoa omasi, saa muistutukset — kaikki toimii offline-tilassa.",
-    "ogImageAlt": "ConPaws"
+    "description": "ConPaws on furry-conien ohjelmasovellus iOS:lle ja Androidille. Se toimii ilman nettiä. Tuo ohjelma, merkitse tapahtumia tähdellä, aseta muistutuksia ja liity betan jonotuslistalle.",
+    "descriptionShort": "Suunnittele furry-conisi ilman nettiä ConPawsilla. Liity iOS- ja Android-betan jonotuslistalle.",
+    "ogImageAlt": "ConPaws",
+    "keywords": [
+      "furry-conin sovellus",
+      "conin ohjelma ilman nettiä",
+      "tuonti Schedistä ja .ics-tiedostoista"
+    ],
+    "scheduleIndexDescription": "Selaa ConPaws-luettelossa julkaistuja furry-conien ohjelmia.",
+    "scheduleTitle": "{name} – ohjelma"
   },
   "nav": {
     "languageLabel": "Kieli",
@@ -19,7 +26,9 @@
     "menu": "Valikko",
     "openMenu": "Avaa navigointi",
     "closeMenu": "Sulje navigointi",
-    "updates": "Päivitykset"
+    "updates": "Päivitykset",
+    "how": "Näin se toimii",
+    "schedules": "Ohjelmat"
   },
   "appearance": {
     "label": "Ulkoasu",
@@ -39,9 +48,8 @@
     ]
   },
   "inside": {
-    "eyebrow": "Kurkistus sisään",
-    "title": "Koko viikonloppu, yhdellä peukalolla",
-    "blurb": "Kuvitukset oikeista näkymistä, piirrettynä vastaamaan niitä. Kokoamasi ohjelma on se ohjelma, jonka näet — ei syötettä, ei algoritmia, ei vedä-päivittääksesi.",
+    "title": "Koko viikonloppu yhdellä silmäyksellä",
+    "blurb": "Tarkista, mitä on luvassa, selaa tallentamiasi ohjelmanumeroita ja aseta muistutuksia myös ilman verkkoyhteyttä.",
     "frameSchedule": "Kokoa viikonloppusi",
     "frameEvent": "Älä missaa mitään",
     "frameOffline": "Wi-Fi valinnainen"
@@ -90,7 +98,6 @@
     }
   },
   "lineup": {
-    "eyebrow": "Tämän päivän ohjelma",
     "title": "Tehty tapahtumakäyttöön",
     "dayCounter": "Päivä 1 / ∞",
     "tags": {
@@ -100,13 +107,13 @@
     },
     "items": [
       {
-        "title": "Tuo mikä tahansa ohjelma",
-        "body": "Pudota .ics-tiedosto tai liitä Sched-linkki. Tuo myöhemmin uudelleen menettämättä valintojasi.",
+        "title": "Tuo ohjelma",
+        "body": "Valitse .ics-tiedosto tai liitä Sched-linkki. Valintasi säilyvät, kun tuot ohjelman uudelleen.",
         "room": "Pääsali"
       },
       {
         "title": "Fiksut muistutukset",
-        "body": "Tönäisy ennen valitsemiasi ohjelmanumeroita. Ei mitään muuta, koskaan.",
+        "body": "Valitse, mistä ohjelmanumeroista haluat muistutuksen ja kuinka paljon ennen alkua.",
         "room": "Paneelihuone 2"
       },
       {
@@ -116,7 +123,7 @@
       },
       {
         "title": "Toimii offline-tilassa",
-        "body": "Kaikki on puhelimessasi. Se, että tapahtuman Wi-Fi kaatuu ruuhka-aikaan, on nyt jonkun muun ongelma.",
+        "body": "Ohjelmasi tallentuu puhelimeesi. Voit tarkistaa ajan ja paikan myös ilman verkkoyhteyttä.",
         "room": "Kaikkialla"
       }
     ]
@@ -131,7 +138,6 @@
     ]
   },
   "steps": {
-    "eyebrow": "Näin se toimii",
     "title": "Kolme askelta, ei asetuksia",
     "items": [
       {
@@ -144,29 +150,28 @@
       },
       {
         "title": "Kokoa viikonloppusi",
-        "body": "Tähditä mitä haluat. Tönäisemme ennen kuin se alkaa."
+        "body": "Merkitse kiinnostavat ohjelmanumerot tähdellä ja aseta muistutukset ennen niiden alkua."
       }
     ]
   },
   "faq": {
-    "eyebrow": "Järjestäjien tiski",
     "title": "Kysymyksiä ja vastauksia",
     "items": [
       {
         "q": "Onko se ilmainen?",
-        "a": "Kyllä. Ohjelma, tuonnit, muistutukset ja offline-tila ovat ilmaisia. ConPaws+-päivitys lisäominaisuuksineen on suunnitteilla myöhemmin — mikään täällä näkyvä ei siirry sen taakse."
+        "a": "Kyllä. Ohjelma, tuonti, muistutukset ja käyttö ilman verkkoyhteyttä ovat nyt ja jatkossakin ilmaisia. Suunnittelemme lisätoimintoja myöhemmin julkaistavaan ConPaws+-versioon."
       },
       {
         "q": "Tarvitsenko tilin?",
-        "a": "Et. ConPaws toimii täysin ilman tiliä. Ohjelmasi asuu puhelimessasi, ei meidän palvelimillamme."
+        "a": "Et. Voit käyttää ConPawsia ilman tiliä. Oma ohjelmasi tallennetaan puhelimeesi."
       },
       {
         "q": "Entä jos tapahtuman Wi-Fi kaatuu?",
-        "a": "Ei mitään. ConPaws on offline ensin: kaikki toimii edelleen ilman yhtään palkkia kellarin Dealers' Denissä."
+        "a": "Tallennettu ohjelma, tähdellä merkityt tapahtumat ja muistutukset toimivat edelleen. Tarvitset verkkoyhteyden, kun lataat uuden ohjelman tai päivität ohjelman linkistä."
       },
       {
         "q": "Minkä tapahtumien kanssa se toimii?",
-        "a": "Kaikkien, jotka julkaisevat `.ics`-kalenterin tai [Sched](https://sched.com)-sivun — mikä kattaa useimmat furry-tapahtumat. Muille voit koota ohjelman käsin."
+        "a": "Etsi tapahtumasi ConPawsin tapahtumaluettelosta. Voit myös tuoda kalenterin `.ics`-tiedostosta, käyttää [Sched](https://sched.com)-linkkiä tai koota ohjelman itse."
       },
       {
         "id": "launch-timing",
@@ -180,9 +185,8 @@
     ]
   },
   "cta": {
-    "eyebrow": "Ilmoittautumisjono",
     "title": "Badgesi odottaa vastaanotossa",
-    "body": "Liity jonotuslistalle, niin saat tasan yhden sähköpostin kun beta avautuu — ei mitään muuta, koskaan.",
+    "body": "Liity jonotuslistalle ja vahvista sähköpostiosoitteesi. Kun beta alkaa, lähetämme sinulle yhden kutsuviestin sähköpostitse.",
     "button": "Mene jonoon →"
   },
   "footer": {
@@ -194,27 +198,33 @@
     "designSystem": "Designjärjestelmä"
   },
   "waitlist": {
+    "storePreview": "Esikatselu",
     "badgeOpen": "Betan jonotuslista auki",
     "badgeSoon": "Betan jonotuslista aukeaa pian",
     "title": "Tapahtuman ohjelmasi, järjestyksessä.",
     "titleAccent": "Tapahtuman ohjelmasi",
-    "body": "Tuo tapahtuman ohjelma, kokoa omasi, saa muistutukset — kaikki offline-tilassa, koska tapahtuman Wi-Fi ei koskaan ole.",
+    "body": "Tuo ohjelma Sched-palvelusta tai .ics-tiedostosta ja merkitse suosikkisi tähdellä. Oma suunnitelmasi ja muistutukset toimivat myös ilman verkkoyhteyttä.",
     "nameLabel": "Nimesi tai fursonasi",
     "emailLabel": "Sähköposti",
     "namePlaceholder": "Luna Starfall",
     "emailPlaceholder": "sina@esimerkki.fi",
-    "honeypotLabel": "Yritys",
     "submit": "Ilmoittaudu betaan →",
     "submitting": "Ilmoittaudutaan…",
     "submitClosed": "Ilmoittautuminen aukeaa pian",
-    "successToast": "Tarkista sähköpostisi.",
     "errorGeneric": "Jokin meni pieleen.",
+    "errorEmail": "Anna kelvollinen sähköpostiosoite.",
+    "errorName": "Tarkista nimikyltin nimi ja yritä uudelleen.",
+    "errorLimit": "Liian monta yritystä. Yritä uudelleen tunnin kuluttua.",
+    "errorVerification": "Ilmoittautumistasi ei voitu vahvistaa. Yritä uudelleen.",
+    "errorUnavailable": "Ilmoittautuminen ei juuri nyt onnistu. Yritä uudelleen muutaman minuutin kuluttua.",
+    "errorSize": "Kirjoittamasi teksti on liian pitkä. Lyhennä sitä ja yritä uudelleen.",
     "errorRetry": "Jokin meni pieleen. Yritetäänkö uudelleen?",
     "doneTitle": "Tarkista sähköpostisi.",
     "doneBody": "Vahvistuslinkki tulee, jos osoite on uusi listalla. Jos mitään ei tule, se voi olla jo liittynyt tai perunut tilauksen.",
     "closedNotice": "Viimeistelemme turvallista ilmoittautumista ja sähköpostivahvistusta. Osoitteita ei vielä oteta vastaan.",
     "privacyLink": "Tietosuoja",
-    "consentSummary": "Lähetämme sinulle sähköpostia ConPawsin julkaisusta. Voit peruuttaa tilauksen milloin tahansa."
+    "consentSummary": "Lähetämme sinulle sähköpostia ConPawsin julkaisusta. Voit peruuttaa tilauksen milloin tahansa.",
+    "badgeHint": "Badge täyttyy kirjoittaessasi"
   },
   "confirmed": {
     "title": "Olet listalla",
@@ -225,7 +235,7 @@
         "body": "Paikkasi on varattu. Emme lähetä sähköpostia uudelleen ennen kuin beta on oikeasti auki."
       },
       {
-        "title": "Yksi sähköposti, sitten kutsu",
+        "title": "Yksi kutsuviesti",
         "body": "Kun TestFlight- ja Play-testaus alkaa, saat linkin — iOS ja Android yhtä aikaa."
       },
       {
@@ -258,12 +268,14 @@
     ]
   },
   "hero": {
-    "eyebrow": "Kumppanisi furrytapahtumiin",
+    "sample": "Esimerkkiohjelma",
+    "hint": "Napauta tähteä",
     "title": "Tapahtumasi ohjelma.",
-    "titleAccent": "Valmiina myös offline-tilassa.",
-    "body": "Etsi tapahtumasi tai tuo sen ohjelma. Merkitse kiinnostavat ohjelmanumerot tähdellä, jätä aikaa kiertelyyn ja pidä suunnitelmasi mukana, vaikka tapahtuman Wi-Fi katkeaisi.",
+    "titleAccent": "Myös ilman nettiä.",
+    "body": "Merkitse paneelit ja fursuit-tapaamiset tähdellä. Löydät seuraavan salin myös ilman verkkoyhteyttä.",
     "secondary": "Tutustu sovellukseen",
-    "platforms": "Kehitteillä · iOS ja Android"
+    "platforms": "Kehitteillä · iOS ja Android",
+    "now": "Nyt"
   },
   "showcase": {
     "label": "Sovelluksen esikatselunäkymät",
@@ -274,5 +286,116 @@
     "planDescription": "Kokoa valitsemasi ohjelmanumerot Oma suunnitelma -näkymään.",
     "remindersTitle": "Muistutukset",
     "remindersDescription": "Valitse oletusmuistutus tai aseta muistutus erikseen kullekin ohjelmanumerolle."
+  },
+  "improving": {
+    "title": "Se paranee yhä",
+    "body": "Betaa rakennetaan vielä. Kun muutos on oikeasti ulkona, se näkyy päivityssivulla. Odotuslistan viesti on se, joka avaa testin.",
+    "link": "Lue päivitykset"
+  },
+  "roles": {
+    "title": "Neljä työtä, yksi ohjelma",
+    "blurb": "Kävijät pitävät viikonlopun puhelimessa. Con-tiimit, julkaisija ja ConPawsin henkilökunta päättävät, mitä julkinen kopio sanoo.",
+    "hubTitle": "Miten ConPaws toimii",
+    "hubBody": "Valitse työ, joka sinulla on. Sovellus ei jaa kirjautumista luettelokonsolin kanssa, koska kävijä ei tarvitse tiliä.",
+    "back": "Kaikki roolit",
+    "related": "Muut työt",
+    "waitlistCta": "Liity listalle",
+    "items": [
+      {
+        "title": "Kävijät",
+        "summary": "Merkitse viikonloppu tähdellä ja pidä se, kun wifi katkeaa.",
+        "lede": "ConPaws on ohjelma taskussa. Tuo con tai avaa julkaistu, merkitse tapahtumat tähdellä ja aseta muistutukset. Ei tiliä.",
+        "steps": [
+          {
+            "title": "Liity betaan",
+            "body": "Ilmainen iOS:llä ja Androidilla, kun testi aukeaa. Sovellus ei ole vielä kaupoissa. Odotuslista lähettää yhden viestin, kun kutsu on valmis."
+          },
+          {
+            "title": "Lataa con",
+            "body": "Tuo Sched-linkki tai .ics-tiedosto, lataa julkaistu luettelocon tai aloita ohjelma itse."
+          },
+          {
+            "title": "Pidä suunnitelma",
+            "body": "Merkitse tapahtumat tähdellä ja valitse, miten aikaisin muistutus tulee. Uusi tuonti ei poista jo merkitsemääsi. Tallennettu suunnitelma toimii offline-tilassa. Yhteyttä tarvitaan vain ohjelman lataamiseen tai päivittämiseen."
+          }
+        ],
+        "limit": "Kotinäyttö, lukitusnäyttö ja Apple Watch lukevat saman tallennetun ohjelman. Karttoja, Dealers Deniä ja ConPaws+:aa ei vielä ole. ConPawsia ei tarvita osallistumiseen. Se ei myy lippuja eikä korvaa conin omaa sivua tai conbookia."
+      },
+      {
+        "title": "Con-tiimit",
+        "summary": "Tiiminne muokkaa omaa conianne. Ette ole ConPawsin henkilökuntaa.",
+        "lede": "ConPawsin henkilökunta luo organisaation, liittää conin ja kutsuu vetäjän. Hän kutsuu muun tiimin. He näkevät vain oman organisaationsa.",
+        "steps": [
+          {
+            "title": "Saa kutsu",
+            "body": "Julkista ilmoittautumista ei ole. Vetäjä saa kutsun ja kutsuu sitten tiimin ownerit ja editorit."
+          },
+          {
+            "title": "Muokkaa conia",
+            "body": "Organisaation ownerit ja editorit päivittävät kuvauksen ja ohjelman niihin coneihin, jotka on liitetty heihin."
+          },
+          {
+            "title": "Pysy omassa organisaatiossa",
+            "body": "Ette näe muita organisaatioita, alustarooleja ettekä coneja, jotka eivät ole teidän."
+          }
+        ],
+        "limit": "Slugit ovat ainutkertaisia koko luettelossa, joten tiimi ei voi vaihtaa omaansa. ConPawsin henkilökunta tekee sen."
+      },
+      {
+        "title": "Julkaisu",
+        "summary": "Kävijät näkevät viimeksi julkaistun kopion, eivät näytöllä olevaa luonnosta.",
+        "lede": "Sovellus ja tämä sivusto lukevat vain julkaistuja kopioita. Luonnos pysyy konsolissa, kunnes joku, jolla on pääsy siihen coniin, julkaisee sen.",
+        "steps": [
+          {
+            "title": "Muokkaa yksityisesti",
+            "body": "Tapahtumat, ajat, salit ja kuvaus voivat muuttua niin, ettei kukaan ulkopuolinen näe sitä."
+          },
+          {
+            "title": "Julkaise kopio",
+            "body": "Julkaisu kirjoittaa julkisen kopion, joka ei sen jälkeen muutu."
+          },
+          {
+            "title": "Julkaise uudelleen",
+            "body": "Sovellus pitää edellisen julkisen kopion, kunnes uudempi on olemassa. Epäonnistunut julkaisu ei paljasta luonnosta."
+          }
+        ],
+        "limit": "Julkinen rivi, ”ConPawsin henkilökunnan lisäämä” tai ”Conin järjestäjien lisäämä”, vaihtuu seuraavassa julkaisussa, ei silloin kun luonnos on auki."
+      },
+      {
+        "title": "Luettelon ylläpitäjät",
+        "summary": "Alustan ownerit ja editorit hoitavat luettelon. Ulkopuolisista järjestäjistä ei tule tässä henkilökuntaa.",
+        "lede": "Henkilökunta luo organisaatioita, liittää conin ja kutsuu sen vetäjän. Alustan memberillä ei ole valtaa koko luetteloon.",
+        "steps": [
+          {
+            "title": "Työskentele koko luettelossa",
+            "body": "Ownerit ja editorit voivat. Member-tili ei voi."
+          },
+          {
+            "title": "Anna con tiimille",
+            "body": "Luo organisaatio, liitä con ja kutsu vetäjä organisaation owneriksi. Hän kutsuu omat editorinsa."
+          },
+          {
+            "title": "Älä tee järjestäjistä henkilökuntaa",
+            "body": "Ulkopuolinen orga liittyy organisaation ownerina tai editorina, ei alustan ownerina tai editorina."
+          }
+        ],
+        "limit": "Tämä sivu selittää työn. Se ei ole sisäänkäynti. Kutsuja, koodeja ja konsolin osoitetta ei julkaista tässä."
+      }
+    ]
+  },
+  "catalog": {
+    "indexTitle": "Julkaistut ohjelmat",
+    "indexBody": "Nämä conit on jo julkaistu. Tähdet ja muistutukset pysyvät sovelluksessa.",
+    "empty": "Mitään ei ole vielä julkaistu.",
+    "unavailable": "Ohjelmaa ei saatu ladattua. Yritä uudelleen minuutin päästä.",
+    "openApp": "Avaa sovelluksessa",
+    "onThisPage": "Tämä sivu on ohjelma. Jos sovellus on asennettu, painike avaa saman conin siellä.",
+    "timesNote": "Kellonajat ovat conin paikallista aikaa.",
+    "cancelled": "Peruttu",
+    "noSessions": "Tieto on julkinen. Ohjelmaa ei ole vielä.",
+    "providedStaff": "ConPawsin henkilökunnan lisäämä",
+    "providedOrganizer": "Conin järjestäjien lisäämä",
+    "back": "Kaikki ohjelmat",
+    "officialSite": "Virallinen sivu"
   }
 }

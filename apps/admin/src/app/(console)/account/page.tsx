@@ -5,7 +5,7 @@ import {
   PageHeading,
   Surface,
 } from "../../../components/ui";
-import { requireAdmin } from "../../../lib/auth";
+import { requireConsoleAccess } from "../../../lib/auth";
 import { safeNextPath } from "../../../lib/sign-in-cookies";
 import { saveDisplayName } from "./actions";
 
@@ -16,7 +16,7 @@ export default async function AccountPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const actor = await requireAdmin();
+  const actor = await requireConsoleAccess();
   const params = await searchParams;
   const setup = !actor.displayName && params.setup === "1";
   const next = safeNextPath(

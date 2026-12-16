@@ -159,13 +159,12 @@ export function updateManualEventStart(
   return {
     ...current,
     startTime,
-    // The user moved the start, not the end, so nudge the end forward by a
-    // minute instead of reading it as overnight; that nudge may itself cross
-    // midnight. The start the user picked is never walked backwards.
+    // Nudge a same-day end the start has overtaken. Otherwise recheck the
+    // clock so a formerly overnight end can move back onto the start day.
     endTime:
       current.endTime.getTime() <= startTime.getTime()
         ? nextMinute(startTime)
-        : current.endTime,
+        : resolveEndTime(startTime, current.endTime),
   };
 }
 

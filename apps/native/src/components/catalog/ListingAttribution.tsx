@@ -4,6 +4,12 @@ import { Row, Text } from "@/components/ui";
 import { useOpenLink } from "@/hooks/useOpenLink";
 import type { CatalogEdition } from "@/lib/catalog/types";
 
+export function listingLabelKey(provider: CatalogEdition["providedBy"]) {
+  return provider === "organizer"
+    ? "catalog.listedByConvention"
+    : "catalog.providedByStaff";
+}
+
 export function SavedListingAttribution({
   convention,
 }: {
@@ -32,11 +38,18 @@ export function ListingAttribution({
 }) {
   const { t } = useTranslation();
   const openLink = useOpenLink();
-  if (edition.providedBy === "organizer") return null;
+  const label = t(listingLabelKey(edition.providedBy));
+  if (edition.providedBy === "organizer") {
+    return (
+      <Text variant="caption" className="px-5 py-3">
+        {label}
+      </Text>
+    );
+  }
   const officialUrl = edition.officialUrl;
   return (
     <View className="gap-1 px-5 py-3">
-      <Text variant="caption">{t("catalog.providedByStaff")}</Text>
+      <Text variant="caption">{label}</Text>
       {officialUrl && /^https:\/\//i.test(officialUrl) ? (
         <Row
           accessibilityRole="link"

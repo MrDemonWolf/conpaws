@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   canApplyScheduleImport,
   importNeedsTimeZone,
+  isEmptyScheduleUpdate,
   isIcsFileName,
   isUtcAlias,
   parseIcsPreferringFeedTimeZone,
@@ -24,6 +25,15 @@ const emptyImport = {
 };
 
 describe("schedule import policy", () => {
+  it("shows removal guidance only for an empty feed updating a saved convention", () => {
+    const feed = "https://example.sched.com";
+    expect(isEmptyScheduleUpdate("existing", feed, 0)).toBe(true);
+    expect(isEmptyScheduleUpdate("existing", null, 0)).toBe(false);
+    expect(isEmptyScheduleUpdate("existing", feed, 3)).toBe(false);
+    expect(isEmptyScheduleUpdate("new", feed, 0)).toBe(false);
+    expect(isEmptyScheduleUpdate(undefined, feed, 0)).toBe(false);
+  });
+
   it("allows an empty authoritative feed for an existing convention", () => {
     expect(
       canApplyScheduleImport({

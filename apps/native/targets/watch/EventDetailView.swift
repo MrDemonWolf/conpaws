@@ -1,3 +1,11 @@
+//
+//  EventDetailView.swift
+//  ConPaws
+//
+//  Created by Nathanial Henniges on 2026-11-23.
+//  Copyright © 2026 MrDemonWolf, Inc. All rights reserved.
+//
+
 import SwiftUI
 
 struct EventDetailView: View {
@@ -108,7 +116,8 @@ struct EventDetailView: View {
           PlanActionButton(
             action: planAction,
             eventTitle: event.title,
-            decline: tapFeedback.decline(for: event.id, action: planAction.commandAction, at: now),
+            decline: planAction.isLocal ? nil
+              : tapFeedback.decline(for: event.id, action: planAction.commandAction, at: now),
             strings: strings
           )
           .padding(.top, 6)
@@ -117,6 +126,9 @@ struct EventDetailView: View {
       .font(.callout)
       .frame(maxWidth: .infinity, alignment: .leading)
       .padding(.horizontal, 8)
+    }
+    .onChange(of: confirmsSaved) { _, saved in
+      if saved { AccessibilityNotification.Announcement(strings.saved).post() }
     }
     .onAppear {
       // The branch that draws this replaces the option screen the moment the

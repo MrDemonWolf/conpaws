@@ -15,10 +15,9 @@ import { translatedLocales } from "./index";
  * cases the default rather than templating every code.
  */
 export function localeHref(locale: Locale, path = ""): string {
-  const suffix = path && path !== "/" ? path : "";
-  return locale === DEFAULT_LOCALE
-    ? `/${suffix}`.replace(/\/$/, "") || "/"
-    : `/${locale}${suffix}`;
+  const suffix =
+    path && path !== "/" ? (path.startsWith("/") ? path : `/${path}`) : "";
+  return locale === DEFAULT_LOCALE ? suffix || "/" : `/${locale}${suffix}`;
 }
 
 /**

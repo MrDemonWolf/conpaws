@@ -11,15 +11,18 @@ export function ConventionFields({
   convention,
   fieldError,
   slugConflict,
+  slugLocked = false,
 }: {
   convention?: ConventionInput;
   fieldError: (name: keyof ConventionInput) => string | undefined;
   slugConflict: boolean;
+  /** Org staff see the public URL key but cannot change it. */
+  slugLocked?: boolean;
 }) {
   return (
-    <div className="grid gap-7 p-5 sm:p-7">
-      <fieldset className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
-        <legend className="mb-1 w-full border-b border-slate-100 pb-3 font-display text-sm font-semibold text-[#091533]">
+    <div className="@container/fields grid gap-7 px-3 py-5 sm:p-7">
+      <fieldset className="grid gap-x-5 gap-y-4 @min-[30em]/fields:grid-cols-2">
+        <legend className="col-span-full mb-1 w-full border-b border-slate-100 pb-3 font-display text-sm font-semibold text-foreground">
           Convention
         </legend>
         <Field
@@ -31,7 +34,7 @@ export function ConventionFields({
           placeholder="Example: Midwest FurFest"
           required
           maxLength={120}
-          className="sm:col-span-2"
+          className="col-span-full"
         />
         <Field
           name="acronym"
@@ -52,14 +55,19 @@ export function ConventionFields({
           pattern="[a-z0-9]+(-[a-z0-9]+)*"
           label="Public URL key"
           placeholder="midwest-furfest"
-          hint="Lowercase letters, numbers and hyphens."
+          hint={
+            slugLocked
+              ? "Ask ConPaws staff to change the web address."
+              : "Lowercase letters, numbers and hyphens."
+          }
+          readOnly={slugLocked}
           required
           maxLength={96}
         />
       </fieldset>
 
-      <fieldset className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
-        <legend className="mb-1 w-full border-b border-slate-100 pb-3 font-display text-sm font-semibold text-[#091533]">
+      <fieldset className="grid gap-x-5 gap-y-4 @min-[30em]/fields:grid-cols-2">
+        <legend className="col-span-full mb-1 w-full border-b border-slate-100 pb-3 font-display text-sm font-semibold text-foreground">
           Dates and location
         </legend>
         <Field
@@ -82,6 +90,10 @@ export function ConventionFields({
           name="timezone"
           error={fieldError("timezone")}
           label="IANA time zone"
+          className="[&_input]:px-2 [&_input]:tracking-tight"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
           placeholder="America/Chicago"
           defaultValue={convention?.timezone ?? "America/Chicago"}
           hint="Example: America/Chicago or Europe/London."
@@ -122,15 +134,15 @@ export function ConventionFields({
           placeholder="United States"
           required
           maxLength={80}
-          className="sm:col-span-2"
+          className="col-span-full"
         />
       </fieldset>
 
       <fieldset
         id="organizer-source"
-        className="scroll-mt-36 grid gap-x-5 gap-y-4 sm:grid-cols-2"
+        className="grid gap-x-5 gap-y-4 @min-[30em]/fields:grid-cols-2"
       >
-        <legend className="mb-1 w-full border-b border-slate-100 pb-3 font-display text-sm font-semibold text-[#091533]">
+        <legend className="col-span-full mb-1 w-full border-b border-slate-100 pb-3 font-display text-sm font-semibold text-foreground">
           Organizer and program
         </legend>
         <Field
@@ -141,9 +153,9 @@ export function ConventionFields({
           label="Official organizer website"
           type="url"
           placeholder="https://example.org"
-          hint="Only HTTPS links are accepted. This stays in the private admin record."
+          hint="Use an HTTPS link. Attendees can see it when you publish."
           required
-          className="sm:col-span-2"
+          className="col-span-full"
         />
         <SelectField
           name="availability"
@@ -176,7 +188,7 @@ export function ConventionFields({
           label="Organizer source checked"
           type="date"
           hint="Required before publishing."
-          className="sm:col-span-2"
+          className="col-span-full"
         />
       </fieldset>
     </div>
