@@ -365,7 +365,7 @@ try {
     });
     assert.equal(glass.filter, glass.supported ? "blur(18px)" : "none");
     if (glass.supported) assert.match(glass.background, /(?:,|\/)\s*0\.95\)$/);
-    else assert.equal(glass.background, "rgb(9, 21, 51)");
+    else assert.equal(glass.background, "rgb(10, 10, 10)");
     for (const preference of [
       { contrast: "more" },
       { contrast: "no-preference", forcedColors: "active" },
@@ -388,8 +388,8 @@ try {
       );
       assert.equal(
         opaque.background,
-        "forcedColors" in preference ? opaque.canvas : "rgb(9, 21, 51)",
-        "The homepage keeps solid navy or the forced system canvas",
+        "forcedColors" in preference ? opaque.canvas : "rgb(10, 10, 10)",
+        "The homepage keeps the solid page background or the forced system canvas",
       );
     }
     await appearance.emulateMedia({

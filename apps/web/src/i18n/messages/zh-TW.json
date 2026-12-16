@@ -34,14 +34,7 @@
   },
   "ticker": {
     "screenReaderSummary": "議程、離線優先、提醒、內容提示、iOS、Android。",
-    "items": [
-      "議程",
-      "離線優先",
-      "提醒",
-      "內容提示",
-      "iOS",
-      "Android"
-    ]
+    "items": ["議程", "離線優先", "提醒", "內容提示", "iOS", "Android"]
   },
   "inside": {
     "title": "週末行程一目瞭然",

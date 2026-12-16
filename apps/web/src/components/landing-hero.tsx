@@ -46,7 +46,9 @@ export function LandingHero({
       <div className={styles.intro}>
         <h1 id="hero-title">
           {keepTogether(hero.title)}{" "}
-          <span>{keepTogether(hero.titleAccent)}</span>
+          <span className={styles.titleAccent}>
+            {keepTogether(hero.titleAccent)}
+          </span>
         </h1>
         <p>{hero.body}</p>
       </div>

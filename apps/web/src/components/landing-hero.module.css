@@ -38,7 +38,7 @@
   white-space: nowrap;
 }
 
-.intro h1 span {
+.titleAccent {
   color: var(--brand-ink, var(--foreground));
 }
 

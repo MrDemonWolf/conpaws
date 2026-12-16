@@ -34,14 +34,7 @@
   },
   "ticker": {
     "screenReaderSummary": "日程、离线优先、提醒、内容提示、iOS、Android。",
-    "items": [
-      "日程",
-      "离线优先",
-      "提醒",
-      "内容提示",
-      "iOS",
-      "Android"
-    ]
+    "items": ["日程", "离线优先", "提醒", "内容提示", "iOS", "Android"]
   },
   "inside": {
     "title": "周末日程一目了然",
