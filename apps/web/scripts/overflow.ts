@@ -364,8 +364,10 @@ try {
       };
     });
     assert.equal(glass.filter, glass.supported ? "blur(18px)" : "none");
+    const solid =
+      colorScheme === "dark" ? "rgb(10, 10, 10)" : "rgb(255, 255, 255)";
     if (glass.supported) assert.match(glass.background, /(?:,|\/)\s*0\.95\)$/);
-    else assert.equal(glass.background, "rgb(10, 10, 10)");
+    else assert.equal(glass.background, solid);
     for (const preference of [
       { contrast: "more" },
       { contrast: "no-preference", forcedColors: "active" },
@@ -388,7 +390,7 @@ try {
       );
       assert.equal(
         opaque.background,
-        "forcedColors" in preference ? opaque.canvas : "rgb(10, 10, 10)",
+        "forcedColors" in preference ? opaque.canvas : solid,
         "The homepage keeps the solid page background or the forced system canvas",
       );
     }

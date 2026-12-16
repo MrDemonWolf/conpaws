@@ -109,13 +109,25 @@ export function parseAuditOutput(raw) {
       };
 
       const key = findingKey(finding);
-      const identity = findingIdentity(finding);
-      if (seen.has(key) || seenIdentities.has(identity)) {
+      if (seen.has(key)) {
         throw new Error(
           `bun audit returned a duplicate finding: ${describeFinding(finding)}`,
         );
       }
       seen.add(key);
+      const identity = findingIdentity(finding);
+      const existing = findings.find(
+        (item) => findingIdentity(item) === identity,
+      );
+      if (existing) {
+        const ranges = [
+          existing.vulnerableVersions,
+          finding.vulnerableVersions,
+        ].sort();
+        existing.vulnerableVersions = ranges.join(" || ");
+        seenIdentities.add(identity);
+        continue;
+      }
       seenIdentities.add(identity);
       findings.push(finding);
     }
