@@ -20,7 +20,7 @@ export function ConventionFields({
   slugLocked?: boolean;
 }) {
   return (
-    <div className="@container/fields grid gap-7 px-5 py-5 sm:p-7">
+    <div className="@container/fields grid gap-7 px-3 py-5 sm:p-7">
       <fieldset className="grid gap-x-5 gap-y-4 @min-[30em]/fields:grid-cols-2">
         <legend className="col-span-full mb-1 w-full border-b border-slate-100 pb-3 font-display text-sm font-semibold text-foreground">
           Convention
