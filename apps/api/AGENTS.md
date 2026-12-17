@@ -10,11 +10,11 @@ Read [admin guidance](../admin/AGENTS.md) for catalog ownership/publication and 
 
 ## Emergency takedown
 
-`GET /v1/editions/{id}/schedule/{revision}` is cached `public, immutable` for one year, and the handler only serves that URL while it is the con's current published revision. Publishing a correction, or returning the con to draft, makes the origin stop serving the old snapshot. The edge keeps the cached body until `conpaws-api` gets a new Worker version. A zone purge does not clear Workers Cache.
+`GET /v1/editions/{id}/schedule/{revision}` is cached `public, immutable` for one year, and the handler only serves that URL while it is the con's current published revision. The list and slug routes, and their 404s, use a 30-second edge cache. `stale-while-revalidate` on those responses does not extend that at the edge when `s-maxage` is set.
 
-Until the cache purge in [#165](https://github.com/MrDemonWolf/conpaws/issues/165) exists, the takedown is: make the origin change, then redeploy the current `main` SHA with `workflow_dispatch` on `.github/workflows/deploy-web.yml`. That waits for production approval. Do not set `crossVersionCache` on the API Worker in `packages/infra/alchemy.run.ts`. A same-SHA redeploy only drops the cache because each deploy is a new version and the cache stays version-scoped.
+Catalog responses set `Cache-Tag`: `catalog-index` on the list, and the convention id plus slug on the convention and schedule routes, including those 404s. `purge` on this Worker's default entrypoint (`src/index.ts`) calls Workers cache purge for those tags. The admin console calls it through the `CATALOG_API` service binding after a publish or restore commits. A named entrypoint would purge a different cache and leave `/v1` stale. A rate-limited purge returns `success: false`; the console logs it and still finishes the publish. A zone purge does not clear Workers Cache.
 
-The list and slug routes use a 30-second edge cache. `stale-while-revalidate` on those responses does not extend that at the edge when `s-maxage` is set.
+Do not set `crossVersionCache` on the API Worker in `packages/infra/alchemy.run.ts`. The cache stays version-scoped, so a same-SHA `workflow_dispatch` redeploy of the current `main` SHA on `.github/workflows/deploy-web.yml` still drops it when a purge does not land. That redeploy waits for production approval.
 
 ### Database Schema
 

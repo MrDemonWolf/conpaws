@@ -195,7 +195,9 @@
     "support": "Поддержка",
     "privacy": "Приватность",
     "terms": "Условия",
-    "designSystem": "Дизайн-система"
+    "designSystem": "Дизайн-система",
+    "product": "Продукт",
+    "organization": "Компания"
   },
   "waitlist": {
     "storePreview": "Предпросмотр",

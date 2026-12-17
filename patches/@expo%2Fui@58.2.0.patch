@@ -1,5 +1,5 @@
 diff --git a/build/universal/ListItem/ListItem.ios.js b/build/universal/ListItem/ListItem.ios.js
-index efba1c4..c48c360 100644
+index efba1c4ea7510d681824d41dec88cfbc1e36b40e..c48c36023df623e65a35effa2eb8a87825d2abdb 100644
 --- a/build/universal/ListItem/ListItem.ios.js
 +++ b/build/universal/ListItem/ListItem.ios.js
 @@ -17,9 +17,12 @@ function renderSupporting(node) {

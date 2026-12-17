@@ -81,6 +81,7 @@ export function useScheduleRefresh(
       // silently dropped every later check, automatic and pressed alike, until
       // the app was relaunched, with nothing shown and nothing reported.
       try {
+        const now = Date.now();
         const result = await refreshConventionSchedule(
           convention,
           {
@@ -95,7 +96,7 @@ export function useScheduleRefresh(
                 }),
               ]),
           },
-          { force, signal: controller.signal },
+          { force, now, signal: controller.signal },
         );
 
         if (!mounted.current) return;
@@ -164,7 +165,8 @@ export function useScheduleRefresh(
         return;
       }
       let active = true;
-      void canCheckSchedule(convention).then((value) => {
+      const now = Date.now();
+      void canCheckSchedule(convention, now).then((value) => {
         if (active) setCanCheck(value);
       });
       return () => {

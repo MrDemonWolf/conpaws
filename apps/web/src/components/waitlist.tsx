@@ -6,6 +6,7 @@ import Script from "next/script";
 import { useEffect, useId, useRef, useState } from "react";
 import { LAUNCH, type LaunchConfig } from "@/content/launch";
 import type { Messages } from "@/i18n";
+import en from "@/i18n/messages/en.json";
 import { CONSENT_COPY } from "../lib/consent";
 import {
   BADGE_NAME_MAX_LENGTH,
@@ -344,11 +345,17 @@ export function Waitlist({
                   src="https://challenges.cloudflare.com/turnstile/v0/api.js"
                   strategy="lazyOnload"
                 />
+                {/* Compact is the only size that fits a 320px column. Turnstile's
+                    flexible widget is at least 300px, wider than this form.
+                    interaction-only keeps a passed check invisible. The
+                    compact success card cannot be restyled and does not match
+                    the fields. A real challenge still appears here. */}
                 <div
-                  className="cf-turnstile mt-5"
+                  className="cf-turnstile [&:has(iframe)]:mt-5"
                   data-sitekey={turnstileSiteKey}
                   data-theme="auto"
                   data-action="waitlist"
+                  data-appearance="interaction-only"
                   data-size="compact"
                 />
               </>
@@ -398,13 +405,14 @@ export function Waitlist({
                 <span lang="en">{CONSENT_COPY}</span>
               ) : (
                 messages.closedNotice
-              )}{" "}
-              {acceptingSignups ? (
-                <span>{messages.consentSummary} </span>
-              ) : null}
+              )}
+              {acceptingSignups &&
+              messages.consentSummary !== en.waitlist.consentSummary ? (
+                <span> {messages.consentSummary}</span>
+              ) : null}{" "}
               <a
                 href="/privacy"
-                className="text-foreground underline underline-offset-2"
+                className="inline-flex min-h-11 items-center text-foreground underline underline-offset-2"
               >
                 {messages.privacyLink}
               </a>

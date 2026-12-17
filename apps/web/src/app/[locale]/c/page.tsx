@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ScheduleIndex } from "@/components/public-schedule";
-import { getMessages } from "@/i18n";
+import { PublishedScheduleIndex } from "@/components/public-schedule";
 import { isLocale, type Locale } from "@/i18n/config";
 import { prefixedLocales } from "@/i18n/routing";
 import { catalogIndexMetadata } from "@/lib/catalog-metadata";
-import { readPublishedConventions } from "@/lib/public-catalog";
 
 export const revalidate = 30;
 
@@ -30,13 +28,5 @@ export default async function LocaleCatalogIndexPage({
 }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const result = await readPublishedConventions();
-  return (
-    <ScheduleIndex
-      locale={locale}
-      messages={getMessages(locale)}
-      conventions={result.ok ? result.data : []}
-      unavailable={!result.ok}
-    />
-  );
+  return <PublishedScheduleIndex locale={locale} />;
 }

@@ -6,6 +6,37 @@ import type { Locale } from "@/i18n/config";
 import { localeHref } from "@/i18n/routing";
 import { pageMetadata } from "@/lib/root-metadata";
 
+export function RoleBoard({
+  locale,
+  messages,
+  heading = "h3",
+  omit,
+}: {
+  locale: Locale;
+  messages: Messages;
+  heading?: "h2" | "h3";
+  omit?: RoleSlug;
+}) {
+  const Heading = heading;
+  return (
+    <ul className="role-board">
+      {ROLE_SLUGS.map((slug, index) => {
+        if (slug === omit) return null;
+        const copy = messages.roles.items[index];
+        if (!copy) return null;
+        return (
+          <li key={slug}>
+            <a href={localeHref(locale, `/how/${slug}`)}>
+              <Heading>{copy.title}</Heading>
+              <p>{copy.summary}</p>
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 export function howHubMetadata(locale: Locale): Metadata {
   const messages = getMessages(locale);
   return pageMetadata({
@@ -45,20 +76,7 @@ export function HowHub({
         <p className="mt-5 max-w-[62ch] text-lg text-muted-foreground leading-relaxed">
           {messages.roles.hubBody}
         </p>
-        <ul className="role-board">
-          {ROLE_SLUGS.map((slug, index) => {
-            const copy = messages.roles.items[index];
-            if (!copy) return null;
-            return (
-              <li key={slug}>
-                <a href={localeHref(locale, `/how/${slug}`)}>
-                  <h2>{copy.title}</h2>
-                  <p>{copy.summary}</p>
-                </a>
-              </li>
-            );
-          })}
-        </ul>
+        <RoleBoard locale={locale} messages={messages} heading="h2" />
       </section>
     </PageShell>
   );
@@ -102,21 +120,7 @@ export function HowRole({
         <h2 className="mt-12 font-bold text-2xl tracking-tight">
           {messages.roles.related}
         </h2>
-        <ul className="role-board">
-          {ROLE_SLUGS.map((other, otherIndex) => {
-            if (other === slug) return null;
-            const related = messages.roles.items[otherIndex];
-            if (!related) return null;
-            return (
-              <li key={other}>
-                <a href={localeHref(locale, `/how/${other}`)}>
-                  <h3>{related.title}</h3>
-                  <p>{related.summary}</p>
-                </a>
-              </li>
-            );
-          })}
-        </ul>
+        <RoleBoard locale={locale} messages={messages} omit={slug} />
         <a
           href={`${localeHref(locale)}#waitlist`}
           className="mt-10 inline-flex min-h-12 items-center rounded-xl border-2 border-ring bg-primary px-6 font-bold text-primary-foreground"

@@ -129,6 +129,7 @@ describe("downloadCatalogEdition", () => {
     const source = {
       kind: "fixture" as const,
       list: async () => [edition],
+      edition: async () => null,
       schedule: async () => ({
         ...schedule,
         providedBy: "organizer" as const,
@@ -149,6 +150,7 @@ describe("downloadCatalogEdition", () => {
     const source = {
       kind: "fixture" as const,
       list: async () => [edition],
+      edition: async () => null,
       schedule: vi
         .fn()
         .mockResolvedValueOnce(schedule)
@@ -210,6 +212,7 @@ describe("downloadCatalogEdition", () => {
     const source = {
       kind: "http" as const,
       list: async () => [edition],
+      edition: async () => null,
       schedule: async () => ({ ...schedule, conventionId: "different" }),
     };
     expect(await downloadCatalogEdition({ edition, source }, deps)).toEqual({
@@ -232,6 +235,7 @@ describe("downloadCatalogEdition", () => {
         source: {
           kind: "fixture",
           list: async () => [edition],
+          edition: async () => null,
           schedule: async () => schedule,
         },
       },
@@ -255,6 +259,7 @@ describe("downloadCatalogEdition", () => {
     const source = {
       kind: "http" as const,
       list: async () => [edition],
+      edition: async () => null,
       schedule: async () => {
         throw error;
       },
@@ -278,6 +283,7 @@ describe("downloadCatalogEdition", () => {
         source: {
           kind: "fixture",
           list: async () => [],
+          edition: async () => null,
           schedule: async () => schedule,
         },
       },
@@ -293,6 +299,7 @@ describe("downloadCatalogEdition", () => {
         source: {
           kind: "fixture",
           list: async () => [],
+          edition: async () => null,
           schedule: async () => schedule,
         },
       },

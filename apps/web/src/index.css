@@ -42,8 +42,8 @@ html.dark {
 }
 
 .landing-block {
-  background-color: color-mix(in srgb, var(--card) 94%, black);
-  box-shadow: 0 8px 24px -12px rgb(0 0 0 / 0.28);
+  background-color: var(--wash, var(--card));
+  box-shadow: 0 10px 24px -14px rgb(0 0 0 / 0.28);
 }
 
 /* Keep the sticky bar and content aligned. Larger browser fonts need the
@@ -255,12 +255,15 @@ html {
 
 /* Plain paper in the light theme, plain ink in the dark theme.
    Filled cyan stays on actions and the current schedule row.
-   --brand-ink colors the headline accent and text links: deep teal
-   on white, cyan on near-black. The badge keeps its own stage. */
+   --wash is the cyan paper behind cards, the footer, and product
+   shots. --brand-ink colors the headline accent and text on white:
+   deep teal in the light theme, cyan on near-black. The badge keeps
+   its own stage. */
 .con-board {
   --background: #ffffff;
   --foreground: #171717;
   --card: #f7f7f7;
+  --wash: #d4f4f8;
   --card-foreground: #171717;
   --popover: #ffffff;
   --popover-foreground: #171717;
@@ -300,6 +303,7 @@ html.dark .con-board {
   --primary-foreground: #041f2e;
   --ring: #0faced;
   --brand-ink: #0faced;
+  --wash: #12383f;
   background: var(--background);
 }
 
@@ -364,9 +368,9 @@ html.dark .con-board {
   flex-direction: column;
   gap: 0.4rem;
   padding: 1.15rem 1.25rem 1.25rem;
-  border: 1px solid var(--border);
+  border: 1px solid color-mix(in srgb, var(--primary) 32%, var(--border));
   border-radius: 16px;
-  background: var(--card);
+  background: var(--wash, var(--card));
   color: inherit;
   text-decoration: none;
 }
@@ -408,11 +412,11 @@ html.dark .con-board {
   margin-top: 2.75rem;
 }
 
-.role-steps article h2 {
+.role-steps :is(article, section) h2 {
   font-size: clamp(1.35rem, 2vw, 1.7rem);
 }
 
-.role-steps article p {
+.role-steps :is(article, section) p {
   max-width: 65ch;
   margin-top: 0.4rem;
   color: var(--muted-foreground);

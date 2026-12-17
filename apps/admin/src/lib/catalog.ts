@@ -1,7 +1,18 @@
 import { createCatalogClock } from "@conpaws/catalog/clock";
+import { PUBLIC_CATALOG_SLUG } from "@conpaws/catalog/slug";
 import { z } from "zod";
 import { adminEmailAddress } from "./admin-email-address";
 import { ORG_ROLES } from "./org-roles";
+
+/** A session day outside the convention. Saves and publish use the same rule. */
+export function sessionDateOutsideConvention(
+  { startsAt, endsAt }: { startsAt: string; endsAt: string },
+  { startsOn, endsOn }: { startsOn: string; endsOn: string },
+) {
+  const start = startsAt.slice(0, 10);
+  if (start < startsOn || start > endsOn) return "startsAt" as const;
+  if (endsAt.slice(0, 10) > endsOn) return "endsAt" as const;
+}
 
 const isoDate = z.iso.date({
   error: "Enter a real date in YYYY-MM-DD format.",
@@ -20,10 +31,7 @@ const slug = z
   .trim()
   .min(2)
   .max(96)
-  .regex(
-    /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
-    "Use lowercase words separated by hyphens.",
-  );
+  .regex(PUBLIC_CATALOG_SLUG, "Use lowercase words separated by hyphens.");
 
 const timezone = z
   .string()
@@ -298,12 +306,11 @@ export function getPublicationIssues(input: {
         `“${session.title}” has a time that does not exist in ${input.convention.timezone}. Check the start and end times.`,
       );
     }
-    const startsOn = session.startsAt.slice(0, 10);
-    const endsOn = session.endsAt.slice(0, 10);
     if (
-      startsOn < input.convention.startsOn ||
-      startsOn > input.convention.endsOn ||
-      endsOn > input.convention.endsOn
+      sessionDateOutsideConvention(session, {
+        startsOn: input.convention.startsOn,
+        endsOn: input.convention.endsOn,
+      })
     ) {
       issues.push(`“${session.title}” falls outside the convention dates.`);
     }

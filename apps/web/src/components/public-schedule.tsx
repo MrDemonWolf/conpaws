@@ -1,9 +1,14 @@
+import { notFound } from "next/navigation";
 import { PageShell } from "@/components/page-shell";
-import type { Messages } from "@/i18n";
+import { getMessages, type Messages } from "@/i18n";
 import type { Locale } from "@/i18n/config";
 import { localeHref } from "@/i18n/routing";
-import type { PublicCatalogConvention } from "@/lib/public-catalog";
-import { appFindLink } from "@/lib/public-catalog";
+import {
+  appFindLink,
+  type PublicCatalogConvention,
+  readPublishedConvention,
+  readPublishedConventions,
+} from "@/lib/public-catalog";
 
 function place(convention: PublicCatalogConvention): string {
   return [convention.venue, convention.city, convention.region]
@@ -36,6 +41,49 @@ function dayLabel(locale: Locale, day: string): string {
     day: "numeric",
     timeZone: "UTC",
   }).format(Date.UTC(year, month - 1, date));
+}
+
+/** The published list, or the unavailable state when the catalog cannot be read. */
+export async function PublishedScheduleIndex({ locale }: { locale: Locale }) {
+  const result = await readPublishedConventions();
+  return (
+    <ScheduleIndex
+      locale={locale}
+      messages={getMessages(locale)}
+      conventions={result.ok ? result.data : []}
+      unavailable={!result.ok}
+    />
+  );
+}
+
+/** One published convention. A missing slug is a 404. Any other failure is the empty index. */
+export async function PublishedConvention({
+  locale,
+  slug,
+}: {
+  locale: Locale;
+  slug: string;
+}) {
+  const result = await readPublishedConvention(slug);
+  const messages = getMessages(locale);
+  if (!result.ok) {
+    if (result.status === 404) notFound();
+    return (
+      <ScheduleIndex
+        locale={locale}
+        messages={messages}
+        conventions={[]}
+        unavailable
+      />
+    );
+  }
+  return (
+    <ScheduleDetail
+      locale={locale}
+      messages={messages}
+      convention={result.data}
+    />
+  );
 }
 
 export function ScheduleIndex({

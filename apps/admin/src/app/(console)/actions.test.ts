@@ -446,6 +446,12 @@ describe("team changes", () => {
 
 describe("public slug ownership", () => {
   let catalog: TestCatalog;
+  const purgeCatalog = vi.fn(
+    async (): Promise<{
+      success: boolean;
+      errors: { code: number; message: string }[];
+    }> => ({ success: true, errors: [] }),
+  );
 
   afterEach(() => {
     vi.restoreAllMocks();
@@ -454,6 +460,9 @@ describe("public slug ownership", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    purgeCatalog.mockReset();
+    purgeCatalog.mockResolvedValue({ success: true, errors: [] });
+    bindingsMock.mockResolvedValue({ CATALOG_API: { purge: purgeCatalog } });
     catalog = createTestCatalog();
     gates.requireConventionAccess.mockImplementation(
       async (conventionId: string) => ({
@@ -713,5 +722,123 @@ describe("public slug ownership", () => {
       published_slug: "pawcon",
       status: "published",
     });
+  });
+
+  it("purges the list, convention id, and slugs after publish and restore", async () => {
+    insertDraft({ id: "a", slug: "pawcon", name: "Paw Con" });
+    await redirectOf(() =>
+      actions.publishConvention(
+        form({
+          id: "a",
+          updatedAt: "1000",
+          publishedRevision: "0",
+          summary: "First public edition",
+        }),
+      ),
+    );
+    expect(purgeCatalog).toHaveBeenCalledTimes(1);
+    expect(purgeCatalog).toHaveBeenCalledWith(["catalog-index", "a", "pawcon"]);
+    purgeCatalog.mockClear();
+
+    const published = convention("a");
+    await expect(
+      redirectOf(() =>
+        actions.publishConvention(
+          form({
+            id: "a",
+            updatedAt: String(published?.updated_at),
+            publishedRevision: "1",
+            summary: "Nothing actually changed",
+          }),
+        ),
+      ),
+    ).resolves.toBe("/conventions/a?error=no-changes");
+    expect(purgeCatalog).not.toHaveBeenCalled();
+
+    catalog.exec(
+      "UPDATE conventions SET name = 'Paw Con Updated' WHERE id = 'a'",
+    );
+    await redirectOf(() =>
+      actions.publishConvention(
+        form({
+          id: "a",
+          updatedAt: String(published?.updated_at),
+          publishedRevision: "1",
+          summary: "Renamed the convention",
+        }),
+      ),
+    );
+    expect(purgeCatalog).toHaveBeenCalledWith(["catalog-index", "a", "pawcon"]);
+    purgeCatalog.mockClear();
+
+    const renamed = convention("a");
+    catalog.exec("UPDATE conventions SET slug = 'pawcon-2027' WHERE id = 'a'");
+    await redirectOf(() =>
+      actions.publishConvention(
+        form({
+          id: "a",
+          updatedAt: String(renamed?.updated_at),
+          publishedRevision: String(renamed?.published_revision),
+          summary: "Moved the public URL",
+        }),
+      ),
+    );
+    expect(purgeCatalog).toHaveBeenCalledWith([
+      "catalog-index",
+      "a",
+      "pawcon-2027",
+      "pawcon",
+    ]);
+    purgeCatalog.mockClear();
+
+    const moved = convention("a");
+    await redirectOf(() =>
+      actions.restoreRevision(
+        form({
+          id: "a",
+          revision: "1",
+          updatedAt: String(moved?.updated_at),
+          publishedRevision: String(moved?.published_revision),
+        }),
+      ),
+    );
+    expect(purgeCatalog).toHaveBeenCalledWith([
+      "catalog-index",
+      "a",
+      "pawcon",
+      "pawcon-2027",
+    ]);
+  });
+
+  it("keeps a publish when the catalog purge is rate limited", async () => {
+    insertDraft({ id: "a", slug: "pawcon", name: "Paw Con" });
+    purgeCatalog.mockResolvedValueOnce({
+      success: false,
+      errors: [{ code: 1134, message: "Unable to purge, rate limit reached." }],
+    });
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    await expect(
+      redirectOf(() =>
+        actions.publishConvention(
+          form({
+            id: "a",
+            updatedAt: "1000",
+            publishedRevision: "0",
+            summary: "First public edition",
+          }),
+        ),
+      ),
+    ).resolves.toMatch(/\/conventions\/a\?published=1/);
+
+    expect(convention("a")).toMatchObject({
+      status: "published",
+      published_slug: "pawcon",
+    });
+    expect(purgeCatalog).toHaveBeenCalledWith(["catalog-index", "a", "pawcon"]);
+    expect(error).toHaveBeenCalledWith(
+      "Catalog cache purge was not accepted.",
+      [{ code: 1134, message: "Unable to purge, rate limit reached." }],
+    );
   });
 });

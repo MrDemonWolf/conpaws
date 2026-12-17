@@ -215,32 +215,76 @@ export async function getConventions(
 }
 
 /**
- * One con with its schedule and revisions, by id. It does not authorize:
- * call it only with the id requireConventionAccess returned.
+ * The convention and its sessions, without revision history. Session edits
+ * and publish use this so they do not read every snapshot. It does not
+ * authorize: call it only with the id requireConventionAccess returned.
  */
-export async function getConventionWorkspace(id: string) {
-  const db = await getCatalogDb();
+export async function getConventionWithSessions(id: string) {
+  return loadConventionWithSessions(await getCatalogDb(), id);
+}
+
+async function loadConventionWithSessions(db: CatalogDb, id: string) {
   const [convention] = await db
     .select()
     .from(conventions)
     .where(eq(conventions.id, id))
     .limit(1);
   if (!convention) return null;
+  const sessions = await db
+    .select()
+    .from(scheduleEvents)
+    .where(eq(scheduleEvents.conventionId, id))
+    .orderBy(asc(scheduleEvents.startsAt));
+  return { convention, sessions };
+}
 
-  const [sessions, revisions] = await Promise.all([
+/** History rows. snapshot_json stays out of this list; it is loaded once below. */
+const revisionMetadata = {
+  id: conventionRevisions.id,
+  revision: conventionRevisions.revision,
+  summary: conventionRevisions.summary,
+  actorEmail: conventionRevisions.actorEmail,
+  createdAt: conventionRevisions.createdAt,
+  sourceUrl: conventionRevisions.sourceUrl,
+  sourceVerifiedAt: conventionRevisions.sourceVerifiedAt,
+};
+
+/**
+ * One con, its sessions, revision metadata, and the live snapshot.
+ * The history list is metadata only. The snapshot is a second query for the
+ * published revision of this convention, or null when nothing is published.
+ * It does not authorize: call it only with the id requireConventionAccess
+ * returned.
+ */
+export async function getConventionWorkspace(id: string) {
+  const db = await getCatalogDb();
+  const loaded = await loadConventionWithSessions(db, id);
+  if (!loaded) return null;
+  const { convention } = loaded;
+  const [revisions, liveRows] = await Promise.all([
     db
-      .select()
-      .from(scheduleEvents)
-      .where(eq(scheduleEvents.conventionId, id))
-      .orderBy(asc(scheduleEvents.startsAt)),
-    db
-      .select()
+      .select(revisionMetadata)
       .from(conventionRevisions)
       .where(eq(conventionRevisions.conventionId, id))
       .orderBy(desc(conventionRevisions.revision)),
+    convention.publishedRevision == null
+      ? Promise.resolve([])
+      : db
+          .select({ snapshotJson: conventionRevisions.snapshotJson })
+          .from(conventionRevisions)
+          .where(
+            and(
+              eq(conventionRevisions.conventionId, id),
+              eq(conventionRevisions.revision, convention.publishedRevision),
+            ),
+          )
+          .limit(1),
   ]);
-
-  return { convention, sessions, revisions };
+  return {
+    ...loaded,
+    revisions,
+    liveSnapshot: liveRows[0]?.snapshotJson ?? null,
+  };
 }
 
 export async function getMembers() {

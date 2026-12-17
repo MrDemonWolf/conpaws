@@ -195,7 +195,9 @@
     "support": "Assistance",
     "privacy": "Confidentialité",
     "terms": "Conditions",
-    "designSystem": "Système de design"
+    "designSystem": "Système de design",
+    "product": "Produit",
+    "organization": "Société"
   },
   "waitlist": {
     "storePreview": "Aperçu",

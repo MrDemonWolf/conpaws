@@ -195,7 +195,9 @@
     "support": "Support",
     "privacy": "Privatliv",
     "terms": "Vilkår",
-    "designSystem": "Designsystem"
+    "designSystem": "Designsystem",
+    "product": "Produkt",
+    "organization": "Virksomhed"
   },
   "waitlist": {
     "storePreview": "Eksempel",

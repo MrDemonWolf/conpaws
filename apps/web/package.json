@@ -16,6 +16,7 @@
     "generate:og": "bun scripts/generate-og.ts"
   },
   "dependencies": {
+    "@conpaws/catalog": "workspace:*",
     "@conpaws/env": "workspace:*",
     "@conpaws/ui": "workspace:*",
     "@mdx-js/loader": "^3.1.1",

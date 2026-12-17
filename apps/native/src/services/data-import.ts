@@ -11,6 +11,7 @@ import {
   conventions,
 } from "@/db/schema";
 import { MAX_BACKUP_BYTES, MAX_BACKUP_ROWS } from "@/lib/backup-limits";
+import { catalogProvidedBy } from "@/lib/catalog/types";
 import { isValidTimeZone } from "@/lib/convention-time";
 import { setScheduleAllCategories } from "@/lib/schedule-refresh-storage";
 import { resolveScheduleUrl } from "@/lib/schedule-url";
@@ -308,8 +309,7 @@ export function validateConventionRow(
       icalUrl,
       catalogSlug,
       catalogRevision,
-      providedBy:
-        row.providedBy === "organizer" ? "organizer" : "conpaws_staff",
+      providedBy: catalogProvidedBy(row.providedBy),
       officialUrl:
         typeof row.officialUrl === "string" &&
         /^https:\/\//i.test(row.officialUrl)

@@ -51,7 +51,12 @@ describe("catalog list query", () => {
     const client = new QueryClient();
     const observer = new QueryObserver(
       client,
-      catalogListQueryOptions({ kind: "http", list, schedule: vi.fn() }),
+      catalogListQueryOptions({
+        kind: "http",
+        list,
+        edition: vi.fn(),
+        schedule: vi.fn(),
+      }),
     );
     const unsubscribe = observer.subscribe(() => undefined);
     return {
