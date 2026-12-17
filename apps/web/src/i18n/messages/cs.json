@@ -195,7 +195,9 @@
     "support": "Podpora",
     "privacy": "Soukromí",
     "terms": "Podmínky",
-    "designSystem": "Designový systém"
+    "designSystem": "Designový systém",
+    "product": "Produkt",
+    "organization": "Společnost"
   },
   "waitlist": {
     "storePreview": "Náhled",

@@ -195,7 +195,9 @@
     "support": "Support",
     "privacy": "Integritet",
     "terms": "Villkor",
-    "designSystem": "Designsystem"
+    "designSystem": "Designsystem",
+    "product": "Produkt",
+    "organization": "Företag"
   },
   "waitlist": {
     "storePreview": "Förhandsvisning",

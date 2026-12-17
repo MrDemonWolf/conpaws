@@ -184,7 +184,9 @@
     "support": "支援",
     "privacy": "隱私",
     "terms": "條款",
-    "designSystem": "設計系統"
+    "designSystem": "設計系統",
+    "product": "產品",
+    "organization": "公司"
   },
   "waitlist": {
     "storePreview": "預覽",

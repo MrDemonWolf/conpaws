@@ -195,7 +195,9 @@
     "support": "Assistenza",
     "privacy": "Privacy",
     "terms": "Termini",
-    "designSystem": "Sistema di design"
+    "designSystem": "Sistema di design",
+    "product": "Prodotto",
+    "organization": "Azienda"
   },
   "waitlist": {
     "storePreview": "Anteprima",

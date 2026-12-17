@@ -412,11 +412,11 @@ html.dark .con-board {
   margin-top: 2.75rem;
 }
 
-.role-steps article h2 {
+.role-steps :is(article, section) h2 {
   font-size: clamp(1.35rem, 2vw, 1.7rem);
 }
 
-.role-steps article p {
+.role-steps :is(article, section) p {
   max-width: 65ch;
   margin-top: 0.4rem;
   color: var(--muted-foreground);

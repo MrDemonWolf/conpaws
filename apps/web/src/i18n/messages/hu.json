@@ -195,7 +195,9 @@
     "support": "Támogatás",
     "privacy": "Adatvédelem",
     "terms": "Feltételek",
-    "designSystem": "Dizájnrendszer"
+    "designSystem": "Dizájnrendszer",
+    "product": "Termék",
+    "organization": "Cég"
   },
   "waitlist": {
     "storePreview": "Előnézet",

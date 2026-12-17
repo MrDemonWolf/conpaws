@@ -1,6 +1,7 @@
 import { CompassPaw } from "@conpaws/ui/components/compass-paw";
 import { AppPreview, type AppPreviewScreen } from "@/components/app-preview";
 import { FaqSection } from "@/components/faq";
+import { RoleBoard } from "@/components/how-guide";
 import { JsonLd } from "@/components/json-ld";
 import { LandingHero } from "@/components/landing-hero";
 import { Reveal } from "@/components/reveal";
@@ -9,10 +10,8 @@ import { SiteHeader } from "@/components/site-header";
 import { Waitlist } from "@/components/waitlist";
 import { LINEUP, STEPS } from "@/content/landing";
 import { LAUNCH, type LaunchConfig } from "@/content/launch";
-import { ROLE_SLUGS } from "@/content/roles";
 import type { Messages } from "@/i18n";
 import type { Locale } from "@/i18n/config";
-import { localeHref } from "@/i18n/routing";
 import {
   faqPageNode,
   graph,
@@ -123,20 +122,7 @@ export function Landing({
                 title={messages.roles.title}
                 blurb={messages.roles.blurb}
               />
-              <ul className="role-board">
-                {ROLE_SLUGS.map((slug, index) => {
-                  const copy = messages.roles.items[index];
-                  if (!copy) return null;
-                  return (
-                    <li key={slug}>
-                      <a href={localeHref(locale, `/how/${slug}`)}>
-                        <h3>{copy.title}</h3>
-                        <p>{copy.summary}</p>
-                      </a>
-                    </li>
-                  );
-                })}
-              </ul>
+              <RoleBoard locale={locale} messages={messages} />
             </section>
           </Reveal>
 

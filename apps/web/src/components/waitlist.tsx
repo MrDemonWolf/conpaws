@@ -412,7 +412,7 @@ export function Waitlist({
               ) : null}{" "}
               <a
                 href="/privacy"
-                className="text-foreground underline underline-offset-2"
+                className="inline-flex min-h-11 items-center text-foreground underline underline-offset-2"
               >
                 {messages.privacyLink}
               </a>
