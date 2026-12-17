@@ -117,6 +117,10 @@ export const fixtureCatalogSource: CatalogSource = {
     if (signal?.aborted) throw new ScheduleFetchCancelledError();
     return buildFixtureCatalog();
   },
+  async edition(slug, signal) {
+    if (signal?.aborted) throw new ScheduleFetchCancelledError();
+    return buildFixtureCatalog().find((item) => item.slug === slug) ?? null;
+  },
   async schedule(slug, signal): Promise<CatalogSchedule> {
     if (signal?.aborted) throw new ScheduleFetchCancelledError();
     const edition = buildFixtureCatalog().find((item) => item.slug === slug);

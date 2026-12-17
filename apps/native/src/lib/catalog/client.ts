@@ -12,6 +12,7 @@ import {
   type CatalogEdition,
   type CatalogSchedule,
   isCatalogEdition,
+  isCatalogEditionResponse,
   isCatalogListResponse,
   isCatalogScheduleResponse,
 } from "./types";
@@ -31,6 +32,10 @@ export class CatalogNotFoundError extends Error {
     super("Convention is not in the catalog");
     this.name = "CatalogNotFoundError";
   }
+}
+
+export function catalogEditionUrl(slug: string): string {
+  return `${catalogBaseUrl()}/v1/conventions/${encodeURIComponent(slug)}`;
 }
 
 export function catalogScheduleUrl(
@@ -117,6 +122,18 @@ async function fetchCatalogJson<T>(
   }
 }
 
+function normalizeCatalogEdition(value: CatalogEdition): CatalogEdition {
+  return {
+    ...value,
+    providedBy:
+      value.providedBy === "organizer" ? "organizer" : "conpaws_staff",
+    sessionCount:
+      value.sessionCount ??
+      (value as CatalogEdition & { sessions?: unknown[] }).sessions?.length ??
+      0,
+  };
+}
+
 export async function fetchCatalogList(
   options: { signal?: AbortSignal } = {},
 ): Promise<CatalogEdition[]> {
@@ -130,19 +147,21 @@ export async function fetchCatalogList(
       console.error("catalog: skipped an invalid convention index entry");
       return [];
     }
-    return [
-      {
-        ...value,
-        providedBy:
-          value.providedBy === "organizer" ? "organizer" : "conpaws_staff",
-        sessionCount:
-          value.sessionCount ??
-          (value as CatalogEdition & { sessions?: unknown[] }).sessions
-            ?.length ??
-          0,
-      },
-    ];
+    return [normalizeCatalogEdition(value)];
   });
+}
+
+/** One published edition. 404 is `CatalogNotFoundError`, not an empty index. */
+export async function fetchCatalogEdition(
+  slug: string,
+  options: { signal?: AbortSignal } = {},
+): Promise<CatalogEdition> {
+  const response = await fetchCatalogJson(
+    catalogEditionUrl(slug),
+    isCatalogEditionResponse,
+    options.signal,
+  );
+  return normalizeCatalogEdition(response.convention);
 }
 
 export async function fetchCatalogSchedule(

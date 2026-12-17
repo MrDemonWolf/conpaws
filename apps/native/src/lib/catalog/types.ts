@@ -160,6 +160,15 @@ export function isCatalogListResponse(
   );
 }
 
+/** `GET /v1/conventions/{slug}` — one edition, not the index. */
+export function isCatalogEditionResponse(
+  value: unknown,
+): value is { version: 1; convention: CatalogEdition } {
+  return (
+    isRecord(value) && value.version === 1 && isCatalogEdition(value.convention)
+  );
+}
+
 export function isCatalogScheduleResponse(
   value: unknown,
 ): value is CatalogScheduleResponse {

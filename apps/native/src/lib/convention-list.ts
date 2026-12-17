@@ -8,7 +8,7 @@ import {
 export type ConventionSort = "upcoming" | "name";
 
 export function conventionStatusAt(
-  convention: Convention,
+  convention: Pick<Convention, "startDate" | "endDate" | "timeZone">,
   now: Date,
   deviceTimeZone: string,
 ): Convention["status"] {

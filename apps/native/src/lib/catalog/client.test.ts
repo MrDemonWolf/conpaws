@@ -14,10 +14,13 @@ vi.mock("@/lib/bounded-response", async (importOriginal) => ({
 import {
   CatalogNotFoundError,
   CatalogUnavailableError,
+  catalogEditionUrl,
   catalogScheduleUrl,
+  fetchCatalogEdition,
   fetchCatalogList,
   fetchCatalogSchedule,
 } from "./client";
+import { httpCatalogSource } from "./source";
 
 const edition = {
   id: "edition-1",
@@ -64,6 +67,40 @@ describe("catalog HTTP client", () => {
     expect(fetchStreaming).toHaveBeenCalledWith(
       "https://api.conpaws.com/v1/conventions",
       expect.objectContaining({ headers: { Accept: "application/json" } }),
+    );
+  });
+
+  it("reads one edition from its slug URL, not the index", async () => {
+    const { sessionCount: _sessionCount, ...detail } = edition;
+    fetchStreaming.mockResolvedValueOnce(
+      response(200, { version: 1, convention: detail }),
+    );
+
+    await expect(fetchCatalogEdition("sample/con")).resolves.toEqual({
+      ...detail,
+      sessionCount: detail.sessions.length,
+      providedBy: "conpaws_staff",
+    });
+    expect(catalogEditionUrl("sample/con")).toBe(
+      "https://api.conpaws.com/v1/conventions/sample%2Fcon",
+    );
+    expect(fetchStreaming).toHaveBeenCalledTimes(1);
+    expect(fetchStreaming).toHaveBeenCalledWith(
+      catalogEditionUrl("sample/con"),
+      expect.objectContaining({ headers: { Accept: "application/json" } }),
+    );
+  });
+
+  it("treats a missing slug as absent and still throws from the raw read", async () => {
+    fetchStreaming.mockResolvedValueOnce(response(404, { error: "not_found" }));
+    await expect(fetchCatalogEdition("missing")).rejects.toBeInstanceOf(
+      CatalogNotFoundError,
+    );
+
+    fetchStreaming.mockResolvedValueOnce(response(404, { error: "not_found" }));
+    await expect(httpCatalogSource.edition("missing")).resolves.toBeNull();
+    expect(fetchStreaming.mock.calls[1][0]).toBe(
+      "https://api.conpaws.com/v1/conventions/missing",
     );
   });
 
