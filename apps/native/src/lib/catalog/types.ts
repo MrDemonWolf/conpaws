@@ -60,6 +60,13 @@ export interface CatalogScheduleResponse {
 
 export type CatalogSchedule = CatalogScheduleResponse;
 
+export type CatalogProvider = "conpaws_staff" | "organizer";
+
+/** Unknown or legacy values stay on the staff catalog. */
+export function catalogProvidedBy(value: unknown): CatalogProvider {
+  return value === "organizer" ? "organizer" : "conpaws_staff";
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }

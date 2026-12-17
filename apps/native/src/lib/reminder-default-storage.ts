@@ -7,6 +7,14 @@ export const REMINDER_DEFAULT_STORAGE_KEY = "reminderDefaultMinutes";
 /** The options Settings offers, matching the sheet's picker. */
 export const REMINDER_DEFAULT_OPTIONS = [0, 5, 10, 15, 30, 60] as const;
 
+export type ReminderLeadTime = (typeof REMINDER_DEFAULT_OPTIONS)[number];
+
+export function isReminderLeadTime(
+  minutes: number,
+): minutes is ReminderLeadTime {
+  return (REMINDER_DEFAULT_OPTIONS as readonly number[]).includes(minutes);
+}
+
 let cachedDefault: number | null | undefined;
 
 export async function getDefaultReminderMinutes(): Promise<number | null> {

@@ -7,7 +7,9 @@
     "check-types": "tsc --noEmit"
   },
   "exports": {
-    "./clock": "./src/clock.ts"
+    "./clock": "./src/clock.ts",
+    "./slug": "./src/slug.ts",
+    "./cache-tag": "./src/cache-tag.ts"
   },
   "devDependencies": {
     "@conpaws/config": "workspace:*",

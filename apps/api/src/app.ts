@@ -1,3 +1,4 @@
+import { CATALOG_INDEX_TAG } from "@conpaws/catalog/cache-tag";
 import { type Context, Hono } from "hono";
 import { cors } from "hono/cors";
 import type { Bindings } from "./bindings";
@@ -25,8 +26,6 @@ import {
 const CATALOG_CACHE =
   "public, max-age=0, s-maxage=30, stale-while-revalidate=120";
 const REVISION_CACHE = "public, max-age=31536000, s-maxage=31536000, immutable";
-const CATALOG_INDEX_TAG = "catalog-index";
-
 function catalogTags(values: readonly (string | undefined)[]) {
   const tags: string[] = [];
   for (const value of values) {

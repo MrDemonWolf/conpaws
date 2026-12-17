@@ -1,5 +1,6 @@
 "use server";
 
+import { CATALOG_INDEX_TAG } from "@conpaws/catalog/cache-tag";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { inviteEmail, sendAdminEmail } from "../../lib/admin-email";
@@ -15,6 +16,7 @@ import {
   publicConventionSchema,
   samePublishedRevision,
   scheduleEventInputSchema,
+  sessionDateOutsideConvention,
   todayInTimezone,
 } from "../../lib/catalog";
 import { getAdminBindings, getCatalogDatabase } from "../../lib/db";
@@ -98,15 +100,6 @@ function validationQuery(
   if (typeof field === "string") params.set("field", field);
   if (sessionId) params.set("session", sessionId);
   return params.toString();
-}
-
-function outsideConventionDates(
-  { startsAt, endsAt }: { startsAt: string; endsAt: string },
-  { startsOn, endsOn }: { startsOn: string; endsOn: string },
-) {
-  const start = startsAt.slice(0, 10);
-  if (start < startsOn || start > endsOn) return "startsAt";
-  if (endsAt.slice(0, 10) > endsOn) return "endsAt";
 }
 
 function nextTimestamp(expected: number) {
@@ -345,7 +338,10 @@ export async function createScheduleEvent(formData: FormData) {
 
   const workspace = await getConventionWithSessions(conventionId);
   if (!workspace) redirect("/conventions?error=missing");
-  const outside = outsideConventionDates(parsed.data, workspace.convention);
+  const outside = sessionDateOutsideConvention(
+    parsed.data,
+    workspace.convention,
+  );
   if (outside) {
     const query = validationQuery("event-date", outside);
     redirect(`/conventions/${conventionId}?${query}#add-session`);
@@ -438,7 +434,10 @@ export async function updateScheduleEvent(formData: FormData) {
     redirect(`/conventions/${conventionId}?${query}${anchor}`);
   }
 
-  const outside = outsideConventionDates(parsed.data, workspace.convention);
+  const outside = sessionDateOutsideConvention(
+    parsed.data,
+    workspace.convention,
+  );
   if (outside) {
     const query = validationQuery("event-date", outside, session.id);
     redirect(`/conventions/${conventionId}?${query}${anchor}`);
@@ -518,9 +517,6 @@ function publicIndex(snapshot: { sessions: unknown[] }) {
   const { sessions, ...metadata } = snapshot;
   return { ...metadata, sessionCount: sessions.length };
 }
-
-/** Same string as Cache-Tag on GET /v1/conventions in apps/api/src/app.ts. */
-const CATALOG_INDEX_TAG = "catalog-index";
 
 function catalogPurgeTags(
   conventionId: string,

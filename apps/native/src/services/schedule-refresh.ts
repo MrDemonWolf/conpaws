@@ -8,6 +8,7 @@ import {
 import { sessionsToImport } from "@/lib/catalog/adapter";
 import { catalogScheduleUrl } from "@/lib/catalog/client";
 import { resolveCatalogSource } from "@/lib/catalog/source-preference";
+import { catalogProvidedBy } from "@/lib/catalog/types";
 import { conventionStatusAt } from "@/lib/convention-list";
 import { reportError } from "@/lib/error-reporting";
 import { parseIcsPreferringFeedTimeZone } from "@/lib/import-policy";
@@ -226,16 +227,13 @@ export async function refreshConventionSchedule(
         await setScheduleCheckedAt(convention.id, now);
         return { status: "failed" };
       }
+      const providedBy = catalogProvidedBy(edition.providedBy);
       if (
-        convention.providedBy !==
-          (edition.providedBy === "organizer"
-            ? "organizer"
-            : "conpaws_staff") ||
+        convention.providedBy !== providedBy ||
         (edition.officialUrl && convention.officialUrl !== edition.officialUrl)
       ) {
         await conventionsRepo.update(convention.id, {
-          providedBy:
-            edition.providedBy === "organizer" ? "organizer" : "conpaws_staff",
+          providedBy,
           officialUrl: edition.officialUrl ?? convention.officialUrl,
         });
         await deps.refreshCaches(convention.id);
@@ -293,10 +291,9 @@ export async function refreshConventionSchedule(
       });
       await conventionsRepo.update(convention.id, {
         catalogRevision: schedule.revision,
-        providedBy:
-          (schedule.providedBy ?? edition.providedBy) === "organizer"
-            ? "organizer"
-            : "conpaws_staff",
+        providedBy: catalogProvidedBy(
+          schedule.providedBy ?? edition.providedBy,
+        ),
         officialUrl:
           schedule.officialUrl ?? edition.officialUrl ?? convention.officialUrl,
         timeZone: schedule.timezone,

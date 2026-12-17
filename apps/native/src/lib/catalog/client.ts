@@ -11,6 +11,7 @@ import { catalogBaseUrl } from "./base-url";
 import {
   type CatalogEdition,
   type CatalogSchedule,
+  catalogProvidedBy,
   isCatalogEdition,
   isCatalogEditionResponse,
   isCatalogListResponse,
@@ -125,8 +126,7 @@ async function fetchCatalogJson<T>(
 function normalizeCatalogEdition(value: CatalogEdition): CatalogEdition {
   return {
     ...value,
-    providedBy:
-      value.providedBy === "organizer" ? "organizer" : "conpaws_staff",
+    providedBy: catalogProvidedBy(value.providedBy),
     sessionCount:
       value.sessionCount ??
       (value as CatalogEdition & { sessions?: unknown[] }).sessions?.length ??
@@ -181,8 +181,7 @@ export async function fetchCatalogSchedule(
     );
     return {
       ...schedule,
-      providedBy:
-        schedule.providedBy === "organizer" ? "organizer" : "conpaws_staff",
+      providedBy: catalogProvidedBy(schedule.providedBy),
     };
   }
   try {
@@ -193,8 +192,7 @@ export async function fetchCatalogSchedule(
     );
     return {
       ...schedule,
-      providedBy:
-        schedule.providedBy === "organizer" ? "organizer" : "conpaws_staff",
+      providedBy: catalogProvidedBy(schedule.providedBy),
     };
   } catch (error) {
     // A rolled-back API has no editions route; only accept the exact requested revision.
@@ -218,8 +216,7 @@ export async function fetchCatalogSchedule(
       throw error;
     return {
       ...schedule,
-      providedBy:
-        schedule.providedBy === "organizer" ? "organizer" : "conpaws_staff",
+      providedBy: catalogProvidedBy(schedule.providedBy),
     };
   }
 }
