@@ -67,6 +67,10 @@ const saves: Record<string, { tone: "success" | "error"; text: string }> = {
   },
 };
 
+function currentTime() {
+  return Date.now();
+}
+
 /**
  * One org: its team for the platform owner and for that org's own staff
  * (org owners manage it, org editors read it), plus its conventions and the
@@ -99,7 +103,7 @@ export default async function OrganizationPage({
   const canManage =
     isPlatformOwner || scope.ownedOrgIds.includes(organization.id);
   const page = `/organizations/${organization.id}`;
-  const now = Date.now();
+  const now = currentTime();
   const [team, allConventions, baseUrl] = await Promise.all([
     getOrgTeam(organization.id),
     isPlatformOwner ? getConventionOrgs() : getConventions(scope),

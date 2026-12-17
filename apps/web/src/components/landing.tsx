@@ -1,5 +1,5 @@
 import { CompassPaw } from "@conpaws/ui/components/compass-paw";
-import { AppPreview, type AppPreviewScreen } from "@/components/app-preview";
+import type { AppPreviewScreen } from "@/components/app-preview";
 import { FaqSection } from "@/components/faq";
 import { RoleBoard } from "@/components/how-guide";
 import { JsonLd } from "@/components/json-ld";
@@ -19,12 +19,11 @@ import {
 } from "@/lib/structured-data";
 
 /**
- * The pre-release landing page, styled as a convention program guide — the
- * product is a schedule app, so the whole page reads like one. Everything
- * here is launch-stable: at go-live only copy changes (the waitlist flag,
- * store links when they exist), never structure.
+ * The pre-release landing page. English and every translated home share it.
+ * At go-live the waitlist flag and store links change. The hero stays one
+ * layout: the headline, then the phone.
  *
- * The interactive schedule and the gallery use fictional events.
+ * The phone shows fictional in-development captures.
  *
  * Copy comes from the locale catalog (`src/i18n/messages/*.json`). What stays
  * in `content/landing.ts` is the part that is structure rather than language:
@@ -110,10 +109,12 @@ export function Landing({
           className="marketing-shell mx-auto w-full max-w-[1120px] flex-1"
         >
           <LandingHero
-            locale={locale}
             messages={messages}
             action={action}
             platforms={live ? "iOS · Android" : messages.hero.platforms}
+            screens={screens}
+            previewLabel={messages.showcase.label}
+            previewNote={messages.showcase.note}
           />
 
           <Reveal>
@@ -126,20 +127,24 @@ export function Landing({
             </section>
           </Reveal>
 
-          {/* ---- a look inside ---- */}
           <Reveal>
-            <section id="inside" className="relative z-content mt-10 sm:mt-14">
+            <section className="relative z-content mt-10 sm:mt-14">
               <SectionHeading
                 title={messages.inside.title}
                 blurb={messages.inside.blurb}
               />
-              <div className="mt-8 sm:mt-10">
-                <AppPreview
-                  screens={screens}
-                  label={messages.showcase.label}
-                  note={messages.showcase.note}
-                />
-              </div>
+              <ul className="mt-8 grid gap-6 border-t border-border pt-8 sm:grid-cols-3 sm:gap-10">
+                {screens.map((screen) => (
+                  <li key={screen.id}>
+                    <h3 className="font-bold text-xl tracking-tight">
+                      {screen.title}
+                    </h3>
+                    <p className="mt-1.5 max-w-[36ch] text-base text-muted-foreground leading-relaxed">
+                      {screen.description}
+                    </p>
+                  </li>
+                ))}
+              </ul>
             </section>
           </Reveal>
 

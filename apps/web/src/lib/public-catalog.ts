@@ -1,4 +1,5 @@
 import { PUBLIC_CATALOG_SLUG } from "@conpaws/catalog/slug";
+import { cache } from "react";
 import { z } from "zod";
 
 /** Public read of api.conpaws.com. The website does not keep a second catalog. */
@@ -67,27 +68,27 @@ async function readJson(path: string): Promise<CatalogRead<unknown>> {
   }
 }
 
-export async function readPublishedConventions(): Promise<
-  CatalogRead<PublicCatalogConvention[]>
-> {
-  const body = await readJson("/v1/conventions");
-  if (!body.ok) return body;
-  const parsed = z
-    .object({ conventions: z.array(conventionSchema) })
-    .safeParse(body.data);
-  if (!parsed.success) return { ok: false, status: 503 };
-  return { ok: true, data: parsed.data.conventions };
-}
+export const readPublishedConventions = cache(
+  async (): Promise<CatalogRead<PublicCatalogConvention[]>> => {
+    const body = await readJson("/v1/conventions");
+    if (!body.ok) return body;
+    const parsed = z
+      .object({ conventions: z.array(conventionSchema) })
+      .safeParse(body.data);
+    if (!parsed.success) return { ok: false, status: 503 };
+    return { ok: true, data: parsed.data.conventions };
+  },
+);
 
-export async function readPublishedConvention(
-  slug: string,
-): Promise<CatalogRead<PublicCatalogConvention>> {
-  if (!slugSchema.safeParse(slug).success) return { ok: false, status: 404 };
-  const body = await readJson(`/v1/conventions/${slug}`);
-  if (!body.ok) return body;
-  const parsed = z
-    .object({ convention: conventionSchema })
-    .safeParse(body.data);
-  if (!parsed.success) return { ok: false, status: 503 };
-  return { ok: true, data: parsed.data.convention };
-}
+export const readPublishedConvention = cache(
+  async (slug: string): Promise<CatalogRead<PublicCatalogConvention>> => {
+    if (!slugSchema.safeParse(slug).success) return { ok: false, status: 404 };
+    const body = await readJson(`/v1/conventions/${slug}`);
+    if (!body.ok) return body;
+    const parsed = z
+      .object({ convention: conventionSchema })
+      .safeParse(body.data);
+    if (!parsed.success) return { ok: false, status: 503 };
+    return { ok: true, data: parsed.data.convention };
+  },
+);

@@ -7,6 +7,9 @@ import { catalogIndexMetadata } from "@/lib/catalog-metadata";
 
 export const revalidate = 30;
 
+// English stays at /c. A prefixed /en/c would be a second copy of that page.
+export const dynamicParams = false;
+
 export function generateStaticParams(): { locale: Locale }[] {
   return prefixedLocales().map((locale) => ({ locale }));
 }
@@ -27,6 +30,6 @@ export default async function LocaleCatalogIndexPage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  if (!isLocale(locale)) notFound();
+  if (!isLocale(locale) || !prefixedLocales().includes(locale)) notFound();
   return <PublishedScheduleIndex locale={locale} />;
 }

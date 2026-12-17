@@ -33,11 +33,7 @@ import {
   validateDropInVisit,
   visitReminderHasPassed,
 } from "@/lib/drop-in-visit";
-import {
-  formatEventDuration,
-  formatEventEndTime,
-  formatEventTime,
-} from "@/lib/event-time-format";
+import { formatEventDuration } from "@/lib/event-time-format";
 import { currentLocale } from "@/lib/i18n";
 import {
   manualEventDayKey,
@@ -49,6 +45,11 @@ import {
   getCachedDefaultReminderMinutes,
   REMINDER_DEFAULT_OPTIONS,
 } from "@/lib/reminder-default-storage";
+import {
+  formatVisitClock,
+  formatVisitEnd,
+  openingHoursFormatter,
+} from "@/lib/visit-format";
 import { removeDropInVisit, saveDropInVisit } from "@/services/drop-in-visit";
 import { hapticSuccess } from "@/services/haptics";
 import { publishWidgetSnapshot } from "@/services/widget-snapshot";
@@ -98,12 +99,7 @@ function VisitForm({
   const queryClient = useQueryClient();
   const locale = currentLocale();
   const hour12 = useHour12();
-  const openingFormatter = new Intl.DateTimeFormat(locale, {
-    timeZone,
-    dateStyle: "medium",
-    timeStyle: "short",
-    hour12,
-  });
+  const openingFormatter = openingHoursFormatter(locale, timeZone, hour12);
   const initialStart = isValidVisit(event)
     ? event.visitStartTime
     : event.startTime;
@@ -278,10 +274,17 @@ function VisitForm({
           />
           {validation.ok ? (
             <Card>
+              {/* Clock only. This is the visit the schedule row will show. */}
               <Text variant="body">
-                {openingFormatter.format(new Date(validation.startTime))} ·{" "}
+                {formatVisitClock(
+                  validation.startTime,
+                  timeZone,
+                  locale,
+                  hour12,
+                )}{" "}
+                ·{" "}
                 {t("convention.timeRangeTo", {
-                  time: formatEventEndTime(
+                  time: formatVisitEnd(
                     validation.startTime,
                     validation.endTime,
                     timeZone,
@@ -296,7 +299,7 @@ function VisitForm({
                   label:
                     reminder === null
                       ? t("reminders.none")
-                      : `${reminderDefaultLabel(reminder, t)} · ${formatEventTime(new Date(Date.parse(validation.startTime) - reminder * 60_000).toISOString(), timeZone, locale, hour12)}`,
+                      : `${reminderDefaultLabel(reminder, t)} · ${formatVisitClock(new Date(Date.parse(validation.startTime) - reminder * 60_000).toISOString(), timeZone, locale, hour12)}`,
                 })}
               </Text>
             </Card>

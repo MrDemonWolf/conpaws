@@ -1,40 +1,45 @@
 .stage {
   display: grid;
-  gap: 1.25rem;
-  padding: clamp(1rem, 2.5vw, 1.75rem);
-  border: 1px solid color-mix(in srgb, var(--primary) 35%, var(--border));
-  border-radius: 24px;
-  background:
-    radial-gradient(
-      80% 70% at 0% 100%,
-      color-mix(in srgb, var(--primary) 46%, var(--background)),
-      transparent 70%
-    ),
-    var(--wash, var(--card));
+  justify-items: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.cluster {
+  display: grid;
+  justify-items: center;
+  gap: 0.7rem;
+  width: min(100%, 18rem);
 }
 
 .tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.35rem;
+  width: 100%;
 }
 
 .tabs button {
   position: relative;
+  min-width: 0;
+  max-width: 100%;
   min-height: 44px;
-  padding: 0.45rem 1rem;
+  padding: 0.35rem 0.4rem;
   border: 2px solid var(--border);
   border-radius: 999px;
   background: transparent;
   color: var(--foreground);
   font: inherit;
+  font-size: 0.8125rem;
   font-weight: 650;
+  line-height: 1.15;
   cursor: pointer;
 }
 
 .tabLabel {
   position: relative;
   z-index: 1;
+  overflow-wrap: anywhere;
 }
 
 .tabThumb {
@@ -55,56 +60,69 @@
   outline-offset: 3px;
 }
 
-.layout {
-  display: grid;
-  gap: 1.5rem;
-  align-items: center;
+.panel {
+  width: 100%;
+  min-width: 0;
 }
 
-@media (min-width: 48rem) {
-  .layout {
-    grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
-  }
-}
-
-.figure {
-  margin: 0;
-}
-
-.screen {
-  width: min(100%, 280px);
+.device {
+  width: 100%;
   margin-inline: auto;
-  aspect-ratio: 440 / 956;
+  padding: 0.6rem;
+  border: 1px solid transparent;
+  border-radius: 2.1rem;
+  background: #111111;
+  box-shadow: 0 20px 36px -24px rgb(0 0 0 / 50%);
+}
+
+.viewport {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  border-radius: 1.5rem;
+  background: #ffffff;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.slide {
+  position: relative;
+  flex: 0 0 100%;
+  min-width: 0;
+  aspect-ratio: 440 / 860;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.shot {
+  position: absolute;
+  inset: 0;
   overflow: hidden;
-  border-radius: 28px;
-  background: var(--background);
-  outline: 2px solid color-mix(in srgb, var(--primary) 50%, var(--border));
-  box-shadow: 0 24px 48px -28px
-    color-mix(in srgb, var(--primary) 45%, transparent);
+  mask-image: linear-gradient(#000 0%, #000 78%, transparent 100%);
+  -webkit-mask-image: linear-gradient(#000 0%, #000 78%, transparent 100%);
 }
 
 .image {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.copy h3 {
-  margin: 0;
-  font-size: clamp(1.75rem, 3vw, 2.4rem);
-  letter-spacing: -0.03em;
-}
-
-.copy p {
-  max-width: 42ch;
-  margin: 0.75rem 0 0;
-  color: var(--muted-foreground);
-  font-size: 1.05rem;
-  line-height: 1.5;
+  object-fit: cover;
+  object-position: top center;
+  user-select: none;
+  pointer-events: none;
 }
 
 .note {
-  font-size: 0.875rem;
+  max-width: 28ch;
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  text-align: center;
 }
 
 @media (hover: hover) {
@@ -118,7 +136,17 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .viewport {
+    scroll-behavior: auto;
+  }
+
   .tabs button[aria-selected="true"]:hover {
     filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .viewport {
+    scroll-behavior: smooth;
   }
 }

@@ -1,46 +1,110 @@
-// Regenerates the social card at public/og.png.
+// Static Open Graph cards. Run locally or in CI. Do not import this from a
+// request handler, and do not call the live catalog API from here.
 //
-//   bun apps/web/scripts/generate-og.ts            # write public/<OG_IMAGE_PATH>
-//   bun apps/web/scripts/generate-og.ts out.png    # write somewhere else
+//   bun apps/web/scripts/generate-og.ts
+//   bun apps/web/scripts/generate-og.ts --conventions published.json
+//   bun apps/web/scripts/generate-og.ts --conventions -   # JSON list on stdin
 //
-// The mark is NOT drawn here. It is read out of src/app/icon.svg, which is the
-// official compass-and-paw traced from the app icon
-// (apps/native/assets/images/ConPaws.icon/Assets/logo.png). The earlier card
-// was hand-built and carried an approximation of the logo; reading the path
-// from the one traced source means the card, the favicon and the site cannot
-// drift apart again.
+// Writes public/og/home.png, how.png, schedules.png, and company.png, and
+// copies the home card to public/og.png so older shares keep resolving.
+// A conventions file is a JSON list of {slug, name, city, dates} and adds
+// public/og/c/{slug}.png. Slugs use the public catalog pattern.
 //
-// Rendering is headless Chromium through playwright-core, which the repo
-// already uses for check:overflow (`bunx playwright-core install
-// chromium-headless-shell` once per machine). Text uses a system sans stack, so
-// glyph shapes differ slightly between machines; review the PNG before
-// committing it.
-//
-// Link-preview scrapers cache by URL, so a changed card does not refresh
-// previews that were already shared; re-scrape them in the platform debuggers.
-import { readFileSync, writeFileSync } from "node:fs";
+// The mark is read from src/app/icon.svg. Product shots are the existing
+// public/app-preview PNGs. Text is the English page copy, not a paraphrase.
+// Playwright renders the SVG/HTML card. If the default browser is missing,
+// the known headless shell under ~/Library/Caches/ms-playwright is used.
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { chromium } from "playwright-core";
-import { OG_IMAGE_PATH } from "../src/lib/root-metadata";
+import { PUBLIC_CATALOG_SLUG } from "@conpaws/catalog/slug";
+import { type Browser, chromium, type Page } from "playwright-core";
+import en from "../src/i18n/messages/en.json";
 
-const WIDTH = 1200;
-const HEIGHT = 630;
+export const OG_WIDTH = 1200;
+export const OG_HEIGHT = 630;
 
-// Brand: website dark appearance, with the real app screen as the product image.
-const NAVY = "#0b0d11";
-const SURFACE = "#14181e";
-const BORDER = "#343b45";
-const SKY = "#0faced";
-const SKY_GLOW = "#17627b";
-const WHITE = "#f4f8ff";
-const MUTED = "#aab1bb";
+const PAPER = "#ffffff";
+const INK = "#171717";
+const MUTED = "#525252";
+const BRAND_INK = "#005575";
+const WASH = "#d4f4f8";
+const CYAN = "#0faced";
+const CYAN_INK = "#041f2e";
+const FONT = '"DejaVu Sans", Verdana, "Helvetica Neue", Arial, sans-serif';
 
-const FONT = "'DejaVu Sans', Verdana, 'Helvetica Neue', Arial, sans-serif";
+const HEADLESS_SHELL = join(
+  homedir(),
+  "Library/Caches/ms-playwright/chromium_headless_shell-1259/chrome-headless-shell-mac-arm64/chrome-headless-shell",
+);
 
-// The mark's viewBox is 130 units square; this is the box it fills on the card.
-const MARK = { x: 78, y: 58, size: 54 };
+/** Page titles and descriptions copied from the route metadata. */
+export const COMPANY_PAGES = [
+  {
+    title: "Support",
+    detail:
+      "Contact ConPaws for help, questions about the beta, or to report a problem.",
+  },
+  {
+    title: "Privacy Policy",
+    detail:
+      "See what ConPaws stores on your device and how we handle website, beta waitlist, and diagnostic data.",
+  },
+  {
+    title: "Terms of Service",
+    detail:
+      "Read the terms for using the ConPaws app and website, including the beta.",
+  },
+  {
+    title: "App updates",
+    detail:
+      "Check here for ConPaws release notes once they’re published. Join the beta waitlist for news about access.",
+  },
+] as const;
 
-const APP_SCREEN = { x: 785, y: 12, width: 393, height: 855 };
+const PREVIEWS = ["browse.png", "plan.png", "reminders.png"] as const;
+type Preview = (typeof PREVIEWS)[number];
+
+export type OgCard = {
+  file: string;
+  title: string;
+  accent: string | null;
+  body: string | null;
+  lines: string[];
+  items: { title: string; detail: string }[];
+  action: string | null;
+  footnote: string | null;
+  caption: string | null;
+  preview: Preview | null;
+};
+
+export type PublishedConvention = {
+  slug: string;
+  name: string;
+  city: string;
+  dates: string;
+};
+
+const previewUris = new Map<Preview, string>();
+
+function publicFile(path: string): string {
+  return fileURLToPath(new URL(`../public/${path}`, import.meta.url));
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+}
 
 /** Path data of the official mark, taken verbatim from icon.svg. */
 function markPaths(): string {
@@ -55,59 +119,491 @@ function markPaths(): string {
   return body;
 }
 
-function cardSvg(): string {
-  const scale = MARK.size / 130;
-  const appScreen = readFileSync(
-    fileURLToPath(
-      new URL("../public/app-preview/browse-dark.png", import.meta.url),
-    ),
-  ).toString("base64");
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}">
-  <defs>
-    <radialGradient id="glow" cx="0%" cy="0%" r="72%">
-      <stop offset="0" stop-color="${SKY_GLOW}" stop-opacity="0.2"/>
-      <stop offset="1" stop-color="${SKY_GLOW}" stop-opacity="0"/>
-    </radialGradient>
-    <clipPath id="app-screen"><rect x="${APP_SCREEN.x}" y="${APP_SCREEN.y}" width="${APP_SCREEN.width}" height="${APP_SCREEN.height}" rx="18"/></clipPath>
-  </defs>
-  <rect width="${WIDTH}" height="${HEIGHT}" fill="${NAVY}"/>
-  <rect width="${WIDTH}" height="${HEIGHT}" fill="url(#glow)"/>
-  <g transform="translate(${MARK.x} ${MARK.y}) scale(${scale}) translate(-35 -34)" fill="${SKY}">${markPaths()}</g>
-  <text x="148" y="98" font-family="${FONT}" font-size="38" font-weight="700" fill="${WHITE}">ConPaws</text>
-  <text x="78" y="214" font-family="${FONT}" font-size="17" font-weight="700" letter-spacing="4" fill="${SKY}">YOUR CONVENTION COMPANION</text>
-  <text x="78" y="306" font-family="${FONT}" font-size="62" font-weight="700" fill="${WHITE}">Your con schedule.</text>
-  <text x="78" y="376" font-family="${FONT}" font-size="62" font-weight="700" fill="${SKY}">Ready offline.</text>
-  <text x="80" y="438" font-family="${FONT}" font-size="25" fill="${MUTED}">Browse panels. Star what matters.</text>
-  <text x="80" y="475" font-family="${FONT}" font-size="25" fill="${MUTED}">Keep your plan ready offline.</text>
-  <text x="80" y="548" font-family="${FONT}" font-size="17" font-weight="700" letter-spacing="3.5" fill="${SKY}">BROWSE · PLAN · GO OFFLINE</text>
-  <text x="80" y="589" font-family="${FONT}" font-size="18" fill="${MUTED}">conpaws.com</text>
-  <rect x="${APP_SCREEN.x}" y="${APP_SCREEN.y}" width="${APP_SCREEN.width}" height="${APP_SCREEN.height}" rx="18" fill="${SURFACE}" stroke="${BORDER}" stroke-width="2"/>
-  <image href="data:image/png;base64,${appScreen}" x="${APP_SCREEN.x + 2}" y="${APP_SCREEN.y + 2}" width="${APP_SCREEN.width - 4}" height="${APP_SCREEN.height - 4}" preserveAspectRatio="xMidYMid slice" clip-path="url(#app-screen)"/>
-</svg>`;
+function previewUri(name: Preview): string {
+  const cached = previewUris.get(name);
+  if (cached) return cached;
+  const bytes = readFileSync(publicFile(`app-preview/${name}`));
+  const uri = `data:image/png;base64,${bytes.toString("base64")}`;
+  previewUris.set(name, uri);
+  return uri;
 }
 
-const out =
-  process.argv[2] ??
-  fileURLToPath(new URL(`../public${OG_IMAGE_PATH}`, import.meta.url));
+export function staticCards(): OgCard[] {
+  return [
+    {
+      file: "home.png",
+      title: en.hero.title,
+      accent: en.hero.titleAccent,
+      body: en.hero.body,
+      lines: [],
+      items: [],
+      action: en.nav.joinWaitlist,
+      footnote: en.hero.platforms,
+      caption: en.showcase.note,
+      preview: "browse.png",
+    },
+    {
+      file: "how.png",
+      title: en.roles.hubTitle,
+      accent: null,
+      // The first sentence only. The role summaries stay on the page; a
+      // share preview is too small for four paragraphs.
+      body: firstSentence(en.roles.hubBody),
+      lines: [],
+      items: [],
+      action: null,
+      footnote: null,
+      caption: en.showcase.note,
+      preview: "plan.png",
+    },
+    {
+      file: "schedules.png",
+      title: en.catalog.indexTitle,
+      accent: null,
+      body: en.catalog.indexBody,
+      lines: [],
+      items: [],
+      action: null,
+      footnote: null,
+      caption: null,
+      preview: null,
+    },
+    {
+      file: "company.png",
+      title: "",
+      accent: null,
+      body: null,
+      lines: COMPANY_PAGES.map((page) => page.title),
+      items: [],
+      action: null,
+      footnote: null,
+      caption: null,
+      preview: null,
+    },
+  ];
+}
 
-const browser = await chromium.launch();
-try {
-  const page = await browser.newPage({
-    viewport: { width: WIDTH, height: HEIGHT },
-    deviceScaleFactor: 1,
+export function conventionCard(convention: PublishedConvention): OgCard {
+  return {
+    file: `c/${convention.slug}.png`,
+    title: convention.name,
+    accent: null,
+    body: null,
+    lines: [convention.dates, convention.city].filter((line) => line !== ""),
+    items: [],
+    action: null,
+    footnote: `conpaws.com/c/${convention.slug}`,
+    caption: null,
+    preview: null,
+  };
+}
+
+function firstSentence(value: string): string {
+  const end = value.indexOf(". ");
+  return end === -1 ? value : value.slice(0, end + 1);
+}
+
+function titleClass(card: OgCard): string {
+  const longest = Math.max(card.title.length, card.accent?.length ?? 0);
+  if (longest > 70) return "tight";
+  if (longest > 24) return "medium";
+  return "";
+}
+
+export type OgPalette = {
+  paper: string;
+  ink: string;
+  muted: string;
+  brand: string;
+  wash: string;
+  accent: string;
+  action: string;
+  actionInk: string;
+  actionBorder: string;
+  shadow: string;
+};
+
+const CURRENT_PALETTE: OgPalette = {
+  paper: PAPER,
+  ink: INK,
+  muted: MUTED,
+  brand: BRAND_INK,
+  wash: WASH,
+  accent: CYAN,
+  action: CYAN,
+  actionInk: CYAN_INK,
+  actionBorder: "0",
+  shadow: "0 18px 40px -24px rgb(0 85 117 / 55%)",
+};
+
+export function cardMarkup(
+  card: OgCard,
+  palette: OgPalette = CURRENT_PALETTE,
+): string {
+  const heading = card.title
+    ? `<h1 class="${titleClass(card)}">${escapeHtml(card.title)}${
+        card.accent ? `<br /><span>${escapeHtml(card.accent)}</span>` : ""
+      }</h1>`
+    : "";
+  const body = card.body ? `<p class="body">${escapeHtml(card.body)}</p>` : "";
+  const lines = card.lines
+    .map((line) => `<p class="line">${escapeHtml(line)}</p>`)
+    .join("");
+  const items =
+    card.items.length > 0
+      ? `<div class="items">${card.items
+          .map(
+            (item) =>
+              `<section><h2>${escapeHtml(item.title)}</h2><p>${escapeHtml(item.detail)}</p></section>`,
+          )
+          .join("")}</div>`
+      : "";
+  const action = card.action
+    ? `<p class="action">${escapeHtml(card.action)}</p>`
+    : "";
+  const footnote = card.footnote
+    ? `<p class="footnote">${escapeHtml(card.footnote)}</p>`
+    : "";
+  const shot = card.preview
+    ? `<aside class="shot"><div class="frame"><img alt="" src="${previewUri(card.preview)}" /></div>${
+        card.caption ? `<p class="note">${escapeHtml(card.caption)}</p>` : ""
+      }</aside>`
+    : "";
+
+  return `<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  html, body {
+    margin: 0;
+    width: ${OG_WIDTH}px;
+    height: ${OG_HEIGHT}px;
+    overflow: hidden;
+    background: ${palette.paper};
+    color: ${palette.ink};
+    font-family: ${FONT};
+  }
+  .card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 400px;
+    width: ${OG_WIDTH}px;
+    height: ${OG_HEIGHT}px;
+  }
+  .card.solo { grid-template-columns: minmax(0, 1fr); }
+  .copy {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    padding: 48px 40px 40px 56px;
+  }
+  .solo .copy { justify-content: center; padding: 64px 80px; }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand svg { display: block; flex: none; }
+  .brand strong { font-size: 32px; letter-spacing: -0.03em; }
+  .url {
+    margin-left: auto;
+    color: ${palette.muted};
+    font-size: 18px;
+  }
+  .accent {
+    width: 56px;
+    height: 6px;
+    margin-top: 22px;
+    border-radius: 999px;
+    background: ${palette.accent};
+  }
+  h1 {
+    margin: 22px 0 0;
+    font-size: 54px;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.02;
+  }
+  h1.medium { font-size: 44px; }
+  h1.tight { font-size: 34px; }
+  .solo h1 { font-size: 72px; }
+  .solo h1.medium { font-size: 52px; }
+  .solo h1.tight { font-size: 40px; }
+  .solo .body { max-width: 40em; font-size: 32px; }
+  h1 span { color: ${palette.brand}; }
+  .body, .line {
+    margin: 16px 0 0;
+    max-width: 40rem;
+    font-size: 24px;
+    line-height: 1.35;
+  }
+  .body { color: ${palette.muted}; }
+  .line { font-size: 28px; }
+  .stack .line {
+    margin-top: 14px;
+    color: ${palette.ink};
+    font-size: 48px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+  }
+  .items {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px 28px;
+    margin-top: 26px;
+  }
+  .items h2 {
+    margin: 0;
+    font-size: 22px;
+    letter-spacing: -0.02em;
+  }
+  .items p {
+    margin: 4px 0 0;
+    color: ${palette.muted};
+    font-size: 18px;
+    line-height: 1.35;
+  }
+  .solo .items { gap: 32px 40px; margin-top: 36px; }
+  .solo .items h2 { font-size: 30px; }
+  .solo .items p { font-size: 20px; line-height: 1.4; }
+  .action {
+    align-self: flex-start;
+    margin: 26px 0 0;
+    padding: 0 26px;
+    border-radius: 14px;
+    border: ${palette.actionBorder};
+    background: ${palette.action};
+    color: ${palette.actionInk};
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 56px;
+  }
+  .footnote {
+    margin: 16px 0 0;
+    color: ${palette.muted};
+    font-size: 20px;
+  }
+  .shot {
+    position: relative;
+    overflow: hidden;
+    background: ${palette.wash};
+  }
+  .frame {
+    position: absolute;
+    top: 28px;
+    right: 32px;
+    left: 32px;
+    bottom: 78px;
+    overflow: hidden;
+    border-radius: 28px;
+    background: ${palette.paper};
+    box-shadow: ${palette.shadow};
+  }
+  .frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+  }
+  .note {
+    position: absolute;
+    right: 24px;
+    bottom: 16px;
+    left: 24px;
+    margin: 0;
+    color: ${palette.muted};
+    font-size: 15px;
+    line-height: 1.3;
+  }
+</style>
+</head>
+<body>
+<article class="card${card.preview ? "" : " solo"}${
+    !card.preview && card.title === "" && card.lines.length > 0 ? " stack" : ""
+  }">
+  <div class="copy">
+    <header class="brand">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="35 34 130 130" width="52" height="52" aria-hidden="true">
+        <g fill="${palette.brand}">${markPaths()}</g>
+      </svg>
+      <strong>ConPaws</strong>
+      <span class="url">conpaws.com</span>
+    </header>
+    <div class="accent"></div>
+    ${heading}
+    ${body}
+    ${lines}
+    ${items}
+    ${action}
+    ${footnote}
+  </div>
+  ${shot}
+</article>
+</body>
+</html>`;
+}
+
+function hasControlCharacter(value: string): boolean {
+  for (let index = 0; index < value.length; index += 1) {
+    const code = value.charCodeAt(index);
+    if (code <= 31 || code === 127) return true;
+  }
+  return false;
+}
+
+function requiredString(value: unknown, label: string, max: number): string {
+  if (
+    typeof value !== "string" ||
+    hasControlCharacter(value) ||
+    value.length > max
+  ) {
+    throw new Error(`${label} must be a string of at most ${max} characters.`);
+  }
+  return value;
+}
+
+export function parseConventions(raw: string): PublishedConvention[] {
+  let data: unknown;
+  try {
+    data = JSON.parse(raw.replace(/^\uFEFF/, ""));
+  } catch {
+    throw new Error("Conventions input must be a JSON list.");
+  }
+  if (!Array.isArray(data)) {
+    throw new Error("Conventions input must be a JSON list.");
+  }
+  const seen = new Set<string>();
+  return data.map((row, index) => {
+    if (!row || typeof row !== "object") {
+      throw new Error(`Convention ${index} is not an object.`);
+    }
+    const record = row as Record<string, unknown>;
+    const slug = requiredString(record.slug, `Convention ${index} slug`, 96);
+    if (slug.length < 2 || !PUBLIC_CATALOG_SLUG.test(slug)) {
+      throw new Error(
+        `Convention ${index} slug must be 2–96 lowercase letters, numbers, and hyphens.`,
+      );
+    }
+    if (seen.has(slug)) throw new Error(`Duplicate convention slug: ${slug}`);
+    seen.add(slug);
+    const name = requiredString(record.name, `Convention ${slug} name`, 200);
+    if (name.trim() === "") {
+      throw new Error(`Convention ${slug} is missing a name.`);
+    }
+    const city = requiredString(record.city, `Convention ${slug} city`, 200);
+    const dates = requiredString(record.dates, `Convention ${slug} dates`, 200);
+    return { slug, name, city, dates };
   });
-  await page.setContent(
-    `<!doctype html><body style="margin:0">${cardSvg()}</body>`,
-  );
+}
+
+export function parseGenerateOgArgs(argv: readonly string[]): {
+  conventions: string | null;
+} {
+  let conventions: string | null = null;
+  for (let index = 0; index < argv.length; index += 1) {
+    const arg = argv[index];
+    if (arg === undefined) continue;
+    if (arg === "--conventions") {
+      const value = argv[index + 1];
+      if (value === undefined || value.startsWith("--")) {
+        throw new Error(
+          "Usage: bun apps/web/scripts/generate-og.ts --conventions <file|->",
+        );
+      }
+      if (conventions !== null) {
+        throw new Error("Pass one conventions file.");
+      }
+      conventions = value;
+      index += 1;
+      continue;
+    }
+    if (arg.startsWith("-")) throw new Error(`Unknown argument: ${arg}`);
+    if (conventions !== null) throw new Error("Pass one conventions file.");
+    conventions = arg;
+  }
+  return { conventions };
+}
+
+async function launchBrowser(): Promise<Browser> {
+  try {
+    return await chromium.launch();
+  } catch {
+    return await chromium.launch({ executablePath: HEADLESS_SHELL });
+  }
+}
+
+async function writeCard(page: Page, card: OgCard) {
+  const out = card.file.startsWith("c/")
+    ? publicFile(`og/${card.file}`)
+    : publicFile(`og/${card.file}`);
+  mkdirSync(join(out, ".."), { recursive: true });
+  await page.setContent(cardMarkup(card), { waitUntil: "load" });
   await page.evaluate(() => document.fonts.ready);
   writeFileSync(
     out,
     await page.screenshot({
       type: "png",
-      clip: { x: 0, y: 0, width: WIDTH, height: HEIGHT },
+      clip: { x: 0, y: 0, width: OG_WIDTH, height: OG_HEIGHT },
     }),
   );
-} finally {
-  await browser.close();
+  console.log(`wrote ${out}`);
+  return out;
 }
-console.log(`wrote ${out}`);
+
+function writeConventionList() {
+  const dir = publicFile("og/c");
+  const slugs = existsSync(dir)
+    ? readdirSync(dir)
+        .filter(
+          (name) =>
+            name.endsWith(".png") &&
+            PUBLIC_CATALOG_SLUG.test(name.slice(0, -4)),
+        )
+        .map((name) => name.slice(0, -4))
+        .sort()
+    : [];
+  const file = fileURLToPath(
+    new URL("../src/lib/og-cards.ts", import.meta.url),
+  );
+  writeFileSync(
+    file,
+    `/** Slugs with a file at /og/c/{slug}.png. Rewritten by scripts/generate-og.ts. */\nexport const GENERATED_CONVENTION_CARDS = ${JSON.stringify(slugs)} as const;\n`,
+  );
+  console.log(`wrote ${file}`);
+}
+
+async function readConventions(source: string): Promise<PublishedConvention[]> {
+  if (source !== "-") return parseConventions(readFileSync(source, "utf8"));
+  const chunks: Buffer[] = [];
+  for await (const chunk of process.stdin) chunks.push(Buffer.from(chunk));
+  return parseConventions(Buffer.concat(chunks).toString("utf8"));
+}
+
+async function main() {
+  const { conventions: source } = parseGenerateOgArgs(process.argv.slice(2));
+  const cards = staticCards();
+  if (source !== null) {
+    cards.push(...(await readConventions(source)).map(conventionCard));
+  }
+  const browser = await launchBrowser();
+  try {
+    const page = await browser.newPage({
+      viewport: { width: OG_WIDTH, height: OG_HEIGHT },
+      deviceScaleFactor: 1,
+    });
+    let home: string | null = null;
+    for (const card of cards) {
+      const written = await writeCard(page, card);
+      if (card.file === "home.png") home = written;
+    }
+    if (home) {
+      const legacy = publicFile("og.png");
+      copyFileSync(home, legacy);
+      console.log(`wrote ${legacy}`);
+    }
+    writeConventionList();
+  } finally {
+    await browser.close();
+  }
+}
+
+const entry = process.argv[1] ?? "";
+if (entry.endsWith("generate-og.ts")) await main();

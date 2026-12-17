@@ -81,13 +81,22 @@ function renderRow(
       hour12={false}
       showProvenance={false}
       hasConflict={false}
-      trailingAction={{ label: "Unsave", selected: true, onPress: vi.fn() }}
+      onStarPress={vi.fn()}
       onSelect={vi.fn()}
     />,
   );
   const label = pressable.mock.calls[0][0].accessibilityLabel;
   return { text: markup.replace(/<[^>]+>/g, " "), label };
 }
+
+it("names the star after the panel and whether it is already saved", () => {
+  renderRow();
+  const star = pressable.mock.calls
+    .map(([props]) => props)
+    .find((props) => props.testID === "convention-event-star-night");
+  expect(star?.accessibilityLabel).toBe("Remove Midnight meetup from my plan");
+  expect(star?.accessibilityState).toEqual({ selected: true });
+});
 
 it("shows duration and room on wide rows while retaining overnight, age and warning details", () => {
   const { text, label } = renderRow();

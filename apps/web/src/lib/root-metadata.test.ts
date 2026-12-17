@@ -2,11 +2,25 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 
 import { generateMetadata as generateEnglishMetadata } from "@/app/(marketing)/page";
+import { metadata as updatesMetadata } from "@/app/(marketing)/updates/page";
 import { generateMetadata as generateConventionMetadata } from "@/app/[locale]/c/[slug]/page";
 import { generateMetadata as generateLocaleMetadata } from "@/app/[locale]/page";
+import { howHubMetadata, howRoleMetadata } from "@/components/how-guide";
+import { ROLE_SLUGS } from "@/content/roles";
 import { getMessages } from "@/i18n";
 import { localeHref, prefixedLocales } from "@/i18n/routing";
-import { OG_IMAGE_PATH, rootMetadata } from "@/lib/root-metadata";
+import { catalogIndexMetadata } from "@/lib/catalog-metadata";
+import {
+  conventionCardPath,
+  OG_IMAGE_PATH,
+  pageMetadata,
+  rootMetadata,
+  socialImagePath,
+} from "@/lib/root-metadata";
+
+const card = (url: string, alt = "ConPaws") => [
+  { url, width: 1200, height: 630, alt },
+];
 
 describe("home metadata", () => {
   it("uses the existing 1200 × 630 social image", () => {
@@ -14,12 +28,8 @@ describe("home metadata", () => {
     expect(png.readUInt32BE(16)).toBe(1200);
     expect(png.readUInt32BE(20)).toBe(630);
     expect(OG_IMAGE_PATH).toBe("/og.png");
-    expect(rootMetadata.openGraph?.images).toEqual([
-      { url: "/og.png", width: 1200, height: 630, alt: "ConPaws" },
-    ]);
-    expect(rootMetadata.twitter?.images).toEqual([
-      { url: "/og.png", alt: "ConPaws" },
-    ]);
+    expect(rootMetadata.openGraph?.images).toEqual(card("/og.png"));
+    expect(rootMetadata.twitter?.images).toEqual(card("/og.png"));
   });
 
   it("sets the English home title, description, keywords and sharing cards", async () => {
@@ -48,14 +58,14 @@ describe("home metadata", () => {
       description,
       url: "/",
       locale: "en",
-      images: [{ url: "/og.png", width: 1200, height: 630, alt: "ConPaws" }],
+      images: card("/og/home.png"),
     });
     expect(meta.twitter).toEqual({
       card: "summary_large_image",
       title,
       description:
         "Plan your furry convention offline with ConPaws. Join the beta waitlist for iOS and Android.",
-      images: [{ url: "/og.png", alt: "ConPaws" }],
+      images: card("/og/home.png"),
     });
   });
 
@@ -76,23 +86,127 @@ describe("home metadata", () => {
         description: copy.description,
         url: localeHref(locale),
         locale,
-        images: [
-          {
-            url: OG_IMAGE_PATH,
-            width: 1200,
-            height: 630,
-            alt: copy.ogImageAlt,
-          },
-        ],
+        images: card("/og/home.png", copy.ogImageAlt),
       });
       expect(meta.twitter).toMatchObject({
         card: "summary_large_image",
         title: copy.title,
         description: copy.descriptionShort,
-        images: [{ url: OG_IMAGE_PATH, alt: copy.ogImageAlt }],
+        images: card("/og/home.png", copy.ogImageAlt),
       });
     },
   );
+});
+
+describe("section social cards", () => {
+  it("keeps /og.png for pages without their own card", () => {
+    expect(socialImagePath("/design-system")).toBe(OG_IMAGE_PATH);
+    const metadata = pageMetadata({
+      path: "/design-system",
+      title: "Design system",
+      description: "Colors and type.",
+    });
+    expect(metadata.openGraph).toMatchObject({ images: card("/og.png") });
+    expect(metadata.twitter).toMatchObject({
+      card: "summary_large_image",
+      images: card("/og.png"),
+    });
+    expect(metadata.alternates).toEqual({ canonical: "/design-system" });
+  });
+
+  it("uses the how card for the hub and every role page", () => {
+    const hub = howHubMetadata("en");
+    expect(hub.alternates).toMatchObject({
+      canonical: "/how",
+      languages: { en: "/how", "x-default": "/how" },
+    });
+    expect(hub.openGraph).toMatchObject({
+      url: "/how",
+      images: card("/og/how.png"),
+    });
+    expect(hub.twitter).toMatchObject({ images: card("/og/how.png") });
+    for (const slug of ROLE_SLUGS) {
+      const page = howRoleMetadata("en", slug);
+      expect(page.alternates?.canonical).toBe(`/how/${slug}`);
+      expect(page.openGraph).toMatchObject({ images: card("/og/how.png") });
+      expect(page.twitter).toMatchObject({ images: card("/og/how.png") });
+    }
+
+    const role = howRoleMetadata("ja", "goers");
+    expect(role.alternates).toMatchObject({
+      canonical: "/ja/how/goers",
+      languages: { ja: "/ja/how/goers", en: "/how/goers" },
+    });
+    expect(role.openGraph).toMatchObject({
+      url: "/ja/how/goers",
+      images: card("/og/how.png", getMessages("ja").meta.ogImageAlt),
+    });
+  });
+
+  it("uses the schedules card for the index and a per-slug card for a convention", () => {
+    const index = catalogIndexMetadata("en");
+    expect(index.alternates?.canonical).toBe("/c");
+    expect(index.alternates?.languages).toMatchObject({
+      en: "/c",
+      "x-default": "/c",
+    });
+    expect(index.openGraph).toMatchObject({
+      images: card("/og/schedules.png"),
+    });
+    expect(index.twitter).toMatchObject({
+      card: "summary_large_image",
+      images: card("/og/schedules.png"),
+    });
+
+    const fetch = vi.spyOn(globalThis, "fetch");
+    try {
+      const named = pageMetadata({
+        path: "/c/not-generated",
+        title: "Not Generated",
+        description: "A published convention schedule.",
+        translated: true,
+      });
+      expect(fetch).not.toHaveBeenCalled();
+      expect(named.openGraph).toMatchObject({
+        url: "/c/not-generated",
+        images: card("/og/schedules.png"),
+      });
+      expect(named.twitter).toMatchObject({
+        images: card("/og/schedules.png"),
+      });
+      expect(conventionCardPath("not-generated")).toBe("/og/schedules.png");
+      expect(conventionCardPath("river-city", ["river-city"])).toBe(
+        "/og/c/river-city.png",
+      );
+    } finally {
+      fetch.mockRestore();
+    }
+  });
+
+  it("uses the company card on English-only legal, support, and updates pages", () => {
+    for (const path of ["/privacy", "/terms", "/support"] as const) {
+      const metadata = pageMetadata({
+        path,
+        title: path,
+        description: `${path} description`,
+      });
+      expect(metadata.alternates).toEqual({ canonical: path });
+      expect(metadata.alternates?.languages).toBeUndefined();
+      expect(metadata.openGraph).toMatchObject({
+        url: path,
+        images: card("/og/company.png"),
+      });
+      expect(metadata.twitter).toMatchObject({
+        images: card("/og/company.png"),
+      });
+    }
+
+    expect(updatesMetadata.openGraph).toMatchObject({
+      url: "/updates",
+      images: card("/og/company.png"),
+    });
+    expect(updatesMetadata.alternates).toEqual({ canonical: "/updates" });
+  });
 });
 
 describe("convention schedule metadata", () => {
@@ -135,13 +249,13 @@ describe("convention schedule metadata", () => {
         title: `${title} · ConPaws`,
         description,
         url: "/ja/c/test-con",
-        images: [{ url: OG_IMAGE_PATH, width: 1200, height: 630 }],
+        images: card("/og/schedules.png", getMessages("ja").meta.ogImageAlt),
       });
       expect(metadata.twitter).toMatchObject({
         title: `${title} · ConPaws`,
         description,
         card: "summary_large_image",
-        images: [{ url: OG_IMAGE_PATH }],
+        images: card("/og/schedules.png", getMessages("ja").meta.ogImageAlt),
       });
     } finally {
       fetch.mockRestore();

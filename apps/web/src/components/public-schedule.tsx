@@ -10,11 +10,25 @@ import {
   readPublishedConventions,
 } from "@/lib/public-catalog";
 
+const textLink =
+  "inline-flex min-h-11 min-w-11 items-center font-bold text-foreground underline decoration-2 underline-offset-4";
+
 function place(convention: PublicCatalogConvention): string {
   return [convention.venue, convention.city, convention.region]
     .map((part) => part.trim())
     .filter(Boolean)
     .join(" · ");
+}
+
+/** Published links are http(s) only. `javascript:` is a valid URL and must not be clickable. */
+function externalHttpUrl(value: string): string | null {
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+    return url.href;
+  } catch {
+    return null;
+  }
 }
 
 function clock(locale: Locale, wall: string): string {
@@ -56,7 +70,7 @@ export async function PublishedScheduleIndex({ locale }: { locale: Locale }) {
   );
 }
 
-/** One published convention. A missing slug is a 404. Any other failure is the empty index. */
+/** One published convention. A missing slug is a 404. Any other failure is the unavailable list. */
 export async function PublishedConvention({
   locale,
   slug,
@@ -142,6 +156,7 @@ export function ScheduleDetail({
   convention: PublicCatalogConvention;
 }) {
   const open = appFindLink(convention.slug);
+  const official = externalHttpUrl(convention.officialUrl);
   const credit =
     convention.providedBy === "organizer"
       ? messages.catalog.providedOrganizer
@@ -164,10 +179,7 @@ export function ScheduleDetail({
       board
     >
       <article className="py-12">
-        <a
-          href={localeHref(locale, "/c")}
-          className="inline-flex min-h-11 items-center font-bold text-foreground underline decoration-2 underline-offset-4"
-        >
+        <a href={localeHref(locale, "/c")} className={textLink}>
           {messages.catalog.back}
         </a>
         <h1 className="mt-6 max-w-[18ch] text-balance font-bold text-[clamp(2.4rem,6vw,4.25rem)] leading-[0.98] tracking-[-0.03em]">
@@ -185,18 +197,14 @@ export function ScheduleDetail({
         {open ? (
           <a
             href={open}
-            className="mt-6 inline-flex min-h-12 items-center rounded-xl border-2 border-ring bg-primary px-6 font-bold text-primary-foreground"
+            className="mt-6 inline-flex min-h-12 min-w-11 items-center rounded-xl border-2 border-ring bg-primary px-6 font-bold text-primary-foreground"
           >
             {messages.catalog.openApp}
           </a>
         ) : null}
-        {convention.officialUrl ? (
+        {official ? (
           <p className="mt-4">
-            <a
-              href={convention.officialUrl}
-              className="inline-flex min-h-11 items-center font-bold text-foreground underline decoration-2 underline-offset-4"
-              rel="noopener noreferrer"
-            >
+            <a href={official} className={textLink} rel="noopener noreferrer">
               {messages.catalog.officialSite}
             </a>
           </p>
@@ -210,27 +218,34 @@ export function ScheduleDetail({
                 {dayLabel(locale, day)}
               </h2>
               <ul className="mt-4 border-t border-border">
-                {sessions.map((session) => (
-                  <li
-                    key={session.id}
-                    className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-4 border-b border-border py-4"
-                  >
-                    <span className="font-tech text-sm font-semibold">
-                      {clock(locale, session.startsAt)}
-                    </span>
-                    <div>
-                      <h3 className="font-bold text-xl tracking-tight">
-                        {session.title}
-                      </h3>
-                      <p className="mt-1 text-muted-foreground">
-                        {session.room}
-                        {session.status === "cancelled"
-                          ? ` · ${messages.catalog.cancelled}`
-                          : ""}
-                      </p>
-                    </div>
-                  </li>
-                ))}
+                {sessions.map((session) => {
+                  const details = [
+                    session.room.trim(),
+                    session.status === "cancelled"
+                      ? messages.catalog.cancelled
+                      : "",
+                  ].filter(Boolean);
+                  return (
+                    <li
+                      key={session.id}
+                      className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-start gap-x-4 border-b border-border py-4"
+                    >
+                      <span className="font-tech text-sm font-semibold">
+                        {clock(locale, session.startsAt)}
+                      </span>
+                      <div className="min-w-0">
+                        <h3 className="font-bold text-xl tracking-tight [overflow-wrap:anywhere]">
+                          {session.title}
+                        </h3>
+                        {details.length > 0 ? (
+                          <p className="mt-1 text-muted-foreground [overflow-wrap:anywhere]">
+                            {details.join(" · ")}
+                          </p>
+                        ) : null}
+                      </div>
+                    </li>
+                  );
+                })}
               </ul>
             </section>
           ))

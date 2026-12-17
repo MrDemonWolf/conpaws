@@ -76,8 +76,11 @@ export function BadgeCard({ name }: { name: string }) {
     let start: number | undefined;
 
     const step = (now: number) => {
-      start ??= now;
-      const elapsed = now - start;
+      // The React Compiler cannot lower `??=`, so the first frame records
+      // its clock with a normal assignment. Later frames keep that clock.
+      const origin = start ?? now;
+      start = origin;
+      const elapsed = now - origin;
       const progress = Math.min(1, elapsed / ROLL_MS);
 
       setBadgeNumber(

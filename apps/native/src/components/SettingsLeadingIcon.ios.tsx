@@ -11,6 +11,9 @@ import type {
   SettingsLeadingIconProps,
 } from "./SettingsLeadingIcon.types";
 
+/** SF Symbol name accepted by `@expo/ui`'s Image. */
+type SettingsSymbol = NonNullable<Parameters<typeof Image>[0]["systemName"]>;
+
 /**
  * A white SF Symbol on a coloured rounded square, the way iOS Settings marks
  * its rows. SwiftUI draws it natively, so it follows Dynamic Type and the
@@ -23,7 +26,7 @@ import type {
  */
 export const SETTINGS_ICON_TILES: Record<
   SettingsIconName,
-  { symbol: string; color: string }
+  { symbol: SettingsSymbol; color: string }
 > = {
   theme: { symbol: "paintpalette.fill", color: "#5856D6" },
   haptics: { symbol: "iphone.radiowaves.left.and.right", color: "#FF2D55" },
@@ -48,8 +51,7 @@ export function SettingsLeadingIcon({ name }: SettingsLeadingIconProps) {
   const tile = SETTINGS_ICON_TILES[name];
   return (
     <Image
-      // biome-ignore lint/suspicious/noExplicitAny: SF Symbol names are a closed union in @expo/ui; these are checked by the tile test.
-      systemName={tile.symbol as any}
+      systemName={tile.symbol}
       size={16}
       color="white"
       modifiers={[

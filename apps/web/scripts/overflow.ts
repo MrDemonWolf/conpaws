@@ -718,38 +718,6 @@ try {
     "A section link moves focus to its content",
   );
 
-  const hero = page.getByRole("region", {
-    name: "Your con weekend, even when the Wi-Fi drops.",
-  });
-  const sample = hero.getByRole("group", { name: "Sample schedule" });
-  const stars = sample.getByRole("checkbox");
-  const plan = sample.getByRole("status");
-  assert.equal(await stars.count(), 3);
-  assert.equal(await plan.textContent(), "My plan · 2/3");
-  const parade = sample.getByRole("checkbox", { name: /Fursuit Parade/ });
-  await parade.press("Space");
-  assert(!(await parade.isChecked()));
-  assert.equal(await plan.textContent(), "My plan · 1/3");
-  assert(
-    await parade.evaluate((checkbox) => {
-      const row = checkbox.closest("label");
-      if (!row) return false;
-      const { outlineStyle, outlineWidth } = getComputedStyle(row);
-      return outlineStyle !== "none" && Number.parseFloat(outlineWidth) >= 2;
-    }),
-    "Keyboard focus must be visible on the full event row",
-  );
-  await sample.getByText("Hall B").tap();
-  assert.equal(await plan.textContent(), "My plan · 0/3");
-  for (const row of await sample.locator("label").all()) {
-    assert(
-      (await row.evaluate((el) => el.getBoundingClientRect().height)) >= 44,
-    );
-    await row.tap();
-  }
-  assert.equal(await plan.textContent(), "My plan · 3/3");
-  assert.equal(await sample.locator("input:checked").count(), 3);
-  assert.equal(await sample.locator("form, input[form]").count(), 0);
   const badge = page.locator('#waitlist input[name="name"]');
   await badge.fill("N".repeat(33));
   assert.equal(await badge.inputValue(), "N".repeat(32));
@@ -793,31 +761,103 @@ try {
     name: "App preview screens",
     exact: true,
   });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await gallery.hover();
   const theme = await page.evaluate(() =>
     document.documentElement.classList.contains("dark") ? "dark" : "light",
   );
-  assert.deepEqual(
-    await gallery
-      .locator("img:visible")
-      .evaluateAll((images) =>
-        images.map((image) => image.getAttribute("data-capture-theme")),
-      ),
-    [theme],
-    "The preview shows one image matching the active theme",
-  );
-  await gallery.getByRole("tab", { name: "My plan" }).click();
+  const onScreenCapture = () => {
+    const clip = document.querySelector("[data-phone-clip]");
+    if (!(clip instanceof HTMLElement)) return [];
+    const frame = clip.getBoundingClientRect();
+    return [...clip.querySelectorAll("img")]
+      .filter((image) => {
+        if (!(image instanceof HTMLElement)) return false;
+        if (getComputedStyle(image).display === "none") return false;
+        const box = image.getBoundingClientRect();
+        const center = box.left + box.width / 2;
+        return center >= frame.left && center <= frame.right;
+      })
+      .map((image) => ({
+        theme: image.getAttribute("data-capture-theme"),
+        src: image.getAttribute("src") ?? "",
+      }));
+  };
+  await page.waitForFunction(() => {
+    const clip = document.querySelector("[data-phone-clip]");
+    if (!(clip instanceof HTMLElement)) return false;
+    const frame = clip.getBoundingClientRect();
+    const shown = [...clip.querySelectorAll("img")].filter((image) => {
+      if (!(image instanceof HTMLElement)) return false;
+      if (getComputedStyle(image).display === "none") return false;
+      const box = image.getBoundingClientRect();
+      const center = box.left + box.width / 2;
+      return center >= frame.left && center <= frame.right && box.width > 40;
+    });
+    return shown.length === 1;
+  });
+  const initialCapture = await gallery.evaluate(onScreenCapture);
+  assert.equal(initialCapture.length, 1, "The preview shows one image");
   assert.equal(
-    await gallery
-      .getByRole("heading", { name: "My plan", exact: true })
-      .count(),
-    1,
-    "Switching screens updates the preview copy",
+    initialCapture[0]?.theme,
+    theme,
+    "The preview matches the active theme",
   );
+  const clipped = await gallery.evaluate(() => {
+    const clip = document.querySelector("[data-phone-clip]");
+    if (!(clip instanceof HTMLElement)) return false;
+    const frame = clip.getBoundingClientRect();
+    const image = [...clip.querySelectorAll("img")].find((node) => {
+      if (!(node instanceof HTMLElement)) return false;
+      if (getComputedStyle(node).display === "none") return false;
+      const box = node.getBoundingClientRect();
+      const center = box.left + box.width / 2;
+      return center >= frame.left && center <= frame.right;
+    });
+    if (!(image instanceof HTMLElement)) return false;
+    const picture = image.getBoundingClientRect();
+    const style = getComputedStyle(clip);
+    return (
+      style.overflowY === "hidden" &&
+      picture.width > 40 &&
+      picture.height > 40 &&
+      picture.left >= frame.left - 1 &&
+      picture.right <= frame.right + 1 &&
+      picture.top >= frame.top - 1 &&
+      picture.bottom <= frame.bottom + 1
+    );
+  });
+  assert.equal(clipped, true, "The screenshot stays inside the phone bezel");
+  const browse = gallery.getByRole("tab", { name: "Browse" });
+  await browse.focus();
+  await page.keyboard.press("ArrowRight");
+  const plan = gallery.getByRole("tab", { name: "My plan" });
   assert.equal(
-    await gallery.locator("img:visible").count(),
-    1,
-    "Switching screens keeps a single themed capture",
+    await plan.getAttribute("aria-selected"),
+    "true",
+    "Arrow keys move the preview pills",
   );
+  await page.waitForFunction(() => {
+    const clip = document.querySelector("[data-phone-clip]");
+    if (!(clip instanceof HTMLElement)) return false;
+    const frame = clip.getBoundingClientRect();
+    return [...clip.querySelectorAll("img")].some((image) => {
+      if (!(image instanceof HTMLElement)) return false;
+      if (getComputedStyle(image).display === "none") return false;
+      const box = image.getBoundingClientRect();
+      const center = box.left + box.width / 2;
+      const src = image.getAttribute("src") ?? "";
+      return (
+        center >= frame.left &&
+        center <= frame.right &&
+        /plan(?:-dark)?\.png/.test(src)
+      );
+    });
+  });
+  const planned = await gallery.evaluate(onScreenCapture);
+  assert.equal(planned.length, 1, "Switching screens keeps a single capture");
+  assert.equal(planned[0]?.theme, theme);
+  assert.match(planned[0]?.src ?? "", /plan(?:-dark)?\.png/);
 
   await page.setViewportSize({ width: 568, height: 320 });
   await globe.tap();

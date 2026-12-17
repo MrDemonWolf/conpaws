@@ -100,7 +100,7 @@ export function HowRole({
       <article className="py-12">
         <a
           href={localeHref(locale, "/how")}
-          className="inline-flex min-h-11 items-center font-bold text-foreground underline decoration-2 underline-offset-4"
+          className="inline-flex min-h-11 min-w-11 items-center font-bold text-foreground underline decoration-2 underline-offset-4"
         >
           {messages.roles.back}
         </a>
@@ -110,7 +110,7 @@ export function HowRole({
         <p className="mt-5 max-w-[65ch] text-lg leading-relaxed">{copy.lede}</p>
         <div className="role-steps">
           {copy.steps.map((step) => (
-            <section key={step.title}>
+            <section key={step.title} className="max-w-[65ch]">
               <h2>{step.title}</h2>
               <p>{step.body}</p>
             </section>
@@ -123,7 +123,7 @@ export function HowRole({
         <RoleBoard locale={locale} messages={messages} omit={slug} />
         <a
           href={`${localeHref(locale)}#waitlist`}
-          className="mt-10 inline-flex min-h-12 items-center rounded-xl border-2 border-ring bg-primary px-6 font-bold text-primary-foreground"
+          className="mt-10 inline-flex min-h-12 min-w-11 items-center rounded-xl border-2 border-ring bg-primary px-6 font-bold text-primary-foreground"
         >
           {messages.roles.waitlistCta}
         </a>
