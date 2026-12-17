@@ -280,6 +280,8 @@
     "now": "Teď"
   },
   "showcase": {
+    "pausePreview": "Pozastavit náhled",
+    "playPreview": "Přehrát náhled",
     "label": "Ukázky obrazovek aplikace",
     "note": "Ukázka aplikace ve vývoji. Smyšlená data.",
     "browseTitle": "Program",
@@ -364,7 +366,7 @@
         "limit": "Veřejný řádek „Poskytli pracovníci ConPaws“ nebo „Přidali pořadatelé conu“ se změní při příští publikaci, ne dokud je koncept otevřený."
       },
       {
-        "title": "Správci katalogu",
+        "title": "Pracovníci ConPaws",
         "summary": "Owneři a editoři platformy vedou katalog. Vnější pořadatelé se tady nestávají lidmi z ConPaws.",
         "lede": "Lidé z ConPaws zakládají organizace, připojují con a zvou jeho vedoucího. Member platformy nemá pravomoc nad celým katalogem.",
         "steps": [

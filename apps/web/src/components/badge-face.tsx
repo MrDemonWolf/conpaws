@@ -36,7 +36,7 @@ export function BadgeFace({
               ConPaws
             </span>
           </span>
-          <span className="rounded-[6px] border border-primary/40 bg-primary/10 px-2 py-0.5 font-tech font-medium text-[9.5px] text-primary uppercase tracking-[0.14em]">
+          <span className="rounded-[6px] border border-border bg-primary/10 px-2 py-0.5 font-tech font-medium text-[9.5px] text-primary uppercase tracking-[0.14em]">
             Beta
           </span>
         </div>
@@ -72,7 +72,7 @@ export function BadgeFace({
         </div>
 
         {/* membership mark */}
-        <div className="mt-4 rounded-[8px] border border-primary/20 bg-primary/8 px-3.5 py-2.5">
+        <div className="mt-4 rounded-[8px] border border-border bg-primary/8 px-3.5 py-2.5">
           <div className="border-primary border-l-2 pl-3">
             <p className="font-display font-bold text-[12px] text-foreground uppercase tracking-[0.12em]">
               Beta Tester
@@ -86,7 +86,7 @@ export function BadgeFace({
         {/* footer: real brand mark and readable badge number */}
         <div className="mt-auto flex items-end justify-between border-border border-t pt-3.5">
           <div className="flex items-center gap-2.5">
-            <div className="grid h-10 w-10 place-items-center rounded-[9px] border border-primary/20 bg-primary/8">
+            <div className="grid h-10 w-10 place-items-center rounded-[9px] border border-border bg-primary/8">
               <CompassPaw className="h-6 w-6 text-primary" />
             </div>
             <p className="font-tech font-medium text-[9px] text-muted-foreground uppercase tracking-[0.1em]">

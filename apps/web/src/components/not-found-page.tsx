@@ -44,8 +44,12 @@ const ELSEWHERE = (["/", "/support", "/privacy"] as const).map((href, i) => ({
 
 export function NotFoundPage() {
   return (
-    <PageShell messages={messages} navAside={<NavPill>404</NavPill>}>
-      <section className="relative mt-8 overflow-hidden rounded-[32px] border border-primary/20 bg-card text-card-foreground px-5 py-12 text-center shadow-sm sm:px-12 sm:py-16">
+    <PageShell
+      messages={messages}
+      navAside={<NavPill>404</NavPill>}
+      englishDocument
+    >
+      <section className="relative mt-8 overflow-hidden rounded-[32px] border border-border bg-card text-card-foreground px-5 py-12 text-center shadow-sm sm:px-12 sm:py-16">
         <CompassPaw
           aria-hidden="true"
           className="-left-10 -bottom-10 absolute h-[180px] w-[180px] rotate-[-15deg] text-muted-foreground opacity-[0.06]"
@@ -95,7 +99,7 @@ export function NotFoundPage() {
             <li key={item.href}>
               <Link
                 href={item.href}
-                className="block h-full rounded-2xl border border-border bg-card px-5 py-5 transition hover:border-primary/50"
+                className="block h-full rounded-2xl border border-border bg-card px-5 py-5 transition hover:border-foreground"
               >
                 <span className="font-bold text-[15px]">{item.label}</span>
                 <span className="mt-1 block text-[14px] text-muted-foreground leading-relaxed">

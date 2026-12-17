@@ -42,7 +42,7 @@ export function Countdown({
       {values.map(([value, label]) => (
         <div
           key={label}
-          className="rounded-2xl border border-primary/15 bg-background/55 px-1 py-4 sm:py-5"
+          className="rounded-2xl border border-border bg-background/55 px-1 py-4 sm:py-5"
         >
           <span className="block font-tech font-bold text-[clamp(22px,7vw,44px)] text-primary tabular-nums leading-none">
             {remaining === null ? "--" : String(value).padStart(2, "0")}

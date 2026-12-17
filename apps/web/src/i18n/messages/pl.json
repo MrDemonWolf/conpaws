@@ -280,6 +280,8 @@
     "now": "Teraz"
   },
   "showcase": {
+    "pausePreview": "Wstrzymaj podgląd",
+    "playPreview": "Odtwórz podgląd",
     "label": "Podgląd ekranów aplikacji",
     "note": "Podgląd aplikacji w przygotowaniu. Fikcyjne dane.",
     "browseTitle": "Program",
@@ -364,7 +366,7 @@
         "limit": "Publiczna linia, „Dodane przez zespół ConPaws” albo „Dodane przez organizatorów konwentu”, zmienia się przy następnej publikacji, nie wtedy, gdy szkic jest otwarty."
       },
       {
-        "title": "Admini katalogu",
+        "title": "Staff ConPaws",
         "summary": "Ownerzy i edytorzy platformy prowadzą katalog. Zewnętrzni gospodarze nie stają się tu staffem.",
         "lede": "Staff tworzy organizacje, podpina konwent i zaprasza osobę prowadzącą. Member platformy nie ma uprawnień do całego katalogu.",
         "steps": [

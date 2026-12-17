@@ -82,6 +82,20 @@ const nextConfig: NextConfig = {
         destination: "https://conpaws.com/:path+",
         permanent: true,
       },
+      // Role pages moved with the public labels. Keep the old addresses
+      // working, including every /{locale}/how/... form.
+      ...[
+        ["/how/goers", "/how/attendees"],
+        ["/how/runners", "/how/teams"],
+        ["/how/admins", "/how/staff"],
+      ].flatMap(([source, destination]) => [
+        { source, destination, permanent: true },
+        {
+          source: `/:locale${source}`,
+          destination: `/:locale${destination}`,
+          permanent: true,
+        },
+      ]),
     ];
   },
 

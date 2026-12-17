@@ -280,6 +280,8 @@
     "now": "Nyt"
   },
   "showcase": {
+    "pausePreview": "Keskeytä esikatselu",
+    "playPreview": "Toista esikatselu",
     "label": "Sovelluksen esikatselunäkymät",
     "note": "Esikatselu kehitteillä olevasta sovelluksesta. Kuvitteelliset tiedot.",
     "browseTitle": "Ohjelma",
@@ -364,7 +366,7 @@
         "limit": "Julkinen rivi, ”ConPawsin henkilökunnan lisäämä” tai ”Conin järjestäjien lisäämä”, vaihtuu seuraavassa julkaisussa, ei silloin kun luonnos on auki."
       },
       {
-        "title": "Luettelon ylläpitäjät",
+        "title": "ConPawsin henkilökunta",
         "summary": "Alustan ownerit ja editorit hoitavat luettelon. Ulkopuolisista järjestäjistä ei tule tässä henkilökuntaa.",
         "lede": "Henkilökunta luo organisaatioita, liittää conin ja kutsuu sen vetäjän. Alustan memberillä ei ole valtaa koko luetteloon.",
         "steps": [

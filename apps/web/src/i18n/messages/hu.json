@@ -280,6 +280,8 @@
     "now": "Most"
   },
   "showcase": {
+    "pausePreview": "Előnézet szüneteltetése",
+    "playPreview": "Előnézet lejátszása",
     "label": "Az alkalmazás képernyőinek előnézete",
     "note": "A fejlesztés alatt álló alkalmazás előnézete. Kitalált adatok.",
     "browseTitle": "Program",
@@ -364,7 +366,7 @@
         "limit": "A nyilvános sor, „A ConPaws munkatársai adták meg” vagy „A rendezvény szervezői adták hozzá”, a következő publikáláskor változik, nem amíg a piszkozat nyitva van."
       },
       {
-        "title": "Katalógusadminok",
+        "title": "ConPaws munkatársai",
         "summary": "A platform ownerei és editorai viszik a katalógust. A külső házigazdák itt nem lesznek munkatársak.",
         "lede": "A munkatársak szervezeteket hoznak létre, cont kötnek hozzá, és meghívják annak a vezetőjét. Egy platform membernek nincs joga az egész katalógusra.",
         "steps": [

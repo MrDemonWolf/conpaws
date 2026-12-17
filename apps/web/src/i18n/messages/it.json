@@ -280,6 +280,8 @@
     "now": "Adesso"
   },
   "showcase": {
+    "pausePreview": "Metti in pausa l’anteprima",
+    "playPreview": "Riproduci l’anteprima",
     "label": "Anteprime delle schermate dell’app",
     "note": "Anteprima dell’app in sviluppo. Dati fittizi.",
     "browseTitle": "Programma",
@@ -364,7 +366,7 @@
         "limit": "La riga pubblica, “Fornito dallo staff di ConPaws” o “Inserito dagli organizzatori della convention”, cambia alla pubblicazione successiva, non mentre la bozza è aperta."
       },
       {
-        "title": "Admin del catalogo",
+        "title": "Staff ConPaws",
         "summary": "Owner ed editor di piattaforma gestiscono il catalogo. Chi organizza da fuori non diventa staff qui.",
         "lede": "Lo staff crea organizzazioni, collega una convention e invita chi la guida. Un member di piattaforma non ha poteri su tutto il catalogo.",
         "steps": [

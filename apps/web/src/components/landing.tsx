@@ -92,7 +92,7 @@ export function Landing({
     <div className="con-board flex min-h-dvh flex-col">
       <a
         href="#main"
-        className="sr-only rounded-lg bg-primary px-4 py-2 font-tech text-primary-foreground text-[12px] uppercase tracking-[0.18em] focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-skip"
+        className="sr-only rounded-lg bg-primary px-4 py-2 font-tech text-primary-foreground text-[12px] uppercase tracking-[0.18em] focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-skip focus:inline-flex focus:min-h-11 focus:min-w-11 focus:items-center"
       >
         {messages.nav.skipToContent}
       </a>
@@ -115,6 +115,8 @@ export function Landing({
             screens={screens}
             previewLabel={messages.showcase.label}
             previewNote={messages.showcase.note}
+            pauseLabel={messages.showcase.pausePreview}
+            playLabel={messages.showcase.playPreview}
           />
 
           <Reveal>
@@ -282,7 +284,7 @@ export function Landing({
           {/* ---- closing CTA ---- */}
           <Reveal>
             <section className="relative z-content mt-16 sm:mt-20">
-              <div className="relative overflow-hidden rounded-3xl border border-[color-mix(in_srgb,var(--primary)_35%,var(--border))] bg-[var(--wash)] px-5 py-10 text-center sm:px-8 sm:py-16">
+              <div className="wash-panel relative overflow-hidden rounded-3xl border border-border px-5 py-10 text-center sm:px-8 sm:py-16">
                 <CompassPaw className="-left-10 -bottom-10 absolute h-[180px] w-[180px] rotate-[-15deg] text-primary opacity-20" />
                 <CompassPaw className="-right-8 -top-12 absolute h-[160px] w-[160px] rotate-[20deg] text-primary opacity-20" />
                 <h2 className="mx-auto max-w-[18ch] text-balance font-bold text-[clamp(32px,4.5vw,44px)] leading-[1.15] tracking-[-0.02em]">
@@ -302,7 +304,7 @@ export function Landing({
           </Reveal>
         </main>
       </div>
-      <div className="bg-[var(--wash)]">
+      <div className="wash-panel">
         <div className="marketing-shell mx-auto w-full max-w-[1120px] pb-[max(24px,env(safe-area-inset-bottom))]">
           <SiteFooter messages={messages} locale={locale} />
         </div>

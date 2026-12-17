@@ -280,6 +280,8 @@
     "now": "Kini"
   },
   "showcase": {
+    "pausePreview": "Jeda pratonton",
+    "playPreview": "Main pratonton",
     "label": "Pratonton skrin aplikasi",
     "note": "Pratonton aplikasi dalam pembangunan. Data rekaan.",
     "browseTitle": "Program",
@@ -364,7 +366,7 @@
         "limit": "Baris awam, “Disediakan oleh kakitangan ConPaws” atau “Disenaraikan oleh penganjur konvensyen”, berubah pada penerbitan seterusnya, bukan semasa draf masih terbuka."
       },
       {
-        "title": "Pentadbir katalog",
+        "title": "Kakitangan ConPaws",
         "summary": "Owner dan editor platform mengurus katalog. Hos luar tidak menjadi kakitangan di sini.",
         "lede": "Kakitangan mencipta organisasi, melampirkan konvensyen, dan menjemput ketua konvensyen itu. Member platform tidak mempunyai kuasa ke atas seluruh katalog.",
         "steps": [

@@ -280,6 +280,8 @@
     "now": "Nu"
   },
   "showcase": {
+    "pausePreview": "Voorbeeld pauzeren",
+    "playPreview": "Voorbeeld afspelen",
     "label": "Voorbeelden van appschermen",
     "note": "Voorbeeld van de app in ontwikkeling. Fictieve gegevens.",
     "browseTitle": "Programma",
@@ -364,7 +366,7 @@
         "limit": "De openbare regel, “Aangeleverd door ConPaws-medewerkers” of “Geplaatst door de organisatie van de conventie”, verandert bij de volgende publicatie, niet zolang een concept openstaat."
       },
       {
-        "title": "Catalogus-admins",
+        "title": "ConPaws-staff",
         "summary": "Platform-owners en -editors beheren de catalogus. Externe hosts worden hier geen staff.",
         "lede": "Staff maakt organisaties, koppelt een conventie en nodigt de lead uit. Een platform-member heeft geen rechten over de hele catalogus.",
         "steps": [

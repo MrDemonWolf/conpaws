@@ -53,6 +53,8 @@ describe("app preview", () => {
         id="inside"
         label="App preview screens"
         note="In-development app preview. Fictional data."
+        pauseLabel="Pause preview"
+        playLabel="Play preview"
         screens={screens}
       />,
     );
@@ -81,6 +83,8 @@ describe("app preview", () => {
         screens={screens}
         previewLabel={messages.showcase.label}
         previewNote={messages.showcase.note}
+        pauseLabel={messages.showcase.pausePreview}
+        playLabel={messages.showcase.playPreview}
       />,
     );
     expect(html).toContain("Your con weekend,");

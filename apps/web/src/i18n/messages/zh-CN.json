@@ -269,6 +269,8 @@
     "now": "现在"
   },
   "showcase": {
+    "pausePreview": "暂停预览",
+    "playPreview": "播放预览",
     "label": "应用界面预览",
     "note": "开发中的应用预览。数据均为虚构。",
     "browseTitle": "节目",
@@ -353,7 +355,7 @@
         "limit": "公开说明“由 ConPaws 工作人员提供”或“由展会主办方发布”，会在下一次发布时改变，不会在草稿还开着的时候改变。"
       },
       {
-        "title": "目录管理员",
+        "title": "ConPaws 工作人员",
         "summary": "平台 owner 和 editor 管理目录。外部主办方不会在这里变成工作人员。",
         "lede": "工作人员创建组织、挂上兽展，并邀请该兽展的负责人。平台 member 没有整个目录的权限。",
         "steps": [

@@ -280,6 +280,8 @@
     "now": "Ahora"
   },
   "showcase": {
+    "pausePreview": "Pausar la vista previa",
+    "playPreview": "Reproducir la vista previa",
     "label": "Vistas previas de la app",
     "note": "Vista previa de la app en desarrollo. Datos ficticios.",
     "browseTitle": "Programa",
@@ -364,7 +366,7 @@
         "limit": "La línea pública, “Proporcionado por el equipo de ConPaws” o “Publicado por la organización de la convención”, cambia en la siguiente publicación, no mientras el borrador está abierto."
       },
       {
-        "title": "Admins del catálogo",
+        "title": "Staff de ConPaws",
         "summary": "Los owners y editores de plataforma llevan el catálogo. Quien organiza desde afuera no se vuelve staff aquí.",
         "lede": "El staff crea organizaciones, adjunta una convención e invita a quien la lleva. Un member de plataforma no tiene poderes sobre todo el catálogo.",
         "steps": [

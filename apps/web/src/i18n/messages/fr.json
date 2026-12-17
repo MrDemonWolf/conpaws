@@ -280,6 +280,8 @@
     "now": "Maintenant"
   },
   "showcase": {
+    "pausePreview": "Mettre l’aperçu en pause",
+    "playPreview": "Lire l’aperçu",
     "label": "Aperçu des écrans de l’app",
     "note": "Aperçu de l’app en développement. Données fictives.",
     "browseTitle": "Programme",
@@ -364,7 +366,7 @@
         "limit": "La ligne publique, « Fourni par l’équipe ConPaws » ou « Fiche publiée par l’équipe de la convention », change à la publication suivante, pas pendant qu’un brouillon est ouvert."
       },
       {
-        "title": "Admins du catalogue",
+        "title": "Staff ConPaws",
         "summary": "Les owners et éditeurs de plateforme tiennent le catalogue. Les hôtes extérieurs ne deviennent pas staff ici.",
         "lede": "Le staff crée des organisations, attache une convention et invite son responsable. Un member de plateforme n’a aucun pouvoir sur tout le catalogue.",
         "steps": [

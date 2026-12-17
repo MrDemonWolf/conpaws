@@ -10,7 +10,7 @@ web
 
 The public site speaks first to furry convention attendees deciding whether to join the beta. They are planning a weekend in a loud venue with unreliable Wi-Fi, and they do not want an account.
 
-Public labels on those pages are Attendees, Organizers, Publishers, and Catalog staff. The URL slugs stay `goers`, `runners`, `publishers`, and `admins`.
+Public labels on those pages are Attendees, Convention teams, Publishers, and ConPaws staff. The URL slugs are `attendees`, `teams`, `publishers`, and `staff`. Old slugs `goers`, `runners`, and `admins` redirect there.
 
 Secondary readers, each with a public “how it works” page:
 

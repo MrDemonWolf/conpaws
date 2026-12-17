@@ -54,15 +54,16 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
         <p className="mb-2 text-sm text-muted-foreground sm:hidden">
           Swipe across the table or use the arrow keys to see more columns.
         </p>
-        <div
+        <section
           // biome-ignore lint/a11y/noNoninteractiveTabindex: Let keyboard users pan wide tables.
           tabIndex={0}
+          aria-label="Data table, scroll sideways for more columns"
           className="mb-6 overflow-x-auto rounded-xl border border-border"
         >
           <table className="w-full text-left text-sm [&_a]:inline-flex [&_a]:min-h-11 [&_a]:min-w-[min(10em,60vw)] [&_a]:max-w-[60vw] [&_a]:items-center [&_a]:[overflow-wrap:anywhere]">
             {children}
           </table>
-        </div>
+        </section>
       </>
     ),
     thead: ({ children }) => (
@@ -82,7 +83,7 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
     ),
     hr: () => <hr className="my-10 border-border" />,
     blockquote: ({ children }) => (
-      <blockquote className="mb-4 border-primary/50 border-l-2 pl-4 text-muted-foreground italic">
+      <blockquote className="mb-4 border-border border-l-2 pl-4 text-muted-foreground italic">
         {children}
       </blockquote>
     ),

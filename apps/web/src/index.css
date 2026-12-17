@@ -18,7 +18,8 @@ html.light {
   --accent-foreground: #171717;
   --destructive: #b91c1c;
   --destructive-foreground: #ffffff;
-  --border: #d4d4d4;
+  /* Neutral gray, at least 3:1 on the page and on cards. */
+  --border: #808080;
   --input: #737373;
 }
 
@@ -37,7 +38,7 @@ html.dark {
   --accent: #2c2c2c;
   --accent-foreground: #f5f5f5;
   --destructive-foreground: #0a0a0a;
-  --border: #383838;
+  --border: #808080;
   --input: #737373;
 }
 
@@ -149,6 +150,13 @@ body {
   isolation: isolate;
 }
 
+/* Browser placeholders are often a pale gray at partial opacity. The muted
+   token already clears body text on the page and on cards. */
+::placeholder {
+  color: var(--muted-foreground);
+  opacity: 1;
+}
+
 /* The sticky header hides whatever a fragment or focus scroll lands under it.
  * Padding on the root covers every target the same way: section anchors, the
  * skip link's #main, and controls that keyboard focus scrolls into view.
@@ -256,9 +264,11 @@ html {
 /* Plain paper in the light theme, plain ink in the dark theme.
    Filled cyan stays on actions and the current schedule row.
    --wash is the cyan paper behind cards, the footer, and product
-   shots. --brand-ink colors the headline accent and text on white:
-   deep teal in the light theme, cyan on near-black. The badge keeps
-   its own stage. */
+   shots. --brand-ink colors the headline accent and text on the page
+   ground: deep teal in the light theme, cyan on near-black.
+   --wash-ink is neutral body copy on wash. --wash-accent is the small
+   label on wash: brand ink in light, the page foreground in dark.
+   The badge keeps its own stage. */
 .con-board {
   --background: #ffffff;
   --foreground: #171717;
@@ -273,12 +283,14 @@ html {
   --muted-foreground: #525252;
   --accent: #f2f2f2;
   --accent-foreground: #171717;
-  --border: #949494;
+  --border: #808080;
   --input: #525252;
   --primary: #0faced;
   --primary-foreground: #041f2e;
   --ring: #005575;
   --brand-ink: #005575;
+  --wash-ink: #4e4e4e;
+  --wash-accent: #005575;
   background: var(--background);
   color: var(--foreground);
   min-height: 100dvh;
@@ -297,14 +309,29 @@ html.dark .con-board {
   --muted-foreground: #a3a3a3;
   --accent: #1f1f1f;
   --accent-foreground: #f5f5f5;
-  --border: #767676;
+  --border: #808080;
   --input: #a3a3a3;
   --primary: #0faced;
   --primary-foreground: #041f2e;
   --ring: #0faced;
   --brand-ink: #0faced;
   --wash: #12383f;
+  --wash-ink: #c4c4c4;
+  --wash-accent: #f5f5f5;
   background: var(--background);
+}
+
+/* Body and small labels that sit on wash. Page-ground text keeps the
+   board's own muted and brand-ink colors. */
+.landing-block,
+.role-board a,
+.wash-panel {
+  --muted-foreground: var(--wash-ink);
+  --brand-ink: var(--wash-accent);
+}
+
+.wash-panel {
+  background-color: var(--wash);
 }
 
 .badge-stage {
@@ -317,7 +344,7 @@ html.dark .con-board {
   --secondary-foreground: #f5f5f5;
   --muted: #2c2c2c;
   --muted-foreground: #a3a3a3;
-  --border: #383838;
+  --border: #808080;
   --primary: #0faced;
   --primary-foreground: #041f2e;
 }
@@ -368,7 +395,7 @@ html.dark .con-board {
   flex-direction: column;
   gap: 0.4rem;
   padding: 1.15rem 1.25rem 1.25rem;
-  border: 1px solid color-mix(in srgb, var(--primary) 32%, var(--border));
+  border: 1px solid var(--border);
   border-radius: 16px;
   background: var(--wash, var(--card));
   color: inherit;
@@ -385,7 +412,7 @@ html.dark .con-board {
 
 @media (hover: hover) {
   .role-board a:hover {
-    border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+    border-color: var(--foreground);
   }
 }
 

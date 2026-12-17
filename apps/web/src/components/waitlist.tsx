@@ -33,7 +33,7 @@ function campaignValue(value: string | null) {
 }
 
 const INPUT_CLASS =
-  "w-full min-h-12 rounded-xl border border-input bg-card/70 px-4 py-3 text-base transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+  "w-full min-h-12 rounded-xl border border-input bg-card/70 px-4 py-3 text-base transition placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
 
 export function Waitlist({
   messages,
@@ -223,7 +223,7 @@ export function Waitlist({
             ref={feedbackRef}
             role="status"
             tabIndex={-1}
-            className="max-w-[440px] rounded-2xl border border-primary/40 bg-primary/10 p-6"
+            className="max-w-[440px] rounded-2xl border border-border bg-primary/10 p-6"
           >
             <p className="font-bold text-xl">{messages.doneTitle}</p>
             <p className="mt-2 text-base text-muted-foreground leading-relaxed">
@@ -427,7 +427,7 @@ export function Waitlist({
           raises the header further while open. */}
       <div className="relative z-badge hidden md:col-start-2 md:row-span-2 md:row-start-1 md:block md:pt-2">
         {launch.mode === "live" ? (
-          <div className="rounded-3xl border border-primary/20 bg-card/40 p-8 text-center">
+          <div className="rounded-3xl border border-border bg-card/40 p-8 text-center">
             <CompassPaw className="mx-auto h-48 w-48 text-primary" />
             <p className="mt-8 text-3xl font-bold">ConPaws</p>
             <p className="mt-4 text-muted-foreground">iOS · Android</p>

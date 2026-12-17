@@ -22,6 +22,8 @@ export function LandingHero({
   screens,
   previewLabel,
   previewNote,
+  pauseLabel,
+  playLabel,
 }: {
   messages: Messages;
   action: string;
@@ -29,6 +31,8 @@ export function LandingHero({
   screens: readonly AppPreviewScreen[];
   previewLabel: string;
   previewNote: string;
+  pauseLabel: string;
+  playLabel: string;
 }) {
   const { hero } = messages;
 
@@ -72,6 +76,8 @@ export function LandingHero({
           screens={screens}
           label={previewLabel}
           note={previewNote}
+          pauseLabel={pauseLabel}
+          playLabel={playLabel}
         />
       </div>
     </section>

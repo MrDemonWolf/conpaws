@@ -41,7 +41,7 @@ const NEXT = messages.confirmed.cards.map((card, i) => ({
 export default function Confirmed() {
   return (
     <PageShell messages={messages}>
-      <section className="relative mt-10 overflow-hidden rounded-3xl border border-primary/40 bg-primary/10 px-6 py-14 text-center sm:px-12">
+      <section className="relative mt-10 overflow-hidden rounded-3xl border border-border bg-primary/10 px-6 py-14 text-center sm:px-12">
         <CompassPaw
           aria-hidden="true"
           className="-left-10 -bottom-10 absolute h-[180px] w-[180px] rotate-[-15deg] text-primary opacity-[0.07]"

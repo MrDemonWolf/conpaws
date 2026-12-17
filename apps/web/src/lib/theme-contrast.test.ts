@@ -189,6 +189,14 @@ describe.each([
       ).toBeGreaterThanOrEqual(3);
   });
 
+  it("keeps component borders visible on page and card", () => {
+    for (const surface of ["background", "card"])
+      expect(
+        contrast(color(resolved, surface), color(resolved, "border")),
+        surface,
+      ).toBeGreaterThanOrEqual(3);
+  });
+
   it("keeps focus rings visible on page and supporting surfaces", () => {
     expectVisibleFocus(resolved);
   });
@@ -215,6 +223,118 @@ describe.each([
       ).toBeGreaterThanOrEqual(3);
     }
   });
+});
+
+describe.each([
+  ["light", /html\.light\s*\{([\s\S]*?)\}/, /\.con-board\s*\{([\s\S]*?)\}/],
+  [
+    "dark",
+    /html\.dark\s*\{([\s\S]*?)\}/,
+    /html\.dark\s+\.con-board\s*\{([\s\S]*?)\}/,
+  ],
+] as const)("marketing board %s", (theme, pagePattern, boardPattern) => {
+  const websiteCss = readFileSync(
+    new URL("../index.css", import.meta.url),
+    "utf8",
+  );
+  const page = websiteCss.match(pagePattern)?.[1];
+  const board = websiteCss.match(boardPattern)?.[1];
+  if (!page || !board) throw new Error("Missing con-board theme");
+  // Board tokens win. --primary stays the filled cyan; text uses other tokens.
+  const resolved = `${page}\n${board}`;
+
+  it("keeps body and small type on wash at AAA", () => {
+    const wash = color(resolved, "wash");
+    const ink = color(resolved, "wash-ink");
+    const accent = color(resolved, "wash-accent");
+    expect(ink[0], "wash-ink").toBe(ink[1]);
+    expect(ink[1], "wash-ink").toBe(ink[2]);
+    expect(contrast(ink, wash)).toBeGreaterThanOrEqual(7);
+    expect(contrast(accent, wash)).toBeGreaterThanOrEqual(7);
+    expect(
+      contrast(color(resolved, "foreground"), wash),
+    ).toBeGreaterThanOrEqual(7);
+    if (theme === "dark") {
+      expect(accent[0], "wash-accent").toBe(accent[1]);
+      expect(accent[1], "wash-accent").toBe(accent[2]);
+    }
+  });
+
+  it("keeps text accents off the filled button color", () => {
+    const primary = color(resolved, "primary");
+    const ink = color(resolved, "brand-ink");
+    expect(contrast(ink, color(resolved, "background"))).toBeGreaterThanOrEqual(
+      4.5,
+    );
+    expect(
+      contrast(primary, color(resolved, "primary-foreground")),
+    ).toBeGreaterThanOrEqual(4.5);
+    if (theme === "light") {
+      expect(ink).not.toEqual(primary);
+      expect(color(resolved, "wash-accent")).not.toEqual(primary);
+      expect(contrast(ink, color(resolved, "wash"))).toBeGreaterThanOrEqual(7);
+    }
+  });
+
+  it("keeps borders and focus visible on page, card, and wash", () => {
+    const border = color(resolved, "border");
+    const ring = color(resolved, "ring");
+    for (const surface of ["background", "card", "wash"]) {
+      expect(
+        contrast(border, color(resolved, surface)),
+        surface,
+      ).toBeGreaterThanOrEqual(3);
+      expect(
+        contrast(ring, color(resolved, surface)),
+        surface,
+      ).toBeGreaterThanOrEqual(3);
+    }
+  });
+});
+
+it("keeps the preview pause control on board text and border tokens", () => {
+  const previewCss = readFileSync(
+    new URL("../components/app-preview.module.css", import.meta.url),
+    "utf8",
+  );
+  const pause = previewCss.match(/\.pause\s*\{([\s\S]*?)\}/)?.[1];
+  const focus = previewCss.match(/\.pause:focus-visible\s*\{([\s\S]*?)\}/)?.[1];
+  if (!pause || !focus) throw new Error("Missing preview pause control");
+  expect(pause).toContain("color: var(--foreground)");
+  expect(pause).toContain("border: 2px solid var(--border)");
+  expect(focus).toContain("outline: 3px solid var(--ring)");
+});
+
+it("paints wash copy with the wash tokens", () => {
+  const websiteCss = readFileSync(
+    new URL("../index.css", import.meta.url),
+    "utf8",
+  );
+  expect(websiteCss).toContain("--muted-foreground: var(--wash-ink)");
+  expect(websiteCss).toContain("--brand-ink: var(--wash-accent)");
+});
+
+it("keeps badge-stage labels and edges readable on the darkest and lightest stage surfaces", () => {
+  const websiteCss = readFileSync(
+    new URL("../index.css", import.meta.url),
+    "utf8",
+  );
+  const stage = websiteCss.match(/\.badge-stage\s*\{([\s\S]*?)\}/)?.[1];
+  if (!stage) throw new Error("Missing badge stage");
+  for (const surface of ["background", "secondary"]) {
+    expect(
+      contrast(color(stage, "primary"), color(stage, surface)),
+      surface,
+    ).toBeGreaterThanOrEqual(4.5);
+    expect(
+      contrast(color(stage, "muted-foreground"), color(stage, surface)),
+      surface,
+    ).toBeGreaterThanOrEqual(4.5);
+    expect(
+      contrast(color(stage, "border"), color(stage, surface)),
+      surface,
+    ).toBeGreaterThanOrEqual(3);
+  }
 });
 
 it("uses the tested foreground pair for destructive Button and Badge", () => {

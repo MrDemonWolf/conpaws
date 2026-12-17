@@ -1,5 +1,10 @@
 /** Stable URL slugs. Copy is zipped by this order in every locale catalog. */
-export const ROLE_SLUGS = ["goers", "runners", "publishers", "admins"] as const;
+export const ROLE_SLUGS = [
+  "attendees",
+  "teams",
+  "publishers",
+  "staff",
+] as const;
 
 export type RoleSlug = (typeof ROLE_SLUGS)[number];
 

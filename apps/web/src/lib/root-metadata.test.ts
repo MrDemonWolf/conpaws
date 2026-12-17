@@ -132,13 +132,13 @@ describe("section social cards", () => {
       expect(page.twitter).toMatchObject({ images: card("/og/how.png") });
     }
 
-    const role = howRoleMetadata("ja", "goers");
+    const role = howRoleMetadata("ja", "attendees");
     expect(role.alternates).toMatchObject({
-      canonical: "/ja/how/goers",
-      languages: { ja: "/ja/how/goers", en: "/how/goers" },
+      canonical: "/ja/how/attendees",
+      languages: { ja: "/ja/how/attendees", en: "/how/attendees" },
     });
     expect(role.openGraph).toMatchObject({
-      url: "/ja/how/goers",
+      url: "/ja/how/attendees",
       images: card("/og/how.png", getMessages("ja").meta.ogImageAlt),
     });
   });

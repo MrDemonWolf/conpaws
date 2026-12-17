@@ -280,6 +280,8 @@
     "now": "Jetzt"
   },
   "showcase": {
+    "pausePreview": "Vorschau anhalten",
+    "playPreview": "Vorschau abspielen",
     "label": "App-Vorschau",
     "note": "Vorschau der App in Entwicklung. Fiktive Daten.",
     "browseTitle": "Programm",
@@ -364,7 +366,7 @@
         "limit": "Die öffentliche Zeile, „Von ConPaws-Mitarbeitenden bereitgestellt“ oder „Vom Veranstalter der Con eingetragen“, wechselt bei der nächsten Veröffentlichung, nicht solange ein Entwurf offen ist."
       },
       {
-        "title": "Katalog-Admins",
+        "title": "ConPaws-Staff",
         "summary": "Plattform-Owner und -Editoren führen den Katalog. Außenstehende Hosts werden hier kein Staff.",
         "lede": "Staff legen Organisationen an, hängen eine Convention an und laden deren Leitung ein. Ein Plattform-Member hat keine Rechte über den ganzen Katalog.",
         "steps": [

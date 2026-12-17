@@ -62,13 +62,13 @@ export const PUBLIC_ROUTES: readonly PublicRoute[] = [
     path: "/how",
     title: "How ConPaws works",
     summary:
-      "See how attendees plan their weekend and how organizers, publishers, and catalog staff maintain public schedules.",
+      "See how attendees plan their weekend and how convention teams, publishers, and ConPaws staff maintain public schedules.",
     changeFrequency: "monthly",
     priority: 0.8,
     translated: true,
   },
   {
-    path: "/how/goers",
+    path: "/how/attendees",
     title: "Attendees",
     summary:
       "Import a schedule, star events, set reminders, and keep the plan offline without an account.",
@@ -77,8 +77,8 @@ export const PUBLIC_ROUTES: readonly PublicRoute[] = [
     translated: true,
   },
   {
-    path: "/how/runners",
-    title: "Organizers",
+    path: "/how/teams",
+    title: "Convention teams",
     summary:
       "Learn how convention teams edit their listing and schedule in the catalog.",
     changeFrequency: "monthly",
@@ -95,10 +95,10 @@ export const PUBLIC_ROUTES: readonly PublicRoute[] = [
     translated: true,
   },
   {
-    path: "/how/admins",
-    title: "Catalog staff",
+    path: "/how/staff",
+    title: "ConPaws staff",
     summary:
-      "Learn how catalog staff set up organizations, assign conventions, and invite convention leads.",
+      "Learn how ConPaws staff set up organizations, assign conventions, and invite convention leads.",
     changeFrequency: "monthly",
     priority: 0.6,
     translated: true,

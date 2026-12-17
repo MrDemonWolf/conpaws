@@ -280,6 +280,8 @@
     "now": "Now"
   },
   "showcase": {
+    "pausePreview": "Pause preview",
+    "playPreview": "Play preview",
     "label": "App preview screens",
     "note": "In-development app preview. Fictional data.",
     "browseTitle": "Browse",
@@ -296,7 +298,7 @@
   },
   "roles": {
     "title": "Who does what",
-    "blurb": "Attendees keep a plan on their phone. Organizers, publishers, and catalog staff decide what the public schedule says.",
+    "blurb": "Attendees keep a plan on their phone. Convention teams, publishers, and ConPaws staff decide what the public schedule says.",
     "hubTitle": "How ConPaws works",
     "hubBody": "Pick the job you have. The phone app does not share a login with the catalog, because an attendee never needs an account.",
     "back": "All roles",
@@ -324,7 +326,7 @@
         "limit": "Home Screen, Lock Screen, and Apple Watch read that same saved schedule. Maps, a Dealers Den, and ConPaws+ are not available yet. You do not need ConPaws to attend. It does not sell tickets, and it does not replace the convention’s own site or conbook."
       },
       {
-        "title": "Organizers",
+        "title": "Convention teams",
         "summary": "Your team edits your convention. They are not ConPaws staff.",
         "lede": "ConPaws staff create an organization, attach your convention, and invite your lead. Your lead invites the rest of the team. Those people only see your organization.",
         "steps": [
@@ -364,7 +366,7 @@
         "limit": "The public line, “Provided by ConPaws staff” or “Listed by the convention,” changes on the next publish, not while a draft is open."
       },
       {
-        "title": "Catalog staff",
+        "title": "ConPaws staff",
         "summary": "Platform owners and editors run the catalog. Outside hosts do not become staff here.",
         "lede": "Staff create organizations, attach a convention, and invite that convention’s lead. A platform member has no catalog-wide powers.",
         "steps": [
@@ -373,7 +375,7 @@
             "body": "Owners and editors can. A member account cannot."
           },
           {
-            "title": "Hand a convention to its organizers",
+            "title": "Hand a convention to its team",
             "body": "Create the organization, attach the convention, and invite the lead as an organization owner. They invite their own editors."
           },
           {

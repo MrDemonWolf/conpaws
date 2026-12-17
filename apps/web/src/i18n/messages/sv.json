@@ -280,6 +280,8 @@
     "now": "Nu"
   },
   "showcase": {
+    "pausePreview": "Pausa förhandsvisningen",
+    "playPreview": "Spela förhandsvisningen",
     "label": "Förhandsvisning av appens skärmar",
     "note": "Förhandsvisning av appen under utveckling. Fiktiva data.",
     "browseTitle": "Program",
@@ -364,7 +366,7 @@
         "limit": "Den offentliga raden, ”Tillhandahållet av ConPaws personal” eller ”Inlagt av konventets arrangörer”, ändras vid nästa publicering, inte medan ett utkast är öppet."
       },
       {
-        "title": "Katalogadmins",
+        "title": "ConPaws-personal",
         "summary": "Plattforms-owners och -editors sköter katalogen. Externa värdar blir inte personal här.",
         "lede": "Personal skapar organisationer, kopplar en convention och bjuder in dess lead. En plattforms-member har ingen makt över hela katalogen.",
         "steps": [

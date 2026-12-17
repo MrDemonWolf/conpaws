@@ -280,6 +280,8 @@
     "now": "Nå"
   },
   "showcase": {
+    "pausePreview": "Sett forhåndsvisning på pause",
+    "playPreview": "Spill av forhåndsvisning",
     "label": "Forhåndsvisning av appskjermer",
     "note": "Forhåndsvisning av appen under utvikling. Fiktive data.",
     "browseTitle": "Program",
@@ -364,7 +366,7 @@
         "limit": "Den offentlige linjen, ”Lagt inn av ConPaws-ansatte” eller ”Lagt inn av konventets arrangører”, endres ved neste publisering, ikke mens et utkast er åpent."
       },
       {
-        "title": "Katalogadministratorer",
+        "title": "ConPaws-ansatte",
         "summary": "Plattform-owners og -editors driver katalogen. Eksterne verter blir ikke ansatte her.",
         "lede": "Ansatte oppretter organisasjoner, kobler en convention og inviterer lederen. Et plattform-member har ingen makt over hele katalogen.",
         "steps": [

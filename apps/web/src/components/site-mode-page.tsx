@@ -39,13 +39,13 @@ export function SiteModePage({
       messages={messages}
       navAside={<NavPill>{copy.eyebrow}</NavPill>}
     >
-      <section className="relative mx-auto my-10 grid min-h-[min(62svh,680px)] max-w-[920px] place-items-center overflow-hidden rounded-[32px] border border-primary/20 bg-card text-card-foreground px-5 py-14 text-center shadow-sm sm:my-14 sm:px-12 sm:py-20">
+      <section className="relative mx-auto my-10 grid min-h-[min(62svh,680px)] max-w-[920px] place-items-center overflow-hidden rounded-[32px] border border-border bg-card text-card-foreground px-5 py-14 text-center shadow-sm sm:my-14 sm:px-12 sm:py-20">
         <CompassPaw
           aria-hidden="true"
           className="pointer-events-none absolute -right-14 -bottom-16 h-[240px] w-[240px] rotate-[-18deg] text-primary opacity-[0.08] sm:-right-10 sm:-bottom-20 sm:h-[320px] sm:w-[320px]"
         />
         <div className="relative z-10 max-w-[620px]">
-          <span className="mx-auto inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-4 py-2 font-tech text-[10px] text-primary uppercase tracking-[0.2em] sm:text-[11px]">
+          <span className="mx-auto inline-flex items-center gap-2 rounded-full border border-border bg-primary/10 px-4 py-2 font-tech text-[10px] text-primary uppercase tracking-[0.2em] sm:text-[11px]">
             <span className="h-2 w-2 rounded-full bg-primary" />
             {copy.eyebrow}
           </span>

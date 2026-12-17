@@ -13,6 +13,8 @@ export interface AppPreviewScreen {
 
 interface AppPreviewProps {
   screens: readonly AppPreviewScreen[];
+  pauseLabel: string;
+  playLabel: string;
   label: string;
   note: string;
   id?: string;
@@ -64,14 +66,23 @@ function ScreenCapture({ screen }: { screen: AppPreviewScreen }) {
   );
 }
 
-export function AppPreview({ screens, label, note, id }: AppPreviewProps) {
+export function AppPreview({
+  screens,
+  label,
+  note,
+  id,
+  pauseLabel,
+  playLabel,
+}: AppPreviewProps) {
   const reduce = useReducedMotion() === true;
   const scrollerRef = useRef<HTMLDivElement>(null);
   const hoverRef = useRef(false);
   const focusRef = useRef(false);
   const hiddenRef = useRef(false);
+  const heldRef = useRef(false);
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [held, setHeld] = useState(false);
   // Stay stopped until the browser reports that motion is allowed, and stop
   // again if that preference changes. The motion hook reads the preference
   // once, so autoplay listens to the media query itself.
@@ -79,8 +90,19 @@ export function AppPreview({ screens, label, note, id }: AppPreviewProps) {
   const screen = screens[active] ?? screens[0];
 
   const publishPause = useCallback(() => {
-    setPaused(hoverRef.current || focusRef.current || hiddenRef.current);
+    setPaused(
+      heldRef.current ||
+        hoverRef.current ||
+        focusRef.current ||
+        hiddenRef.current,
+    );
   }, []);
+
+  const toggleHold = () => {
+    heldRef.current = !heldRef.current;
+    setHeld(heldRef.current);
+    publishPause();
+  };
 
   useEffect(() => {
     const endGesture = () => publishPause();
@@ -212,6 +234,16 @@ export function AppPreview({ screens, label, note, id }: AppPreviewProps) {
             </button>
           ))}
         </div>
+        {motionOk && screens.length > 1 ? (
+          <button
+            type="button"
+            className={styles.pause}
+            aria-pressed={held}
+            onClick={toggleHold}
+          >
+            {held ? playLabel : pauseLabel}
+          </button>
+        ) : null}
         <div
           id="preview-panel"
           role="tabpanel"

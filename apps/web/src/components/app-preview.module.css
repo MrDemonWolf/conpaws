@@ -116,6 +116,26 @@
   pointer-events: none;
 }
 
+.pause {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.35rem 0.9rem;
+  border: 2px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 650;
+  line-height: 1.15;
+  cursor: pointer;
+}
+
+.pause:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
+}
+
 .note {
   max-width: 28ch;
   margin: 0;
@@ -126,11 +146,13 @@
 }
 
 @media (hover: hover) {
-  .tabs button:hover {
-    border-color: color-mix(in srgb, var(--primary) 50%, var(--border));
+  .tabs button:hover,
+  .pause:hover {
+    border-color: var(--foreground);
   }
 
   .tabs button[aria-selected="true"]:hover {
+    border-color: var(--ring);
     filter: brightness(1.06);
   }
 }

@@ -45,7 +45,9 @@ export function storedLocaleTarget(
  * remains the canonical signal about which translations exist.
  *
  * The two root layouts set the server-rendered language. The URL check also
- * keeps the document language in sync on a cached translated page.
+ * keeps the document language in sync on a cached translated page. An English
+ * 404 under a locale URL is marked `data-english-404`; after the document
+ * loads, that mark wins so the URL prefix does not call the page Japanese.
  *
  * The second half of the script is the language menu's behaviour: it records
  * an explicit choice, and closes the menu on outside-click and Escape. A
@@ -64,6 +66,9 @@ function read(){try{return localStorage.getItem(K)}catch(e){return "?"}}
 function write(v){try{localStorage.setItem(K,v)}catch(e){}}
 var seg=location.pathname.split("/")[1];
 if(seg&&A.indexOf(seg)>=0)document.documentElement.lang=seg;
+document.addEventListener("DOMContentLoaded",function(){
+if(document.querySelector("[data-english-404]"))document.documentElement.lang=D;
+});
 if(location.pathname==="/"&&navigator.onLine!==false){
 var stored=read();
 var saved=target(stored,A);

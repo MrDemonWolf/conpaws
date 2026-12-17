@@ -10,7 +10,7 @@ import type { Locale } from "@/i18n/config";
 import { localeHref } from "@/i18n/routing";
 
 const columnLink =
-  "inline-flex min-h-11 items-center text-foreground transition-colors hover:text-[var(--brand-ink,var(--foreground))]";
+  "inline-flex min-h-11 items-center text-foreground underline-offset-4 transition-colors hover:text-[var(--brand-ink,var(--foreground))] hover:underline";
 
 function FooterColumn({
   title,
