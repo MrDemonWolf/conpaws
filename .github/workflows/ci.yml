@@ -14,6 +14,56 @@ concurrency:
   cancel-in-progress: ${{ github.event_name != 'push' || github.ref != 'refs/heads/main' }}
 
 jobs:
+  scope:
+    name: Choose which gates to run
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    outputs:
+      native: ${{ steps.filter.outputs.native }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      # Pushes to main and dev stay a full gate, because a deploy can follow.
+      # A pull request that only touches the website, admin, or API skips the
+      # Android compile, the Expo exports, and the Swift tests. Quality still
+      # typechecks the native TypeScript.
+      - name: Decide whether native gates are required
+        id: filter
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT_NAME" != "pull_request" ]]; then
+            echo "native=true" >> "$GITHUB_OUTPUT"
+            echo "Push: native gates run."
+            exit 0
+          fi
+          native=false
+          found=false
+          while IFS= read -r file; do
+            if [[ -z "$file" ]]; then
+              continue
+            fi
+            found=true
+            case "$file" in
+              apps/web/*|apps/admin/*|apps/api/*) ;;
+              *)
+                native=true
+                break
+                ;;
+            esac
+          done < <(git diff --name-only "$BASE_SHA" HEAD)
+          if [[ "$found" == "false" ]]; then
+            native=true
+          fi
+          echo "native=$native" >> "$GITHUB_OUTPUT"
+          echo "Pull request native gates: $native"
+
   quality:
     name: Static analysis and tests
     runs-on: ubuntu-26.04
@@ -229,6 +279,8 @@ jobs:
           ' "$compose_json" >/dev/null
   native:
     name: Validate native config and Android compile
+    needs: scope
+    if: needs.scope.outputs.native == 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 60
     env:
@@ -351,6 +403,8 @@ jobs:
 
   bundles:
     name: Export production JavaScript bundles
+    needs: scope
+    if: needs.scope.outputs.native == 'true'
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     env:
@@ -396,6 +450,8 @@ jobs:
 
   swift:
     name: Test native Swift package
+    needs: scope
+    if: needs.scope.outputs.native == 'true'
     runs-on: xcode-27
     timeout-minutes: 10
     steps:
@@ -419,12 +475,14 @@ jobs:
   verify:
     name: CI / Verify
     if: always()
-    needs: [quality, web, infrastructure, native, bundles, swift]
+    needs: [scope, quality, web, infrastructure, native, bundles, swift]
     runs-on: ubuntu-26.04
     timeout-minutes: 2
     steps:
       - name: Require every CI gate
         env:
+          SCOPE_RESULT: ${{ needs.scope.result }}
+          SCOPE_NATIVE: ${{ needs.scope.outputs.native }}
           QUALITY_RESULT: ${{ needs.quality.result }}
           WEB_RESULT: ${{ needs.web.result }}
           INFRASTRUCTURE_RESULT: ${{ needs.infrastructure.result }}
@@ -432,7 +490,29 @@ jobs:
           BUNDLES_RESULT: ${{ needs.bundles.result }}
           SWIFT_RESULT: ${{ needs.swift.result }}
         run: |
-          if [[ "$QUALITY_RESULT" != "success" || "$WEB_RESULT" != "success" || "$INFRASTRUCTURE_RESULT" != "success" || "$NATIVE_RESULT" != "success" || "$BUNDLES_RESULT" != "success" || "$SWIFT_RESULT" != "success" ]]; then
-            echo "::error title=CI failed::quality=$QUALITY_RESULT web=$WEB_RESULT infrastructure=$INFRASTRUCTURE_RESULT native=$NATIVE_RESULT bundles=$BUNDLES_RESULT swift=$SWIFT_RESULT"
+          set -euo pipefail
+          accept() {
+            local result="$1"
+            local skippable="$2"
+            if [[ "$result" == "success" ]]; then
+              return 0
+            fi
+            if [[ "$skippable" == "true" && "$result" == "skipped" ]]; then
+              return 0
+            fi
+            return 1
+          }
+          native_skippable=false
+          if [[ "$SCOPE_NATIVE" == "false" ]]; then
+            native_skippable=true
+          fi
+          if ! accept "$SCOPE_RESULT" false ||
+             ! accept "$QUALITY_RESULT" false ||
+             ! accept "$WEB_RESULT" false ||
+             ! accept "$INFRASTRUCTURE_RESULT" false ||
+             ! accept "$NATIVE_RESULT" "$native_skippable" ||
+             ! accept "$BUNDLES_RESULT" "$native_skippable" ||
+             ! accept "$SWIFT_RESULT" "$native_skippable"; then
+            echo "::error title=CI failed::scope=$SCOPE_RESULT native_required=$SCOPE_NATIVE quality=$QUALITY_RESULT web=$WEB_RESULT infrastructure=$INFRASTRUCTURE_RESULT native=$NATIVE_RESULT bundles=$BUNDLES_RESULT swift=$SWIFT_RESULT"
             exit 1
           fi

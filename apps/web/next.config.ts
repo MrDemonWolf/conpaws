@@ -83,17 +83,19 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       // Role pages moved with the public labels. Keep the old addresses
-      // working, including every /{locale}/how/... form.
-      ...[
+      // working, including every /{locale}/how/... form. The pairs are const
+      // so each redirect stays a Next Redirect: a plain string[] makes
+      // source and destination `string | undefined`.
+      ...([
         ["/how/goers", "/how/attendees"],
         ["/how/runners", "/how/teams"],
         ["/how/admins", "/how/staff"],
-      ].flatMap(([source, destination]) => [
-        { source, destination, permanent: true },
+      ] as const).flatMap(([source, destination]) => [
+        { source, destination, permanent: true as const },
         {
           source: `/:locale${source}`,
           destination: `/:locale${destination}`,
-          permanent: true,
+          permanent: true as const,
         },
       ]),
     ];
