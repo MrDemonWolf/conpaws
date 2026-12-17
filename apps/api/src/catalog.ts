@@ -1,4 +1,5 @@
 import { createCatalogClock } from "@conpaws/catalog/clock";
+import { PUBLIC_CATALOG_SLUG } from "@conpaws/catalog/slug";
 import { z } from "zod";
 import type { Bindings } from "./bindings";
 
@@ -52,7 +53,7 @@ export const publicConventionSlugSchema = z
   .string()
   .min(2)
   .max(96)
-  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+  .regex(PUBLIC_CATALOG_SLUG);
 
 /** Strict public shape. Unknown and private fields are stripped before responses. */
 export const publicConventionSchema = z

@@ -255,7 +255,9 @@ describe("Expo Router convention routes", () => {
       "{hasScheduleSource(convention) ? (",
     );
     expect(conventionDetailSource).not.toContain("{convention?.icalUrl ? (");
-    expect(scheduleRefreshHookSource).toContain("canCheckSchedule(convention)");
+    expect(scheduleRefreshHookSource).toContain(
+      "canCheckSchedule(convention, now)",
+    );
   });
 });
 

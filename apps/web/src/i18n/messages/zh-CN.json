@@ -184,7 +184,9 @@
     "support": "支持",
     "privacy": "隐私",
     "terms": "条款",
-    "designSystem": "设计系统"
+    "designSystem": "设计系统",
+    "product": "产品",
+    "organization": "公司"
   },
   "waitlist": {
     "storePreview": "预览",

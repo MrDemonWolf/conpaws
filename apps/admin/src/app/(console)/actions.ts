@@ -1,5 +1,6 @@
 "use server";
 
+import { CATALOG_INDEX_TAG } from "@conpaws/catalog/cache-tag";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { inviteEmail, sendAdminEmail } from "../../lib/admin-email";
@@ -15,11 +16,15 @@ import {
   publicConventionSchema,
   samePublishedRevision,
   scheduleEventInputSchema,
+  sessionDateOutsideConvention,
   todayInTimezone,
 } from "../../lib/catalog";
 import { getAdminBindings, getCatalogDatabase } from "../../lib/db";
 import { adminPublicUrl } from "../../lib/public-url";
-import { buildPublicSnapshot, getConventionWorkspace } from "../../lib/queries";
+import {
+  buildPublicSnapshot,
+  getConventionWithSessions,
+} from "../../lib/queries";
 import { invalidSessionEnd } from "../../lib/session-order";
 import { ADMIN_ROLE_SQL, isAdminRole, SIGN_IN_POLICY } from "../../lib/sign-in";
 
@@ -95,15 +100,6 @@ function validationQuery(
   if (typeof field === "string") params.set("field", field);
   if (sessionId) params.set("session", sessionId);
   return params.toString();
-}
-
-function outsideConventionDates(
-  { startsAt, endsAt }: { startsAt: string; endsAt: string },
-  { startsOn, endsOn }: { startsOn: string; endsOn: string },
-) {
-  const start = startsAt.slice(0, 10);
-  if (start < startsOn || start > endsOn) return "startsAt";
-  if (endsAt.slice(0, 10) > endsOn) return "endsAt";
 }
 
 function nextTimestamp(expected: number) {
@@ -340,9 +336,12 @@ export async function createScheduleEvent(formData: FormData) {
     redirect(`/conventions/${conventionId}?${query}#add-session`);
   }
 
-  const workspace = await getConventionWorkspace(conventionId);
+  const workspace = await getConventionWithSessions(conventionId);
   if (!workspace) redirect("/conventions?error=missing");
-  const outside = outsideConventionDates(parsed.data, workspace.convention);
+  const outside = sessionDateOutsideConvention(
+    parsed.data,
+    workspace.convention,
+  );
   if (outside) {
     const query = validationQuery("event-date", outside);
     redirect(`/conventions/${conventionId}?${query}#add-session`);
@@ -416,7 +415,7 @@ export async function updateScheduleEvent(formData: FormData) {
   const expectedConventionUpdatedAt = Number(
     formString(formData, "conventionUpdatedAt"),
   );
-  const workspace = await getConventionWorkspace(conventionId);
+  const workspace = await getConventionWithSessions(conventionId);
   if (!workspace) redirect("/conventions?error=missing");
   const session = workspace.sessions.find((event) => event.id === eventId);
   if (!session) redirect("/conventions?error=missing");
@@ -435,7 +434,10 @@ export async function updateScheduleEvent(formData: FormData) {
     redirect(`/conventions/${conventionId}?${query}${anchor}`);
   }
 
-  const outside = outsideConventionDates(parsed.data, workspace.convention);
+  const outside = sessionDateOutsideConvention(
+    parsed.data,
+    workspace.convention,
+  );
   if (outside) {
     const query = validationQuery("event-date", outside, session.id);
     redirect(`/conventions/${conventionId}?${query}${anchor}`);
@@ -516,6 +518,39 @@ function publicIndex(snapshot: { sessions: unknown[] }) {
   return { ...metadata, sessionCount: sessions.length };
 }
 
+function catalogPurgeTags(
+  conventionId: string,
+  slug: string,
+  previousSlug: string | null,
+) {
+  const tags = [CATALOG_INDEX_TAG, conventionId, slug];
+  if (previousSlug && !tags.includes(previousSlug)) tags.push(previousSlug);
+  return tags;
+}
+
+/**
+ * Drops cached catalog responses after a publish or restore has committed.
+ * A rate-limited purge returns success false; that is logged and the catalog
+ * write still stands.
+ */
+async function purgePublishedCatalog(tags: readonly string[]) {
+  const api = (await getAdminBindings())?.CATALOG_API;
+  if (!api) {
+    console.error(
+      "Catalog cache purge skipped: the API service binding is missing.",
+    );
+    return;
+  }
+  try {
+    const result = await api.purge(tags);
+    if (!result.success) {
+      console.error("Catalog cache purge was not accepted.", result.errors);
+    }
+  } catch (error) {
+    console.error("Catalog cache purge failed.", error);
+  }
+}
+
 export async function publishConvention(formData: FormData) {
   const actor = await requireConventionAccess(formString(formData, "id"));
   const id = actor.conventionId;
@@ -532,7 +567,7 @@ export async function publishConvention(formData: FormData) {
     redirect(`/conventions/${id}?error=publish-invalid`);
   }
 
-  const workspace = await getConventionWorkspace(id);
+  const workspace = await getConventionWithSessions(id);
   if (!workspace) redirect("/conventions?error=missing");
   const convention = conventionInputSchema.safeParse({
     name: workspace.convention.name,
@@ -574,15 +609,25 @@ export async function publishConvention(formData: FormData) {
   ) {
     redirect(`/conventions/${id}?error=publish-validation`);
   }
-  const previousRevision = workspace.revisions.find(
-    (revision) => revision.revision === expectedRevision,
-  );
+  const database = await getCatalogDatabase();
+  const previousRevision = await database
+    .prepare(
+      `SELECT snapshot_json, source_url, source_verified_at
+         FROM convention_revisions
+        WHERE convention_id = ? AND revision = ?`,
+    )
+    .bind(id, expectedRevision)
+    .first<{
+      snapshot_json: string;
+      source_url: string;
+      source_verified_at: string;
+    }>();
   if (
     previousRevision &&
     samePublishedRevision({
-      snapshotJson: previousRevision.snapshotJson,
-      sourceUrl: previousRevision.sourceUrl,
-      sourceVerifiedAt: previousRevision.sourceVerifiedAt,
+      snapshotJson: previousRevision.snapshot_json,
+      sourceUrl: previousRevision.source_url,
+      sourceVerifiedAt: previousRevision.source_verified_at,
       nextSnapshotJson: JSON.stringify(
         buildPublicSnapshot({
           convention: workspace.convention,
@@ -602,7 +647,6 @@ export async function publishConvention(formData: FormData) {
     sessions: workspace.sessions,
     revision: nextRevision,
   });
-  const database = await getCatalogDatabase();
   const revisionId = crypto.randomUUID();
   const now = nextTimestamp(expectedUpdatedAt);
   const releaseSlug = releasePublicSlug(database, {
@@ -690,6 +734,9 @@ export async function publishConvention(formData: FormData) {
   if (results[3]?.meta.changes !== 1) {
     redirect(`/conventions/${id}?error=conflict`);
   }
+  await purgePublishedCatalog(
+    catalogPurgeTags(id, snapshot.slug, workspace.convention.publishedSlug),
+  );
   revalidatePath("/overview");
   revalidatePath("/conventions");
   revalidatePath(`/conventions/${id}`);
@@ -779,9 +826,16 @@ export async function restoreRevision(formData: FormData) {
   if (!convention.success) redirect(`/conventions/${id}?error=restore-invalid`);
 
   const current = await database
-    .prepare("SELECT slug, listing_source FROM conventions WHERE id = ?")
+    .prepare(
+      `SELECT slug, listing_source, published_slug
+         FROM conventions WHERE id = ?`,
+    )
     .bind(id)
-    .first<{ slug: string; listing_source: "conpaws_staff" | "organizer" }>();
+    .first<{
+      slug: string;
+      listing_source: "conpaws_staff" | "organizer";
+      published_slug: string | null;
+    }>();
   if (!current) redirect(`/conventions/${id}?error=restore-invalid`);
   const values =
     actor.via === "org"
@@ -942,6 +996,9 @@ export async function restoreRevision(formData: FormData) {
   if (results[3]?.meta.changes !== 1) {
     redirect(`/conventions/${id}?error=restore-conflict`);
   }
+  await purgePublishedCatalog(
+    catalogPurgeTags(id, values.slug, current.published_slug),
+  );
   revalidatePath("/overview");
   revalidatePath("/conventions");
   revalidatePath(`/conventions/${id}`);

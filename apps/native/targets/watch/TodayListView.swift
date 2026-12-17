@@ -37,7 +37,10 @@ struct TodayListView: View {
     return ScrollViewReader { proxy in
       List(rows) { row in
         let event = row.event
-        if let gap = gaps[row.id] { WatchGapLabel(gap: gap, words: strings.library) }
+        if let gap = gaps[row.id] {
+          WatchGapLabel(gap: gap, words: strings.library)
+            .id("\(row.id)#gap")
+        }
         TodayRow(
           row: row,
           route: .event(conventionID: convention.id, eventID: event.id),
@@ -46,6 +49,7 @@ struct TodayListView: View {
           hasEnded: row.status == nil && ConPawsScheduleResolver.effectiveEnd(of: event) <= schedule.now,
           strings: strings
         )
+        .id(row.id)
       }
       // ponytail: plain, not .carousel — carousel scales rows toward the
       // screen center, so a single-event day renders as an oversized slab.

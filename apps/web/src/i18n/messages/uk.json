@@ -195,7 +195,9 @@
     "support": "Підтримка",
     "privacy": "Приватність",
     "terms": "Умови",
-    "designSystem": "Дизайн-система"
+    "designSystem": "Дизайн-система",
+    "product": "Продукт",
+    "organization": "Компанія"
   },
   "waitlist": {
     "storePreview": "Попередній перегляд",

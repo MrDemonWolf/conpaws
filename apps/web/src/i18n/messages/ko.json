@@ -188,7 +188,9 @@
     "support": "지원",
     "privacy": "개인정보",
     "terms": "약관",
-    "designSystem": "디자인 시스템"
+    "designSystem": "디자인 시스템",
+    "product": "제품",
+    "organization": "회사"
   },
   "waitlist": {
     "storePreview": "미리 보기",

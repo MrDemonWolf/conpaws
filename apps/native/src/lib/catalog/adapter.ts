@@ -7,7 +7,7 @@ import {
 import type { ParsedEvent } from "@/lib/ical-parser";
 import type { ConventionDraft } from "@/services/convention-commit";
 import type { CatalogEdition, CatalogSchedule, CatalogSession } from "./types";
-import { catalogSessionInstant } from "./types";
+import { catalogProvidedBy, catalogSessionInstant } from "./types";
 
 export function editionToDraft(edition: CatalogEdition): ConventionDraft {
   const today = conventionDayKey(new Date(), edition.timezone);
@@ -21,8 +21,7 @@ export function editionToDraft(edition: CatalogEdition): ConventionDraft {
     status: conventionStatusForDay(edition.startsOn, edition.endsOn, today),
     catalogSlug: edition.slug,
     catalogRevision: edition.revision,
-    providedBy:
-      edition.providedBy === "organizer" ? "organizer" : "conpaws_staff",
+    providedBy: catalogProvidedBy(edition.providedBy),
     officialUrl: edition.officialUrl ?? null,
   };
 }

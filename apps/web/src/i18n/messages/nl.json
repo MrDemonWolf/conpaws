@@ -195,7 +195,9 @@
     "support": "Support",
     "privacy": "Privacy",
     "terms": "Voorwaarden",
-    "designSystem": "Designsysteem"
+    "designSystem": "Designsysteem",
+    "product": "Product",
+    "organization": "Bedrijf"
   },
   "waitlist": {
     "storePreview": "Voorbeeld",

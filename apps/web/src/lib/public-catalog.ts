@@ -1,9 +1,10 @@
+import { PUBLIC_CATALOG_SLUG } from "@conpaws/catalog/slug";
 import { z } from "zod";
 
 /** Public read of api.conpaws.com. The website does not keep a second catalog. */
 export const PUBLIC_CATALOG_ORIGIN = "https://api.conpaws.com";
 
-const slugSchema = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+const slugSchema = z.string().regex(PUBLIC_CATALOG_SLUG);
 
 const sessionSchema = z.object({
   id: z.string().min(1),

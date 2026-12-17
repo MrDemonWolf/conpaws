@@ -157,6 +157,30 @@ struct WatchScheduleProjection {
   }
 }
 
+/// When Home redraws. The screen stays on the minute, and a panel start or
+/// end that falls inside the current minute is included so the last-minute
+/// timer does not sit at 0:00 until the next minute.
+enum WatchHomeRefresh {
+  static func nextDate(
+    after date: Date, snapshot: ConPawsSnapshot, allowBoundaries: Bool
+  ) -> Date {
+    let minute = nextMinute(after: date)
+    guard allowBoundaries,
+      let change = ConPawsComplicationProjection(snapshot: snapshot, now: date).nextChange,
+      change < minute
+    else { return minute }
+    return change
+  }
+
+  static func nextMinute(after date: Date) -> Date {
+    Calendar.current.nextDate(
+      after: date,
+      matching: DateComponents(second: 0),
+      matchingPolicy: .nextTime
+    ) ?? date.addingTimeInterval(60)
+  }
+}
+
 /// Home redraws every minute, so it can show the minutes left alongside
 /// whole hours. Both the clock and VoiceOver use that same rounded wait.
 struct WatchEventCountdown {

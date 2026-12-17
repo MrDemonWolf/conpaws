@@ -195,7 +195,9 @@
     "support": "Pomoc",
     "privacy": "Prywatność",
     "terms": "Regulamin",
-    "designSystem": "System projektowy"
+    "designSystem": "System projektowy",
+    "product": "Produkt",
+    "organization": "Firma"
   },
   "waitlist": {
     "storePreview": "Podgląd",

@@ -69,8 +69,12 @@ struct WatchConventionView: View {
             .fixedSize(horizontal: false, vertical: true)
         }
         ForEach(rows) { row in
-          if let gap = gaps[row.id] { WatchGapLabel(gap: gap, words: words) }
+          if let gap = gaps[row.id] {
+            WatchGapLabel(gap: gap, words: words)
+              .id("\(row.id)#gap")
+          }
           planRow(row)
+            .id(row.id)
         }
       }
 

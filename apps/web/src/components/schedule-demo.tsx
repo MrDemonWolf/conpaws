@@ -72,13 +72,11 @@ export function ScheduleDemo({
               exit={reduce ? { opacity: 1 } : { opacity: 0 }}
               transition={{ duration: reduce ? 0 : 0.32, ease: fade }}
             >
-              <span className={styles.time}>
+              <span className={styles.time}>{time}</span>
+              <span className={styles.detail}>
                 {index === 0 ? (
                   <span className={styles.nowLabel}>{now}</span>
                 ) : null}
-                {time}
-              </span>
-              <span>
                 <strong>{title}</strong>
                 <span className={styles.room}>{room}</span>
               </span>

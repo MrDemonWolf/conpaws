@@ -195,7 +195,9 @@
     "support": "サポート",
     "privacy": "プライバシー",
     "terms": "利用規約",
-    "designSystem": "デザインシステム"
+    "designSystem": "デザインシステム",
+    "product": "製品",
+    "organization": "会社"
   },
   "waitlist": {
     "storePreview": "プレビュー",

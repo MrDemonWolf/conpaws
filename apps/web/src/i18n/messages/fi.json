@@ -195,7 +195,9 @@
     "support": "Tuki",
     "privacy": "Tietosuoja",
     "terms": "Ehdot",
-    "designSystem": "Designjärjestelmä"
+    "designSystem": "Designjärjestelmä",
+    "product": "Tuote",
+    "organization": "Yritys"
   },
   "waitlist": {
     "storePreview": "Esikatselu",

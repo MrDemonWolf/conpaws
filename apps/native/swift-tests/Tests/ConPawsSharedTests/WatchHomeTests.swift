@@ -64,6 +64,40 @@ struct WatchHomeTests {
     )
   }
 
+  @Test func homeRedrawsWhenAPanelStartsInsideTheMinute() {
+    let now = at(1_795_293_005)
+    let start = now.addingTimeInterval(20)
+    let saved = snapshot(convention([
+      event("panel", from: start.timeIntervalSince1970, until: start.timeIntervalSince1970 + 3_600)
+    ]))
+    let next = WatchHomeRefresh.nextDate(after: now, snapshot: saved, allowBoundaries: true)
+    #expect(next == start)
+  }
+
+  @Test func homeStaysOnTheMinuteUntilTheNextPanel() {
+    let now = at(1_795_293_005)
+    let start = now.addingTimeInterval(3_600)
+    let saved = snapshot(convention([
+      event("panel", from: start.timeIntervalSince1970)
+    ]))
+    #expect(
+      WatchHomeRefresh.nextDate(after: now, snapshot: saved, allowBoundaries: true)
+        == WatchHomeRefresh.nextMinute(after: now)
+    )
+  }
+
+  @Test func alwaysOnSkipsAMidMinutePanelStart() {
+    let now = at(1_795_293_005)
+    let start = now.addingTimeInterval(20)
+    let saved = snapshot(convention([
+      event("panel", from: start.timeIntervalSince1970, until: start.timeIntervalSince1970 + 3_600)
+    ]))
+    #expect(
+      WatchHomeRefresh.nextDate(after: now, snapshot: saved, allowBoundaries: false)
+        == WatchHomeRefresh.nextMinute(after: now)
+    )
+  }
+
   // MARK: Home
 
   @Test(arguments: ConPawsLanguage.allCases)

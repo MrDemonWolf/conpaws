@@ -195,7 +195,9 @@
     "support": "Support",
     "privacy": "Personvern",
     "terms": "Vilkår",
-    "designSystem": "Designsystem"
+    "designSystem": "Designsystem",
+    "product": "Produkt",
+    "organization": "Selskap"
   },
   "waitlist": {
     "storePreview": "Forhåndsvisning",

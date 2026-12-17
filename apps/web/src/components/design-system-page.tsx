@@ -193,7 +193,7 @@ export function DesignSystemPage() {
       <ReferenceSection
         id="colors"
         title="Color has a job"
-        description="Page surfaces stay white or near-black. Cyan is the action color: filled buttons, the current schedule row, and a light wash behind product shots. Body text stays neutral. Each sample below uses the live CSS variables, including its paired text color."
+        description="The page ground stays white or near-black. Cyan is the action color, and a cyan wash sits behind schedule cards, role cards, product shots, and the footer. Body text stays neutral. Each sample below uses the live CSS variables, including its paired text color."
       >
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {colorRoles.map(([label, background, foreground]) => (

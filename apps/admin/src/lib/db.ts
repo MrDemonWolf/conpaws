@@ -22,6 +22,18 @@ export interface AdminBindings {
   ADMIN_EMAIL?: SendEmail;
   /** Per-network limit on code requests and code checks. */
   ADMIN_SIGN_IN_LIMITER?: RateLimit;
+  /**
+   * The public API Worker, default entrypoint. Publish and restore call
+   * `purge` so catalog Cache-Tags drop. A named entrypoint would miss /v1.
+   */
+  CATALOG_API?: CatalogApiBinding;
+}
+
+/** RPC on conpaws-api's default entrypoint. See apps/api/src/index.ts. */
+export interface CatalogApiBinding {
+  purge(
+    tags: readonly string[],
+  ): Promise<{ success: boolean; errors: { code: number; message: string }[] }>;
 }
 
 export async function getAdminContext() {

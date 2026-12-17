@@ -4,9 +4,9 @@ import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import styles from "./reveal.module.css";
 
 /**
- * Fades a block in the first time it enters the viewport. The first paint
- * stays visible, so a failed script cannot hide the page. Content that has
- * arrived stays put, so scrolling back does not blank a section you can read.
+ * Fades a block in when it enters the viewport and out when it leaves, so
+ * scrolling back up plays the entrance again. The first paint stays visible,
+ * so a failed script cannot hide the page. Reduced motion stays fully shown.
  */
 export function Reveal({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -19,20 +19,16 @@ export function Reveal({ children }: { children: ReactNode }) {
       setShown(true);
       return;
     }
-    const rect = node.getBoundingClientRect();
-    const inView = rect.top < window.innerHeight * 0.92 && rect.bottom > 64;
-    if (inView) {
-      setShown(true);
-      return;
-    }
-    setShown(false);
+    const visible = () => {
+      const rect = node.getBoundingClientRect();
+      return rect.top < window.innerHeight * 0.92 && rect.bottom > 64;
+    };
+    setShown(visible());
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (!entry?.isIntersecting) return;
-        setShown(true);
-        observer.disconnect();
+        setShown(Boolean(entry?.isIntersecting));
       },
-      { threshold: 0.14, rootMargin: "0px 0px -8% 0px" },
+      { threshold: 0, rootMargin: "0px 0px -8% 0px" },
     );
     observer.observe(node);
     return () => observer.disconnect();

@@ -7,7 +7,11 @@ import {
   catalogScheduleUrl,
 } from "@/lib/catalog/client";
 import type { CatalogSource } from "@/lib/catalog/source";
-import type { CatalogEdition, CatalogSchedule } from "@/lib/catalog/types";
+import {
+  type CatalogEdition,
+  type CatalogSchedule,
+  catalogProvidedBy,
+} from "@/lib/catalog/types";
 import {
   NetworkError,
   ScheduleFetchCancelledError,
@@ -101,10 +105,7 @@ export async function downloadCatalogEdition(
           status: draft.status,
           catalogSlug: currentEdition.slug,
           catalogRevision: currentEdition.revision,
-          providedBy:
-            currentEdition.providedBy === "organizer"
-              ? "organizer"
-              : "conpaws_staff",
+          providedBy: catalogProvidedBy(currentEdition.providedBy),
           officialUrl: currentEdition.officialUrl ?? null,
           timeZone: currentEdition.timezone,
         },

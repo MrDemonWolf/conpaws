@@ -184,6 +184,9 @@ beforeEach(async () => {
     ADMIN_PUBLIC_URL: "https://admin.conpaws.com",
     ADMIN_EMAIL_FROM: "no-reply@conpaws.com",
     ADMIN_EMAIL: { send: vi.fn(async () => ({ messageId: "m" })) },
+    CATALOG_API: {
+      purge: async () => ({ success: true, errors: [] }),
+    },
   };
   request.current = state;
   pathname.current = "/conventions";

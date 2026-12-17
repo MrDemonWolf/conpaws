@@ -7,7 +7,12 @@ import {
   type TestCatalog,
 } from "../test/d1-sqlite";
 import { getCatalogDb } from "./db";
-import { getDashboardData, getRecentActivity } from "./queries";
+import {
+  getConventionWithSessions,
+  getConventionWorkspace,
+  getDashboardData,
+  getRecentActivity,
+} from "./queries";
 
 vi.mock("./db", () => ({ getCatalogDb: vi.fn() }));
 
@@ -153,4 +158,97 @@ it("lists five ongoing or future published conventions using each local end date
   } finally {
     catalog.sqlite.close();
   }
+});
+
+describe("convention workspace reads", () => {
+  let catalog: TestCatalog;
+  beforeEach(() => {
+    catalog = createTestCatalog();
+    vi.mocked(getCatalogDb).mockResolvedValue(
+      drizzle(catalog.database, { schema: catalogSchema }),
+    );
+    catalog.exec(
+      `INSERT INTO conventions (
+        id, slug, name, city, country, starts_on, ends_on, timezone,
+        official_url, status, published_revision, published_slug,
+        created_by, updated_by, created_at, updated_at
+      ) VALUES (
+        'con', 'pawcon', 'Paw Con', 'Austin', 'US', '2030-10-12', '2030-10-14',
+        'America/Chicago', 'https://example.com', 'published', 2, 'pawcon',
+        'editor', 'editor', 1, 1
+      )`,
+    );
+    catalog.exec(
+      `INSERT INTO schedule_events (
+        id, convention_id, title, starts_at, ends_at, updated_by, updated_at
+      ) VALUES (
+        'event', 'con', 'Opening', '2030-10-12T10:00', '2030-10-12T11:00',
+        'editor', 1
+      )`,
+    );
+    catalog.exec(
+      `INSERT INTO convention_revisions (
+        id, convention_id, revision, snapshot_json, index_json, source_url,
+        source_verified_at, summary, actor_email, created_at
+      ) VALUES
+        ('old', 'con', 1, '{"marker":"old-snapshot"}', '{"marker":"old-index"}',
+         'https://old.example', '2020-01-01', 'First', 'editor', 10),
+        ('live', 'con', 2, '{"marker":"live-snapshot"}', '{"marker":"live-index"}',
+         'https://live.example', '2026-01-01', 'Second', 'editor', 20)`,
+    );
+  });
+  afterEach(() => catalog.sqlite.close());
+
+  it("returns revision metadata and only the published snapshot", async () => {
+    const workspace = await getConventionWorkspace("con");
+    expect(workspace?.revisions).toEqual([
+      {
+        id: "live",
+        revision: 2,
+        summary: "Second",
+        actorEmail: "editor",
+        createdAt: 20,
+        sourceUrl: "https://live.example",
+        sourceVerifiedAt: "2026-01-01",
+      },
+      {
+        id: "old",
+        revision: 1,
+        summary: "First",
+        actorEmail: "editor",
+        createdAt: 10,
+        sourceUrl: "https://old.example",
+        sourceVerifiedAt: "2020-01-01",
+      },
+    ]);
+    expect(workspace?.liveSnapshot).toBe('{"marker":"live-snapshot"}');
+    const listed = JSON.stringify(workspace?.revisions);
+    expect(listed).not.toContain("old-snapshot");
+    expect(listed).not.toContain("live-snapshot");
+    expect(listed).not.toContain("old-index");
+    expect(listed).not.toContain("live-index");
+  });
+
+  it("loads the convention and its sessions without revisions", async () => {
+    const loaded = await getConventionWithSessions("con");
+    expect(loaded?.convention.id).toBe("con");
+    expect(loaded?.sessions.map((session) => session.id)).toEqual(["event"]);
+    expect(loaded).not.toHaveProperty("revisions");
+    expect(loaded).not.toHaveProperty("liveSnapshot");
+    const listed = JSON.stringify(loaded);
+    expect(listed).not.toContain("old-snapshot");
+    expect(listed).not.toContain("live-snapshot");
+  });
+
+  it("returns no live snapshot when nothing is published", async () => {
+    catalog.exec(
+      `UPDATE conventions
+         SET status = 'draft', published_revision = NULL, published_slug = NULL
+       WHERE id = 'con'`,
+    );
+    const workspace = await getConventionWorkspace("con");
+    expect(workspace?.liveSnapshot).toBeNull();
+    expect(workspace?.revisions).toHaveLength(2);
+    expect(workspace?.revisions[0]).not.toHaveProperty("snapshotJson");
+  });
 });
