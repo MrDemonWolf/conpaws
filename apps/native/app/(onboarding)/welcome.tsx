@@ -57,9 +57,7 @@ export default function WelcomeScreen() {
           accessible={false}
           accessibilityIgnoresInvertColors
         />
-        <Text variant="label" className="font-semibold">
-          ConPaws
-        </Text>
+        <Text variant="headline">ConPaws</Text>
       </View>
       <Text variant="h1" accessibilityRole="header">
         {t("onboarding.welcome.tagline")}
@@ -71,7 +69,7 @@ export default function WelcomeScreen() {
         <Text variant="caption" className="text-muted-foreground">
           {t("onboarding.welcome.exampleTitle")}
         </Text>
-        <Text variant="label">{preview.name}</Text>
+        <Text variant="headline">{preview.name}</Text>
         <Text variant="caption" className="text-muted-foreground">
           {t("home.dateRange", {
             start: formatConventionDate(preview.startDate, locale),

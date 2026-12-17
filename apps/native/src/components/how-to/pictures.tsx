@@ -73,7 +73,7 @@ const topCategories = (() => {
 
 function useIconColors() {
   const tokens = themeTokens[useResolvedColorScheme()];
-  return { primary: tokens.primary, muted: tokens.mutedForeground };
+  return { primary: tokens.brand, muted: tokens.mutedForeground };
 }
 
 function CatalogSearchPicture({ surface, density }: PictureProps) {
@@ -226,7 +226,7 @@ function SchedSitePicture({ surface, density }: PictureProps) {
   return (
     <MockupFrame surface={surface}>
       {address}
-      <Text variant="label" className="px-4">
+      <Text variant="headline" className="px-4">
         {preview.convention.name}
       </Text>
       {sampleEvents.map((event) => (
@@ -363,7 +363,7 @@ function WebsiteCalendarLinkPicture({ surface, density }: PictureProps) {
 
   return (
     <MockupFrame surface={surface}>
-      <Text variant="label" className="px-4">
+      <Text variant="headline" className="px-4">
         {preview.convention.name}
       </Text>
       <Text variant="caption" className="px-4">

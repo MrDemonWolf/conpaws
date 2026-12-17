@@ -65,7 +65,7 @@ export function ConventionRowMenu({
     >
       <Host
         colorScheme={colorScheme}
-        seedColor={themeTokens[colorScheme].primary}
+        seedColor={themeTokens[colorScheme].brand}
         matchContents
         pointerEvents="none"
       >
@@ -80,7 +80,7 @@ export function ConventionRowMenu({
     <View style={{ alignSelf: "center" }}>
       <Host
         colorScheme={colorScheme}
-        seedColor={themeTokens[colorScheme].primary}
+        seedColor={themeTokens[colorScheme].brand}
         matchContents
       >
         <DropdownMenu

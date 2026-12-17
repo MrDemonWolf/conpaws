@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
  * copy had no border at all. On iOS that difference is visible — a continuous
  * corner and a circular one of the same radius are noticeably different shapes
  * side by side, which is exactly the situation on the convention screen.
+ * `rounded-2xl` is the iOS 26 Liquid Glass medium radius, 20pt.
  *
  * Padding is a prop rather than fixed because the license body needs `p-4` and
  * the onboarding row needs its own; everything else about the surface is not

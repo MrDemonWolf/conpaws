@@ -36,6 +36,8 @@ const blocks = {
 const cssNames = {
   primary: "primary",
   primaryForeground: "primary-foreground",
+  brand: "brand",
+  brandForeground: "brand-foreground",
   foreground: "foreground",
   destructiveForeground: "destructive-foreground",
   infoForeground: "info-foreground",

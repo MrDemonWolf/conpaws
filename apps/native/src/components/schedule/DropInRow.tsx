@@ -47,9 +47,7 @@ export const DropInRow = memo(function DropInRow({
           <Store size={20} color={tokens.infoForeground} />
         </View>
         <View className="flex-1 gap-0.5">
-          <Text variant="label" className="font-semibold">
-            {title}
-          </Text>
+          <Text variant="headline">{title}</Text>
           <Text variant="caption" numberOfLines={2}>
             {summary}
           </Text>

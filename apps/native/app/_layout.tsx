@@ -149,7 +149,7 @@ const lightNavigationTheme = {
   ...DefaultTheme,
   colors: {
     ...DefaultTheme.colors,
-    primary: themeTokens.light.primary,
+    primary: themeTokens.light.brand,
   },
 };
 
@@ -157,7 +157,7 @@ const darkNavigationTheme = {
   ...DarkTheme,
   colors: {
     ...DarkTheme.colors,
-    primary: themeTokens.dark.primary,
+    primary: themeTokens.dark.brand,
   },
 };
 

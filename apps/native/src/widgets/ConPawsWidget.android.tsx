@@ -116,13 +116,13 @@ export function ConPawsWidgetLayout(
           background: "#101518",
           foreground: "#DFE3E7",
           secondary: "#C1C7CD",
-          accent: "#18B7F2",
+          accent: "#22B3EE",
         }
       : {
           background: "#F2F7FC",
           foreground: "#171C20",
           secondary: "#41484D",
-          accent: "#005575",
+          accent: "#085779",
         });
   // Mixes `amount` of one #RRGGBB colour over another, for snapshots stored
   // before the palette carried its container roles.
@@ -324,7 +324,7 @@ export function ConPawsWidgetLayout(
         modifiers={[
           fillMaxWidth(),
           background(container),
-          cornerRadius(16),
+          cornerRadius(20),
           paddingAll(12),
         ]}
       >

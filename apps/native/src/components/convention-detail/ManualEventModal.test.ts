@@ -52,7 +52,7 @@ describe("ManualEventModal", () => {
     // and a title that neither shrinks nor wraps pushed Save past the edge.
     const header = headerSource();
     const titles = openingTags(header, "Text").filter((tag) =>
-      tag.includes('variant="h3"'),
+      tag.includes('variant="headline"'),
     );
     expect(titles).toHaveLength(2);
     for (const title of titles)

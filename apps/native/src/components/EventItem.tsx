@@ -178,7 +178,7 @@ export function EventItem({
   // undefined style object ("Cannot convert undefined value to object").
   const clusterEdge = {
     borderLeftWidth: 3,
-    borderLeftColor: themeTokens[isDark ? "dark" : "light"].primary,
+    borderLeftColor: themeTokens[isDark ? "dark" : "light"].brand,
   } as const;
 
   const row = (
@@ -246,7 +246,7 @@ export function EventItem({
       >
         <Text
           variant={titleSize}
-          className={cn("tabular-nums text-primary", wide && "font-semibold")}
+          className="tabular-nums font-semibold text-primary"
         >
           {startTime}
         </Text>
@@ -395,10 +395,10 @@ export function EventItem({
         >
           <Star
             size={22}
-            color={themeTokens[isDark ? "dark" : "light"].primary}
+            color={themeTokens[isDark ? "dark" : "light"].brand}
             fill={
               trailingAction.selected
-                ? themeTokens[isDark ? "dark" : "light"].primary
+                ? themeTokens[isDark ? "dark" : "light"].brand
                 : "transparent"
             }
           />
@@ -420,10 +420,7 @@ export function EventItem({
         style={clusterEdge}
         className="flex-row items-center gap-1.5 bg-card px-4 pt-2.5 pb-1"
       >
-        <Clock
-          size={13}
-          color={themeTokens[isDark ? "dark" : "light"].primary}
-        />
+        <Clock size={13} color={themeTokens[isDark ? "dark" : "light"].brand} />
         <Text variant="caption" className="font-semibold text-primary">
           {t("convention.sameTimeGroup", {
             count: overlapGroupSize ?? overlapCount + 1,

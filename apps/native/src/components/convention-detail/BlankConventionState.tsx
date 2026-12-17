@@ -95,10 +95,7 @@ export function BlankConventionState({
               color={colors.background}
             />
           </Host>
-          <Text
-            variant="label"
-            className="shrink text-center text-primary-foreground"
-          >
+          <Text className="shrink text-center font-semibold text-footnote text-primary-foreground">
             {importLabel}
           </Text>
         </Button>
@@ -117,7 +114,7 @@ export function BlankConventionState({
           >
             <Icon name={ADD_EVENT_ICON} size={18} color={colors.primary} />
           </Host>
-          <Text variant="label" className="shrink text-center">
+          <Text className="shrink text-center font-semibold text-footnote">
             {addLabel}
           </Text>
         </Button>

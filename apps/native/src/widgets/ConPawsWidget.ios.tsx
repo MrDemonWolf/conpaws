@@ -63,7 +63,7 @@ export function ConPawsWidgetLayout(
   const monochrome =
     environment.widgetRenderingMode === "vibrant" ||
     environment.widgetRenderingMode === "accented";
-  const accent = monochrome ? null : dark ? "#18B7F2" : "#00618A";
+  const accent = monochrome ? null : dark ? "#22B3EE" : "#085779";
   const primary = foregroundStyle({ type: "hierarchical", style: "primary" });
   const secondary = foregroundStyle({
     type: "hierarchical",
@@ -370,7 +370,7 @@ export function ConPawsWidgetLayout(
     ? "clear"
     : {
         type: "linearGradient" as const,
-        colors: dark ? ["#0A0C0F", "#0B1E2A"] : ["#FFFFFF", "#E6F2F9"],
+        colors: dark ? ["#0A0C0F", "#043042"] : ["#FFFFFF", "#E2F5FD"],
         startPoint: { x: 0, y: 0 },
         endPoint: { x: 1, y: 1 },
       };
@@ -722,7 +722,7 @@ export function ConPawsWidgetLayout(
               ? `${accent}1F`
               : { type: "hierarchical", style: "quaternary" },
             shapes.roundedRectangle({
-              cornerRadius: 16,
+              cornerRadius: 20,
               roundedCornerStyle: "continuous",
             }),
           ),

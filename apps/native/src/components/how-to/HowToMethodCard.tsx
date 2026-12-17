@@ -20,7 +20,7 @@ export function HowToMethodCard({
   return (
     <Card className="gap-3">
       <HowToPicture id={guide.hero} surface="card" />
-      <Text variant="h3">{t(guide.title)}</Text>
+      <Text variant="headline">{t(guide.title)}</Text>
       <Text variant="body" className="text-muted-foreground">
         {t(guide.summary)}
       </Text>

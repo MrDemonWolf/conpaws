@@ -69,7 +69,7 @@ export function NowHeroCard({
       >
         <Text
           variant="caption"
-          className="font-semibold text-primary uppercase tracking-wide"
+          className="font-semibold text-primary uppercase"
         >
           {eyebrow}
         </Text>
@@ -98,7 +98,7 @@ export function NowHeroCard({
             <MapPin size={20} color={tokens.infoForeground} />
             <View className="flex-1">
               {room ? (
-                <Text variant="label" className="text-info-foreground">
+                <Text variant="headline" className="text-info-foreground">
                   {room}
                 </Text>
               ) : null}
@@ -125,15 +125,10 @@ export function NowHeroCard({
           className={`flex-row items-center gap-3 border-border border-t pt-3 ${PRESS_DIM}`}
         >
           <View className="flex-1 gap-0.5">
-            <Text
-              variant="caption"
-              className="font-semibold uppercase tracking-wide"
-            >
+            <Text variant="caption" className="font-semibold uppercase">
               {next.kicker}
             </Text>
-            <Text variant="label" className="font-semibold">
-              {next.title}
-            </Text>
+            <Text variant="headline">{next.title}</Text>
             <Text variant="caption">{next.meta}</Text>
           </View>
           <ArrowRight size={18} color={tokens.mutedForeground} />

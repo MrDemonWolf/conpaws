@@ -533,20 +533,20 @@ describe("isolated Live Activity layout", () => {
     });
     for (const colorScheme of ["light", "dark"]) {
       const tree = render(running, { colorScheme });
-      expect(JSON.stringify(tree)).not.toContain("#00618A");
+      expect(JSON.stringify(tree)).not.toContain("#085779");
       const [timer] = nodes(tree.banner).filter(
         (node) => node.type === "Text" && node.props.timerInterval != null,
       );
       expect(timer.props.modifiers).toContainEqual({
         type: "foregroundStyle",
-        values: ["#18B7F2"],
+        values: ["#22B3EE"],
       });
       for (const type of ["ProgressView", "Button"])
         expect(
           nodes(tree.banner).find((node) => node.type === type)?.props
             .modifiers,
           `${colorScheme} ${type}`,
-        ).toContainEqual({ type: "tint", values: ["#18B7F2"] });
+        ).toContainEqual({ type: "tint", values: ["#22B3EE"] });
     }
   });
 

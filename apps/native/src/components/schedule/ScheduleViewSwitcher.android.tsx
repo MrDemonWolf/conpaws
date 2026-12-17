@@ -42,7 +42,7 @@ export function ScheduleViewSwitcher(props: ScheduleViewSwitcherProps) {
     >
       <Host
         colorScheme={resolvedColorScheme}
-        seedColor={themeTokens[resolvedColorScheme].primary}
+        seedColor={themeTokens[resolvedColorScheme].brand}
         matchContents={{ vertical: true }}
         style={{ alignSelf: "stretch", minHeight: 48 }}
       >

@@ -291,7 +291,7 @@ export function TimeZonePickerModal({
       <SafeAreaProvider>
         <SafeView>
           <View className="flex-row items-center gap-4 px-4 py-3">
-            <Text variant="h3" className="min-w-0 flex-1">
+            <Text variant="headline" className="min-w-0 flex-1">
               {t(
                 fontScale >= STACKED_FONT_SCALE
                   ? "convention.timeZone"

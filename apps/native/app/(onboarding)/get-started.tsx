@@ -67,7 +67,7 @@ export default function GetStartedScreen() {
         <Text variant="caption" className="text-muted-foreground">
           {t("onboarding.getStarted.example")}
         </Text>
-        <Text variant="label">{event.title}</Text>
+        <Text variant="headline">{event.title}</Text>
         <Text variant="caption" className="text-muted-foreground">
           {[
             formatEventTime(

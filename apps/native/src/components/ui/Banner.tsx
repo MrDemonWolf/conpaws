@@ -89,7 +89,7 @@ export function Banner({
     >
       {leading}
       <View className="flex-1">
-        {title ? <Text variant="label">{title}</Text> : null}
+        {title ? <Text variant="headline">{title}</Text> : null}
         <Text variant="caption" className={cn(title && "pt-0.5", styles.body)}>
           {body}
         </Text>

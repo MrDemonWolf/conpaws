@@ -19,8 +19,24 @@
   --text-title1--line-height: 1.214;
   --text-largeTitle: 34px;
   --text-largeTitle--line-height: 1.206;
-  --color-primary: #005575;
+  /* iOS 26 design-kit radii, in points. NativeWind's rem is 14, so the
+     default rem scale is not these values. Buttons and grouped rows use
+     12. Larger surfaces use 20 (Liquid Glass medium). Pills stay full. */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 12px;
+  --radius-2xl: 20px;
+  --radius-3xl: 24px;
+  --radius-4xl: 34px;
+  /* Darkest logo blue that still clears WCAG AAA on white and on the card. */
+  --color-primary: #085779;
   --color-primary-foreground: #ffffff;
+  /* Logo blue. Fills and icons use this; small text stays on primary so it
+     still clears WCAG AAA on white. Navy on the logo blue is 7.01:1. */
+  --color-brand: #0faced;
+  --color-brand-foreground: #041824;
   --color-background: #ffffff;
   --color-foreground: #0f172a;
   --color-card: #f2f2f7;
@@ -35,7 +51,7 @@
   --color-destructive-foreground: #ffffff;
   --color-border: #d1d1d6;
   --color-input: #d1d1d6;
-  --color-ring: #005575;
+  --color-ring: #0faced;
 
   /* Audience ratings and status pills. Every foreground/background pair here
      is asserted at WCAG AAA (7:1) by theme-contrast.test.ts, because pill text
@@ -46,16 +62,20 @@
   --color-age-mature-foreground: #7c2d12;
   --color-age-adult: #fee2e2;
   --color-age-adult-foreground: #7f1d1d;
-  --color-info: #dbeafe;
-  --color-info-foreground: #1e40af;
+  /* A light wash of the logo blue, with the AAA text blue on top. */
+  --color-info: #e2f5fd;
+  --color-info-foreground: #085779;
   --color-success: #dcfce7;
   --color-success-foreground: #14532d;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-primary: #18b7f2;
+    /* Logo blue lifted just enough to clear AAA on the dark card. */
+    --color-primary: #22b3ee;
     --color-primary-foreground: #000000;
+    --color-brand: #0faced;
+    --color-brand-foreground: #041824;
     --color-background: #000000;
     --color-foreground: #ffffff;
     --color-card: #1c1c1e;
@@ -68,7 +88,7 @@
     --color-accent-foreground: #ffffff;
     --color-border: #38383a;
     --color-input: #38383a;
-    --color-ring: #18b7f2;
+    --color-ring: #0faced;
     --color-destructive: #ff6961;
     --color-destructive-foreground: #000000;
     --color-age-teen: #3f2d09;
@@ -77,11 +97,51 @@
     --color-age-mature-foreground: #fed7aa;
     --color-age-adult: #4a1216;
     --color-age-adult-foreground: #fecaca;
-    --color-info: #12294d;
-    --color-info-foreground: #bfdbfe;
+    --color-info: #043042;
+    --color-info-foreground: #7bd1f5;
     --color-success: #0f3320;
     --color-success-foreground: #bbf7d0;
   }
+}
+
+/* Apple's continuous corner (squircle), not a circular arc. */
+@utility rounded-sm {
+  border-radius: var(--radius-sm);
+  corner-shape: squircle;
+}
+@utility rounded-md {
+  border-radius: var(--radius-md);
+  corner-shape: squircle;
+}
+@utility rounded-lg {
+  border-radius: var(--radius-lg);
+  corner-shape: squircle;
+}
+@utility rounded-xl {
+  border-radius: var(--radius-xl);
+  corner-shape: squircle;
+}
+@utility rounded-2xl {
+  border-radius: var(--radius-2xl);
+  corner-shape: squircle;
+}
+@utility rounded-3xl {
+  border-radius: var(--radius-3xl);
+  corner-shape: squircle;
+}
+@utility rounded-t-xl {
+  border-top-left-radius: var(--radius-xl);
+  border-top-right-radius: var(--radius-xl);
+  corner-shape: squircle;
+}
+@utility rounded-b-xl {
+  border-bottom-left-radius: var(--radius-xl);
+  border-bottom-right-radius: var(--radius-xl);
+  corner-shape: squircle;
+}
+@utility rounded-full {
+  border-radius: 9999px;
+  corner-shape: squircle;
 }
 
 @media ios {

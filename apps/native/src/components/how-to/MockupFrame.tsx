@@ -108,7 +108,7 @@ export function MockRow({
       {leading}
       <View className="flex-1 gap-0.5">
         <Text
-          variant="label"
+          variant="headline"
           className={titleClassName}
           numberOfLines={singleLine ? 1 : undefined}
           ellipsizeMode={singleLine ? "middle" : undefined}

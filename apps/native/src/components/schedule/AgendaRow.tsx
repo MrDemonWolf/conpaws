@@ -116,7 +116,7 @@ export const AgendaRow = memo(function AgendaRow(
       {periodFirst ? period : null}
       <Text
         variant={timeline ? "body" : "label"}
-        className={cn("tabular-nums text-primary", timeline && "font-semibold")}
+        className="tabular-nums font-semibold text-primary"
       >
         {startClock}
       </Text>
@@ -233,9 +233,8 @@ export const AgendaRow = memo(function AgendaRow(
             ) : null}
             <View className="flex-1 gap-1.5">
               <Text
-                variant="label"
+                variant="headline"
                 className={cn(
-                  "font-semibold",
                   (ended || feedStatusLabel !== undefined) &&
                     "text-muted-foreground",
                 )}
