@@ -368,7 +368,10 @@
   }
 }
 
-@media (min-width: 84rem) {
+/* 75rem is 1200px at the normal root size, so a desktop puts the
+   schedule beside the headline. Enlarged text grows the rem, so the
+   same page stays stacked and the headline is not squeezed. */
+@media (min-width: 75rem) {
   .hero {
     grid-template-columns: minmax(0, 1fr) minmax(17rem, 28rem);
     align-items: center;

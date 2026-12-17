@@ -389,6 +389,14 @@
   display: none;
 }
 
+/* A tablet can show the waitlist without the full link row. The menu
+   stays until the header is wide enough for every link. */
+@container site-header (min-width: 40em) {
+  .actions > .waitlist {
+    display: inline-flex;
+  }
+}
+
 .preference:hover,
 .languages a:hover,
 .themeMenu button:hover {
