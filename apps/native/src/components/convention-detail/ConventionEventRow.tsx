@@ -7,8 +7,8 @@ import { eventReminderLabel } from "@/lib/agenda-labels";
 import type { ClusterPosition } from "@/lib/day-band";
 import { getEventIndicators } from "@/lib/event-indicators";
 import { timedSessionMinutes } from "@/lib/schedule-browse";
-import { hapticLongPress, hapticTap } from "@/services/haptics";
 import { formatVisitClock, formatVisitEnd } from "@/lib/visit-format";
+import { hapticLongPress, hapticTap } from "@/services/haptics";
 
 export function getEventIndicatorLabels(
   event: Pick<ConventionEvent, "reminderMinutes" | "sourceUid">,

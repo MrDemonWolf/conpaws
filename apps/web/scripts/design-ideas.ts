@@ -73,7 +73,7 @@ function brand(t: ReturnType<typeof tokens>): string {
   return `<header class="brand">${logo(t.mark)}<strong>ConPaws</strong><span>conpaws.com</span></header>`;
 }
 
-function button(t: ReturnType<typeof tokens>): string {
+function button(): string {
   return `<a class="go">Join waitlist</a><p class="fine">In development · iOS &amp; Android</p>`;
 }
 
@@ -81,7 +81,7 @@ function phone(t: ReturnType<typeof tokens>): string {
   return `<div class="device"><img alt="" src="${t.shot}" /></div><p class="fine center">In-development app preview. Fictional data.</p>`;
 }
 
-function sessions(t: ReturnType<typeof tokens>): string {
+function sessions(): string {
   const rows = [
     ["7:00 PM", "Convention Photography 101", "Game Hall"],
     ["7:00 PM", "Costume Crafting 101", "Game Hall"],
@@ -95,52 +95,56 @@ function sessions(t: ReturnType<typeof tokens>): string {
     .join("")}</ol>`;
 }
 
-const ideas: { file: string; name: string; note: string; body: (mode: Mode) => string }[] =
-  [
-    {
-      file: "1-phone",
-      name: "1 · The phone is the page",
-      note: "Headline on the left. A real phone frame on the right. The pills change the screen inside the frame.",
-      body: (mode) => {
-        const t = tokens(mode);
-        return `${brand(t)}
+const ideas: {
+  file: string;
+  name: string;
+  note: string;
+  body: (mode: Mode) => string;
+}[] = [
+  {
+    file: "1-phone",
+    name: "1 · The phone is the page",
+    note: "Headline on the left. A real phone frame on the right. The pills change the screen inside the frame.",
+    body: (mode) => {
+      const t = tokens(mode);
+      return `${brand(t)}
           <div class="split">
             <div>
               <h1>Your con weekend, even when the Wi-Fi drops.</h1>
               <p class="lead">Star the panels you want. The plan and the reminders stay on your phone, with no account.</p>
-              ${button(t)}
+              ${button()}
             </div>
             <div>${phone(t)}</div>
           </div>`;
-      },
     },
-    {
-      file: "2-day",
-      name: "2 · The schedule is the page",
-      note: "No phone picture. The first thing you see is a day of panels you can star.",
-      body: (mode) => {
-        const t = tokens(mode);
-        return `${brand(t)}
+  },
+  {
+    file: "2-day",
+    name: "2 · The schedule is the page",
+    note: "No phone picture. The first thing you see is a day of panels you can star.",
+    body: (mode) => {
+      const t = tokens(mode);
+      return `${brand(t)}
           <div class="split">
             <div>
               <h1>Your con weekend, even when the Wi-Fi drops.</h1>
               <p class="lead">Star the panels you want. The plan and the reminders stay on your phone, with no account.</p>
-              ${button(t)}
+              ${button()}
             </div>
             <div>
               <p class="kicker">Friday, Nov 6 · fictional</p>
-              ${sessions(t)}
+              ${sessions()}
             </div>
           </div>`;
-      },
     },
-    {
-      file: "3-badge",
-      name: "3 · Badge first",
-      note: "The waitlist badge is the object. The schedule is a short list under the promise.",
-      body: (mode) => {
-        const t = tokens(mode);
-        return `${brand(t)}
+  },
+  {
+    file: "3-badge",
+    name: "3 · Badge first",
+    note: "The waitlist badge is the object. The schedule is a short list under the promise.",
+    body: (mode) => {
+      const t = tokens(mode);
+      return `${brand(t)}
           <div class="split">
             <div class="badge">
               <div class="clip"></div>
@@ -153,31 +157,31 @@ const ideas: { file: string; name: string; note: string; body: (mode: Mode) => s
             <div>
               <h1>Your con weekend, even when the Wi-Fi drops.</h1>
               <p class="lead">Star the panels you want. The plan and the reminders stay on your phone, with no account.</p>
-              ${button(t)}
-              ${sessions(t)}
+              ${button()}
+              ${sessions()}
             </div>
           </div>`;
-      },
     },
-    {
-      file: "4-chapters",
-      name: "4 · Three jobs, no pictures",
-      note: "Browse, My plan, and Reminders are three short columns. The phone stays off the first screen.",
-      body: (mode) => {
-        const t = tokens(mode);
-        return `${brand(t)}
+  },
+  {
+    file: "4-chapters",
+    name: "4 · Three jobs, no pictures",
+    note: "Browse, My plan, and Reminders are three short columns. The phone stays off the first screen.",
+    body: (mode) => {
+      const t = tokens(mode);
+      return `${brand(t)}
           <h1 class="solo">Your con weekend, even when the Wi-Fi drops.</h1>
           <div class="chapters">
             <section><h2>Browse</h2><p>See the whole convention, room by room.</p></section>
             <section><h2>My plan</h2><p>Keep the panels you starred in one list.</p></section>
             <section><h2>Reminders</h2><p>Get a nudge before a panel, offline.</p></section>
           </div>
-          ${button(t)}`;
-      },
+          ${button()}`;
     },
-  ];
+  },
+];
 
-function frame(name: string, note: string, mode: Mode, inner: string): string {
+function frame(mode: Mode, inner: string): string {
   const t = tokens(mode);
   return `<section class="frame" style="--paper:${t.paper};--ink:${t.ink};--muted:${t.muted};--line:${t.line};--wash:${t.wash};--button:${t.button};--button-ink:${t.buttonInk}">
     <p class="tag">${mode === "light" ? "Light" : "Dark"}</p>
@@ -231,8 +235,8 @@ function boardHtml(idea: (typeof ideas)[number]): string {
 </head>
 <body>
   <div class="label"><h1 class="board">${idea.name}</h1><p>${idea.note}</p></div>
-  ${frame(idea.name, idea.note, "light", idea.body("light"))}
-  ${frame(idea.name, idea.note, "dark", idea.body("dark"))}
+  ${frame("light", idea.body("light"))}
+  ${frame("dark", idea.body("dark"))}
 </body>
 </html>`;
 }

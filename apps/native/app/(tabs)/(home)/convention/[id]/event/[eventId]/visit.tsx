@@ -45,14 +45,14 @@ import {
   getCachedDefaultReminderMinutes,
   REMINDER_DEFAULT_OPTIONS,
 } from "@/lib/reminder-default-storage";
-import { removeDropInVisit, saveDropInVisit } from "@/services/drop-in-visit";
-import { hapticSuccess } from "@/services/haptics";
-import { publishWidgetSnapshot } from "@/services/widget-snapshot";
 import {
   formatVisitClock,
   formatVisitEnd,
   openingHoursFormatter,
 } from "@/lib/visit-format";
+import { removeDropInVisit, saveDropInVisit } from "@/services/drop-in-visit";
+import { hapticSuccess } from "@/services/haptics";
+import { publishWidgetSnapshot } from "@/services/widget-snapshot";
 
 export default function VisitRoute() {
   const { id, eventId } = useLocalSearchParams<{
