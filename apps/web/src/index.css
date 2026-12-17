@@ -449,3 +449,14 @@ html.dark [data-capture-theme="light"] {
 html.dark [data-capture-theme="dark"] {
   display: block;
 }
+
+/* The bezel is near-black on white. On the near-black page it needs an edge. */
+html.dark [data-phone-device] {
+  border-color: rgb(255 255 255 / 18%);
+  background: #1a1a1a;
+  box-shadow: none;
+}
+
+html.dark [data-phone-clip] {
+  background: #000000;
+}
