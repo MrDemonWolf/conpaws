@@ -201,6 +201,72 @@ describe("api.conpaws.com", () => {
     expect(calls).toEqual([]);
   });
 
+  it("tags the list, convention, and schedule, including cached 404s", async () => {
+    const published = fakeD1([{ snapshot_json: JSON.stringify(snapshot) }], {
+      snapshot_json: JSON.stringify(snapshot),
+    });
+    const bindings = env({
+      CATALOG_DB: published.database as unknown as D1Database,
+    });
+    const list = await app.request("/v1/conventions", {}, bindings);
+    expect(list.headers.get("cache-tag")).toBe("catalog-index");
+
+    const edition = await app.request("/v1/conventions/demo-con", {}, bindings);
+    expect(edition.headers.get("cache-tag")).toBe("demo-id,demo-con");
+
+    const schedule = await app.request(
+      "/v1/conventions/demo-con/schedule",
+      {},
+      bindings,
+    );
+    expect(schedule.headers.get("cache-tag")).toBe("demo-id,demo-con");
+
+    const revision = await app.request(
+      "/v1/editions/demo-id/schedule/2",
+      {},
+      bindings,
+    );
+    expect(revision.status).toBe(200);
+    expect(revision.headers.get("cache-tag")).toBe("demo-id,demo-con");
+
+    const missing = fakeD1([]);
+    const missingBindings = env({
+      CATALOG_DB: missing.database as unknown as D1Database,
+    });
+    for (const path of [
+      "/v1/conventions/nobody",
+      "/v1/conventions/nobody/schedule",
+    ]) {
+      const response = await app.request(path, {}, missingBindings);
+      expect(response.status).toBe(404);
+      expect(response.headers.get("cache-tag")).toBe("nobody");
+    }
+    const missingRevision = await app.request(
+      "/v1/editions/demo-id/schedule/2",
+      {},
+      missingBindings,
+    );
+    expect(missingRevision.status).toBe(404);
+    expect(missingRevision.headers.get("cache-tag")).toBe("demo-id");
+
+    const rejected = await app.request(
+      "/v1/conventions/UPPERCASE",
+      {},
+      missingBindings,
+    );
+    expect(rejected.status).toBe(404);
+    expect(rejected.headers.get("cache-tag")).toBe("UPPERCASE");
+
+    const invalid = await app.request(
+      "/v1/conventions?ignored=1",
+      {},
+      missingBindings,
+    );
+    expect(invalid.headers.get("cache-tag")).toBeNull();
+    const health = await app.request("/health", {}, env());
+    expect(health.headers.get("cache-tag")).toBeNull();
+  });
+
   it("keeps catalog URL checks scoped to reads of known routes", async () => {
     const path = "/v1/conventions?ignored=1";
     const head = await app.request(path, { method: "HEAD" }, env());

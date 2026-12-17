@@ -347,8 +347,10 @@ export const api = await Worker("api", {
   // response is never stored anywhere, so the catalog's 30-second s-maxage
   // would be decoration and every client would run the D1 query itself.
   // Keep this a boolean. `crossVersionCache: true` would reuse entries across
-  // deploys and remove the only takedown lever until #165: a same-SHA redeploy
-  // starts a new Worker version with an empty cache. See apps/api/AGENTS.md.
+  // deploys. Publish purges Cache-Tags from this Worker's default entrypoint
+  // (apps/api/src/index.ts). A same-SHA redeploy still starts a new version
+  // with an empty cache, which remains the fallback when a purge is rate
+  // limited. See apps/api/AGENTS.md.
   cache: true,
   domains: ["api.conpaws.com"],
   // The custom domain is the only public surface.
@@ -453,6 +455,8 @@ export const admin = await Nextjs("admin", {
       namespace_id: 2610,
       simple: { limit: 10, period: 60 },
     }),
+    // Default entrypoint only. A named entrypoint's purge would not clear /v1.
+    CATALOG_API: api,
   },
   dev: {
     env: { PORT: "3003" },

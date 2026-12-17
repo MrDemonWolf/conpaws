@@ -20,9 +20,30 @@ import {
 
 // s-maxage is honoured by Workers Cache (enabled on the Worker in
 // alchemy.run.ts and wrangler.jsonc); max-age=0 keeps clients revalidating.
+// Cache-Tag is how publish drops those entries. Cloudflare strips it before
+// the response reaches the client. Tags are printable ASCII with no commas.
 const CATALOG_CACHE =
   "public, max-age=0, s-maxage=30, stale-while-revalidate=120";
 const REVISION_CACHE = "public, max-age=31536000, s-maxage=31536000, immutable";
+const CATALOG_INDEX_TAG = "catalog-index";
+
+function catalogTags(values: readonly (string | undefined)[]) {
+  const tags: string[] = [];
+  for (const value of values) {
+    if (
+      value === undefined ||
+      value.length === 0 ||
+      value.length > 1024 ||
+      value.includes(",") ||
+      /[^\x21-\x7E]/.test(value) ||
+      tags.includes(value)
+    ) {
+      continue;
+    }
+    tags.push(value);
+  }
+  return tags;
+}
 
 const CATALOG_ERRORS = {
   400: "invalid_request",
@@ -34,21 +55,28 @@ function catalogJson(
   body: unknown,
   cacheControl = CATALOG_CACHE,
   status = 200,
+  tags: readonly (string | undefined)[] = [],
 ) {
-  return Response.json(body, {
-    status,
-    headers: {
-      "Cache-Control": cacheControl,
-      "X-Content-Type-Options": "nosniff",
-    },
-  });
+  const headers: Record<string, string> = {
+    "Cache-Control": cacheControl,
+    "X-Content-Type-Options": "nosniff",
+  };
+  const cacheTag = catalogTags(tags).join(",");
+  if (cacheTag) headers["Cache-Tag"] = cacheTag;
+  return Response.json(body, { status, headers });
 }
 
 function catalogError(
   status: keyof typeof CATALOG_ERRORS,
   cacheControl = status === 404 ? "public, max-age=0, s-maxage=30" : "no-store",
+  tags: readonly (string | undefined)[] = [],
 ) {
-  return catalogJson({ error: CATALOG_ERRORS[status] }, cacheControl, status);
+  return catalogJson(
+    { error: CATALOG_ERRORS[status] },
+    cacheControl,
+    status,
+    tags,
+  );
 }
 
 type CatalogRead = (c: Context<{ Bindings: Bindings }>) => Promise<Response>;
@@ -70,9 +98,15 @@ function catalogRoute(read: CatalogRead): CatalogRead {
 function bySlug(body: (convention: PublicConvention) => unknown) {
   return catalogRoute(async (c) => {
     const slug = publicConventionSlugSchema.safeParse(c.req.param("slug"));
-    if (!slug.success) return catalogError(404);
+    if (!slug.success) {
+      return catalogError(404, undefined, [c.req.param("slug")]);
+    }
     const convention = await getPublicPublishedSnapshot(c.env, slug.data);
-    return convention ? catalogJson(body(convention)) : catalogError(404);
+    if (!convention) return catalogError(404, undefined, [slug.data]);
+    return catalogJson(body(convention), CATALOG_CACHE, 200, [
+      convention.id,
+      convention.slug,
+    ]);
   });
 }
 
@@ -108,13 +142,18 @@ export function createApp() {
     "/v1/conventions",
     catalogRoute(async (c) => {
       const conventions = await listPublicPublishedSnapshots(c.env);
-      return catalogJson({
-        version: 1,
-        conventions: conventions.map((convention) => ({
-          ...convention,
-          sessions: [],
-        })),
-      });
+      return catalogJson(
+        {
+          version: 1,
+          conventions: conventions.map((convention) => ({
+            ...convention,
+            sessions: [],
+          })),
+        },
+        CATALOG_CACHE,
+        200,
+        [CATALOG_INDEX_TAG],
+      );
     }),
   );
 
@@ -137,15 +176,16 @@ export function createApp() {
       const id = c.req.param("id");
       const revisionText = c.req.param("revision");
       if (!id || !revisionText || !/^[1-9]\d*$/.test(revisionText))
-        return catalogError(404);
+        return catalogError(404, undefined, [id]);
       const revision = Number(revisionText);
-      if (!Number.isSafeInteger(revision)) return catalogError(404);
+      if (!Number.isSafeInteger(revision))
+        return catalogError(404, undefined, [id]);
       const convention = await getPublicPublishedRevisionSnapshot(
         c.env,
         id,
         revision,
       );
-      if (!convention) return catalogError(404);
+      if (!convention) return catalogError(404, undefined, [id]);
       return catalogJson(
         {
           ...scheduleMetadata(convention),
@@ -154,6 +194,8 @@ export function createApp() {
           sessions: convention.sessions,
         },
         REVISION_CACHE,
+        200,
+        [convention.id, convention.slug],
       );
     }),
   );

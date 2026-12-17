@@ -341,6 +341,9 @@ beforeEach(async () => {
     ADMIN_PUBLIC_URL: "https://admin.conpaws.com",
     ADMIN_EMAIL_FROM: "no-reply@conpaws.com",
     ADMIN_EMAIL: { send },
+    CATALOG_API: {
+      purge: async () => ({ success: true, errors: [] }),
+    },
   };
   request.current = state;
   tokens.clear();

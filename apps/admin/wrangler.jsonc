@@ -16,6 +16,12 @@
     {
       "binding": "WORKER_SELF_REFERENCE",
       "service": "conpaws-admin-local"
+    },
+    {
+      // Default entrypoint of conpaws-api. Do not set "entrypoint": a named
+      // entrypoint purge would not clear the /v1 routes this Worker serves.
+      "binding": "CATALOG_API",
+      "service": "conpaws-api"
     }
   ],
   "d1_databases": [

@@ -104,7 +104,7 @@ export default async function ConventionWorkspacePage({
   const workspace = await getConventionWorkspace(id);
   if (!workspace) notFound();
 
-  const { convention, sessions, revisions } = workspace;
+  const { convention, sessions, revisions, liveSnapshot } = workspace;
   // Only the platform owner hands cons over; everyone else reads the org.
   const isPlatformOwner = actor.role === "owner";
   const [organization, organizationChoices, actors] = await Promise.all([
@@ -171,16 +171,17 @@ export default async function ConventionWorkspacePage({
   });
   const hasUnpublishedChanges =
     !liveRevision ||
+    liveSnapshot == null ||
     !samePublishedRevision({
-      snapshotJson: liveRevision.snapshotJson,
+      snapshotJson: liveSnapshot,
       sourceUrl: liveRevision.sourceUrl,
       sourceVerifiedAt: liveRevision.sourceVerifiedAt,
       nextSnapshotJson: JSON.stringify(currentSnapshot),
       nextSourceUrl: convention.officialUrl,
       nextSourceVerifiedAt: convention.sourceVerifiedAt,
     });
-  const parsedLiveSnapshot = liveRevision
-    ? parseRevisionSnapshot(liveRevision.snapshotJson)
+  const parsedLiveSnapshot = liveSnapshot
+    ? parseRevisionSnapshot(liveSnapshot)
     : null;
   // The live revision keeps the label it was published with; the draft's
   // listing source (set only by the hand-over) takes over on the next publish.
