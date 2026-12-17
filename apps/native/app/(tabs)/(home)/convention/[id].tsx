@@ -1,4 +1,5 @@
 import AddIcon from "@expo/material-symbols/add.xml";
+import CheckCircleIcon from "@expo/material-symbols/check_circle.xml";
 import DownloadIcon from "@expo/material-symbols/download.xml";
 import EditIcon from "@expo/material-symbols/edit.xml";
 import EventIcon from "@expo/material-symbols/event.xml";
@@ -147,6 +148,12 @@ type Section = ScheduleSection<ConventionEvent>;
 const NOT_FOUND_ICON = Icon.select({
   ios: "questionmark.folder",
   android: FolderOffIcon,
+});
+// A bare SF Symbol string is not a Compose drawable. Android's Icon drops it
+// and the finished-day state rendered with no mark.
+const FINISHED_ICON = Icon.select({
+  ios: "checkmark.circle",
+  android: CheckCircleIcon,
 });
 
 /** The views, in the order the segmented control shows them. */
@@ -668,17 +675,7 @@ export default function ConventionDetailScreen() {
               overlapCount={overlap?.overlapCount}
               accentColor={categoryAccentColor(event.category, colorScheme)}
               savedLabel={t("convention.savedLabel")}
-              trailingAction={{
-                label: t(
-                  event.isInSchedule
-                    ? "convention.unsaveAction"
-                    : "convention.saveAction",
-                  { title: event.title },
-                ),
-                selected: event.isInSchedule,
-                onPress: () => handleStarPress(event),
-                testID: `convention-event-star-${event.id}`,
-              }}
+              onStarPress={handleStarPress}
               onSelect={openEventActions}
               onToggleSchedule={toggleSchedule}
               className={item.id === highlightedEventId ? "bg-info" : undefined}
@@ -1186,7 +1183,7 @@ export default function ConventionDetailScreen() {
           }
         : nowSelection.finishedForToday
           ? {
-              icon: "checkmark.circle",
+              icon: FINISHED_ICON,
               title: t("convention.now.finished.title"),
               subtitle: nowSelection.nextAnotherDay
                 ? t("convention.now.finished.nextDay", {

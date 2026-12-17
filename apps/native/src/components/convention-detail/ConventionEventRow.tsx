@@ -6,9 +6,9 @@ import type { ConventionEvent } from "@/db/schema";
 import { eventReminderLabel } from "@/lib/agenda-labels";
 import type { ClusterPosition } from "@/lib/day-band";
 import { getEventIndicators } from "@/lib/event-indicators";
-import { formatEventEndTime, formatEventTime } from "@/lib/event-time-format";
 import { timedSessionMinutes } from "@/lib/schedule-browse";
 import { hapticLongPress, hapticTap } from "@/services/haptics";
+import { formatVisitClock, formatVisitEnd } from "@/lib/visit-format";
 
 export function getEventIndicatorLabels(
   event: Pick<ConventionEvent, "reminderMinutes" | "sourceUid">,
@@ -34,12 +34,11 @@ export interface ConventionEventRowProps {
   overlapGroupSize?: number;
   overlapCount?: number;
   accentColor?: string | null;
-  trailingAction: {
-    label: string;
-    selected: boolean;
-    onPress: () => void;
-    testID?: string;
-  };
+  /**
+   * Stable star handler. The row builds the action object itself: a fresh
+   * object from the list would defeat this memo on every search keystroke.
+   */
+  onStarPress: (event: ConventionEvent) => void;
   savedLabel?: string;
   onSelect: (event: ConventionEvent) => void;
   /** Day-band background from the section renderer. */
@@ -49,9 +48,9 @@ export interface ConventionEventRowProps {
 /**
  * One row of a convention schedule.
  *
- * Memoised on purpose: every prop is a primitive or an object the query cache
- * hands back unchanged, and `onSelect` is stable, so typing in the search bar
- * repaints only the rows whose filtered position actually moved.
+ * Memoised on purpose: every prop is a primitive, the event object the query
+ * cache hands back unchanged, or a stable callback, so typing in the search
+ * bar repaints only the rows whose filtered position actually moved.
  */
 export const ConventionEventRow = memo(function ConventionEventRow({
   event,
@@ -64,21 +63,30 @@ export const ConventionEventRow = memo(function ConventionEventRow({
   overlapGroupSize,
   overlapCount,
   accentColor,
-  trailingAction,
+  onStarPress,
   savedLabel,
   onSelect,
   className,
 }: ConventionEventRowProps) {
   const { t } = useTranslation();
   const { provenanceLabel, reminderLabel } = getEventIndicatorLabels(event, t);
+  const trailingAction = {
+    label: t(
+      event.isInSchedule ? "convention.unsaveAction" : "convention.saveAction",
+      { title: event.title },
+    ),
+    selected: event.isInSchedule,
+    onPress: () => onStarPress(event),
+    testID: `convention-event-star-${event.id}`,
+  };
 
   return (
     <EventItem
       testID={`convention-event-${event.id}`}
       className={className}
       title={event.title}
-      startTime={formatEventTime(event.startTime, timeZone, locale, hour12)}
-      endTime={formatEventEndTime(
+      startTime={formatVisitClock(event.startTime, timeZone, locale, hour12)}
+      endTime={formatVisitEnd(
         event.startTime,
         event.endTime,
         timeZone,
