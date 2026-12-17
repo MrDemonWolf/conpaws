@@ -6,11 +6,11 @@
   border-radius: 24px;
   background:
     radial-gradient(
-      70% 55% at 0% 80%,
-      color-mix(in srgb, var(--primary) 22%, transparent),
-      transparent 68%
+      80% 70% at 0% 100%,
+      color-mix(in srgb, var(--primary) 46%, var(--background)),
+      transparent 70%
     ),
-    var(--card);
+    var(--wash, var(--card));
 }
 
 .tabs {

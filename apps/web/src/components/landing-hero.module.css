@@ -11,13 +11,13 @@
   content: "";
   position: absolute;
   z-index: 0;
-  inset-inline-end: -6%;
-  top: 0;
-  width: min(34rem, 78%);
-  height: min(32rem, 100%);
+  inset-inline-end: -4%;
+  bottom: -6%;
+  width: min(40rem, 70%);
+  height: min(36rem, 88%);
   background: radial-gradient(
     closest-side,
-    color-mix(in srgb, var(--primary) 20%, transparent),
+    color-mix(in srgb, var(--primary) 50%, var(--background)),
     transparent 72%
   );
   pointer-events: none;
@@ -68,13 +68,15 @@
   padding: 0 0 0.25rem;
   color: var(--foreground);
   background: var(--background);
-  border: 1px solid var(--border);
+  border: 1px solid color-mix(in srgb, var(--primary) 48%, var(--border));
   border-radius: 22px;
   overflow: hidden;
   font-variant-numeric: tabular-nums;
   line-height: 1.35;
   --inset: 0.85rem;
-  box-shadow: 0 18px 40px -28px rgb(0 0 0 / 45%);
+  box-shadow:
+    0 0 0 8px color-mix(in srgb, var(--primary) 24%, var(--background)),
+    0 16px 36px -20px color-mix(in srgb, var(--brand-ink) 55%, transparent);
 }
 
 .switcher {
@@ -85,7 +87,7 @@
   margin: 0.65rem var(--inset) 0;
   padding: 3px;
   border-radius: 14px;
-  background: var(--card);
+  background: color-mix(in srgb, var(--primary) 18%, var(--wash, var(--card)));
 }
 
 .switcher::before {

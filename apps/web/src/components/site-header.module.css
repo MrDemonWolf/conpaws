@@ -70,7 +70,7 @@
   width: 32px;
   height: 32px;
   flex-shrink: 0;
-  color: var(--foreground);
+  color: var(--brand-ink, var(--foreground));
 }
 
 /* Preserve the full touch targets when text is enlarged on a narrow phone.
@@ -98,7 +98,7 @@
   padding: 4px;
   border: 1px solid var(--border);
   border-radius: 999px;
-  background: var(--background);
+  background: var(--wash, var(--background));
 }
 
 .preferences > details {
@@ -403,7 +403,11 @@
 }
 
 .mobileNav a:hover,
-.desktopNav a:hover,
+.desktopNav a:hover {
+  color: var(--brand-ink, var(--foreground));
+  box-shadow: inset 0 -2px 0 var(--brand-ink, var(--foreground));
+}
+
 .menuButton:hover,
 .closeButton:hover {
   color: var(--foreground);
@@ -470,7 +474,7 @@
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    color: var(--muted-foreground);
+    color: var(--foreground);
     font-size: 0.9375rem;
     font-weight: 500;
     line-height: 1.4;

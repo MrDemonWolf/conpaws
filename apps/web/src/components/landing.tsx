@@ -105,7 +105,7 @@ export function Landing({
         path=""
         showWaitlist={launch.mode === "waitlist"}
       />
-      <div className="landing-page relative z-content isolate flex flex-1 flex-col overflow-x-clip pb-[max(24px,env(safe-area-inset-bottom))]">
+      <div className="landing-page relative z-content isolate flex flex-1 flex-col overflow-x-clip pb-16 sm:pb-20">
         <main
           id="main"
           className="marketing-shell mx-auto w-full max-w-[1120px] flex-1"
@@ -181,7 +181,7 @@ export function Landing({
                         i > 0 ? "border-border border-t" : ""
                       }`}
                     >
-                      <span className="pt-0.5 font-tech text-[15px] text-muted-foreground tracking-[0.06em]">
+                      <span className="pt-0.5 font-tech text-[15px] text-[var(--brand-ink)] tracking-[0.06em]">
                         {item.time}
                       </span>
                       <div>
@@ -193,7 +193,7 @@ export function Landing({
                         </p>
                       </div>
                       <div className="col-start-2 mt-2 flex flex-wrap gap-2 sm:col-start-3 sm:mt-0 sm:flex-col sm:items-end">
-                        <span className="rounded-[6px] border border-border bg-muted px-2 py-0.5 font-tech text-[10px] text-foreground uppercase tracking-[0.08em]">
+                        <span className="rounded-[6px] border border-transparent bg-[color-mix(in_srgb,var(--primary)_18%,var(--background))] px-2 py-0.5 font-tech text-[10px] text-[var(--brand-ink)] uppercase tracking-[0.08em]">
                           {messages.lineup.tags[item.tag]}
                         </span>
                         <span className="pt-0.5 font-tech text-[10px] text-muted-foreground uppercase tracking-[0.18em]">
@@ -220,7 +220,7 @@ export function Landing({
                       key={step.n}
                       className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-4 border-b border-border py-5"
                     >
-                      <span className="font-tech text-xl font-semibold leading-none text-foreground">
+                      <span className="font-tech text-xl font-semibold leading-none text-[var(--brand-ink)]">
                         {step.n}
                       </span>
                       <div>
@@ -291,9 +291,9 @@ export function Landing({
           {/* ---- closing CTA ---- */}
           <Reveal>
             <section className="relative z-content mt-16 sm:mt-20">
-              <div className="relative overflow-hidden rounded-3xl border border-border bg-card px-5 py-10 text-center sm:px-8 sm:py-16">
-                <CompassPaw className="-left-10 -bottom-10 absolute h-[180px] w-[180px] rotate-[-15deg] text-primary opacity-[0.07]" />
-                <CompassPaw className="-right-8 -top-12 absolute h-[160px] w-[160px] rotate-[20deg] text-primary opacity-[0.07]" />
+              <div className="relative overflow-hidden rounded-3xl border border-[color-mix(in_srgb,var(--primary)_35%,var(--border))] bg-[var(--wash)] px-5 py-10 text-center sm:px-8 sm:py-16">
+                <CompassPaw className="-left-10 -bottom-10 absolute h-[180px] w-[180px] rotate-[-15deg] text-primary opacity-20" />
+                <CompassPaw className="-right-8 -top-12 absolute h-[160px] w-[160px] rotate-[20deg] text-primary opacity-20" />
                 <h2 className="mx-auto max-w-[18ch] text-balance font-bold text-[clamp(32px,4.5vw,44px)] leading-[1.15] tracking-[-0.02em]">
                   {messages.cta.title}
                 </h2>
@@ -310,8 +310,9 @@ export function Landing({
             </section>
           </Reveal>
         </main>
-
-        <div className="marketing-shell mx-auto max-w-[1120px]">
+      </div>
+      <div className="bg-[var(--wash)]">
+        <div className="marketing-shell mx-auto w-full max-w-[1120px] pb-[max(24px,env(safe-area-inset-bottom))]">
           <SiteFooter messages={messages} locale={locale} />
         </div>
       </div>

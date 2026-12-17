@@ -46,7 +46,7 @@ export function PageShell({
       <SiteHeader locale={locale} messages={messages} path={path} />
       <div
         lang={locale}
-        className="marketing-shell relative z-content isolate mx-auto flex w-full max-w-[1120px] flex-1 flex-col pb-[max(1.5rem,env(safe-area-inset-bottom))]"
+        className="marketing-shell relative z-content isolate mx-auto flex w-full max-w-[1120px] flex-1 flex-col"
       >
         <main
           id="main"
@@ -55,8 +55,11 @@ export function PageShell({
           {navAside ? <div className="pt-6">{navAside}</div> : null}
           {children}
         </main>
-
-        <SiteFooter messages={messages} locale={locale} />
+      </div>
+      <div className={board ? "bg-[var(--wash)]" : undefined}>
+        <div className="marketing-shell mx-auto w-full max-w-[1120px] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+          <SiteFooter messages={messages} locale={locale} />
+        </div>
       </div>
     </div>
   );

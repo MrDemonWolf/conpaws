@@ -6,7 +6,7 @@ import type { Messages } from "@/i18n";
 import type { Locale } from "@/i18n/config";
 
 const footerLink =
-  "inline-flex min-h-11 min-w-11 items-center justify-center transition-colors hover:text-primary";
+  "inline-flex min-h-11 min-w-11 items-center justify-center text-foreground transition-colors hover:text-[var(--brand-ink,var(--foreground))]";
 
 /** The single footer used by every normal website page. */
 export function SiteFooter({
@@ -19,7 +19,7 @@ export function SiteFooter({
   const year = new Date().getFullYear();
 
   return (
-    <footer className="relative z-content mt-auto border-border border-t pt-10">
+    <footer className="relative z-content mt-auto border-border border-t pt-8 pb-2">
       <div className="flex flex-wrap items-center justify-between gap-4 text-sm text-muted-foreground">
         <p>
           {messages.footer.copyright.replace("{year}", String(year))}{" "}
