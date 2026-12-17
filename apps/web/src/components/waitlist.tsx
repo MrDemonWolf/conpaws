@@ -74,15 +74,18 @@ export function Waitlist({
 
   // Honeypot + time-to-submit: a free first gate that costs no latency and
   // catches naive bots before Turnstile is ever consulted.
+  // The lazy state initializer runs once per mount, same as the old ref, and
+  // is the impure read React allows. Calling Date.now() in the render body
+  // is what the compiler rejects.
   const [honeypot, setHoneypot] = useState("");
-  const mountedAt = useRef(Date.now());
+  const [mountedAt] = useState(() => Date.now());
   const [canSubmit, setCanSubmit] = useState(false);
 
   useEffect(() => {
-    const wait = Math.max(0, MIN_ELAPSED_MS - (Date.now() - mountedAt.current));
+    const wait = Math.max(0, MIN_ELAPSED_MS - (Date.now() - mountedAt));
     const timer = window.setTimeout(() => setCanSubmit(true), wait);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [mountedAt]);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -90,7 +93,7 @@ export function Waitlist({
       !acceptingSignups ||
       !canSubmit ||
       status === "submitting" ||
-      Date.now() - mountedAt.current < MIN_ELAPSED_MS
+      Date.now() - mountedAt < MIN_ELAPSED_MS
     ) {
       return;
     }
@@ -114,7 +117,7 @@ export function Waitlist({
           email,
           name: name.trim(),
           favoriteSeason: honeypot,
-          elapsedMs: Date.now() - mountedAt.current,
+          elapsedMs: Date.now() - mountedAt,
           turnstileToken,
           utmSource: campaignValue(params.get("utm_source")),
           utmMedium: campaignValue(params.get("utm_medium")),

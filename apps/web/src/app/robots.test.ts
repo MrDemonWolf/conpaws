@@ -8,10 +8,16 @@ import { afterEach, describe, expect, it, vi } from "vitest";
  * The behaviour depends entirely on `NEXT_PUBLIC_SITE_URL`, which is read at
  * module scope, so every case re-imports with a fresh module registry.
  */
-async function robotsFor(siteUrl: string) {
+const EDGE_CACHE = "public, max-age=3600, stale-while-revalidate=86400";
+
+async function loadRobots(siteUrl: string) {
   vi.resetModules();
   vi.stubEnv("NEXT_PUBLIC_SITE_URL", siteUrl);
-  const { default: robots } = await import("./robots");
+  return import("./robots.txt/route");
+}
+
+async function robotsFor(siteUrl: string) {
+  const { robots } = await loadRobots(siteUrl);
   return robots();
 }
 
@@ -47,10 +53,32 @@ describe("robots.txt", () => {
     // disallow branch could never run anywhere.
     vi.resetModules();
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "");
-    const { default: robots } = await import("./robots");
+    const { robots } = await import("./robots.txt/route");
     const result = robots();
     const rule = Array.isArray(result.rules) ? result.rules[0] : result.rules;
 
     expect(rule?.disallow).toBe("/");
+  });
+
+  it("caches the response for an hour without changing who may index", async () => {
+    const { resolveRobots } = await import(
+      "next/dist/build/webpack/loaders/metadata/resolve-route-data"
+    );
+
+    const canonical = await loadRobots("https://conpaws.com");
+    const canonicalResponse = canonical.GET();
+    expect(canonicalResponse.headers.get("cache-control")).toBe(EDGE_CACHE);
+    expect(canonicalResponse.headers.get("content-type")).toBe("text/plain");
+    expect(await canonicalResponse.text()).toBe(
+      resolveRobots(canonical.robots()),
+    );
+
+    const preview = await loadRobots("https://conpaws.mrdemonwolf.workers.dev");
+    const previewResponse = preview.GET();
+    expect(previewResponse.headers.get("cache-control")).toBe(EDGE_CACHE);
+    const previewBody = await previewResponse.text();
+    expect(previewBody).toBe(resolveRobots(preview.robots()));
+    expect(previewBody).not.toContain("Sitemap:");
+    expect(previewBody).not.toContain("conpaws.com");
   });
 });

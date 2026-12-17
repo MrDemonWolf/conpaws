@@ -1,3 +1,4 @@
+import { CompassPaw } from "@conpaws/ui/components/compass-paw";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -40,7 +41,22 @@ export function SiteFooter({
   const anchor = (id: string) => `${home}#${id}`;
 
   return (
-    <footer className="relative z-content mt-auto border-border border-t pt-10 pb-2">
+    <footer className="relative z-content mt-auto pt-10 pb-2">
+      <div className="flex items-start gap-4">
+        <a
+          href={home}
+          className="inline-flex min-h-11 min-w-11 items-center"
+          aria-label="ConPaws"
+        >
+          <CompassPaw className="size-10 text-foreground" />
+        </a>
+        <div className="min-w-0 pt-1">
+          <p className="font-bold text-lg tracking-tight">ConPaws</p>
+          <p className="mt-1 max-w-[42ch] text-muted-foreground text-sm leading-relaxed">
+            {messages.hero.body}
+          </p>
+        </div>
+      </div>
       {!pausedMode && (
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
           <FooterColumn title={messages.footer.product}>
@@ -88,7 +104,7 @@ export function SiteFooter({
           </FooterColumn>
         </div>
       )}
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-border border-t pt-6 text-sm text-muted-foreground">
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 pt-2 text-sm text-muted-foreground">
         <p>
           {messages.footer.copyright.replace("{year}", String(year))}{" "}
           <a

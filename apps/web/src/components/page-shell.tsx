@@ -39,7 +39,7 @@ export function PageShell({
     <div className={cn("flex min-h-dvh flex-col", board && "con-board")}>
       <a
         href="#main"
-        className="sr-only rounded-lg bg-primary px-4 py-2 font-tech text-primary-foreground text-[12px] uppercase tracking-[0.18em] focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-skip"
+        className="sr-only rounded-lg bg-primary px-4 py-2 font-tech text-primary-foreground text-[12px] uppercase tracking-[0.18em] focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-skip focus:inline-flex focus:min-h-11 focus:min-w-11 focus:items-center"
       >
         {messages.nav.skipToContent}
       </a>
