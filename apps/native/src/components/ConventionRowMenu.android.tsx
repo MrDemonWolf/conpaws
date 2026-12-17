@@ -13,7 +13,7 @@ import {
   RNHostView,
 } from "@expo/ui/jetpack-compose";
 import { useTheme } from "expo-router/react-navigation";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { Pressable, View } from "react-native";
 import { PRESS_DIM } from "@/components/ui";
 import { useResolvedColorScheme } from "@/hooks/useResolvedColorScheme";
@@ -92,51 +92,36 @@ export function ConventionRowMenu({
             <RNHostView matchContents>{trigger}</RNHostView>
           </DropdownMenu.Trigger>
           <DropdownMenu.Items>
-            {actions
-              .filter((action) => action.id !== "delete")
-              .map((action) => (
-                <DropdownMenuItem
-                  key={action.id}
-                  enabled={!action.disabled}
-                  onClick={() => {
-                    setExpanded(false);
-                    if (!action.disabled) onAction(action.id);
-                  }}
-                >
-                  <DropdownMenuItem.Text>
-                    <ComposeText>{action.label}</ComposeText>
-                  </DropdownMenuItem.Text>
-                  <DropdownMenuItem.LeadingIcon>
-                    <ComposeIcon source={ICONS[action.id]} size={24} />
-                  </DropdownMenuItem.LeadingIcon>
-                </DropdownMenuItem>
-              ))}
-            {actions.some((action) => action.id === "delete") ? (
-              <HorizontalDivider />
-            ) : null}
-            {actions
-              .filter((action) => action.id === "delete")
-              .map((action) => (
-                <DropdownMenuItem
-                  key={action.id}
-                  enabled={!action.disabled}
-                  elementColors={{
-                    textColor: destructiveColor,
-                    leadingIconColor: destructiveColor,
-                  }}
-                  onClick={() => {
-                    setExpanded(false);
-                    if (!action.disabled) onAction(action.id);
-                  }}
-                >
-                  <DropdownMenuItem.Text>
-                    <ComposeText>{action.label}</ComposeText>
-                  </DropdownMenuItem.Text>
-                  <DropdownMenuItem.LeadingIcon>
-                    <ComposeIcon source={ICONS[action.id]} size={24} />
-                  </DropdownMenuItem.LeadingIcon>
-                </DropdownMenuItem>
-              ))}
+            {actions.map((action) => {
+              const destructive = action.id === "delete";
+              return (
+                <Fragment key={action.id}>
+                  {destructive ? <HorizontalDivider /> : null}
+                  <DropdownMenuItem
+                    enabled={!action.disabled}
+                    elementColors={
+                      destructive
+                        ? {
+                            textColor: destructiveColor,
+                            leadingIconColor: destructiveColor,
+                          }
+                        : undefined
+                    }
+                    onClick={() => {
+                      setExpanded(false);
+                      if (!action.disabled) onAction(action.id);
+                    }}
+                  >
+                    <DropdownMenuItem.Text>
+                      <ComposeText>{action.label}</ComposeText>
+                    </DropdownMenuItem.Text>
+                    <DropdownMenuItem.LeadingIcon>
+                      <ComposeIcon source={ICONS[action.id]} size={24} />
+                    </DropdownMenuItem.LeadingIcon>
+                  </DropdownMenuItem>
+                </Fragment>
+              );
+            })}
           </DropdownMenu.Items>
         </DropdownMenu>
       </Host>

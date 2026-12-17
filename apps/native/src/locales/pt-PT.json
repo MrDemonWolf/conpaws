@@ -69,7 +69,7 @@
     "removeFromSchedule": "Remover do meu plano",
     "scheduleActionHint": "Atualiza este painel no teu plano.",
     "scheduleHint": {
-      "body": "Toca num painel para o adicionares ao teu plano. Os painéis guardados aparecem no separador Plano.",
+      "body": "Toca na estrela junto a um painel para o guardares. Encontras os painéis guardados no separador «$t(schedule.title)».",
       "dismiss": "Dispensar dica"
     },
     "scheduleAddedAnnouncement": "{{event}} adicionado ao teu plano.",
@@ -98,17 +98,17 @@
       "dateLabel": "Data *",
       "startLabel": "Início *",
       "endLabel": "Fim",
-      "endAccessibility": "Hora de fim, opcional, formato de 24 horas HH:mm",
+      "endAccessibility": "Hora de fim, opcional",
       "roomLabel": "Sala",
       "roomPlaceholder": "Opcional",
       "roomAccessibility": "Sala do evento, opcional",
-      "timeZoneHelp": "A data e as horas usam {{timeZone}}. A hora de fim é na mesma data.",
+      "timeZoneHelp": "A data e as horas usam {{timeZone}}. Para terminar no dia seguinte, escolhe uma hora de fim anterior à de início.",
       "savedAnnouncement": "{{event}} adicionado ao teu plano.",
       "errors": {
         "title": "O título é obrigatório.",
         "startTimeZone": "Essa hora de início não existe no fuso horário da convenção.",
         "endTimeZone": "Essa hora de fim não existe no fuso horário da convenção.",
-        "order": "A hora de fim deve ser posterior à hora de início na mesma data.",
+        "order": "A hora de fim deve ser posterior à hora de início.",
         "save": "Não foi possível guardar o evento. Os seus outros eventos não foram alterados."
       }
     },
@@ -152,7 +152,9 @@
     "browse": {
       "allDays": "Todos",
       "allDaysAccessibility": "Todos os dias, {{count}} dias",
+      "allDaysAccessibility_one": "Todos os dias, {{count}} dia",
       "dayAccessibility": "{{day}}, {{count}} painéis",
+      "dayAccessibility_one": "{{day}}, {{count}} painel",
       "allTimes": "Todos os horários",
       "slotAccessibility": "Painéis entre {{start}} e {{end}}",
       "headingSlot": "{{start}}–{{end}}",
@@ -190,11 +192,11 @@
     "plan": {
       "until": "Até {{time}}",
       "gap": {
-        "free": "{{minutes}} min livres · Tempo para chegar",
-        "freeHours": "{{hours}} h livres · Tempo para respirar",
-        "freeHoursMinutes": "{{hours}} h {{minutes}} min livres · Tempo para respirar",
-        "backToBack": "Seguidos · Confirma a tua próxima sala",
-        "overlap": "{{minutes}} min de sobreposição · Escolhe o que te convém"
+        "free": "{{minutes}} min livres",
+        "freeHours": "{{hours}} h livres",
+        "freeHoursMinutes": "{{hours}} h {{minutes}} min livres",
+        "backToBack": "Seguidos",
+        "overlap": "{{minutes}} min de sobreposição"
       },
       "status": {
         "now": "Agora",
@@ -312,6 +314,7 @@
   },
   "home": {
     "title": "Convenções",
+    "shortTitle": "Início",
     "addConvention": "Adicionar Convenção",
     "empty": {
       "title": "Ainda sem convenções",
@@ -455,8 +458,8 @@
     "eventFound": "{{count}} evento pronto a importar",
     "eventsFound": "{{count}} eventos prontos a importar",
     "feedSource": {
-      "sched": "Sched feed",
-      "generic": "Calendar feed"
+      "sched": "Calendário do Sched",
+      "generic": "Feed de calendário"
     },
     "cancellation": "A convenção cancelou {{count}} evento",
     "cancellations": "A convenção cancelou {{count}} eventos",
@@ -540,7 +543,7 @@
       "plus": {},
       "next": "Continuar",
       "practiceNote": "Experimenta aqui. Este exemplo não altera as tuas convenções.",
-      "viewsNote": "Programação mostra o programa. Meu plano guarda as tuas escolhas. Agora mostra os eventos atuais e os próximos.",
+      "viewsNote": "Em «Programação», encontras todos os eventos. «Meu plano» reúne os que guardaste. «Agora» mostra os eventos a decorrer e os próximos.",
       "emptyPlan": "Ainda não há nada planeado. Vai a Programação e toca na estrela."
     },
     "getStarted": {
@@ -548,7 +551,7 @@
       "subtitle": "Guardar um evento e definir um lembrete são escolhas separadas.",
       "importSchedule": "Importar um programa",
       "exploreFirst": "Explorar primeiro",
-      "localPrivacy": "Não é preciso ter conta. Os seus dados ficam guardados localmente.",
+      "localPrivacy": "Não precisas de conta. Os teus dados ficam no teu dispositivo.",
       "find": "Encontre a sua convenção",
       "example": "Evento de exemplo",
       "sampleOnly": "Apenas um exemplo. Não será enviada nenhuma notificação.",
@@ -704,11 +707,12 @@
       "support": "Suporte",
       "helpCenter": "Centro de ajuda",
       "email": "E-mail",
-      "copyright": "ConPaws by MrDemonWolf, Inc."
+      "copyright": "ConPaws, da MrDemonWolf, Inc."
     },
     "licenses": {
       "detailsTitle": "Detalhes da licença",
       "packageCount": "{{count}} pacotes",
+      "packageCount_one": "{{count}} pacote",
       "searchPlaceholder": "Pesquisar pacotes ou licenças",
       "noResultsTitle": "Nenhuma licença encontrada",
       "noResultsDescription": "Tente outro nome de pacote ou licença.",
@@ -849,7 +853,7 @@
       "time": "Fuso horário da convenção",
       "schedule": "Programa",
       "scheduleReady_one": "{{count}} evento · Pronto a transferir",
-      "scheduleReady_other": "{{count}} eventos · Pronto a transferir",
+      "scheduleReady_other": "{{count}} eventos · Prontos a transferir",
       "scheduleNotYet": "Ainda não está no ConPaws",
       "source": "Origem",
       "sourceValue": "Catálogo ConPaws · revisão {{revision}}",
@@ -879,6 +883,7 @@
       "offlineAvailable": "Disponível offline após a descarga"
     },
     "providedByStaff": "Fornecido pela equipa da ConPaws",
+    "listedByConvention": "Registo criado pela organização da convenção",
     "officialSite": "Site oficial",
     "claimListing": "Organiza esta convenção? Reivindique a listagem",
     "officialSiteHint": "Abre o site da convenção",

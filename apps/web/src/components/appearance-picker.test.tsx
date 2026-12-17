@@ -22,15 +22,20 @@ describe("appearance picker", () => {
     expect(html).toContain('<option value="dark">Dark</option>');
   });
 
-  it("renders a labelled direct theme toggle for the desktop header", () => {
+  it("offers every theme through the compact header control", () => {
     const html = renderToStaticMarkup(
       <AppearancePicker
         labels={getMessages("en").appearance}
         presentation="button"
       />,
     );
-    expect(html).toContain('aria-label="Appearance: Light"');
-    expect(html).toContain("<button");
+    expect(html).toContain('title="Appearance: System"');
+    expect(html).toContain('<span class="sr-only">Appearance</span>');
+    expect(html).toContain("data-theme-menu");
     expect(html).not.toContain("<select");
+    expect(html).toContain('aria-selected="true"');
+    expect(html).toContain(">System</button>");
+    expect(html).toContain(">Light</button>");
+    expect(html).toContain(">Dark</button>");
   });
 });

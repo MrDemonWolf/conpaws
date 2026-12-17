@@ -44,7 +44,6 @@ export function Chip({
     >
       <Text
         variant="label"
-        numberOfLines={1}
         className={
           selected
             ? "font-semibold text-brand-foreground"

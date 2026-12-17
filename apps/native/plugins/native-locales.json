@@ -1,0 +1,232 @@
+{
+  "en": {
+    "description": "Convention countdowns and your next planned event.",
+    "configuration": "ConPaws Configuration",
+    "convention": "Convention",
+    "display": "Display",
+    "automatic": "Automatic",
+    "countdown": "Convention Countdown",
+    "nextEvent": "Next Event",
+    "motionUsage": "ConPaws does not use motion or fitness data. This notice is required because a component used to look up convention time zones is able to read motion activity."
+  },
+  "es-419": {
+    "description": "Cuenta regresiva para tu convención y tu próximo evento guardado.",
+    "configuration": "Configuración de ConPaws",
+    "convention": "Convención",
+    "display": "Mostrar",
+    "automatic": "Automático",
+    "countdown": "Cuenta regresiva para la convención",
+    "nextEvent": "Próximo evento",
+    "motionUsage": "ConPaws no usa datos de movimiento ni de actividad física. Este aviso es obligatorio porque un componente que permite consultar la zona horaria de las convenciones puede leer datos de movimiento."
+  },
+  "es-ES": {
+    "description": "Cuenta atrás para tu convención y tu próximo evento guardado.",
+    "configuration": "Configuración de ConPaws",
+    "convention": "Convención",
+    "display": "Mostrar",
+    "automatic": "Automático",
+    "countdown": "Cuenta atrás para la convención",
+    "nextEvent": "Próximo evento",
+    "motionUsage": "ConPaws no utiliza datos de movimiento ni de actividad física. Este aviso es obligatorio porque un componente que permite consultar la zona horaria de las convenciones puede leer datos de movimiento."
+  },
+  "pt-BR": {
+    "description": "Contagem regressiva para a convenção e seu próximo evento salvo.",
+    "configuration": "Configuração do ConPaws",
+    "convention": "Convenção",
+    "display": "Exibição",
+    "automatic": "Automático",
+    "countdown": "Contagem regressiva para a convenção",
+    "nextEvent": "Próximo evento",
+    "motionUsage": "O ConPaws não usa dados de movimento nem de atividade física. Este aviso é obrigatório porque um componente usado para consultar o fuso horário das convenções pode ler dados de movimento."
+  },
+  "pt-PT": {
+    "description": "Contagem decrescente para a convenção e o próximo evento guardado.",
+    "configuration": "Configuração do ConPaws",
+    "convention": "Convenção",
+    "display": "Apresentação",
+    "automatic": "Automático",
+    "countdown": "Contagem decrescente para a convenção",
+    "nextEvent": "Próximo evento",
+    "motionUsage": "O ConPaws não utiliza dados de movimento nem de atividade física. Este aviso é obrigatório porque um componente utilizado para consultar o fuso horário das convenções pode ler dados de movimento."
+  },
+  "ja": {
+    "description": "コンベンションまでのカウントダウンと、次に参加する予定のイベントを表示します。",
+    "configuration": "ConPaws の設定",
+    "convention": "コンベンション",
+    "display": "表示内容",
+    "automatic": "自動",
+    "countdown": "コンベンションまでのカウントダウン",
+    "nextEvent": "次のイベント",
+    "motionUsage": "ConPaws はモーションやフィットネスのデータを使用しません。コンベンションのタイムゾーンを調べるためのコンポーネントにモーションデータを読み取る機能があるため、この通知が必要です。"
+  },
+  "zh-TW": {
+    "description": "查看展會倒數計時和行程中的下一場活動。",
+    "configuration": "ConPaws 設定",
+    "convention": "展會",
+    "display": "顯示內容",
+    "automatic": "自動",
+    "countdown": "展會倒數計時",
+    "nextEvent": "下一場活動",
+    "motionUsage": "ConPaws 不會使用動作或健身資料。由於查詢展會時區的元件能讀取動作資料，因此必須顯示此通知。"
+  },
+  "zh-CN": {
+    "description": "查看展会倒计时和日程中的下一场活动。",
+    "configuration": "ConPaws 配置",
+    "convention": "展会",
+    "display": "显示内容",
+    "automatic": "自动",
+    "countdown": "展会倒计时",
+    "nextEvent": "下一场活动",
+    "motionUsage": "ConPaws 不使用运动或健身数据。由于查询展会时区的组件具备读取运动数据的功能，因此必须显示此提示。"
+  },
+  "ko": {
+    "description": "컨벤션까지 남은 시간과 내 일정의 다음 이벤트를 확인하세요.",
+    "configuration": "ConPaws 설정",
+    "convention": "컨벤션",
+    "display": "표시 항목",
+    "automatic": "자동",
+    "countdown": "컨벤션 카운트다운",
+    "nextEvent": "다음 이벤트",
+    "motionUsage": "ConPaws는 동작 또는 피트니스 데이터를 사용하지 않습니다. 컨벤션 시간대를 조회하는 데 쓰이는 구성 요소가 동작 데이터를 읽을 수 있어 이 안내가 필요합니다."
+  },
+  "de": {
+    "description": "Countdown zur Convention und dein nächstes geplantes Event.",
+    "configuration": "ConPaws konfigurieren",
+    "convention": "Convention",
+    "display": "Anzeige",
+    "automatic": "Automatisch",
+    "countdown": "Countdown zur Convention",
+    "nextEvent": "Nächstes Event",
+    "motionUsage": "ConPaws verwendet keine Bewegungs- oder Fitnessdaten. Dieser Hinweis ist erforderlich, weil eine Komponente zur Ermittlung der Zeitzone einer Convention Bewegungsdaten lesen kann."
+  },
+  "fr": {
+    "description": "Compte à rebours avant la convention et prochain événement prévu.",
+    "configuration": "Configuration de ConPaws",
+    "convention": "Convention",
+    "display": "Affichage",
+    "automatic": "Automatique",
+    "countdown": "Compte à rebours avant la convention",
+    "nextEvent": "Prochain événement",
+    "motionUsage": "ConPaws n’utilise aucune donnée de mouvement ou de forme physique. Cet avis est obligatoire, car un composant utilisé pour déterminer le fuseau horaire des conventions peut lire les données de mouvement."
+  },
+  "pl": {
+    "description": "Odliczanie do konwentu i najbliższe zaplanowane wydarzenie.",
+    "configuration": "Konfiguracja ConPaws",
+    "convention": "Konwent",
+    "display": "Widok",
+    "automatic": "Automatycznie",
+    "countdown": "Odliczanie do konwentu",
+    "nextEvent": "Następne wydarzenie",
+    "motionUsage": "ConPaws nie korzysta z danych o ruchu ani aktywności fizycznej. To powiadomienie jest wymagane, ponieważ składnik służący do ustalania strefy czasowej konwentu może odczytywać dane o ruchu."
+  },
+  "it": {
+    "description": "Conto alla rovescia per la convention e prossimo evento in programma.",
+    "configuration": "Configurazione di ConPaws",
+    "convention": "Convention",
+    "display": "Visualizzazione",
+    "automatic": "Automatica",
+    "countdown": "Conto alla rovescia per la convention",
+    "nextEvent": "Prossimo evento",
+    "motionUsage": "ConPaws non usa dati relativi al movimento o all’attività fisica. Questo avviso è obbligatorio perché un componente usato per determinare il fuso orario delle convention può leggere i dati di movimento."
+  },
+  "nl": {
+    "description": "Aftellen tot de conventie en het volgende evenement in je planning.",
+    "configuration": "ConPaws configureren",
+    "convention": "Conventie",
+    "display": "Weergave",
+    "automatic": "Automatisch",
+    "countdown": "Aftellen tot de conventie",
+    "nextEvent": "Volgend evenement",
+    "motionUsage": "ConPaws gebruikt geen bewegings- of fitnessgegevens. Deze melding is verplicht omdat een onderdeel dat de tijdzone van een conventie opzoekt, bewegingsgegevens kan lezen."
+  },
+  "ms": {
+    "description": "Kira detik ke konvensyen dan acara seterusnya dalam jadual anda.",
+    "configuration": "Konfigurasi ConPaws",
+    "convention": "Konvensyen",
+    "display": "Paparan",
+    "automatic": "Automatik",
+    "countdown": "Kira detik ke konvensyen",
+    "nextEvent": "Acara seterusnya",
+    "motionUsage": "ConPaws tidak menggunakan data pergerakan atau kecergasan. Notis ini diperlukan kerana komponen yang digunakan untuk mencari zon waktu konvensyen boleh membaca data pergerakan."
+  },
+  "sv": {
+    "description": "Nedräkning till konventet och nästa evenemang i ditt schema.",
+    "configuration": "Inställningar för ConPaws",
+    "convention": "Konvent",
+    "display": "Visning",
+    "automatic": "Automatisk",
+    "countdown": "Nedräkning till konventet",
+    "nextEvent": "Nästa evenemang",
+    "motionUsage": "ConPaws använder inga rörelse- eller träningsdata. Det här meddelandet krävs eftersom en komponent som används för att hitta konventets tidszon kan läsa rörelsedata."
+  },
+  "da": {
+    "description": "Nedtælling til konventet og din næste planlagte begivenhed.",
+    "configuration": "Indstillinger for ConPaws",
+    "convention": "Konvent",
+    "display": "Visning",
+    "automatic": "Automatisk",
+    "countdown": "Nedtælling til konventet",
+    "nextEvent": "Næste begivenhed",
+    "motionUsage": "ConPaws bruger ikke bevægelses- eller fitnessdata. Denne meddelelse er påkrævet, fordi en komponent, der bruges til at finde konventets tidszone, kan læse bevægelsesdata."
+  },
+  "nb": {
+    "description": "Nedtelling til konventet og din neste planlagte hendelse.",
+    "configuration": "Innstillinger for ConPaws",
+    "convention": "Konvent",
+    "display": "Visning",
+    "automatic": "Automatisk",
+    "countdown": "Nedtelling til konventet",
+    "nextEvent": "Neste hendelse",
+    "motionUsage": "ConPaws bruker ikke bevegelses- eller treningsdata. Denne meldingen er påkrevd fordi en komponent som brukes til å finne konventets tidssone, kan lese bevegelsesdata."
+  },
+  "fi": {
+    "description": "Aika conin alkuun ja suunnitelmasi seuraava tapahtuma.",
+    "configuration": "ConPawsin asetukset",
+    "convention": "Coni",
+    "display": "Näytettävä sisältö",
+    "automatic": "Automaattinen",
+    "countdown": "Aika conin alkuun",
+    "nextEvent": "Seuraava tapahtuma",
+    "motionUsage": "ConPaws ei käytä liike- tai kuntoilutietoja. Tämä ilmoitus on pakollinen, koska conin aikavyöhykkeen selvittämiseen käytettävä osa voi lukea liiketietoja."
+  },
+  "cs": {
+    "description": "Odpočet do začátku conu a tvoje další naplánovaná událost.",
+    "configuration": "Nastavení ConPaws",
+    "convention": "Con",
+    "display": "Zobrazení",
+    "automatic": "Automaticky",
+    "countdown": "Odpočet do začátku conu",
+    "nextEvent": "Další událost",
+    "motionUsage": "ConPaws nepoužívá údaje o pohybu ani kondici. Toto upozornění je povinné, protože součást používaná ke zjištění časového pásma conu může číst údaje o pohybu."
+  },
+  "hu": {
+    "description": "Visszaszámlálás a con kezdetéig és a következő tervezett eseményed.",
+    "configuration": "A ConPaws beállításai",
+    "convention": "Con",
+    "display": "Megjelenítés",
+    "automatic": "Automatikus",
+    "countdown": "Visszaszámlálás a con kezdetéig",
+    "nextEvent": "Következő esemény",
+    "motionUsage": "A ConPaws nem használ mozgás- vagy fitneszadatokat. Ez a tájékoztató azért kötelező, mert a con időzónájának meghatározására használt összetevő képes mozgásadatokat olvasni."
+  },
+  "uk": {
+    "description": "Зворотний відлік до конвенту й наступна запланована подія.",
+    "configuration": "Налаштування ConPaws",
+    "convention": "Конвент",
+    "display": "Відображення",
+    "automatic": "Автоматично",
+    "countdown": "Зворотний відлік до конвенту",
+    "nextEvent": "Наступна подія",
+    "motionUsage": "ConPaws не використовує дані про рух чи фізичну активність. Це повідомлення обов’язкове, оскільки компонент для визначення часового поясу конвенту може зчитувати дані про рух."
+  },
+  "ru": {
+    "description": "Обратный отсчёт до конвента и ближайшее событие из вашего плана.",
+    "configuration": "Настройки ConPaws",
+    "convention": "Конвент",
+    "display": "Отображение",
+    "automatic": "Автоматически",
+    "countdown": "Обратный отсчёт до конвента",
+    "nextEvent": "Следующее событие",
+    "motionUsage": "ConPaws не использует данные о движении и физической активности. Это уведомление обязательно, поскольку компонент для определения часового пояса конвента может считывать данные о движении."
+  }
+}

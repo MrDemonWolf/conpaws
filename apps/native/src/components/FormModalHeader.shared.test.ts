@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { formTitleOnOwnRow } from "./FormModalHeader.shared";
+import { FORM_SAFE_EDGES, formTitleOnOwnRow } from "./FormModalHeader.shared";
 
 describe("formTitleOnOwnRow", () => {
   it("keeps the title between Cancel and Save on a phone at default text size", () => {
@@ -23,4 +23,24 @@ describe("formTitleOnOwnRow", () => {
     );
     expect(source).toContain("formTitleOnOwnRow(width, fontScale)");
   });
+});
+
+it("reserves both sides for displays with asymmetric safe areas", () => {
+  expect(FORM_SAFE_EDGES).toEqual(expect.arrayContaining(["left", "right"]));
+});
+
+describe("form cancellation", () => {
+  it.each(["android", "ios"])(
+    "disables Cancel during an uninterruptible write on %s",
+    (platform) => {
+      const header = readFileSync(
+        path.join(__dirname, `FormModalHeader.${platform}.tsx`),
+        "utf8",
+      );
+      expect(header).toMatch(
+        /onPress=\{onCancel\}\s+disabled=\{cancelDisabled\}/,
+      );
+      expect(header).toContain("disabled={confirmDisabled}");
+    },
+  );
 });

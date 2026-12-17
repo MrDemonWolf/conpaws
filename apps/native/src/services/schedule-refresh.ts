@@ -8,6 +8,8 @@ import {
 import { sessionsToImport } from "@/lib/catalog/adapter";
 import { catalogScheduleUrl } from "@/lib/catalog/client";
 import { resolveCatalogSource } from "@/lib/catalog/source-preference";
+import { catalogProvidedBy } from "@/lib/catalog/types";
+import { conventionStatusAt } from "@/lib/convention-list";
 import { reportError } from "@/lib/error-reporting";
 import { parseIcsPreferringFeedTimeZone } from "@/lib/import-policy";
 import {
@@ -144,19 +146,34 @@ export function hasScheduleSource(
  * refresh starts with it, so the menu never offers a check that is always
  * skipped. Asking only for a source showed the item on ended, archived and
  * category-filtered conventions, and pressing it answered with nothing.
+ *
+ * `now` is the refresh's clock, so the menu and the automatic check agree.
+ * Dates decide "ended": nothing writes the stored status when they pass.
  */
 export async function canCheckSchedule(
   convention: Pick<
     Convention,
-    "id" | "catalogSlug" | "icalUrl" | "status" | "archivedAt"
+    | "id"
+    | "catalogSlug"
+    | "icalUrl"
+    | "startDate"
+    | "endDate"
+    | "timeZone"
+    | "archivedAt"
   >,
+  now: number,
 ): Promise<boolean> {
   if (!hasScheduleSource(convention)) return false;
   // An ended or archived convention's feed is not news, and a convention the
-  // user filed away should not be reaching the network.
-  if (convention.status === "ended" || convention.archivedAt !== null) {
-    return false;
-  }
+  // user filed away should not be reaching the network. The device zone is
+  // only the fallback `conventionStatusAt` uses when the con has none.
+  const ended =
+    conventionStatusAt(
+      convention,
+      new Date(now),
+      Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+    ) === "ended";
+  if (ended || convention.archivedAt !== null) return false;
   // Without the full category set on the last import there is no record of
   // what the user chose to leave out, and applying the feed wholesale would
   // quietly reinstate it. See `getScheduleAllCategories`.
@@ -191,7 +208,7 @@ export async function refreshConventionSchedule(
 ): Promise<ScheduleRefreshResult> {
   const { force = false, now = Date.now(), signal } = options;
 
-  if (!(await canCheckSchedule(convention))) return { status: "skipped" };
+  if (!(await canCheckSchedule(convention, now))) return { status: "skipped" };
   if (!force && !(await getScheduleAutoCheck())) return { status: "skipped" };
 
   if (!force) {
@@ -204,23 +221,19 @@ export async function refreshConventionSchedule(
   try {
     if (convention.catalogSlug) {
       const source = resolveCatalogSource(__DEV__);
-      const edition = (await source.list(signal)).find(
-        (item) => item.slug === convention.catalogSlug,
-      );
+      // The saved slug, not the index. Find still lists past conventions.
+      const edition = await source.edition(convention.catalogSlug, signal);
       if (!edition) {
         await setScheduleCheckedAt(convention.id, now);
         return { status: "failed" };
       }
+      const providedBy = catalogProvidedBy(edition.providedBy);
       if (
-        convention.providedBy !==
-          (edition.providedBy === "organizer"
-            ? "organizer"
-            : "conpaws_staff") ||
+        convention.providedBy !== providedBy ||
         (edition.officialUrl && convention.officialUrl !== edition.officialUrl)
       ) {
         await conventionsRepo.update(convention.id, {
-          providedBy:
-            edition.providedBy === "organizer" ? "organizer" : "conpaws_staff",
+          providedBy,
           officialUrl: edition.officialUrl ?? convention.officialUrl,
         });
         await deps.refreshCaches(convention.id);
@@ -240,7 +253,7 @@ export async function refreshConventionSchedule(
         schedule.revision !== edition.revision ||
         schedule.slug !== convention.catalogSlug
       ) {
-        throw new Error("Catalog schedule did not match index revision");
+        throw new Error("Catalog schedule did not match the edition revision");
       }
       const { parsedEvents, sourceSnapshot } = sessionsToImport(schedule, {
         scheduleUrl: catalogScheduleUrl(
@@ -278,10 +291,9 @@ export async function refreshConventionSchedule(
       });
       await conventionsRepo.update(convention.id, {
         catalogRevision: schedule.revision,
-        providedBy:
-          (schedule.providedBy ?? edition.providedBy) === "organizer"
-            ? "organizer"
-            : "conpaws_staff",
+        providedBy: catalogProvidedBy(
+          schedule.providedBy ?? edition.providedBy,
+        ),
         officialUrl:
           schedule.officialUrl ?? edition.officialUrl ?? convention.officialUrl,
         timeZone: schedule.timezone,

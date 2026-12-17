@@ -126,9 +126,7 @@ export default function GettingStartedScreen() {
             )}
             trailing={<ChevronRight size={18} color={tokens.mutedForeground} />}
           >
-            <Text variant="headline">
-              {row.title}
-            </Text>
+            <Text variant="headline">{row.title}</Text>
             <Text variant="caption">{row.description}</Text>
           </Row>
         ))}

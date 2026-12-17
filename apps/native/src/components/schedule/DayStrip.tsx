@@ -112,12 +112,12 @@ export function DayStrip({
         >
           <Text
             variant="caption"
-              className={cn(
-                "uppercase",
-                selectedKey === allKey
-                  ? "font-semibold text-info-foreground"
-                  : "font-normal text-muted-foreground",
-              )}
+            className={cn(
+              "uppercase",
+              selectedKey === allKey
+                ? "font-semibold text-info-foreground"
+                : "font-normal text-muted-foreground",
+            )}
           >
             {allLabel}
           </Text>

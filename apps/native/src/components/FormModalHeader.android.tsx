@@ -22,6 +22,7 @@ export function FormModalHeader({
   title,
   cancelLabel,
   onCancel,
+  cancelDisabled,
   confirmLabel,
   onConfirm,
   confirmDisabled,
@@ -44,6 +45,7 @@ export function FormModalHeader({
             <NativeButton
               label={cancelLabel}
               onPress={onCancel}
+              disabled={cancelDisabled}
               variant="text"
             />
           </Host>

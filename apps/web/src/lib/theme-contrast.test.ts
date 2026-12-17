@@ -41,12 +41,47 @@ function contrast(first: Rgb, second: Rgb): number {
   );
 }
 
+function expectVisibleFocus(theme: string) {
+  const ring = color(theme, "ring");
+  for (const surface of [
+    "background",
+    "card",
+    "popover",
+    "secondary",
+    "muted",
+    "accent",
+  ]) {
+    expect(
+      contrast(ring, color(theme, surface)),
+      surface,
+    ).toBeGreaterThanOrEqual(3);
+  }
+}
+
+const lightTheme = /:root\s*\{([\s\S]*?)\}/;
+const darkTheme = /\.dark\s*\{([\s\S]*?)\}/;
+
+it("keeps keyboard focus visible on admin surfaces", () => {
+  const adminCss = readFileSync(
+    new URL("../../../admin/src/app/globals.css", import.meta.url),
+    "utf8",
+  );
+  const shared = css.match(lightTheme)?.[1];
+  const admin = adminCss.match(lightTheme)?.[1];
+  if (!shared || !admin) throw new Error("Missing admin theme");
+  expectVisibleFocus(`${shared}\n${admin}`);
+});
+
 describe.each([
-  ["light", /:root\s*\{([\s\S]*?)\}/],
-  ["dark", /\.dark\s*\{([\s\S]*?)\}/],
+  ["light", lightTheme],
+  ["dark", darkTheme],
 ] as const)("shared web %s theme", (_, pattern) => {
   const block = css.match(pattern)?.[1];
   if (!block) throw new Error(`Missing theme: ${pattern}`);
+
+  it("keeps keyboard focus visible on shared surfaces", () => {
+    expectVisibleFocus(block);
+  });
 
   it("keeps filled action labels above AA contrast", () => {
     for (const name of ["primary", "destructive"]) {
@@ -73,8 +108,8 @@ describe.each([
 });
 
 describe.each([
-  ["light", /:root\s*\{([\s\S]*?)\}/, /html\.light\s*\{([\s\S]*?)\}/],
-  ["dark", /\.dark\s*\{([\s\S]*?)\}/, /html\.dark\s*\{([\s\S]*?)\}/],
+  ["light", lightTheme, /html\.light\s*\{([\s\S]*?)\}/],
+  ["dark", darkTheme, /html\.dark\s*\{([\s\S]*?)\}/],
 ] as const)("website %s surfaces", (_, sharedPattern, websitePattern) => {
   const websiteCss = readFileSync(
     new URL("../index.css", import.meta.url),
@@ -155,10 +190,7 @@ describe.each([
   });
 
   it("keeps focus rings visible on page and supporting surfaces", () => {
-    for (const surface of ["background", "card", "secondary", "muted"])
-      expect(
-        contrast(color(resolved, surface), color(resolved, "ring")),
-      ).toBeGreaterThanOrEqual(3);
+    expectVisibleFocus(resolved);
   });
 
   it("keeps sticky header labels readable over light or dark scrolling content", () => {

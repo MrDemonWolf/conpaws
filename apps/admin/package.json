@@ -17,6 +17,7 @@
     "invite": "bun scripts/invite.mjs"
   },
   "dependencies": {
+    "@conpaws/catalog": "workspace:*",
     "@conpaws/ui": "workspace:*",
     "drizzle-orm": "^0.45.4",
     "lucide-react": "^1.83.0",

@@ -1,10 +1,17 @@
 {
   "meta": {
-    "title": "ConPaws — følgesvennen din på furry-konventer",
+    "title": "ConPaws | Planlegg furry-conen din",
     "titleTemplate": "%s · ConPaws",
-    "description": "Importer programmet til et konvent, bygg ditt eget, få påminnelser — alt fungerer offline. iOS og Android.",
-    "descriptionShort": "Importer programmet til et konvent, bygg ditt eget, få påminnelser — alt fungerer offline.",
-    "ogImageAlt": "ConPaws"
+    "description": "ConPaws er en programapp for furry-cons på iOS og Android som virker uten nett. Importer et program, merk arrangementer med stjerne, sett påminnelser og meld deg på ventelista for betaen.",
+    "descriptionShort": "Planlegg furry-conen din uten nett med ConPaws. Meld deg på ventelista for betaen på iOS og Android.",
+    "ogImageAlt": "ConPaws",
+    "keywords": [
+      "app for furry-cons",
+      "conprogram uten nett",
+      "import fra Sched og .ics"
+    ],
+    "scheduleIndexDescription": "Se programmer for furry-cons som er publisert i ConPaws-katalogen.",
+    "scheduleTitle": "Program for {name}"
   },
   "nav": {
     "languageLabel": "Språk",
@@ -19,7 +26,9 @@
     "menu": "Meny",
     "openMenu": "Åpne navigasjon",
     "closeMenu": "Lukk navigasjon",
-    "updates": "Nyheter"
+    "updates": "Nyheter",
+    "how": "Slik virker det",
+    "schedules": "Program"
   },
   "appearance": {
     "label": "Utseende",
@@ -39,9 +48,8 @@
     ]
   },
   "inside": {
-    "eyebrow": "En kikk inn",
-    "title": "Hele helgen, med én tommel",
-    "blurb": "Illustrasjoner av de virkelige skjermene, tegnet så det stemmer. Programmet du bygger, er programmet du ser — ingen feed, ingen algoritme, ingen dra-for-å-oppdatere.",
+    "title": "Hele helgen for hånden",
+    "blurb": "Se hva som skjer videre, finn programpostene du har lagret, og still inn påminnelser selv uten nett.",
     "frameSchedule": "Bygg helgen din",
     "frameEvent": "Aldri gå glipp av noe",
     "frameOffline": "Wi-Fi valgfritt"
@@ -90,8 +98,7 @@
     }
   },
   "lineup": {
-    "eyebrow": "Dagens program",
-    "title": "Laget for konventgulvet",
+    "title": "Laget for konventhelgen",
     "dayCounter": "Dag 1 av ∞",
     "tags": {
       "Core": "Basis",
@@ -100,13 +107,13 @@
     },
     "items": [
       {
-        "title": "Importer hvilket som helst program",
-        "body": "Slipp inn en .ics-fil eller lim inn en Sched-lenke. Importer på nytt senere uten å miste det du har valgt.",
+        "title": "Importer et program",
+        "body": "Velg en .ics-fil eller lim inn en Sched-lenke. Importer på nytt senere uten å miste det du har valgt.",
         "room": "Storsalen"
       },
       {
         "title": "Smarte påminnelser",
-        "body": "Et dytt før programpostene du velger. Ingenting annet, noensinne.",
+        "body": "Velg hvilke programposter du vil bli minnet på, og hvor lenge før start du vil ha beskjed.",
         "room": "Panelrom 2"
       },
       {
@@ -116,7 +123,7 @@
       },
       {
         "title": "Fungerer offline",
-        "body": "Alt bor på telefonen din. At konventets Wi-Fi dør når det er som travlest, er nå noen andres problem.",
+        "body": "Programmet lagres på telefonen. Sjekk tid og sted selv uten nett.",
         "room": "Overalt"
       }
     ]
@@ -131,7 +138,6 @@
     ]
   },
   "steps": {
-    "eyebrow": "Slik virker det",
     "title": "Tre steg, null oppsett",
     "items": [
       {
@@ -140,33 +146,32 @@
       },
       {
         "title": "Velg konventet ditt",
-        "body": "Importer programmet, eller start ett fra bunnen."
+        "body": "Importer programmet eller lag ditt eget fra bunnen av."
       },
       {
         "title": "Bygg helgen din",
-        "body": "Stjernemerk det du vil. Vi dytter deg før det starter."
+        "body": "Sett en stjerne ved det du vil få med deg, og legg inn påminnelser før start."
       }
     ]
   },
   "faq": {
-    "eyebrow": "Crew-skranken",
-    "title": "Spørsmål, besvart",
+    "title": "Spørsmål og svar",
     "items": [
       {
         "q": "Er den gratis?",
-        "a": "Ja. Programmet, importene, påminnelsene og offline-modus er gratis. En ConPaws+-oppgradering med ekstrafunksjoner er planlagt senere — ingenting av det du ser her flyttes bak den."
+        "a": "Ja. Programmet, import, påminnelser og bruk uten nett er gratis og vil forbli det. Vi planlegger å tilby ekstra funksjoner i ConPaws+ senere."
       },
       {
         "q": "Trenger jeg en konto?",
-        "a": "Nei. ConPaws fungerer helt uten. Programmet ditt bor på telefonen din, ikke på våre servere."
+        "a": "Nei. Du kan bruke ConPaws uten konto. Din personlige plan lagres på telefonen."
       },
       {
         "q": "Hva om Wi-Fi-et på konventet dør?",
-        "a": "Ingenting skjer. ConPaws er offline først: alt fortsetter å virke med null streker i en Dealers' Den i kjelleren."
+        "a": "Det lagrede programmet, favorittene og påminnelsene dine fungerer fortsatt. Du trenger nett for å laste ned et nytt program eller oppdatere det via en lenke."
       },
       {
         "q": "Hvilke konventer virker den med?",
-        "a": "Alle som publiserer en `.ics`-kalender eller en [Sched](https://sched.com)-side — som dekker de fleste furry-konventer. Du kan også bygge et program for hånd for de andre."
+        "a": "Søk etter konventet ditt i ConPaws-katalogen. Du kan også importere en `.ics`-kalender, bruke en [Sched](https://sched.com)-lenke eller lage programmet selv."
       },
       {
         "id": "launch-timing",
@@ -180,9 +185,8 @@
     ]
   },
   "cta": {
-    "eyebrow": "Registreringskøen",
     "title": "Badgen din venter i resepsjonen",
-    "body": "Bli med på ventelisten, så får du nøyaktig én e-post når betaen åpner — ingenting annet, noensinne.",
+    "body": "Sett deg på ventelisten og bekreft e-postadressen din. Når betaen åpner, sender vi deg én e-post med invitasjonen.",
     "button": "Still deg i køen →"
   },
   "footer": {
@@ -191,30 +195,38 @@
     "support": "Support",
     "privacy": "Personvern",
     "terms": "Vilkår",
-    "designSystem": "Designsystem"
+    "designSystem": "Designsystem",
+    "product": "Produkt",
+    "organization": "Selskap"
   },
   "waitlist": {
+    "storePreview": "Forhåndsvisning",
     "badgeOpen": "Ventelisten for betaen er åpen",
     "badgeSoon": "Ventelisten for betaen åpner snart",
     "title": "Konventprogrammet ditt, i orden.",
     "titleAccent": "Konventprogrammet",
-    "body": "Importer programmet til et konvent, bygg ditt eget, få påminnelser — alt offline, for det er konventets Wi-Fi aldri.",
+    "body": "Importer programmet fra Sched eller en .ics-fil, og merk favorittene dine med en stjerne. Planen og påminnelsene dine fungerer også uten nett.",
     "nameLabel": "Navnet ditt eller fursonaen din",
     "emailLabel": "E-post",
     "namePlaceholder": "Luna Starfall",
     "emailPlaceholder": "du@eksempel.no",
-    "honeypotLabel": "Firma",
     "submit": "Meld deg på betaen →",
     "submitting": "Melder på…",
     "submitClosed": "Påmelding åpner snart",
-    "successToast": "Sjekk innboksen.",
     "errorGeneric": "Noe gikk galt.",
+    "errorEmail": "Skriv inn en gyldig e-postadresse.",
+    "errorName": "Sjekk navnet på navneskiltet ditt og prøv igjen.",
+    "errorLimit": "For mange forsøk. Prøv igjen om en time.",
+    "errorVerification": "Vi kunne ikke bekrefte påmeldingen din. Prøv igjen.",
+    "errorUnavailable": "Påmelding er midlertidig utilgjengelig. Prøv igjen om noen minutter.",
+    "errorSize": "Teksten er for lang. Kort den ned og prøv igjen.",
     "errorRetry": "Noe gikk galt. Prøve igjen?",
     "doneTitle": "Sjekk innboksen.",
     "doneBody": "En bekreftelseslenke kommer hvis adressen er ny på listen. Hvis ingenting kommer, kan den allerede være påmeldt eller avmeldt.",
     "closedNotice": "Vi gjør ferdig sikker påmelding og e-postbekreftelse. Ingen adresser tas imot ennå.",
     "privacyLink": "Personvern",
-    "consentSummary": "Vi sender deg en e-post om lanseringen av ConPaws. Du kan når som helst melde deg av."
+    "consentSummary": "Vi sender deg en e-post om lanseringen av ConPaws. Du kan når som helst melde deg av.",
+    "badgeHint": "Skiltet fylles ut mens du skriver"
   },
   "confirmed": {
     "title": "Du står på listen",
@@ -225,7 +237,7 @@
         "body": "Plassen din er holdt av. Vi sender ikke e-post igjen før betaen faktisk er åpen."
       },
       {
-        "title": "Én e-post, så en invitasjon",
+        "title": "Én e-post med invitasjonen",
         "body": "Når TestFlight og Play-testing går live, får du lenken — iOS og Android samtidig."
       },
       {
@@ -258,12 +270,14 @@
     ]
   },
   "hero": {
-    "eyebrow": "Din følgesvenn på furry-konventer",
+    "sample": "Programeksempel",
+    "hint": "Trykk på en stjerne",
     "title": "Ditt konventprogram.",
     "titleAccent": "Klart uten nett.",
-    "body": "Finn konventet ditt eller importer programmet. Stjernemerk det du vil oppleve, sett av tid til å utforske, og behold planen selv når konventets Wi-Fi svikter.",
+    "body": "Merk paneldebatter og fursuittreff med en stjerne. Finn neste rom selv uten nett.",
     "secondary": "Ta en titt",
-    "platforms": "Under utvikling · iOS og Android"
+    "platforms": "Under utvikling · iOS og Android",
+    "now": "Nå"
   },
   "showcase": {
     "label": "Forhåndsvisning av appskjermer",
@@ -274,5 +288,116 @@
     "planDescription": "Samle de valgte programpunktene i Min plan.",
     "remindersTitle": "Påminnelser",
     "remindersDescription": "Velg en standardpåminnelse eller angi én for hvert arrangement."
+  },
+  "improving": {
+    "title": "Det blir bedre",
+    "body": "Betaen bygges fortsatt. Når en endring faktisk er ute, vises den på nyhetssiden. E-posten fra ventelisten er den som åpner testen.",
+    "link": "Les nyheter"
+  },
+  "roles": {
+    "title": "Fire jobber, ett program",
+    "blurb": "Besøkende har helgen på telefonen. Con-lag, den som publiserer, og ConPaws-ansatte bestemmer hva den offentlige kopien sier.",
+    "hubTitle": "Slik fungerer ConPaws",
+    "hubBody": "Velg jobben du har. Appen deler ikke en innlogging med katalogkonsollen, fordi en besøkende ikke trenger en konto.",
+    "back": "Alle roller",
+    "related": "De andre jobbene",
+    "waitlistCta": "Bli med på listen",
+    "items": [
+      {
+        "title": "Besøkende",
+        "summary": "Stjernemerk helgen, og behold den når wifi dør.",
+        "lede": "ConPaws er programmet i lommen. Importer en convention eller åpne en publisert, stjernemerk hendelser og sett påminnelser. Ingen konto.",
+        "steps": [
+          {
+            "title": "Bli med i betaen",
+            "body": "Gratis på iOS og Android når testen åpner. Appen er ikke i butikkene ennå. Ventelisten sender én e-post når invitasjonen din er klar."
+          },
+          {
+            "title": "Last en convention",
+            "body": "Importer en Sched-lenke eller en .ics-fil, last ned en publisert katalogconvention, eller start et program selv."
+          },
+          {
+            "title": "Behold planen",
+            "body": "Stjernemerk hendelser og velg hvor tidlig påminnelsen kommer. En ny import sletter ikke det du allerede har stjernemerket. Den lagrede planen virker offline. En tilkobling trengs bare for å laste ned eller oppdatere et program."
+          }
+        ],
+        "limit": "Hjem-skjerm, låseskjerm og Apple Watch leser det samme lagrede programmet. Kart, en Dealers Den og ConPaws+ finnes ikke ennå. Du trenger ikke ConPaws for å delta. Den selger ikke billetter og erstatter ikke konventets egen side eller conbook."
+      },
+      {
+        "title": "Con-lag",
+        "summary": "Laget deres redigerer conventionen deres. Dere er ikke ConPaws-ansatte.",
+        "lede": "ConPaws-ansatte oppretter en organisasjon, kobler conventionen og inviterer lederen deres. Den personen inviterer resten av laget. De ser bare organisasjonen deres.",
+        "steps": [
+          {
+            "title": "Bli invitert",
+            "body": "Det finnes ingen offentlig påmelding. Lederen får en invitasjon og inviterer deretter lagets owners og editors."
+          },
+          {
+            "title": "Rediger conventionen",
+            "body": "Organisasjons-owners og -editors oppdaterer omtalen og programmet for conventions som er koblet til dem."
+          },
+          {
+            "title": "Bli i egen organisasjon",
+            "body": "Dere ser ikke andre organisasjoner, plattformroller eller conventions som ikke er deres."
+          }
+        ],
+        "limit": "Slugger er unike i hele katalogen, så et lag kan ikke endre en. ConPaws-ansatte gjør det."
+      },
+      {
+        "title": "Publisering",
+        "summary": "Besøkende ser den sist publiserte kopien, ikke utkastet på skjermen.",
+        "lede": "Appen og dette nettstedet leser bare publiserte kopier. Et utkast blir i konsollen til noen med tilgang til den conventionen publiserer det.",
+        "steps": [
+          {
+            "title": "Rediger privat",
+            "body": "Hendelser, tider, rom og omtalen kan endres uten at noen utenfor ser det."
+          },
+          {
+            "title": "Publiser en kopi",
+            "body": "Å publisere skriver en offentlig kopi som ikke endres etterpå."
+          },
+          {
+            "title": "Publiser igjen",
+            "body": "Appen beholder den forrige offentlige kopien til en nyere finnes. En mislykket publisering viser ikke utkastet."
+          }
+        ],
+        "limit": "Den offentlige linjen, ”Lagt inn av ConPaws-ansatte” eller ”Lagt inn av konventets arrangører”, endres ved neste publisering, ikke mens et utkast er åpent."
+      },
+      {
+        "title": "Katalogadministratorer",
+        "summary": "Plattform-owners og -editors driver katalogen. Eksterne verter blir ikke ansatte her.",
+        "lede": "Ansatte oppretter organisasjoner, kobler en convention og inviterer lederen. Et plattform-member har ingen makt over hele katalogen.",
+        "steps": [
+          {
+            "title": "Jobb i hele katalogen",
+            "body": "Owners og editors kan. En member-konto kan ikke."
+          },
+          {
+            "title": "Gi en convention til laget",
+            "body": "Opprett organisasjonen, koble conventionen, og inviter lederen som organisasjons-owner. Den personen inviterer sine egne editors."
+          },
+          {
+            "title": "Gjør ikke verter til ansatte",
+            "body": "En ekstern orga blir med som organisasjons-owner eller -editor, ikke som plattform-owner eller -editor."
+          }
+        ],
+        "limit": "Denne siden forklarer jobben. Den er ikke en inngang. Invitasjoner, koder og konsolladressen publiseres ikke her."
+      }
+    ]
+  },
+  "catalog": {
+    "indexTitle": "Publiserte program",
+    "indexBody": "Dette er conventionene som allerede er publisert. Stjerner og påminnelser blir i appen.",
+    "empty": "Ingenting er publisert ennå.",
+    "unavailable": "Programmet kunne ikke lastes. Prøv igjen om et minutt.",
+    "openApp": "Åpne i appen",
+    "onThisPage": "Denne siden er programmet. Hvis appen er installert, åpner knappen den samme conventionen der.",
+    "timesNote": "Tidene er i conventionens lokale tid.",
+    "cancelled": "Avlyst",
+    "noSessions": "Oppføringen er offentlig. Programmet er ikke lagt ut ennå.",
+    "providedStaff": "Lagt inn av ConPaws-ansatte",
+    "providedOrganizer": "Lagt inn av konventets arrangører",
+    "back": "Alle program",
+    "officialSite": "Offisiell side"
   }
 }

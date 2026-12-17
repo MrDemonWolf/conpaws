@@ -1,8 +1,30 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { UPDATES_LABEL } from "@/content/changelog";
+import { pausedMode } from "@/content/launch";
+import { ROLE_SLUGS } from "@/content/roles";
 import type { Messages } from "@/i18n";
 import type { Locale } from "@/i18n/config";
+import { localeHref } from "@/i18n/routing";
+
+const columnLink =
+  "inline-flex min-h-11 items-center text-foreground transition-colors hover:text-[var(--brand-ink,var(--foreground))]";
+
+function FooterColumn({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <nav aria-label={title} className="flex flex-col">
+      <h2 className="mb-1 text-sm font-semibold text-foreground">{title}</h2>
+      {children}
+    </nav>
+  );
+}
 
 /** The single footer used by every normal website page. */
 export function SiteFooter({
@@ -13,56 +35,83 @@ export function SiteFooter({
   locale: Locale;
 }) {
   const year = new Date().getFullYear();
+  const home = localeHref(locale);
+  const page = (path: string) => localeHref(locale, path);
+  const anchor = (id: string) => `${home}#${id}`;
 
   return (
-    <footer className="relative z-content mt-24 border-border border-t pt-8">
-      <div className="flex flex-wrap items-center justify-between gap-6">
-        <p className="font-tech text-[11px] text-muted-foreground uppercase tracking-[0.18em]">
+    <footer className="relative z-content mt-auto border-border border-t pt-10 pb-2">
+      {!pausedMode && (
+        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+          <FooterColumn title={messages.footer.product}>
+            <a className={columnLink} href={page("/how")}>
+              {messages.nav.how}
+            </a>
+            <a className={columnLink} href={page("/c")}>
+              {messages.nav.schedules}
+            </a>
+            <a className={columnLink} href={anchor("inside")}>
+              {messages.nav.inside}
+            </a>
+            <a className={columnLink} href={anchor("features")}>
+              {messages.nav.features}
+            </a>
+            <a className={columnLink} href={anchor("faq")}>
+              {messages.nav.faq}
+            </a>
+          </FooterColumn>
+          <FooterColumn title={messages.roles.title}>
+            {ROLE_SLUGS.map((slug, index) => {
+              const copy = messages.roles.items[index];
+              if (!copy) return null;
+              return (
+                <a
+                  key={slug}
+                  className={columnLink}
+                  href={page(`/how/${slug}`)}
+                >
+                  {copy.title}
+                </a>
+              );
+            })}
+          </FooterColumn>
+          <FooterColumn title={messages.footer.organization}>
+            <a className={columnLink} href="/updates">
+              {UPDATES_LABEL[locale]}
+            </a>
+            <a className={columnLink} href="/support">
+              {messages.footer.support}
+            </a>
+            <Link className={columnLink} href="/design-system">
+              {messages.footer.designSystem}
+            </Link>
+          </FooterColumn>
+        </div>
+      )}
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-border border-t pt-6 text-sm text-muted-foreground">
+        <p>
           {messages.footer.copyright.replace("{year}", String(year))}{" "}
           <a
             href="https://www.mrdemonwolf.com"
             rel="noopener"
-            className="text-primary transition hover:underline"
+            className="inline-flex min-h-11 items-center text-foreground underline underline-offset-2 hover:decoration-2"
           >
             {messages.footer.company}
           </a>
         </p>
-        {/* Keep links at least 44px tall while avoiding extra footer height. */}
-        <nav
-          aria-label={messages.nav.footerLabel}
-          className="-my-3 flex flex-wrap gap-x-5 font-tech text-[12px] text-muted-foreground uppercase tracking-[0.18em]"
-        >
-          <a
-            href="/updates"
-            className="inline-flex min-h-11 items-center transition hover:text-primary"
+        {!pausedMode && (
+          <nav
+            aria-label={messages.nav.footerLabel}
+            className="flex flex-wrap gap-x-5 font-medium"
           >
-            {UPDATES_LABEL[locale]}
-          </a>
-          <Link
-            href="/design-system"
-            className="inline-flex min-h-11 items-center transition hover:text-primary"
-          >
-            {messages.footer.designSystem}
-          </Link>
-          <a
-            href="/support"
-            className="inline-flex min-h-11 items-center transition hover:text-primary"
-          >
-            {messages.footer.support}
-          </a>
-          <a
-            href="/privacy"
-            className="inline-flex min-h-11 items-center transition hover:text-primary"
-          >
-            {messages.footer.privacy}
-          </a>
-          <a
-            href="/terms"
-            className="inline-flex min-h-11 items-center transition hover:text-primary"
-          >
-            {messages.footer.terms}
-          </a>
-        </nav>
+            <a className={columnLink} href="/privacy">
+              {messages.footer.privacy}
+            </a>
+            <a className={columnLink} href="/terms">
+              {messages.footer.terms}
+            </a>
+          </nav>
+        )}
       </div>
     </footer>
   );

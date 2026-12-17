@@ -54,9 +54,7 @@ export function ConventionCard({
         )}
       >
         <View className="flex-1 gap-1">
-          <Text variant="headline">
-            {name}
-          </Text>
+          <Text variant="headline">{name}</Text>
           {staffLabel ? (
             <Text variant="caption" className="text-muted-foreground">
               {staffLabel}

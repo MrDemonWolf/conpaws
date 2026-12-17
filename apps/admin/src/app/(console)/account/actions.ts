@@ -3,13 +3,13 @@
 import type { Route } from "next";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAdmin } from "../../../lib/auth";
+import { requireConsoleAccess } from "../../../lib/auth";
 import { formString } from "../../../lib/catalog";
 import { getCatalogDatabase } from "../../../lib/db";
 import { safeNextPath } from "../../../lib/sign-in-cookies";
 
 export async function saveDisplayName(formData: FormData) {
-  const actor = await requireAdmin();
+  const actor = await requireConsoleAccess();
   const displayName = formString(formData, "displayName")
     .trim()
     .normalize("NFC");

@@ -1,10 +1,20 @@
 import { Badge } from "@conpaws/ui/components/badge";
-import { buttonVariants } from "@conpaws/ui/components/button";
-import { Card, CardContent } from "@conpaws/ui/components/card";
+import {
+  buttonVariants,
+  Button as UiButton,
+} from "@conpaws/ui/components/button";
+import { Card, CardContent, cardClassName } from "@conpaws/ui/components/card";
 import { Input } from "@conpaws/ui/components/input";
 import { Textarea } from "@conpaws/ui/components/textarea";
+import { formControlClassName } from "@conpaws/ui/lib/form-control";
 import { cn } from "@conpaws/ui/lib/utils";
-import { CalendarDays } from "lucide-react";
+import {
+  Archive,
+  CalendarDays,
+  ChevronDown,
+  CircleCheck,
+  Pencil,
+} from "lucide-react";
 import type {
   InputHTMLAttributes,
   ReactNode,
@@ -25,24 +35,24 @@ export function PageHeading({
   action?: ReactNode;
 }) {
   return (
-    <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-7 flex flex-col gap-4 @min-[38em]/page:flex-row @min-[38em]/page:items-end @min-[38em]/page:justify-between">
       <div className="min-w-0">
         {eyebrow ? (
-          <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.16em] text-sky-800">
+          <p className="mb-2 text-[0.6875rem] font-bold uppercase tracking-[0.16em] text-foreground">
             {eyebrow}
           </p>
         ) : null}
-        <h1 className="font-display text-3xl font-bold tracking-tight text-[#091533] sm:text-[34px]">
+        <h1 className="font-display text-xl font-bold leading-tight tracking-tight text-balance text-foreground @min-[10em]/page:text-[1.375rem] @min-[20em]/page:text-3xl @min-[38em]/page:text-[2.125rem]">
           {title}
         </h1>
         {description ? (
-          <p className="mt-2 max-w-2xl text-[15px] leading-6 text-slate-600">
+          <p className="mt-2 max-w-2xl text-[0.9375rem] leading-relaxed text-muted-foreground">
             {description}
           </p>
         ) : null}
       </div>
       {action ? (
-        <div className="w-full shrink-0 [&>a]:w-full [&>button]:w-full sm:w-auto sm:[&>a]:w-auto sm:[&>button]:w-auto">
+        <div className="max-w-full shrink-0 @max-[38em]/page:*:w-full">
           {action}
         </div>
       ) : null}
@@ -71,13 +81,14 @@ export function Button({
       : variant === "secondary"
         ? "outline"
         : "ghost";
-  const classes = buttonVariants({ variant: style, className });
-
   if (href) {
     return (
       <a
         href={href}
-        className={cn(classes, disabled && "pointer-events-none opacity-50")}
+        className={cn(
+          buttonVariants({ variant: style, className }),
+          disabled && "pointer-events-none opacity-50",
+        )}
         aria-disabled={disabled || undefined}
       >
         {children}
@@ -86,9 +97,14 @@ export function Button({
   }
 
   return (
-    <button className={classes} type={type ?? "submit"} disabled={disabled}>
+    <UiButton
+      variant={style}
+      type={type ?? "submit"}
+      disabled={disabled}
+      className={className}
+    >
       {children}
-    </button>
+    </UiButton>
   );
 }
 
@@ -105,10 +121,7 @@ export function Surface({
     <section
       id={id}
       data-slot="card"
-      className={cn(
-        "overflow-hidden rounded-xl border border-border bg-card text-card-foreground shadow-sm",
-        className,
-      )}
+      className={cn(cardClassName, "overflow-hidden", className)}
     >
       {children}
     </section>
@@ -146,10 +159,10 @@ function LabeledControl({
   const descriptions = [errorId, hintId, describedBy].filter(Boolean).join(" ");
 
   return (
-    <div className={cn("block", className)}>
+    <div className={cn("block min-w-0", className)}>
       <label
         htmlFor={controlId}
-        className="mb-1.5 block text-sm font-semibold text-slate-800"
+        className="mb-1.5 block text-sm font-semibold text-foreground"
       >
         {label}
       </label>
@@ -170,7 +183,7 @@ function LabeledControl({
       {hint ? (
         <span
           id={hintId}
-          className="mt-1.5 block text-xs leading-5 text-slate-500"
+          className="mt-1.5 block text-xs leading-relaxed text-muted-foreground"
         >
           {hint}
         </span>
@@ -195,7 +208,19 @@ export function Field({
       id={props.id}
       describedBy={props["aria-describedby"]}
     >
-      {(attributes) => <Input {...props} {...attributes} />}
+      {(attributes) => (
+        <Input
+          {...props}
+          {...attributes}
+          // Flex layout pushes the native picker offscreen at large text sizes.
+          className={cn(
+            props.type === "date" || props.type === "time"
+              ? "block px-2"
+              : undefined,
+            "read-only:cursor-default read-only:bg-muted",
+          )}
+        />
+      )}
     </LabeledControl>
   );
 }
@@ -218,13 +243,22 @@ export function SelectField({
       describedBy={props["aria-describedby"]}
     >
       {(attributes) => (
-        <select
-          {...props}
-          {...attributes}
-          className="min-h-11 w-full rounded-md border border-input bg-background px-3 text-base text-foreground shadow-sm outline-none transition focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/25 md:text-sm"
-        >
-          {children}
-        </select>
+        <div className="relative">
+          <select
+            {...props}
+            {...attributes}
+            className={cn(
+              formControlClassName,
+              "h-[max(44px,1.8em)] appearance-none pr-9 leading-normal forced-colors:appearance-auto",
+            )}
+          >
+            {children}
+          </select>
+          <ChevronDown
+            aria-hidden="true"
+            className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground forced-colors:hidden"
+          />
+        </div>
       )}
     </LabeledControl>
   );
@@ -252,8 +286,8 @@ export function TextAreaField({
 }
 
 const statusStyles: Record<string, string> = {
-  published: "border-emerald-200 bg-emerald-50 text-emerald-800",
-  draft: "border-amber-200 bg-amber-50 text-amber-900",
+  published: "border-transparent bg-emerald-100 text-emerald-800",
+  draft: "border-transparent bg-amber-100 text-amber-900",
   archived: "border-slate-200 bg-slate-100 text-slate-700",
   scheduled: "border-sky-200 bg-sky-50 text-sky-800",
   cancelled: "border-rose-200 bg-rose-50 text-rose-800",
@@ -261,24 +295,42 @@ const statusStyles: Record<string, string> = {
   disabled: "border-slate-200 bg-slate-100 text-slate-700",
   owner: "border-violet-200 bg-violet-50 text-violet-800",
   editor: "border-slate-200 bg-slate-100 text-slate-700",
+  org_owner: "border-violet-200 bg-violet-50 text-violet-800",
+  org_editor: "border-slate-200 bg-slate-100 text-slate-700",
   access: "border-sky-200 bg-sky-50 text-sky-800",
 };
 
-export function StatusPill({ status }: { status: string }) {
+/** A status or role pill. `label` replaces the status as its text, as written. */
+export function StatusPill({
+  status,
+  label,
+}: {
+  status: string;
+  label?: string;
+}) {
   const normalized = status.toLowerCase();
+  const Glyph =
+    normalized === "published"
+      ? CircleCheck
+      : normalized === "draft"
+        ? Pencil
+        : normalized === "archived"
+          ? Archive
+          : undefined;
   return (
     <Badge
       variant="outline"
       data-status={normalized}
       className={cn(
-        "rounded-full px-2.5 font-semibold capitalize",
+        "max-w-full shrink-0 rounded-full px-2.5 text-center leading-tight",
+        label ? undefined : "capitalize",
         statusStyles[normalized] ?? statusStyles.draft,
       )}
     >
-      {normalized === "published" ? (
-        <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />
+      {Glyph ? (
+        <Glyph aria-hidden="true" className="size-3.5 shrink-0" />
       ) : null}
-      {normalized.replaceAll("_", " ")}
+      {label ?? normalized.replaceAll("_", " ")}
     </Badge>
   );
 }
@@ -298,7 +350,7 @@ export function Banner({
   return (
     <div
       role={tone === "error" ? "alert" : "status"}
-      className={`mb-5 rounded-lg border px-4 py-3 text-sm leading-6 ${styles}`}
+      className={`mb-5 rounded-lg border px-4 py-3 text-sm leading-relaxed ${styles}`}
     >
       {children}
     </div>
@@ -326,13 +378,13 @@ export function StatCard({
   };
   return (
     <Card className="shadow-none">
-      <CardContent className="min-h-[132px] p-4 sm:min-h-[124px] sm:p-4">
-        <div className="flex items-start justify-between gap-2">
-          <p className="pr-1 text-xs font-semibold text-slate-600 sm:text-sm">
+      <CardContent className="min-h-[132px] p-3 sm:min-h-[124px] sm:p-4">
+        <div className="flex flex-wrap-reverse items-center justify-between gap-2">
+          <p className="text-xs font-semibold text-muted-foreground sm:text-sm">
             {label}
           </p>
           <span
-            className={`grid size-9 shrink-0 place-items-center rounded-lg ${tones[accent]}`}
+            className={`grid size-8 shrink-0 place-items-center rounded-lg sm:size-9 ${tones[accent]}`}
           >
             {icon ?? (
               <CalendarDays className="size-[18px]" aria-hidden="true" />
@@ -340,10 +392,10 @@ export function StatCard({
           </span>
         </div>
         <div className="mt-2">
-          <p className="font-display text-2xl font-bold tabular-nums leading-none text-[#091533]">
+          <p className="font-display text-2xl font-bold tabular-nums leading-none text-foreground">
             {value}
           </p>
-          <p className="mt-1.5 text-[11px] leading-4 text-slate-500 sm:text-xs sm:leading-5">
+          <p className="mt-1.5 text-xs leading-snug text-muted-foreground">
             {detail}
           </p>
         </div>
@@ -366,8 +418,8 @@ export function EmptyState({
       <span className="mb-4 grid size-11 place-items-center rounded-xl bg-sky-50 text-sky-800">
         <CalendarDays className="size-5" aria-hidden="true" />
       </span>
-      <h3 className="text-base font-semibold text-[#091533]">{title}</h3>
-      <p className="mt-2 max-w-md text-sm leading-6 text-slate-600">
+      <h2 className="text-base font-semibold text-foreground">{title}</h2>
+      <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
         {description}
       </p>
       {action ? <div className="mt-5">{action}</div> : null}

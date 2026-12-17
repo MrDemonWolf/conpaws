@@ -2,13 +2,24 @@ import { usePreventRemove } from "expo-router";
 import type { TFunction } from "i18next";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert } from "react-native";
+import { Alert, Keyboard } from "react-native";
 
 /**
  * Asks before user input is thrown away, then runs `proceed` if they confirm.
  * Exported for surfaces that are not routes (modals), which cannot use the hook.
  */
-export function confirmDiscardChanges(t: TFunction, proceed: () => void) {
+export function confirmDiscardChanges(
+  t: TFunction,
+  isDirty: boolean,
+  proceed: () => void,
+) {
+  // SwiftUI can remove a focused Form row while the alert is dismissing.
+  // Release focus before presenting it so UIKit can safely remove the row.
+  if (process.env.EXPO_OS === "ios") Keyboard.dismiss();
+  if (!isDirty) {
+    proceed();
+    return;
+  }
   Alert.alert(
     t("common.discardChangesTitle"),
     t("common.discardChangesMessage"),
@@ -41,13 +52,7 @@ export function useUnsavedChangesGuard({
   const [allowRemoval, setAllowRemoval] = useState(false);
 
   const confirm = useCallback(
-    (proceed: () => void) => {
-      if (!isDirty) {
-        proceed();
-        return;
-      }
-      confirmDiscardChanges(t, proceed);
-    },
+    (proceed: () => void) => confirmDiscardChanges(t, isDirty, proceed),
     [isDirty, t],
   );
 

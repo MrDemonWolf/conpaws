@@ -57,9 +57,7 @@ export default function WelcomeScreen() {
           accessible={false}
           accessibilityIgnoresInvertColors
         />
-        <Text variant="headline">
-          ConPaws
-        </Text>
+        <Text variant="headline">ConPaws</Text>
       </View>
       <Text variant="h1" accessibilityRole="header">
         {t("onboarding.welcome.tagline")}

@@ -4,20 +4,30 @@ import { catalogSchema } from "../../db/schema";
 import {
   addInvite,
   addMember,
+  addOrg,
+  addOrgMember,
+  allowMemberRole,
   createTestCatalog,
   type TestCatalog,
 } from "../../test/d1-sqlite";
 import { form, redirectOf } from "../../test/next-request";
 
-const { requireAdminMock, databaseMock, bindingsMock, catalogDbMock } =
-  vi.hoisted(() => ({
-    requireAdminMock: vi.fn(),
-    databaseMock: vi.fn(),
-    bindingsMock: vi.fn(),
-    catalogDbMock: vi.fn(),
-  }));
+const { gates, databaseMock, bindingsMock, catalogDbMock } = vi.hoisted(() => ({
+  gates: {
+    requireAdmin: vi.fn(),
+    requireConsoleAccess: vi.fn(),
+    requireConventionAccess: vi.fn(),
+    requireOrgOwner: vi.fn(),
+  },
+  databaseMock: vi.fn(),
+  bindingsMock: vi.fn(),
+  catalogDbMock: vi.fn(),
+}));
+const requireAdminMock = gates.requireAdmin;
 
-vi.mock("../../lib/auth", () => ({ requireAdmin: requireAdminMock }));
+// The real gates run on D1 in org-isolation.test.ts. Here they are stand-ins,
+// to prove each action calls the right one before anything else.
+vi.mock("../../lib/auth", () => gates);
 vi.mock("../../lib/db", () => ({
   getCatalogDatabase: databaseMock,
   getAdminBindings: bindingsMock,
@@ -31,29 +41,97 @@ vi.mock("next/navigation", () => ({
   }),
 }));
 
+import * as accountActions from "./account/actions";
 import * as actions from "./actions";
+import * as organizationActions from "./organizations/actions";
+
+type Gate = keyof typeof gates;
+
+/**
+ * Every exported server action, the one gate it must call first, and the
+ * arguments it must pass. The con and org ids come from the submitted form,
+ * so the gate, not the action, decides whether that id may be touched. A new
+ * action fails this test until it is listed here.
+ */
+const FORM_CON = "con-from-form";
+const FORM_ORG = "org-from-form";
+const TEAM = ["owner", { confirmAt: "/team" }];
+const CON = [FORM_CON];
+const ORG_TEAM = [FORM_ORG, { confirmAt: `/organizations/${FORM_ORG}` }];
+const expectedGates: Record<string, [Gate, unknown[]]> = {
+  createConvention: ["requireAdmin", []],
+  updateConvention: ["requireConventionAccess", CON],
+  createScheduleEvent: ["requireConventionAccess", CON],
+  updateScheduleEvent: ["requireConventionAccess", CON],
+  publishConvention: ["requireConventionAccess", CON],
+  restoreRevision: ["requireConventionAccess", CON],
+  inviteAdmin: ["requireAdmin", TEAM],
+  resendAdminInvite: ["requireAdmin", TEAM],
+  revokeAdminInvite: ["requireAdmin", TEAM],
+  updateAdminRole: ["requireAdmin", TEAM],
+  createOrganization: ["requireAdmin", ["owner"]],
+  renameOrganization: ["requireAdmin", ["owner"]],
+  attachConvention: [
+    "requireAdmin",
+    ["owner", { confirmAt: "/organizations" }],
+  ],
+  detachConvention: [
+    "requireAdmin",
+    ["owner", { confirmAt: "/organizations" }],
+  ],
+  inviteOrgMember: ["requireOrgOwner", ORG_TEAM],
+  resendOrgInvite: ["requireOrgOwner", ORG_TEAM],
+  revokeOrgInvite: ["requireOrgOwner", ORG_TEAM],
+  updateOrgMemberRole: ["requireOrgOwner", ORG_TEAM],
+  removeOrgTeamMember: ["requireOrgOwner", ORG_TEAM],
+  saveDisplayName: ["requireConsoleAccess", []],
+};
 
 describe("server action authorization", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    requireAdminMock.mockRejectedValue(
-      new Error("Admin access denied: identity-required"),
-    );
+    for (const gate of Object.values(gates)) {
+      gate.mockRejectedValue(
+        new Error("Admin access denied: identity-required"),
+      );
+    }
   });
 
-  it("calls the authorization gate first in every exported action", async () => {
-    const exportedActions = Object.entries(actions).filter(
-      ([, action]) => typeof action === "function",
+  it("calls its authorization gate first in every exported action", async () => {
+    const exportedActions = [actions, organizationActions, accountActions]
+      .flatMap((module) => Object.entries(module))
+      .filter(([, action]) => typeof action === "function");
+    expect(exportedActions.map(([name]) => name).sort()).toEqual(
+      Object.keys(expectedGates).sort(),
     );
-    expect(exportedActions).toHaveLength(10);
 
     for (const [name, action] of exportedActions) {
-      await expect(action(new FormData()), name).rejects.toThrow(
-        "Admin access denied: identity-required",
-      );
-      expect(requireAdminMock, name).toHaveBeenCalledOnce();
+      const [gate, args] = expectedGates[name] ?? [];
+      // A hostile form: ids for a con and an org the caller may not reach.
+      const formData = form({
+        id: FORM_CON,
+        conventionId: FORM_CON,
+        orgId: FORM_ORG,
+        eventId: "event-from-form",
+        email: "someone@example.com",
+      });
+      await expect(
+        (action as (data: FormData) => Promise<unknown>)(formData),
+        name,
+      ).rejects.toThrow("Admin access denied: identity-required");
+      for (const [other, mock] of Object.entries(gates)) {
+        if (other === gate) {
+          expect(mock, `${name} ${other}`).toHaveBeenCalledOnce();
+          expect(mock, `${name} ${other}`).toHaveBeenCalledWith(
+            ...(args ?? []),
+          );
+        } else {
+          expect(mock, `${name} ${other}`).not.toHaveBeenCalled();
+        }
+        mock.mockClear();
+      }
       expect(databaseMock, name).not.toHaveBeenCalled();
-      requireAdminMock.mockClear();
+      expect(catalogDbMock, name).not.toHaveBeenCalled();
     }
   });
 
@@ -190,6 +268,22 @@ describe("team changes", () => {
     ).resolves.toBe("/team?error=invite-missing");
   });
 
+  it("will not resend an invite to someone who is already a member", async () => {
+    // Left over from before they joined through an org invite.
+    addMember(catalog, "joined@example.com", "member");
+    addInvite(catalog, "joined@example.com", { role: "editor", expiresAt: 1 });
+    await expect(
+      redirectOf(() =>
+        actions.resendAdminInvite(form({ email: "joined@example.com" })),
+      ),
+    ).resolves.toBe("/team?error=member");
+    expect(catalog.rows("SELECT expires_at FROM admin_invites")).toEqual([
+      { expires_at: 1 },
+    ]);
+    expect(catalog.rows("SELECT * FROM audit_log")).toEqual([]);
+    expect(send).not.toHaveBeenCalled();
+  });
+
   it("can withdraw an old unusable address but cannot renew it", async () => {
     addInvite(catalog, overlongEmail, { role: "editor", expiresAt: 1 });
     const inviteForm = form({ email: overlongEmail });
@@ -293,6 +387,48 @@ describe("team changes", () => {
     expect(catalog.rows("SELECT email FROM admin_sessions")).toHaveLength(1);
   });
 
+  it("does not turn org staff into platform staff from the team page", async () => {
+    allowMemberRole(catalog);
+    addOrg(catalog, "org-a");
+    addMember(catalog, "partner@example.com", "member");
+    addMember(catalog, "fenced@example.com", "member", "disabled");
+    addOrgMember(catalog, "org-a", "partner@example.com", "org_editor");
+    addOrgMember(catalog, "org-a", "fenced@example.com", "org_editor");
+    const attempts = [
+      { email: "partner@example.com", role: "owner", status: "disabled" },
+      { email: "partner@example.com", role: "editor", status: "active" },
+      { email: "fenced@example.com", role: "owner", status: "active" },
+    ];
+    for (const attempt of attempts) {
+      await expect(
+        redirectOf(() => actions.updateAdminRole(form(attempt))),
+        attempt.email,
+      ).resolves.toBe("/team?error=org-member");
+    }
+    expect(
+      catalog.rows(
+        "SELECT email, role, status FROM admin_members WHERE role = 'member' ORDER BY email",
+      ),
+    ).toEqual([
+      { email: "fenced@example.com", role: "member", status: "disabled" },
+      { email: "partner@example.com", role: "member", status: "active" },
+    ]);
+    expect(catalog.rows("SELECT action FROM audit_log")).toEqual([]);
+
+    // Owners and editors keep their own error and behavior.
+    catalog.exec(
+      "UPDATE admin_members SET status = 'disabled' WHERE email = 'owner@example.com'",
+    );
+    addMember(catalog, "solo@example.com", "owner");
+    await expect(
+      redirectOf(() =>
+        actions.updateAdminRole(
+          form({ email: "solo@example.com", role: "editor", status: "active" }),
+        ),
+      ),
+    ).resolves.toBe("/team?error=last-owner");
+  });
+
   it("still protects the last active owner", async () => {
     await expect(
       redirectOf(() =>
@@ -310,6 +446,12 @@ describe("team changes", () => {
 
 describe("public slug ownership", () => {
   let catalog: TestCatalog;
+  const purgeCatalog = vi.fn(
+    async (): Promise<{
+      success: boolean;
+      errors: { code: number; message: string }[];
+    }> => ({ success: true, errors: [] }),
+  );
 
   afterEach(() => {
     vi.restoreAllMocks();
@@ -318,13 +460,22 @@ describe("public slug ownership", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    purgeCatalog.mockReset();
+    purgeCatalog.mockResolvedValue({ success: true, errors: [] });
+    bindingsMock.mockResolvedValue({ CATALOG_API: { purge: purgeCatalog } });
     catalog = createTestCatalog();
-    requireAdminMock.mockResolvedValue({
-      email: "owner@example.com",
-      displayName: null,
-      role: "editor",
-      verifiedAt: Date.now(),
-    });
+    gates.requireConventionAccess.mockImplementation(
+      async (conventionId: string) => ({
+        email: "owner@example.com",
+        displayName: null,
+        role: "editor",
+        verifiedAt: Date.now(),
+        conventionId,
+        orgId: null,
+        via: "platform",
+        orgRole: null,
+      }),
+    );
     databaseMock.mockResolvedValue(catalog.database);
     catalogDbMock.mockResolvedValue(
       drizzle(catalog.database, { schema: catalogSchema }),
@@ -571,5 +722,123 @@ describe("public slug ownership", () => {
       published_slug: "pawcon",
       status: "published",
     });
+  });
+
+  it("purges the list, convention id, and slugs after publish and restore", async () => {
+    insertDraft({ id: "a", slug: "pawcon", name: "Paw Con" });
+    await redirectOf(() =>
+      actions.publishConvention(
+        form({
+          id: "a",
+          updatedAt: "1000",
+          publishedRevision: "0",
+          summary: "First public edition",
+        }),
+      ),
+    );
+    expect(purgeCatalog).toHaveBeenCalledTimes(1);
+    expect(purgeCatalog).toHaveBeenCalledWith(["catalog-index", "a", "pawcon"]);
+    purgeCatalog.mockClear();
+
+    const published = convention("a");
+    await expect(
+      redirectOf(() =>
+        actions.publishConvention(
+          form({
+            id: "a",
+            updatedAt: String(published?.updated_at),
+            publishedRevision: "1",
+            summary: "Nothing actually changed",
+          }),
+        ),
+      ),
+    ).resolves.toBe("/conventions/a?error=no-changes");
+    expect(purgeCatalog).not.toHaveBeenCalled();
+
+    catalog.exec(
+      "UPDATE conventions SET name = 'Paw Con Updated' WHERE id = 'a'",
+    );
+    await redirectOf(() =>
+      actions.publishConvention(
+        form({
+          id: "a",
+          updatedAt: String(published?.updated_at),
+          publishedRevision: "1",
+          summary: "Renamed the convention",
+        }),
+      ),
+    );
+    expect(purgeCatalog).toHaveBeenCalledWith(["catalog-index", "a", "pawcon"]);
+    purgeCatalog.mockClear();
+
+    const renamed = convention("a");
+    catalog.exec("UPDATE conventions SET slug = 'pawcon-2027' WHERE id = 'a'");
+    await redirectOf(() =>
+      actions.publishConvention(
+        form({
+          id: "a",
+          updatedAt: String(renamed?.updated_at),
+          publishedRevision: String(renamed?.published_revision),
+          summary: "Moved the public URL",
+        }),
+      ),
+    );
+    expect(purgeCatalog).toHaveBeenCalledWith([
+      "catalog-index",
+      "a",
+      "pawcon-2027",
+      "pawcon",
+    ]);
+    purgeCatalog.mockClear();
+
+    const moved = convention("a");
+    await redirectOf(() =>
+      actions.restoreRevision(
+        form({
+          id: "a",
+          revision: "1",
+          updatedAt: String(moved?.updated_at),
+          publishedRevision: String(moved?.published_revision),
+        }),
+      ),
+    );
+    expect(purgeCatalog).toHaveBeenCalledWith([
+      "catalog-index",
+      "a",
+      "pawcon",
+      "pawcon-2027",
+    ]);
+  });
+
+  it("keeps a publish when the catalog purge is rate limited", async () => {
+    insertDraft({ id: "a", slug: "pawcon", name: "Paw Con" });
+    purgeCatalog.mockResolvedValueOnce({
+      success: false,
+      errors: [{ code: 1134, message: "Unable to purge, rate limit reached." }],
+    });
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    await expect(
+      redirectOf(() =>
+        actions.publishConvention(
+          form({
+            id: "a",
+            updatedAt: "1000",
+            publishedRevision: "0",
+            summary: "First public edition",
+          }),
+        ),
+      ),
+    ).resolves.toMatch(/\/conventions\/a\?published=1/);
+
+    expect(convention("a")).toMatchObject({
+      status: "published",
+      published_slug: "pawcon",
+    });
+    expect(purgeCatalog).toHaveBeenCalledWith(["catalog-index", "a", "pawcon"]);
+    expect(error).toHaveBeenCalledWith(
+      "Catalog cache purge was not accepted.",
+      [{ code: 1134, message: "Unable to purge, rate limit reached." }],
+    );
   });
 });

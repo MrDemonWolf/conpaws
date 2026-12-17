@@ -1,6 +1,7 @@
 import * as eventsRepo from "@/db/repositories/events";
 import type { ConventionEvent } from "@/db/schema";
 import { plannedEvent, validateDropInVisit } from "@/lib/drop-in-visit";
+import { isReminderLeadTime } from "@/lib/reminder-default-storage";
 import {
   cancelEventReminder,
   getNotificationPermissionStatus,
@@ -25,10 +26,7 @@ export async function saveDropInVisit(
 ): Promise<void> {
   const result = validateDropInVisit(event, draft, timeZone);
   if (!result.ok || event.feedStatus !== null) throw new Error("invalid-visit");
-  if (
-    reminderMinutes !== null &&
-    ![0, 5, 10, 15, 30, 60].includes(reminderMinutes)
-  )
+  if (reminderMinutes !== null && !isReminderLeadTime(reminderMinutes))
     throw new Error("invalid-reminder");
   const requestPermission =
     reminderMinutes === null ||

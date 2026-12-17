@@ -23,7 +23,7 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
       </h3>
     ),
     p: ({ children }) => (
-      <p className="mb-4 text-[15px] text-muted-foreground leading-relaxed">
+      <p className="mb-4 text-base text-muted-foreground leading-7">
         {children}
       </p>
     ),
@@ -42,23 +42,41 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
       <strong className="font-semibold text-foreground">{children}</strong>
     ),
     a: ({ href, children }) => (
-      <a href={href} className="text-primary underline underline-offset-2">
+      <a
+        href={href}
+        className="font-medium text-foreground underline decoration-2 underline-offset-2"
+      >
         {children}
       </a>
     ),
     table: ({ children }) => (
-      <div className="mb-6 overflow-x-auto rounded-xl border border-border">
-        <table className="w-full text-left text-[14px]">{children}</table>
-      </div>
+      <>
+        <p className="mb-2 text-sm text-muted-foreground sm:hidden">
+          Swipe across the table or use the arrow keys to see more columns.
+        </p>
+        <div
+          // biome-ignore lint/a11y/noNoninteractiveTabindex: Let keyboard users pan wide tables.
+          tabIndex={0}
+          className="mb-6 overflow-x-auto rounded-xl border border-border"
+        >
+          <table className="w-full text-left text-sm [&_a]:inline-flex [&_a]:min-h-11 [&_a]:min-w-[min(10em,60vw)] [&_a]:max-w-[60vw] [&_a]:items-center [&_a]:[overflow-wrap:anywhere]">
+            {children}
+          </table>
+        </div>
+      </>
     ),
     thead: ({ children }) => (
       <thead className="bg-card font-tech text-[11px] text-muted-foreground uppercase tracking-[0.14em]">
         {children}
       </thead>
     ),
-    th: ({ children }) => <th className="px-4 py-3">{children}</th>,
+    th: ({ children }) => (
+      <th scope="col" className="px-3 py-3 sm:px-4">
+        {children}
+      </th>
+    ),
     td: ({ children }) => (
-      <td className="border-border border-t px-4 py-3 text-muted-foreground">
+      <td className="border-border border-t px-3 py-3 text-muted-foreground sm:px-4">
         {children}
       </td>
     ),

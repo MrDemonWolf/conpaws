@@ -16,6 +16,7 @@
     "generate:og": "bun scripts/generate-og.ts"
   },
   "dependencies": {
+    "@conpaws/catalog": "workspace:*",
     "@conpaws/env": "workspace:*",
     "@conpaws/ui": "workspace:*",
     "@mdx-js/loader": "^3.1.1",
@@ -23,12 +24,12 @@
     "@next/mdx": "16.4.6",
     "babel-plugin-react-compiler": "^1.0.0",
     "drizzle-orm": "^0.45.4",
+    "motion": "^15.0.3",
     "next": "16.4.6",
     "next-themes": "^0.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "remark-gfm": "^4.0.1",
-    "sonner": "^2.0.8",
     "zod": "^4.6.7"
   },
   "devDependencies": {

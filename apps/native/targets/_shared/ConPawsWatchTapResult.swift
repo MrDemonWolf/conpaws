@@ -1,3 +1,11 @@
+//
+//  ConPawsWatchTapResult.swift
+//  ConPaws
+//
+//  Created by Nathanial Henniges on 2026-11-23.
+//  Copyright © 2026 MrDemonWolf, Inc. All rights reserved.
+//
+
 import Foundation
 
 /// What became of a save or remove tapped on the Watch, once a snapshot from
@@ -5,6 +13,8 @@ import Foundation
 enum ConPawsWatchTapResult: Hashable, Sendable {
   /// The snapshot shows what the tap asked for.
   case landed
+  /// The phone handled the tap, but the snapshot omitted the panel.
+  case acknowledged
   /// The phone left the plan as it was.
   case declined(ConPawsWatchTapDecline)
 }
@@ -52,16 +62,19 @@ extension ConPawsWatchCommand {
   ///
   /// Landed whenever `shown`, the schedule on screen, holds what the tap
   /// asked for, whatever the phone reported: the plan is as the wearer
-  /// wanted, by this tap or by their own hand on the phone. Otherwise a tap
-  /// `receipts` lists as handled was declined, for the reason it gives. They
+  /// wanted, by this tap or by their own hand on the phone. The receipts
+  /// can end a wait even when the visible plan is incomplete. They
   /// are the same snapshot except for a late one too old to show, whose
   /// receipts still count (see `ConPawsPendingCommands.settling(_:byReceiptsIn:shown:)`).
   /// Never landed on the phone's word alone: only a snapshot showing the
   /// change counts as success.
   func result(shown: ConPawsSnapshot, receipts: ConPawsSnapshot) -> ConPawsWatchTapResult? {
-    if isShown(in: shown) { return .landed }
+    let visible = isShown(in: shown)
+    if visible == true { return .landed }
     guard receipts.handledCommandIds?.contains(id) == true else { return nil }
-    return .declined(ConPawsWatchTapDecline(outcome: receipts.commandOutcomes?[commandID: id]))
+    let outcome = receipts.commandOutcomes?[commandID: id]
+    if visible == nil, outcome == .applied || outcome == .unchanged { return .acknowledged }
+    return .declined(ConPawsWatchTapDecline(outcome: outcome))
   }
 }
 
@@ -145,7 +158,7 @@ enum ConPawsWatchTapLog {
   /// stopped waiting on it, so a buzz hours later would say nothing; its
   /// reason still shows under the button.
   static func haptic(for results: some Collection<ConPawsWatchTapResult>) -> Haptic? {
-    let current = results.filter { $0 != .declined(.tooOld) }
+    let current = results.filter { $0 != .declined(.tooOld) && $0 != .acknowledged }
     if current.contains(where: { $0 != .landed }) { return .failure }
     return current.isEmpty ? nil : .success
   }

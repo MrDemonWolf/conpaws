@@ -125,15 +125,10 @@ export function NowHeroCard({
           className={`flex-row items-center gap-3 border-border border-t pt-3 ${PRESS_DIM}`}
         >
           <View className="flex-1 gap-0.5">
-            <Text
-              variant="caption"
-              className="font-semibold uppercase"
-            >
+            <Text variant="caption" className="font-semibold uppercase">
               {next.kicker}
             </Text>
-            <Text variant="headline">
-              {next.title}
-            </Text>
+            <Text variant="headline">{next.title}</Text>
             <Text variant="caption">{next.meta}</Text>
           </View>
           <ArrowRight size={18} color={tokens.mutedForeground} />

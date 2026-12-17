@@ -1,3 +1,11 @@
+//
+//  ConPawsTrackedEventStop.swift
+//  ConPaws
+//
+//  Created by Nathanial Henniges on 2026-11-18.
+//  Copyright © 2026 MrDemonWolf, Inc. All rights reserved.
+//
+
 import ActivityKit
 import Foundation
 

@@ -255,7 +255,9 @@ describe("Expo Router convention routes", () => {
       "{hasScheduleSource(convention) ? (",
     );
     expect(conventionDetailSource).not.toContain("{convention?.icalUrl ? (");
-    expect(scheduleRefreshHookSource).toContain("canCheckSchedule(convention)");
+    expect(scheduleRefreshHookSource).toContain(
+      "canCheckSchedule(convention, now)",
+    );
   });
 });
 
@@ -456,6 +458,17 @@ describe("iOS native stack headers", () => {
       'const FORM_HEADER_SHOWN = process.env.EXPO_OS === "ios"',
     );
   });
+});
+
+// UIKit adjusts a scroll view for the large title and iPad tab bar. A plain
+// safe area lets the first placeholders show through both bars.
+it.each([
+  ["schedule tab", scheduleScreenSource],
+  ["convention detail", conventionDetailSource],
+])("%s uses the native header inset while loading", (_name, source) => {
+  expect(source).toMatch(
+    /<SkeletonUnderHeader>\s*(?:<ScheduleSkeleton\b|\{skeleton\})/,
+  );
 });
 
 describe("Schedule tab", () => {

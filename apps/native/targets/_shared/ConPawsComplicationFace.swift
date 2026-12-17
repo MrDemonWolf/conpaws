@@ -1,3 +1,11 @@
+//
+//  ConPawsComplicationFace.swift
+//  ConPaws
+//
+//  Created by Nathanial Henniges on 2026-11-23.
+//  Copyright © 2026 MrDemonWolf, Inc. All rights reserved.
+//
+
 import Foundation
 
 /// What the circular, corner and inline complications draw, resolved from the
@@ -20,6 +28,7 @@ enum ConPawsComplicationFace {
   /// The symbol every family draws for a plan that may be out of date, the
   /// same one the rectangular card's eyebrow trails.
   static let staleSymbol = "exclamationmark.arrow.circlepath"
+  private static let partialPlanSymbol = "iphone"
 
   // MARK: Pieces
 
@@ -133,6 +142,8 @@ enum ConPawsComplicationFace {
       // Stale, the ring gives its place to the flag and the end time stays.
       let end = clock(interval.upperBound, timeZone: convention.timeZone, locale: locale)
       return .stack(glyph, value: end.digits, detail: end.period.isEmpty ? nil : end.period)
+    case .incomplete:
+      return .glyph(.symbol(stale ? staleSymbol : partialPlanSymbol))
     case .finished, .noPicks, .ended, .noConvention:
       return .glyph(stale ? .symbol(staleSymbol) : .mark)
     }
@@ -190,7 +201,7 @@ enum ConPawsComplicationFace {
       guard !redacted else { return nil }
       let text = [event.title, event.shortPlace].compactMap { $0 }.joined(separator: " · ")
       return Bezel(text: text, isPrivate: true)
-    case .finished, .noPicks, .ended, .noConvention:
+    case .finished, .noPicks, .ended, .noConvention, .incomplete:
       return projection.status(strings: strings).map { Bezel(text: $0.title, isPrivate: false) }
     }
   }
@@ -296,6 +307,12 @@ enum ConPawsComplicationFace {
         label: .panel(interval),
         isStale: stale
       )
+    case .incomplete:
+      return Corner(
+        content: .glyph(.symbol(partialPlanSymbol)),
+        label: .text(strings.complication.partialPlan, isPrivate: false),
+        isStale: stale
+      )
     case .finished, .noPicks, .ended, .noConvention:
       return Corner(content: .glyph(.mark), label: .empty, isStale: stale)
     }
@@ -366,17 +383,28 @@ enum ConPawsComplicationFace {
         : event.currentTimingLabel(timeZone: convention.timeZone, locale: locale, strings: strings)
       symbol = "clock"
       lines = withRoom(timing, event, redacted: redacted)
+    case .incomplete:
+      symbol = partialPlanSymbol
+      lines = [strings.complication.partialPlan]
     case .noPicks:
       symbol = nil
-      lines = [strings.noPicksComplication, strings.complication.inlineNoPicks]
+      lines = statusLines(strings.noPicksTitle, fallback: strings.complication.inlineNoPicks)
     case .finished:
       symbol = nil
       lines = [strings.finishedComplication, strings.complication.inlineFinished]
-    case .ended, .noConvention:
+    case .noConvention:
+      symbol = nil
+      lines = statusLines(strings.noConventionComplication, fallback: strings.noConventionTitle)
+    case .ended:
       symbol = nil
       lines = projection.status(strings: strings).map { [$0.title] } ?? []
     }
     return Inline(symbol: projection.isStale ? staleSymbol : symbol, lines: lines)
+  }
+
+  /// In some languages the full heading is already the shortest wording.
+  private static func statusLines(_ heading: String, fallback: String) -> [String] {
+    fallback.count < heading.count ? [heading, fallback] : [heading]
   }
 
   /// "2:00 PM · Hall A" then "2:00 PM", or the time alone when the room may

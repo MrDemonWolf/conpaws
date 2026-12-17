@@ -1,3 +1,6 @@
+import type { ContentWidth } from "./content-width";
+import { STACKED_FONT_SCALE } from "./text-scale";
+
 /**
  * Presentation rules shared by the two day-grouped schedule lists.
  */
@@ -24,7 +27,8 @@ export type ScheduleContentKind = "list" | "empty" | "blank";
  */
 export function scheduleContentStyle(
   kind: ScheduleContentKind,
-  padding: { paddingHorizontal: number },
+  padding: ContentWidth["listPadding"],
+  fontScale = 1,
 ) {
   switch (kind) {
     case "list":
@@ -34,33 +38,28 @@ export function scheduleContentStyle(
     case "blank":
       return {
         flexGrow: 1,
-        justifyContent: "center" as const,
+        // Centering enlarged text pushes both actions behind the tab bar.
+        justifyContent:
+          fontScale >= STACKED_FONT_SCALE ? "flex-start" : "center",
         paddingBottom: 48,
         paddingTop: 24,
         ...padding,
-      };
+      } as const;
   }
 }
 
-/**
- * Whether a day-grouped schedule list should bounce vertically.
- *
- * Both halves of the rule fix a real screen. Off when empty: a centred "no
- * events" panel that rubber-bands under the finger reads as broken. On when
- * populated: these screens set `headerLargeTitleEnabled`, and UIKit only lays
- * the large title into the scroll view's content inset when that view can
- * scroll, so hard-coding it off painted the title over the first event row on
- * any schedule short enough to fit in one viewport.
- *
- * It is one expression, and that is the reason it lives here rather than being
- * written out at each list: the two schedule screens have already drifted apart
- * on it once, and the failure it causes is subtle enough to survive review.
- */
+/** UIKit needs a scrollable inset for its large title, even on a short list.
+ * Empty screens can stay still until enlarged text starts to fill the page. */
 export function shouldBounceSchedule(
   sections: { length: number },
+  fontScale: number,
   headerStandsInForRows = false,
 ): boolean {
-  return sections.length > 0 || headerStandsInForRows;
+  return (
+    sections.length > 0 ||
+    headerStandsInForRows ||
+    fontScale >= STACKED_FONT_SCALE
+  );
 }
 
 /**

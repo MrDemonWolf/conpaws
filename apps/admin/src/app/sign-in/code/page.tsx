@@ -83,7 +83,7 @@ export default async function SignInCodePage({
           Use a different email
         </Button>
       </div>
-      <p className="mt-4 text-center text-xs leading-5 text-slate-500">
+      <p className="mt-4 text-center text-xs leading-relaxed text-slate-500">
         Codes can take a minute to arrive. Check spam if you don't see it.
       </p>
     </AuthScreen>

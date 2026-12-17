@@ -37,6 +37,15 @@ describe("fixtureCatalogSource", () => {
     );
     expect(schedule.slug).toBe(editions[0].slug);
     expect(schedule.sessions.length).toBeGreaterThan(0);
+    const past = await fixtureCatalogSource.edition(
+      "sample-riverlight-fur-con",
+      signal,
+    );
+    expect(past?.slug).toBe("sample-riverlight-fur-con");
+    expect(editions.map((item) => item.slug)).toContain(past?.slug);
+    await expect(
+      fixtureCatalogSource.edition("missing-con", signal),
+    ).resolves.toBeNull();
   });
 
   it("reports an aborted request as a cancellation", async () => {
@@ -46,6 +55,9 @@ describe("fixtureCatalogSource", () => {
     );
     await expect(
       fixtureCatalogSource.schedule("sample-lakeside-fur-con", signal),
+    ).rejects.toBeInstanceOf(ScheduleFetchCancelledError);
+    await expect(
+      fixtureCatalogSource.edition("sample-riverlight-fur-con", signal),
     ).rejects.toBeInstanceOf(ScheduleFetchCancelledError);
   });
 });

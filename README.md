@@ -1,7 +1,8 @@
 # ConPaws
 
-A local-first furry convention companion: Expo mobile app, Next.js website and
-admin console, with a Cloudflare Workers catalog API.
+A local-first furry convention companion for iOS and Android, with offline
+schedules, event reminders, and an Apple Watch companion. It includes a Next.js
+website and admin console, with a Cloudflare Workers catalog API.
 
 Project documentation, design notes, release guides and grades live in Notion:
 

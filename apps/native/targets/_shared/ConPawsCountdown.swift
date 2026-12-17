@@ -1,3 +1,11 @@
+//
+//  ConPawsCountdown.swift
+//  ConPaws
+//
+//  Created by Nathanial Henniges on 2026-08-21.
+//  Copyright © 2026 MrDemonWolf, Inc. All rights reserved.
+//
+
 import Foundation
 
 /// Countdown text and timeline scheduling for the Watch complication, which

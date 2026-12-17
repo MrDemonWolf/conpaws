@@ -2,6 +2,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   addInvite,
   addMember,
+  addOrg,
+  addOrgInvite,
+  allowMemberRole,
   createTestCatalog,
   type TestCatalog,
 } from "../../test/d1-sqlite";
@@ -102,6 +105,40 @@ describe("asking for a code", () => {
       from: { name: "ConPaws Admin", email: "no-reply@conpaws.com" },
       replyTo: "support@conpaws.com",
     });
+  });
+
+  it("looks exactly the same for an org invitee, a stranger and a member", async () => {
+    addMember(catalog, "member1@example.com");
+    addOrg(catalog, "org-a");
+    addOrgInvite(catalog, "org-a", "invite1@example.com", {
+      expiresAt: Date.now() + 60_000,
+    });
+    const seen = [];
+    // Same lengths: the cookie carries what was typed.
+    for (const email of [
+      "invite1@example.com",
+      "nobody1@example.com",
+      "member1@example.com",
+    ]) {
+      state.jar.clear();
+      state.writes.clear();
+      const destination = await askForCode(email);
+      const cookie = state.writes.get(ATTEMPT);
+      seen.push({
+        destination,
+        options: cookie?.options,
+        length: cookie?.value.length,
+        writes: [...state.writes.keys()],
+      });
+    }
+    expect(seen[1]).toEqual(seen[0]);
+    expect(seen[2]).toEqual(seen[0]);
+    expect(seen[0]?.destination).toBe("/sign-in/code");
+    // Only the invitee and the member were emailed, after the response.
+    expect(send.mock.calls.map(([message]) => message.to)).toEqual([
+      "invite1@example.com",
+      "member1@example.com",
+    ]);
   });
 
   it("sets a strict browser-bound attempt cookie", async () => {
@@ -308,6 +345,45 @@ describe("entering the code", () => {
     });
   });
 
+  it("signs an org invitee in as a member of that org only", async () => {
+    addMember(catalog, "owner@example.com", "owner");
+    addOrg(catalog, "org-a");
+    addOrgInvite(catalog, "org-a", "partner@example.com", {
+      orgRole: "org_owner",
+      expiresAt: Date.now() + 60_000,
+    });
+    await askForCode("partner@example.com");
+    await expect(
+      redirectOf(() => verifySignInCode(form({ code: lastCode() }))),
+    ).resolves.toBe("/account?setup=1");
+    expect(
+      catalog.rows(
+        "SELECT email, role, status, created_by FROM admin_members WHERE email = 'partner@example.com'",
+      ),
+    ).toEqual([
+      {
+        email: "partner@example.com",
+        role: "member",
+        status: "active",
+        created_by: "owner@example.com",
+      },
+    ]);
+    expect(
+      catalog.rows("SELECT org_id, member_email, org_role FROM org_members"),
+    ).toEqual([
+      {
+        org_id: "org-a",
+        member_email: "partner@example.com",
+        org_role: "org_owner",
+      },
+    ]);
+    expect(catalog.rows("SELECT * FROM org_invites")).toEqual([]);
+    await expect(getAdminGate()).resolves.toMatchObject({
+      status: "authorized",
+      session: { email: "partner@example.com", role: "member" },
+    });
+  });
+
   it("answers a stranger's attempt exactly like a member's wrong code", async () => {
     addMember(catalog, "member@example.com");
     const outcomes = [];
@@ -361,6 +437,18 @@ describe("entering the code", () => {
       redirectOf(() => verifySignInCode(form({ code: lastCode() }))),
     ).resolves.toBe("/sign-in?error=disabled");
     expect(state.jar.has(SESSION)).toBe(false);
+  });
+
+  it("starts no session for a role it does not grant", async () => {
+    allowMemberRole(catalog);
+    addMember(catalog, "partner@example.com", "editor");
+    await askForCode("partner@example.com");
+    catalog.exec("UPDATE admin_members SET role = 'member'");
+    await expect(
+      redirectOf(() => verifySignInCode(form({ code: lastCode() }))),
+    ).resolves.toBe("/sign-in?error=denied");
+    expect(state.jar.has(SESSION)).toBe(false);
+    expect(catalog.rows("SELECT * FROM admin_sessions")).toEqual([]);
   });
 
   it("refuses an invite withdrawn after the code was sent", async () => {

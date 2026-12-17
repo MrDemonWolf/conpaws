@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 import { languageAlternates, prefixedLocales } from "@/i18n/routing";
 import { LEGAL_LAST_UPDATED } from "@/lib/constants";
-import { absoluteUrl, PUBLIC_ROUTES } from "@/lib/site";
+import { absoluteUrl, PUBLIC_ROUTES, type PublicRoute } from "@/lib/site";
 
 const LEGAL_PATHS = new Set(["/privacy", "/terms", "/support"]);
 
@@ -20,43 +20,52 @@ const LEGAL_PATHS = new Set(["/privacy", "/terms", "/support"]);
  * to be reciprocal, and a set where `/de` points at `/` but `/` does not point
  * back at `/de` is discarded wholesale by Google rather than partially honoured.
  *
- * Only the landing page is translated. The legal pages are English-only MDX
- * documents, so they appear once and carry no language alternates — claiming
+ * Translated routes carry reciprocal hreflang. Legal pages are English-only
+ * MDX, so they appear once and carry no language alternates — claiming
  * alternates that do not exist is worse than claiming none.
  */
-export default function sitemap(): MetadataRoute.Sitemap {
-  const legalDate = new Date(LEGAL_LAST_UPDATED);
-  const alternates = {
+function alternatesFor(path: string) {
+  return {
     languages: Object.fromEntries(
-      Object.entries(languageAlternates()).map(([language, path]) => [
+      Object.entries(languageAlternates(path)).map(([language, href]) => [
         language,
-        absoluteUrl(path),
+        absoluteUrl(href),
       ]),
     ),
   };
+}
 
-  const entries: MetadataRoute.Sitemap = PUBLIC_ROUTES.map((route) => ({
+function localizedEntries(route: PublicRoute): MetadataRoute.Sitemap {
+  const alternates = alternatesFor(route.path);
+  const english: MetadataRoute.Sitemap[number] = {
     url: absoluteUrl(route.path),
     changeFrequency: route.changeFrequency,
     priority: route.priority,
-    ...(LEGAL_PATHS.has(route.path) ? { lastModified: legalDate } : {}),
-    ...(route.path === "/" ? { alternates } : {}),
-  }));
-
-  const landing = PUBLIC_ROUTES.find((route) => route.path === "/");
-  if (!landing) return entries;
-
-  for (const locale of prefixedLocales()) {
-    entries.push({
-      url: absoluteUrl(`/${locale}`),
-      changeFrequency: landing.changeFrequency,
-      // Slightly below the English page. They are the same content in
-      // different languages, and the default locale is the one to prefer when
-      // a crawler has no signal either way.
-      priority: 0.9,
+    alternates,
+  };
+  return [
+    english,
+    ...prefixedLocales().map((locale) => ({
+      url: absoluteUrl(`/${locale}${route.path === "/" ? "" : route.path}`),
+      changeFrequency: route.changeFrequency,
+      priority: Math.max(0.5, route.priority - 0.1),
       alternates,
-    });
-  }
+    })),
+  ];
+}
 
-  return entries;
+export default function sitemap(): MetadataRoute.Sitemap {
+  const legalDate = new Date(LEGAL_LAST_UPDATED);
+
+  return PUBLIC_ROUTES.flatMap((route) => {
+    if (route.translated) return localizedEntries(route);
+    return [
+      {
+        url: absoluteUrl(route.path),
+        changeFrequency: route.changeFrequency,
+        priority: route.priority,
+        ...(LEGAL_PATHS.has(route.path) ? { lastModified: legalDate } : {}),
+      },
+    ];
+  });
 }

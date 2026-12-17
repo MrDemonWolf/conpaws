@@ -1,3 +1,11 @@
+//
+//  OtherOptionsSection.swift
+//  ConPaws
+//
+//  Created by Nathanial Henniges on 2026-11-23.
+//  Copyright © 2026 MrDemonWolf, Inc. All rights reserved.
+//
+
 import SwiftUI
 
 /// The phone's "Other options this hour", by this watch's clock. Each row

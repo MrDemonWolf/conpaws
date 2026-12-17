@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   isCatalogEdition,
+  isCatalogEditionResponse,
   isCatalogListResponse,
   isCatalogScheduleResponse,
 } from "./types";
@@ -44,6 +45,13 @@ describe("catalog response guards", () => {
     expect(isCatalogListResponse({ version: 1, conventions: [edition] })).toBe(
       true,
     );
+    const { sessionCount: _sessionCount, ...detail } = edition;
+    expect(isCatalogEditionResponse({ version: 1, convention: detail })).toBe(
+      true,
+    );
+    expect(
+      isCatalogEditionResponse({ version: 1, conventions: [edition] }),
+    ).toBe(false);
     expect(
       isCatalogScheduleResponse({
         version: 1,
