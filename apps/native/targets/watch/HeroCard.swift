@@ -11,6 +11,7 @@ import SwiftUI
 /// One tap target for the countdown, event title and directions. Only event
 /// details are private so the wearer can still read times with the wrist down.
 struct HeroCard<Value: View, Detail: View>: View {
+  @Environment(\.redactionReasons) private var redactionReasons
   let event: ConPawsEventSnapshot
   let conventionID: String
   @ViewBuilder var value: Value
@@ -25,6 +26,9 @@ struct HeroCard<Value: View, Detail: View>: View {
           .font(.title3.bold())
           .allowsTightening(true)
           .privacySensitive()
+          // The combined card label would otherwise keep speaking the title
+          // after Always On has redacted it.
+          .accessibilityHidden(redactionReasons.contains(.privacy))
         VStack(spacing: 3) {
           detail
         }

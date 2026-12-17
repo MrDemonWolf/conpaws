@@ -23,6 +23,9 @@ struct WatchSessionView: View {
   }
 
   @State private var phase: Phase = .loading
+  /// The panel this screen just added. Opening one that was already saved
+  /// must not show the confirmation or announce "Saved".
+  @State private var justSavedID: String?
 
   var body: some View {
     let words = store.snapshot.strings.library
@@ -71,9 +74,11 @@ struct WatchSessionView: View {
       EventDetailView(event: event, convention: download.convention,
         now: context.date, strings: store.snapshot.strings,
         planAction: WatchPlanAction(kind: saved ? .remove : .add, isPending: false, isLocal: true) {
+          justSavedID = saved ? nil : event.id
           store.edit(event, in: download, save: !saved)
         },
-        confirmsSaved: saved && status == nil, withdrawnStatus: status)
+        confirmsSaved: justSavedID == event.id && saved && status == nil,
+        withdrawnStatus: status)
     }
   }
 }

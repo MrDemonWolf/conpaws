@@ -9,6 +9,7 @@
 import SwiftUI
 
 struct EventCard<Detail: View>: View {
+  @Environment(\.redactionReasons) private var redactionReasons
   let eyebrow: String
   let event: ConPawsEventSnapshot
   let conventionID: String
@@ -27,6 +28,7 @@ struct EventCard<Detail: View>: View {
           Text(event.title)
             .font(.body.weight(.semibold))
             .privacySensitive()
+            .accessibilityHidden(redactionReasons.contains(.privacy))
           detail
             .font(.caption2)
             .foregroundStyle(.secondary)

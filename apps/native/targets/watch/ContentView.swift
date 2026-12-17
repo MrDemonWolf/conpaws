@@ -19,7 +19,7 @@ struct ContentView: View {
     // screen. `.everyMinute` aligns ticks to the minute boundary and is the
     // cadence the system throttles correctly in Always On.
     NavigationStack(path: $path) {
-      TimelineView(.everyMinute) { context in
+      TimelineView(WatchHomeSchedule(snapshot: store.displayedSnapshot)) { context in
         WatchRootView(
           snapshot: store.displayedSnapshot,
           now: context.date,
@@ -64,5 +64,22 @@ struct ContentView: View {
     let pruned = WatchRoute.pruned(path, against: store.displayedSnapshot,
       phone: store.snapshot, library: store.library)
     if pruned != path { path = pruned }
+  }
+}
+
+/// Minute ticks, plus a panel boundary that arrives sooner. Always On keeps
+/// the minute cadence; the extra dates are only while the wrist is up.
+private struct WatchHomeSchedule: TimelineSchedule {
+  let snapshot: ConPawsSnapshot
+
+  func entries(from startDate: Date, mode: TimelineScheduleMode) -> AnySequence<Date> {
+    let allowBoundaries = mode != .lowFrequency
+    return AnySequence(
+      sequence(first: startDate) { previous in
+        WatchHomeRefresh.nextDate(
+          after: previous, snapshot: snapshot, allowBoundaries: allowBoundaries
+        )
+      }
+    )
   }
 }
